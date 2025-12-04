@@ -7305,7 +7305,28 @@ initializeViewDocument(model);
         'data-component-id': 'chart',
         'data-chart-type': 'line',
         'data-title': 'My Chart',
-        'data-sub-title': 'Y Axis Label'
+        'data-sub-title': 'Y Axis Label',
+        'data-chart-data': JSON.stringify([
+          {
+            id: 'layer-1',
+            name: 'Layer 1',
+            color: '#4170FF',
+            points: [
+              { label: 'Jan', value: 5, color: '#4170FF' },
+              { label: 'Feb', value: 7, color: '#4170FF' },
+              { label: 'Mar', value: 9, color: '#4170FF' },
+              { label: 'Apr', value: 12, color: '#4170FF' },
+              { label: 'May', value: 20, color: '#4170FF' },
+              { label: 'Jun', value: 26, color: '#4170FF' },
+              { label: 'Jul', value: 25.5, color: '#4170FF' },
+              { label: 'Aug', value: 23, color: '#4170FF' },
+              { label: 'Sep', value: 15, color: '#4170FF' },
+              { label: 'Oct', value: 8, color: '#4170FF' },
+              { label: 'Nov', value: 5, color: '#4170FF' },
+              { label: 'Dec', value: 3, color: '#4170FF' }
+            ]
+          }
+        ])
       },
       components: [
         {
@@ -7341,7 +7362,7 @@ initializeViewDocument(model);
         changeProp: true,
         options: [
           { id: 'line', name: 'Line Chart with Text', value: 'line' },
-          { id: 'bar', name: 'Chart with Values', value: 'bar' },
+          { id: 'bar', name: 'Chart with Values', value: 'bar-val' },
           { id: 'bar-bg', name: 'Background Chart', value: 'bar-bg' },
           { id: 'table', name: 'Chart for Table', value: 'table' },
           { id: 'main-text', name: 'Chart for Main Text', value: 'main-text' }
@@ -7515,6 +7536,7 @@ function initChartEditor(model) {
     chartData = getDefaultChartData();
   }
 
+  // Обновляем атрибуты, чтобы при экспорте они были заполнены
   container.setAttribute('data-chart-type', chartType);
   container.setAttribute('data-title', title);
   container.setAttribute('data-sub-title', subTitle);
@@ -7552,7 +7574,7 @@ function renderChart(canvas, chartData, chartType, title, subTitle, infoText, co
   if (chartType === 'main-text') jsChartType = 'bar';
 
   let totalSum = 0;
-  if (chartType === 'bar') {
+  if (chartType === 'bar-val') {
       validLayers.forEach(layer => {
           layer.points.forEach(p => {
               totalSum += (Number(p.value) || 0);
@@ -7574,7 +7596,7 @@ function renderChart(canvas, chartData, chartType, title, subTitle, infoText, co
         backgroundColor = 'transparent'; 
         tension = 0.4;
     } 
-    else if (chartType === 'bar') {
+    else if (chartType === 'bar-val') {
         fill = true;
         borderWidth = 0; 
         pointRadius = 0; 
@@ -7620,28 +7642,26 @@ function renderChart(canvas, chartData, chartType, title, subTitle, infoText, co
   const totalLabelPlugin = {
     id: 'totalLabel',
     beforeDraw: (chart) => {
-       if (chartType !== 'bar') return; 
+       if (chartType !== 'bar-val') return; 
 
-       const { ctx, width, height } = chart; // Берем ширину и высоту канваса
-       
+       const { ctx, width, height } = chart;
        ctx.save();
        
-       // Позиция: Абсолютный центр
        const xPos = width / 2;
        const yPos = height / 2; 
 
-       ctx.textAlign = 'center';     // Горизонтальный центр
-       ctx.textBaseline = 'middle';  // Вертикальный центр
+       ctx.textAlign = 'center';
+       ctx.textBaseline = 'middle';
 
-       // 1. Рисуем Info Text ("Total Balance") чуть выше центра
+       // 1. Info Text
        ctx.fillStyle = subHeaderColor;
-       ctx.font = \`normal 16px Inter, sans-serif\`; 
-       ctx.fillText(infoText, xPos, yPos - 15); // Сдвигаем вверх на 15px
+       ctx.font = 'normal 16px Inter, sans-serif'; 
+       ctx.fillText(infoText, xPos, yPos - 15); 
 
-       // 2. Рисуем Сумму чуть ниже центра
+       // 2. Sum
        ctx.fillStyle = infoColor;
-       ctx.font = \`\${infoWeight} \${infoSize}px Inter, sans-serif\`;
-       ctx.fillText(totalSum, xPos, yPos + 15); // Сдвигаем вниз на 15px
+       ctx.font = infoWeight + ' ' + infoSize + 'px Inter, sans-serif';
+       ctx.fillText(totalSum, xPos, yPos + 15); 
 
        ctx.restore();
     }
@@ -7693,8 +7713,10 @@ function renderChart(canvas, chartData, chartType, title, subTitle, infoText, co
                   const originalLabels = Chart.defaults.plugins.legend.labels.generateLabels(chart);
                   return originalLabels.map(label => {
                       const dataset = chart.data.datasets[label.datasetIndex];
-                      label.fillStyle = dataset.originalBorderColor; 
-                      label.strokeStyle = 'transparent'; 
+                      if(dataset && dataset.originalBorderColor) {
+                         label.fillStyle = dataset.originalBorderColor; 
+                         label.strokeStyle = 'transparent'; 
+                      }
                       return label;
                   });
               }
@@ -7739,11 +7761,20 @@ function initChartRuntime(container) {
   const chartDataAttr = container.getAttribute('data-chart-data');
   
   let chartData = [];
+  
+  // --- FIX: Fallback если атрибут не пришел ---
   if (!chartDataAttr) {
       chartData = getDefaultChartData();
   } else {
       try { 
-          chartData = JSON.parse(chartDataAttr.replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')); 
+          // Декодируем потенциальные HTML-сущности
+          const decodedData = chartDataAttr
+              .replace(/&quot;/g, '"')
+              .replace(/&amp;/g, '&')
+              .replace(/&lt;/g, '<')
+              .replace(/&gt;/g, '>');
+          
+          chartData = JSON.parse(decodedData);
           if (!chartData.length) chartData = getDefaultChartData();
       } catch (e) { 
           chartData = getDefaultChartData(); 
@@ -21128,174 +21159,73 @@ export function registerComponents(editor: Editor) {
           resizable: config.content.resizable
         },
 
-        // init() {
-        //   const sm = editor.StyleManager;
-
-        //   // 1. Применяем дефолтные стили
-        //   if (config.styleConfig) {
-        //     applyDefaults(this, config);
-        //   }
-
-        //   // 2. Настройка StyleManager при выборе компонента
-        //   // this.on('active', () => {
-        //   //   if (!config.styleConfig || !sm) return;
-
-        //   //   const currentId = this.getId();
-
-        //   //   // Очищаем стандартные сектора GrapesJS, чтобы показать только наши настройки
-        //   //   sm.getSectors().reset();
-
-        //   //   // Добавляем сектора из конфигурации
-        //   //   config.styleConfig.sectors.forEach((sector) => {
-        //   //     sm.addSector(
-        //   //       sector.id,
-        //   //       {
-        //   //         name: sector.name,
-        //   //         open: sector.open,
-        //   //         properties: sector.properties.map((prop) => ({
-        //   //           ...prop,
-        //   //           // Внутри sectors.forEach ... properties.map:
-        //   //           change: (props) => {
-        //   //             let val = props.value !== undefined ? props.value : props;
-
-        //   //             // Важно: проверяем, чтобы val был числом для юнитов
-        //   //             if (
-        //   //               prop.type === 'number' &&
-        //   //               prop.units &&
-        //   //               !isNaN(parseFloat(val))
-        //   //             ) {
-        //   //               val = parseFloat(val) + prop.units[0];
-        //   //             }
-
-        //   //             // ЛОГИРОВАНИЕ ДЛЯ ПРОВЕРКИ
-        //   //             console.log(
-        //   //               `Changing property: ${prop.property}, Value: ${val}`
-        //   //             );
-
-        //   //             // !!! ВОТ ЗДЕСЬ БЫЛА ОШИБКА !!!
-        //   //             // Вы скорее всего передавали 'prop' вместо 'prop.property'
-        //   //             updateStyleTarget(
-        //   //               currentId,
-        //   //               config.styleConfig.target, // Target всегда родитель для переменных
-        //   //               prop.property, // <--- ПРОВЕРЬТЕ ЭТОТ АРГУМЕНТ (должна быть строка)
-        //   //               val,
-        //   //               config.styleConfig.target
-        //   //             );
-        //   //           }
-        //   //         }))
-        //   //       },
-        //   //       { at: 0 }
-        //   //     ); // Добавляем в начало
-        //   //   });
-        //   // });
-        //   this.on('active', () => {
-        //     if (!config.styleConfig || !sm) return;
-
-        //     const currentId = this.getId();
-        //     sm.getSectors().reset();
-
-        //     config.styleConfig.sectors.forEach((sector) => {
-        //       sm.addSector(
-        //         sector.id,
-        //         {
-        //           name: sector.name,
-        //           open: sector.open,
-        //           properties: sector.properties.map((prop) => ({
-        //             ...prop,
-        //             change: (props) => {
-        //               // 1. Получаем значение
-        //               let val = props.value !== undefined ? props.value : props;
-
-        //               // 2. Добавляем юниты, если это число
-        //               if (
-        //                 prop.type === 'number' &&
-        //                 prop.units &&
-        //                 !isNaN(parseFloat(val))
-        //               ) {
-        //                 val = parseFloat(val) + prop.units[0];
-        //               }
-
-        //               // 3. Определяем селектор (для переменных всегда родитель)
-        //               const isVariable = prop.property.startsWith('--');
-        //               const selector = isVariable ? '' : prop.selector || '';
-
-        //               // 4. ВАЖНО: Логирование для отладки
-        //               console.log(
-        //                 `✅ Applying: ${prop.property} = ${val} to #${currentId}${selector ? ' ' + selector : ''}`
-        //               );
-
-        //               // 5. Применяем стиль
-        //               if (typeof prop.property === 'string') {
-        //                 updateStyleTarget(
-        //                   currentId,
-        //                   selector,
-        //                   prop.property, // <-- Должна быть строка '--bw'
-        //                   val,
-        //                   config.styleConfig.target
-        //                 );
-        //               } else {
-        //                 console.error('❌ BAD PROPERTY:', prop);
-        //               }
-        //             }
-        //           }))
-        //         },
-        //         { at: 0 }
-        //       );
-        //     });
-        //   });
-
-        //   // 3. Обработка Traits (как было)
-        //   traits.forEach((trait) => {
-        //     if (trait.changeProp) {
-        //       this.on(`change:${trait.name}`, () => {
-        //         const attrName = `data-${trait.name.replace(/([A-Z])/g, '-$1').toLowerCase()}`;
-        //         const traitValue = this.getTrait(trait.name)?.getValue();
-        //         this.addAttributes({ [attrName]: traitValue });
-        //         executeScript(this, config.script, editor);
-        //         this.view?.render();
-        //       });
-        //     }
-        //   });
-
-        //   executeScript(this, config.script, editor);
-        // }
         init() {
           const sm = editor.StyleManager;
 
-          // 1. Применяем дефолтные стили (оставляем как есть)
+          // 1. Применяем дефолтные стили
           if (config.styleConfig) {
             applyDefaults(this, config);
           }
 
-          // --- ФУНКЦИЯ РЕНДЕРА СТИЛЕЙ (вынесли отдельно) ---
-          const renderStyles = () => {
+          // 2. Настройка StyleManager при выборе компонента
+          // this.on('active', () => {
+          //   if (!config.styleConfig || !sm) return;
+
+          //   const currentId = this.getId();
+
+          //   // Очищаем стандартные сектора GrapesJS, чтобы показать только наши настройки
+          //   sm.getSectors().reset();
+
+          //   // Добавляем сектора из конфигурации
+          //   config.styleConfig.sectors.forEach((sector) => {
+          //     sm.addSector(
+          //       sector.id,
+          //       {
+          //         name: sector.name,
+          //         open: sector.open,
+          //         properties: sector.properties.map((prop) => ({
+          //           ...prop,
+          //           // Внутри sectors.forEach ... properties.map:
+          //           change: (props) => {
+          //             let val = props.value !== undefined ? props.value : props;
+
+          //             // Важно: проверяем, чтобы val был числом для юнитов
+          //             if (
+          //               prop.type === 'number' &&
+          //               prop.units &&
+          //               !isNaN(parseFloat(val))
+          //             ) {
+          //               val = parseFloat(val) + prop.units[0];
+          //             }
+
+          //             // ЛОГИРОВАНИЕ ДЛЯ ПРОВЕРКИ
+          //             console.log(
+          //               `Changing property: ${prop.property}, Value: ${val}`
+          //             );
+
+          //             // !!! ВОТ ЗДЕСЬ БЫЛА ОШИБКА !!!
+          //             // Вы скорее всего передавали 'prop' вместо 'prop.property'
+          //             updateStyleTarget(
+          //               currentId,
+          //               config.styleConfig.target, // Target всегда родитель для переменных
+          //               prop.property, // <--- ПРОВЕРЬТЕ ЭТОТ АРГУМЕНТ (должна быть строка)
+          //               val,
+          //               config.styleConfig.target
+          //             );
+          //           }
+          //         }))
+          //       },
+          //       { at: 0 }
+          //     ); // Добавляем в начало
+          //   });
+          // });
+          this.on('active', () => {
             if (!config.styleConfig || !sm) return;
 
-            // Проверяем, активен ли компонент (выбран ли он)
-            // Если это событие change:attributes, а компонент не выбран - перерисовывать SM не нужно
-            const selected = editor.getSelected();
-            if (!selected || selected.getId() !== this.getId()) return;
-
             const currentId = this.getId();
-
-            // Получаем текущий тип чарта
-            // (читаем из атрибутов, так как traits пишут туда)
-            const chartType = this.getAttributes()['data-chart-type'];
-
             sm.getSectors().reset();
 
             config.styleConfig.sectors.forEach((sector) => {
-              // --- ФИЛЬТРАЦИЯ СЕКТОРОВ ---
-              // Если это сектор Info Text, показываем только для типа 'bar' (Chart with Values)
-              // Вы можете добавить и другие условия сюда
-              if (sector.id === 'info_text') {
-                // Проверка на 'bar' или 'main-text' (так как они оба рендерятся как bar)
-                if (chartType !== 'bar' && chartType !== 'main-text') {
-                  return; // Пропускаем этот сектор
-                }
-              }
-              // ----------------------------
-
               sm.addSector(
                 sector.id,
                 {
@@ -21304,8 +21234,10 @@ export function registerComponents(editor: Editor) {
                   properties: sector.properties.map((prop) => ({
                     ...prop,
                     change: (props) => {
+                      // 1. Получаем значение
                       let val = props.value !== undefined ? props.value : props;
 
+                      // 2. Добавляем юниты, если это число
                       if (
                         prop.type === 'number' &&
                         prop.units &&
@@ -21314,18 +21246,21 @@ export function registerComponents(editor: Editor) {
                         val = parseFloat(val) + prop.units[0];
                       }
 
+                      // 3. Определяем селектор (для переменных всегда родитель)
                       const isVariable = prop.property.startsWith('--');
                       const selector = isVariable ? '' : prop.selector || '';
 
+                      // 4. ВАЖНО: Логирование для отладки
                       console.log(
                         `✅ Applying: ${prop.property} = ${val} to #${currentId}${selector ? ' ' + selector : ''}`
                       );
 
+                      // 5. Применяем стиль
                       if (typeof prop.property === 'string') {
                         updateStyleTarget(
                           currentId,
                           selector,
-                          prop.property,
+                          prop.property, // <-- Должна быть строка '--bw'
                           val,
                           config.styleConfig.target
                         );
@@ -21338,16 +21273,9 @@ export function registerComponents(editor: Editor) {
                 { at: 0 }
               );
             });
-          };
+          });
 
-          // 2. Настройка StyleManager при выборе компонента
-          this.on('active', renderStyles);
-
-          // 3. ДИНАМИЧЕСКОЕ ОБНОВЛЕНИЕ ПРИ СМЕНЕ ТИПА ЧАРТА
-          // Слушаем изменение атрибута data-chart-type
-          this.on('change:attributes:data-chart-type', renderStyles);
-
-          // 4. Обработка Traits (как было)
+          // 3. Обработка Traits (как было)
           traits.forEach((trait) => {
             if (trait.changeProp) {
               this.on(`change:${trait.name}`, () => {
