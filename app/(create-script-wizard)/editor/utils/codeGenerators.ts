@@ -719,7 +719,7 @@ if (document.readyState === 'loading') {
         setTimeout(() => {
             initChartComponents('chart');
             initBarChartComponents('bar-chart');
-            initChartComponents('pie-chart-json');
+            initPieChartComponents('pie-chart-json'); 
         }, 100);
     }).catch(err => console.error('Failed to load Chart.js', err));
   }
@@ -866,7 +866,7 @@ if (document.readyState === 'loading') {
             title: { display: true, text: title, color: headerColor, font: { size: headerSize, weight: 'bold' } },
             legend: {
               display: showLegend, position: 'bottom', align: 'start',
-              labels: { color: gridColor, usePointStyle: true, padding: 20, font: { size: gridSize },
+              labels: { color: gridColor, usePointStyle: true, padding: 40, font: { size: gridSize },
                   generateLabels: function(chart) {
                       const originalLabels = Chart.defaults.plugins.legend.labels.generateLabels(chart);
                       return originalLabels.map(label => {
@@ -943,6 +943,121 @@ if (document.readyState === 'loading') {
         config.options.scales.x.title = config.options.scales.y.title; config.options.scales.y.title = { display: false };
         config.options.scales.x.ticks = { color: gridColor, font: { size: gridSize }, stepSize: 10 };
     }
+
+    try { canvas.chartInstance = new Chart(ctx, config); } catch (error) { console.error(error); }
+  }
+
+    // --- PIE CHART INIT (New Component) ---
+  function initPieChartComponents(componentId) {
+    const chartContainers = document.querySelectorAll('[data-component-id="' + componentId + '"]');
+    chartContainers.forEach(container => {
+      const canvas = container.querySelector('canvas');
+      if (!canvas) return;
+
+      const chartType = container.getAttribute('data-chart-type') || 'doughnut';
+      const title = container.getAttribute('data-title') || 'Browser Market Share';
+      const subTitle = container.getAttribute('data-sub-title') || '';
+      const chartDataAttr = container.getAttribute('data-chart-data');
+      
+      try {
+        const chartData = JSON.parse(safeDecode(chartDataAttr));
+        if (!chartData || !chartData.length) return;
+        renderPieChart(canvas, chartData, chartType, title, subTitle, container);
+      } catch (error) {
+        console.error('[Pie Chart] Error parsing data', error);
+      }
+    });
+  }
+
+  // --- RENDER PIE CHART (With Outer Labels) ---
+  function renderPieChart(canvas, chartData, chartType, title, subTitle, container) {
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    if (canvas.chartInstance) canvas.chartInstance.destroy();
+
+    const validLayers = chartData.filter(l => l.points && l.points.length > 0);
+    if (validLayers.length === 0) return;
+
+    const style = getComputedStyle(container);
+    const headerColor = style.getPropertyValue('--chart-header-color').trim() || '#ffffff';
+    const headerSize = parseInt(style.getPropertyValue('--chart-header-size').trim() || '16', 10);
+    const subHeaderColor = style.getPropertyValue('--chart-subheader-color').trim() || '#a0aec0';
+    const subHeaderSize = parseInt(style.getPropertyValue('--chart-subheader-size').trim() || '14', 10);
+    const legendColor = style.getPropertyValue('--chart-grid-color').trim() || '#ffffff';
+    const legendSize = parseInt(style.getPropertyValue('--chart-grid-size').trim() || '12', 10);
+
+    const labels = validLayers[0].points.map(p => p.label);
+    
+    // Подготовка данных
+    const datasets = validLayers.map(layer => ({
+        label: layer.name,
+        data: layer.points.map(p => p.value),
+        backgroundColor: layer.points.map(p => p.color || layer.color),
+        borderColor: '#10161C',
+        borderWidth: 0, // No gaps
+        hoverOffset: 4,
+        spacing: 0,
+    }));
+
+    // Кастомный плагин для выносных линий
+    const outerLabelsPlugin = {
+      id: 'outerLabels',
+      afterDatasetsDraw: (chart) => {
+        const { ctx, chartArea: { top, bottom, left, right } } = chart;
+        chart.data.datasets.forEach((dataset, i) => {
+          const meta = chart.getDatasetMeta(i);
+          if (meta.hidden) return;
+          const centerX = (left + right) / 2;
+          const centerY = (top + bottom) / 2;
+          let total = 0; dataset.data.forEach(val => total += val);
+
+          meta.data.forEach((element, index) => {
+            const value = dataset.data[index];
+            if (!value) return;
+            const label = chart.data.labels[index];
+            const percentage = Math.round((value / total) * 100) + '%';
+            const color = element.options.backgroundColor;
+            
+            const outerRadius = element.outerRadius;
+            const angle = element.startAngle + (element.endAngle - element.startAngle) / 2;
+            
+            // Линии
+            const lineStartOffset = 5; const lineLength = 30; const lineBend = 20;
+            const startX = centerX + Math.cos(angle) * (outerRadius + lineStartOffset);
+            const startY = centerY + Math.sin(angle) * (outerRadius + lineStartOffset);
+            const midX = centerX + Math.cos(angle) * (outerRadius + lineStartOffset + lineLength);
+            const midY = centerY + Math.sin(angle) * (outerRadius + lineStartOffset + lineLength);
+            const alignLeft = midX < centerX;
+            const endX = alignLeft ? midX - lineBend : midX + lineBend;
+            const endY = midY;
+
+            ctx.save();
+            ctx.beginPath(); ctx.moveTo(startX, startY); ctx.lineTo(midX, midY); ctx.lineTo(endX, endY);
+            ctx.strokeStyle = color; ctx.lineWidth = 1.5; ctx.stroke();
+
+            // Текст
+            ctx.font = 'bold 12px Inter, sans-serif'; ctx.fillStyle = '#ffffff';
+            ctx.textBaseline = 'middle'; ctx.textAlign = alignLeft ? 'right' : 'left';
+            const textX = alignLeft ? endX - 8 : endX + 8;
+            ctx.fillText(label + ' ' + percentage, textX, endY);
+            ctx.restore();
+          });
+        });
+      }
+    };
+
+    const config = {
+        type: chartType, data: { labels, datasets }, plugins: [outerLabelsPlugin],
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          layout: { padding: { top: 40, bottom: 40, left: 100, right: 100 } },
+          plugins: {
+            title: { display: true, text: title, color: headerColor, font: { size: headerSize, weight: 'bold' }, padding: { bottom: 10 } },
+            subtitle: { display: !!subTitle, text: subTitle, color: subHeaderColor, font: { size: subHeaderSize, weight: 'normal' }, padding: { bottom: 20 } },
+            legend: { display: true, position: 'bottom', align: 'start', labels: { color: legendColor, usePointStyle: true, padding: 40, font: { size: legendSize } } }
+          }
+        }
+    };
 
     try { canvas.chartInstance = new Chart(ctx, config); } catch (error) { console.error(error); }
   }

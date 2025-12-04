@@ -7707,7 +7707,7 @@ function renderChart(canvas, chartData, chartType, title, subTitle, infoText, co
           labels: { 
               color: gridColor, 
               usePointStyle: true, 
-              padding: 20, 
+              padding: 30, 
               font: { size: gridSize },
               generateLabels: function(chart) {
                   const originalLabels = Chart.defaults.plugins.legend.labels.generateLabels(chart);
@@ -8943,7 +8943,7 @@ function renderPieChart(canvas, chartData, chartType, title, subTitle, container
           labels: {
             color: legendColor,
             usePointStyle: true, 
-            padding: 20,
+            padding: 40,
             font: { size: legendSize }
           }
         },
@@ -9399,7 +9399,7 @@ function renderBarChart(canvas, chartData, chartType, title, subTitle, container
           labels: {
             color: gridColor, 
             usePointStyle: true,
-            padding: 20,
+            padding: 40,
             font: { size: gridSize }
           }
         }
