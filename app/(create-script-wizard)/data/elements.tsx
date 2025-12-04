@@ -8439,8 +8439,9 @@ if (typeof model !== 'undefined') {
       attributes: {
         class: 'pie-chart-container w-full h-auto',
         'data-component-id': 'pie-chart-json',
-        'data-chart-type': 'pie',
-        'data-title': 'My Pie Chart'
+        'data-chart-type': 'doughnut', // Лучше по дефолту doughnut для многослойности
+        'data-title': 'Browser Market Share',
+        'data-sub-title': '2024 vs 2025'
       },
       components: [
         {
@@ -8459,7 +8460,7 @@ if (typeof model !== 'undefined') {
         bc: true,
         minDim: 200,
         maxDim: 1200,
-        updateTarget: (el: HTMLElement, rect: any, component: Component) => {
+        updateTarget: (el, rect) => {
           const canvas = el.querySelector('canvas');
           if (canvas) {
             canvas.style.maxWidth = `${rect.w}px`;
@@ -8470,6 +8471,7 @@ if (typeof model !== 'undefined') {
     },
     block: true,
     icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M11.25 0V12.975L23.2103 16.563C23.676 15.4072 24 14.016 24 12.4282C24 5.56425 17.5898 0 11.25 0ZM9.75 2.25C4.52175 2.796 0 7.5195 0 13.125C0 19.131 4.869 24 10.875 24C15.2977 24 19.0973 21.3555 20.7968 17.5635L9.75 14.25V2.25Z" fill="white"/></svg>',
+
     traits: [
       {
         id: 'chart-type',
@@ -8481,7 +8483,7 @@ if (typeof model !== 'undefined') {
           { id: 'pie', name: 'Pie Chart', value: 'pie' },
           { id: 'doughnut', name: 'Doughnut Chart', value: 'doughnut' }
         ],
-        value: 'pie'
+        value: 'doughnut'
       },
       {
         id: 'title',
@@ -8489,26 +8491,23 @@ if (typeof model !== 'undefined') {
         label: 'Header',
         type: 'text',
         changeProp: true,
-        value: 'My Pie Chart'
+        value: 'Browser Market Share'
+      },
+      {
+        id: 'sub-title',
+        name: 'sub-title',
+        label: 'Sub Header',
+        type: 'text',
+        changeProp: true,
+        value: '2024 vs 2025'
       },
       {
         id: 'chart-data',
         name: 'chart-data',
         label: 'Chart Data',
         type: 'json',
-        changeProp: true,
-        value: JSON.stringify([
-          {
-            id: 'layer-1',
-            name: 'Layer 1',
-            color: '#ff6384',
-            points: [
-              { label: 'Red', value: 30, color: '#ff6384' },
-              { label: 'Green', value: 20, color: '#36a2eb' },
-              { label: 'Blue', value: 25, color: '#4bc0c0' }
-            ]
-          }
-        ])
+        changeProp: true
+        // Default value provided by script logic if empty
       },
       {
         id: 'add-layer',
@@ -8537,8 +8536,158 @@ if (typeof model !== 'undefined') {
         label: 'Remove Point',
         type: 'button',
         command: 'pie-chart:remove-point'
+      },
+      {
+        id: 'points-manager',
+        name: 'points-manager',
+        label: 'Points',
+        type: 'custom-points',
+        changeProp: false
       }
     ],
+
+    // --- STYLE CONFIG ---
+    styleConfig: {
+      target: '.pie-chart-container', // Целимся в правильный класс контейнера
+      sectors: [
+        {
+          id: 'style',
+          name: 'Style',
+          open: true,
+          properties: [
+            {
+              id: 'background-color',
+              name: 'Background Color',
+              property: 'background-color',
+              type: 'color',
+              default: '#10161C'
+            }
+          ]
+        },
+        {
+          id: 'dimension',
+          name: 'Dimension',
+          open: true,
+          properties: [
+            {
+              id: 'width',
+              name: 'Width',
+              property: 'width',
+              type: 'number',
+              default: '100',
+              units: ['%', 'px', 'vw']
+            },
+            {
+              id: 'height',
+              name: 'Height',
+              property: 'height',
+              type: 'number',
+              default: 'auto',
+              units: ['px', '%', 'vh', 'auto']
+            },
+            {
+              id: 'min-width',
+              name: 'Min-Width',
+              property: 'min-width',
+              type: 'number',
+              default: 'auto',
+              units: ['px', '%', 'vw', 'auto']
+            },
+            {
+              id: 'min-height',
+              name: 'Min-Height',
+              property: 'min-height',
+              type: 'number',
+              default: '450', // Дефолтное значение под ваши стили
+              units: ['px', '%', 'vh', 'auto']
+            },
+            {
+              id: 'max-width',
+              name: 'Max-Width',
+              property: 'max-width',
+              type: 'number',
+              default: 'auto',
+              units: ['px', '%', 'vw', 'auto']
+            },
+            {
+              id: 'max-height',
+              name: 'Max-Height',
+              property: 'max-height',
+              type: 'number',
+              default: '600', // Дефолтное значение под ваши стили
+              units: ['px', '%', 'vh', 'auto']
+            }
+          ]
+        },
+        {
+          id: 'header_text',
+          name: 'Header Text',
+          open: true,
+          properties: [
+            {
+              id: 'header-fs',
+              name: 'Font Size',
+              property: '--chart-header-size',
+              type: 'number',
+              default: 16,
+              units: ['px']
+            },
+            {
+              id: 'header-color',
+              name: 'Color',
+              property: '--chart-header-color',
+              type: 'color',
+              default: '#ffffff'
+            }
+          ]
+        },
+        {
+          id: 'subheader_text',
+          name: 'Sub Header Text',
+          open: true,
+          properties: [
+            {
+              id: 'subheader-fs',
+              name: 'Font Size',
+              property: '--chart-subheader-size',
+              type: 'number',
+              default: 14,
+              units: ['px']
+            },
+            {
+              id: 'subheader-color',
+              name: 'Color',
+              property: '--chart-subheader-color',
+              type: 'color',
+              default: '#a0aec0'
+            }
+          ]
+        },
+        {
+          id: 'grid_text',
+          name: 'Grid Text', // Переименовал для ясности (в Bar Chart это Grid, тут Legend)
+          open: true,
+          properties: [
+            {
+              id: 'grid-fs',
+              name: 'Font Size',
+              property: '--chart-grid-size',
+              type: 'number',
+              default: 12,
+              units: ['px']
+            },
+            {
+              id: 'grid-color',
+              name: 'Color',
+              property: '--chart-grid-color',
+              type: 'color',
+              default: '#ffffff'
+            }
+          ]
+        }
+      ]
+    },
+
     styles: `
   .pie-chart-container {
     background-color: #10161C;
@@ -8547,232 +8696,266 @@ if (typeof model !== 'undefined') {
     padding: 20px;
     box-sizing: border-box;
     width: 100%;
-    height: auto;
+    /* Важно: даем контейнеру высоту, иначе чарт схлопнется или будет мелким */
+    min-height: 450px; 
+    max-height: 600px;
+    height: 100%;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
     font-family: 'Inter', sans-serif;
     overflow: hidden;
+    position: relative;
+
+    /* CSS Variables Defaults */
+    --chart-header-color: #ffffff;
+    --chart-header-size: 16px;
+    --chart-subheader-color: #a0aec0;
+    --chart-subheader-size: 14px;
+    --chart-grid-color: #ffffff;
+    --chart-grid-size: 12px;
   }
+  
   .pie-chart-canvas {
     width: 100% !important;
-    height: 300px !important;
-    max-width: 100%;
+    height: auto !important;
+    /* Гарантируем, что canvas имеет минимальную высоту для четкости */
+    min-height: 400px; 
   }
-  .gjs-resizer {
-    background-color: #FF2D55 !important;
-    border: 2px solid #FFD700 !important;
-    z-index: 1000 !important;
-    width: 16px !important;
-    height: 16px !important;
-    cursor: move !important;
-    opacity: 1 !important;
-    display: block !important;
-  }
+
   @media (max-width: 600px) {
     .pie-chart-container {
-      padding: 12px;
+      padding: 10px;
+      min-height: 350px;
     }
     .pie-chart-canvas {
-      height: 250px !important;
+      min-height: 300px;
     }
   }
 `,
 
     script: `
-// Load Chart.js with fallback (same as other chart components)
 const loadScripts = [
-  {
-    src: 'https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js',
-    global: 'Chart',
-    fallback: 'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.3/chart.umd.min.js'
-  }
+  { src: 'https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js', global: 'Chart', fallback: 'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.3/chart.umd.min.js' }
 ];
-
 let scriptsLoaded = false;
 let chartInstance = null;
 
-function loadScript(script) {
-  return new Promise((resolve, reject) => {
-    if (window[script.global]) {
-      resolve();
-      return;
-    }
-    const el = document.createElement('script');
-    el.src = script.src;
-    el.async = true;
-    el.onload = () => resolve();
-    el.onerror = () => {
-      if (script.fallback) {
-        console.warn('Primary CDN failed for Chart, trying fallback...');
-        el.src = script.fallback;
-        el.onload = () => resolve();
-        el.onerror = () => reject(new Error('Both CDNs failed for Chart'));
-        document.head.appendChild(el);
-      } else {
-        reject(new Error('Failed to load ' + script.src));
-      }
+// --- CUSTOM PLUGIN: OUTER LABELS (SHARP & CLEAN) ---
+const outerLabelsPlugin = {
+  id: 'outerLabels',
+  afterDatasetsDraw: (chart, args, options) => {
+    const { ctx, chartArea: { top, bottom, left, right, width, height } } = chart;
+    
+    chart.data.datasets.forEach((dataset, i) => {
+      const meta = chart.getDatasetMeta(i);
+      if (meta.hidden) return;
+
+      const centerX = (left + right) / 2;
+      const centerY = (top + bottom) / 2;
+
+      let total = 0;
+      dataset.data.forEach(val => total += val);
+
+      meta.data.forEach((element, index) => {
+        const value = dataset.data[index];
+        if (value === 0 || value === null) return;
+
+        const label = chart.data.labels[index];
+        const percentage = Math.round((value / total) * 100) + '%';
+        const color = element.options.backgroundColor;
+        
+        const outerRadius = element.outerRadius;
+        const angle = element.startAngle + (element.endAngle - element.startAngle) / 2;
+
+        // --- КОНФИГУРАЦИЯ ЛИНИЙ ---
+        // Используем Math.ceil/floor для четкости линий на экранах с низким DPI, 
+        // но Chart.js обычно сам справляется, если Canvas правильного размера.
+        
+        const lineStartOffset = 5; 
+        const lineLength = 30; // Длиннее линия, чтобы отойти от чарта
+        const lineBend = 20;   // Горизонтальный хвост
+
+        // Координаты
+        const startX = centerX + Math.cos(angle) * (outerRadius + lineStartOffset);
+        const startY = centerY + Math.sin(angle) * (outerRadius + lineStartOffset);
+
+        const midX = centerX + Math.cos(angle) * (outerRadius + lineStartOffset + lineLength);
+        const midY = centerY + Math.sin(angle) * (outerRadius + lineStartOffset + lineLength);
+
+        const alignLeft = midX < centerX;
+        const endX = alignLeft ? midX - lineBend : midX + lineBend;
+        const endY = midY;
+
+        // Рисуем
+        ctx.save(); // Сохраняем состояние контекста
+        
+        ctx.beginPath();
+        ctx.moveTo(startX, startY);
+        ctx.lineTo(midX, midY);
+        ctx.lineTo(endX, endY);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.5; // Чуть тоньше линия выглядит четче
+        ctx.stroke();
+
+        // Текст
+        ctx.font = 'bold 12px Inter, sans-serif';
+        ctx.fillStyle = '#ffffff';
+        ctx.textBaseline = 'middle';
+        ctx.textAlign = alignLeft ? 'right' : 'left';
+        
+        const text = label + ' ' + percentage;
+        const textOffset = 8;
+        const textX = alignLeft ? endX - textOffset : endX + textOffset;
+        
+        ctx.fillText(text, textX, endY);
+        
+        ctx.restore(); // Восстанавливаем
+      });
+    });
+  }
+};
+
+function getDefaultPieData() {
+    return [{
+        id: 'layer-1', name: '2024', color: '#4170FF',
+        points: [
+            { label: 'Chrome', value: 32, color: '#4170FF' },
+            { label: 'Safari', value: 28, color: '#D4843B' },
+            { label: 'Firefox', value: 16, color: '#3D3AB8' },
+            { label: 'Opera', value: 16, color: '#8225A3' },
+            { label: 'Other', value: 8, color: '#C83B0E' }
+        ]
+    }];
+}
+
+function loadScript(s) {
+  return new Promise((res, rej) => {
+    if (window[s.global]) { res(); return; }
+    const e = document.createElement('script');
+    e.src = s.src; e.async = true;
+    e.onload = () => res();
+    e.onerror = () => {
+      if (s.fallback) {
+        e.src = s.fallback; e.onload = () => res(); e.onerror = () => rej(new Error('Failed'));
+        document.head.appendChild(e);
+      } else { rej(new Error('Failed')); }
     };
-    document.head.appendChild(el);
+    document.head.appendChild(e);
   });
 }
 
 function loadLibraries() {
   if (scriptsLoaded) return Promise.resolve();
-  return Promise.all(loadScripts.map(loadScript))
-    .then(() => {
-      scriptsLoaded = true;
-      console.log('Chart.js loaded successfully for Pie Chart');
-    })
-    .catch(err => {
-      console.error('Chart.js loading error for Pie Chart:', err.message);
-      if (typeof editor !== 'undefined') {
-        editor.Modal.open({
-          title: 'Error',
-          content: 'Failed to load Chart.js. Check your internet connection.'
-        });
-      }
-      throw err;
-    });
+  return Promise.all(loadScripts.map(loadScript)).then(() => { scriptsLoaded = true; });
 }
 
-// Initialize chart in editor
 function initPieChartEditor(model) {
   const container = model.getEl();
-  if (!container) {
-    console.warn('Pie Chart container not found');
-    return;
-  }
-
+  if (!container) return;
   const canvas = container.querySelector('canvas');
-  if (!canvas) {
-    console.warn('Pie Chart canvas not found');
-    return;
-  }
+  if (!canvas) return;
 
-  // Get traits data
   const traits = model.getTraits();
-  const chartType = traits.find(t => t.getName() === 'chart-type')?.getValue() || 'pie';
-  const title = traits.find(t => t.getName() === 'title')?.getValue() || 'My Pie Chart';
+  const chartType = traits.find(t => t.getName() === 'chart-type')?.getValue() || 'doughnut';
+  const title = traits.find(t => t.getName() === 'title')?.getValue() || 'Browser Market Share';
+  const subTitle = traits.find(t => t.getName() === 'sub-title')?.getValue() || '2024 vs 2025';
 
   let chartData = [];
   try {
-    const chartDataValue = traits.find(t => t.getName() === 'chart-data')?.getValue() || '[]';
-    chartData = JSON.parse(chartDataValue);
-    console.log('Pie Chart data loaded:', chartData);
-  } catch (e) {
-    console.error('Invalid JSON in pie-chart-data:', e);
-    // Default fallback data
-    chartData = [{
-      id: 'layer-1',
-      name: 'Layer 1',
-      color: '#ff6384',
-      points: [
-        { label: 'Red', value: 30, color: '#ff6384' },
-        { label: 'Green', value: 20, color: '#36a2eb' },
-        { label: 'Blue', value: 25, color: '#4bc0c0' }
-      ]
-    }];
-    // Update trait with valid data
     const chartDataTrait = traits.find(t => t.getName() === 'chart-data');
-    if (chartDataTrait) {
-      chartDataTrait.setValue(JSON.stringify(chartData));
+    const val = chartDataTrait?.getValue();
+    chartData = JSON.parse(val || '[]');
+    if (!chartData.length) {
+        chartData = getDefaultPieData();
+        if (chartDataTrait) chartDataTrait.setValue(JSON.stringify(chartData));
     }
-  }
+  } catch (e) { chartData = getDefaultPieData(); }
 
-  // CRITICAL: Force save ALL attributes for export (same as other chart components)
   container.setAttribute('data-chart-type', chartType);
   container.setAttribute('data-title', title);
+  container.setAttribute('data-sub-title', subTitle);
   container.setAttribute('data-chart-data', JSON.stringify(chartData));
-  
-  // Also save to canvas for redundancy
   canvas.setAttribute('data-chart-type', chartType);
   canvas.setAttribute('data-title', title);
   canvas.setAttribute('data-chart-data', JSON.stringify(chartData));
 
-  console.log('Pie Chart attributes FORCE SAVED:', {
-    type: chartType,
-    title: title,
-    dataLength: chartData.length
-  });
-
-  // Load and render chart
   loadLibraries().then(() => {
-    renderPieChart(canvas, chartData, chartType, title);
-  }).catch(err => {
-    console.error('Failed to initialize pie chart:', err);
-  });
+    renderPieChart(canvas, chartData, chartType, title, subTitle, container);
+  }).catch(err => console.error(err));
 }
   
-// Render pie chart function
-function renderPieChart(canvas, chartData, chartType, title) {
+function renderPieChart(canvas, chartData, chartType, title, subTitle, container) {
   const ctx = canvas.getContext('2d');
-  if (!ctx) {
-    console.error('Canvas context not available');
-    return;
-  }
+  if (!ctx) return;
+  if (chartInstance) { chartInstance.destroy(); chartInstance = null; }
 
-  // Destroy existing chart
-  if (chartInstance) {
-    chartInstance.destroy();
-    chartInstance = null;
-  }
+  const validLayers = chartData.filter(l => l.points && l.points.length > 0);
+  if (validLayers.length === 0) return;
 
-  const validLayers = chartData.filter(layer =>
-    layer.points && Array.isArray(layer.points) && layer.points.length > 0
-  );
+  const style = getComputedStyle(container);
+  const headerColor = style.getPropertyValue('--chart-header-color').trim() || '#ffffff';
+  const headerSize = parseInt(style.getPropertyValue('--chart-header-size').trim() || '16', 10);
+  const subHeaderColor = style.getPropertyValue('--chart-subheader-color').trim() || '#a0aec0';
+  const subHeaderSize = parseInt(style.getPropertyValue('--chart-subheader-size').trim() || '14', 10);
+  const legendColor = style.getPropertyValue('--chart-grid-color').trim() || '#ffffff';
+  const legendSize = parseInt(style.getPropertyValue('--chart-grid-size').trim() || '12', 10);
 
-  if (validLayers.length === 0) {
-    console.warn('No valid data for pie chart');
-    // Draw placeholder
-    ctx.fillStyle = '#4a5568';
-    ctx.font = '16px Arial';
-    ctx.textAlign = 'center';
-    ctx.fillText('No chart data available', canvas.width / 2, canvas.height / 2);
-    return;
-  }
-
-  // For pie charts, we typically use the first layer
-  const layer = validLayers[0];
-  const data = {
-    labels: layer.points.map(p => p.label),
-    datasets: [{
+  const labels = validLayers[0].points.map(p => p.label);
+  
+  const datasets = validLayers.map((layer) => ({
+      label: layer.name,
       data: layer.points.map(p => p.value),
       backgroundColor: layer.points.map(p => p.color || layer.color),
-      borderColor: '#ffffff',
-      borderWidth: 2,
-      hoverOffset: 8
-    }]
-  };
+      borderColor: '#10161C', 
+      borderWidth: 0, // УБИРАЕМ ОТСТУПЫ (No spacing)
+      hoverOffset: 4,
+      spacing: 0,     // УБИРАЕМ ОТСТУПЫ (No spacing)
+  }));
 
   const config = {
     type: chartType,
-    data: data,
+    data: { labels, datasets },
+    plugins: [outerLabelsPlugin],
     options: {
+      // ВАЖНО: Отключаем сохранение пропорций, чтобы заполнить контейнер по высоте
       responsive: true,
-      maintainAspectRatio: false,
+      maintainAspectRatio: false, 
+      
+      layout: {
+        // Большие отступы внутри канваса, чтобы линии влезали
+        padding: { top: 40, bottom: 40, left: 100, right: 100 } 
+      },
+      
       plugins: {
         title: {
-          display: true,
-          text: title,
-          color: '#ffffff',
-          font: { size: 16, weight: 'bold' }
+          display: true, text: title,
+          color: headerColor,
+          font: { size: headerSize, weight: 'bold' },
+          padding: { bottom: 10 }
+        },
+        subtitle: {
+            display: !!subTitle, text: subTitle,
+            color: subHeaderColor,
+            font: { size: subHeaderSize, weight: 'normal' },
+            padding: { bottom: 20 }
         },
         legend: {
-          display: true,
-          position: 'top',
+          display: true, position: 'bottom', align: 'start',     
           labels: {
-            color: '#ffffff',
+            color: legendColor,
+            usePointStyle: true, 
             padding: 20,
-            font: { size: 12 }
+            font: { size: legendSize }
           }
         },
         tooltip: {
+          enabled: true, // Включаем стандартный тултип при наведении
           callbacks: {
             label: function(context) {
-              const label = context.label || '';
-              const value = context.parsed;
-              const total = context.dataset.data.reduce((a, b) => a + b, 0);
-              const percentage = Math.round((value / total) * 100);
-              return \`\${label}: \${value} (\${percentage}%)\`;
+              const l = context.label || '';
+              const v = context.parsed;
+              const t = context.dataset.data.reduce((a, b) => a + b, 0);
+              const p = Math.round((v / t) * 100);
+              return l + ': ' + v + ' (' + p + '%)';
             }
           }
         }
@@ -8780,294 +8963,104 @@ function renderPieChart(canvas, chartData, chartType, title) {
     }
   };
 
-  try {
-    chartInstance = new window.Chart(ctx, config);
-    console.log('Pie Chart rendered successfully, type:', chartType);
-  } catch (error) {
-    console.error('Error creating pie chart:', error);
-  }
+  try { chartInstance = new window.Chart(ctx, config); } 
+  catch (error) { console.error(error); }
 }
 
-// Runtime initialization (for exported HTML)
 function initPieChartRuntime(container) {
   const canvas = container.querySelector('canvas');
-  if (!canvas) {
-    console.warn('Pie Chart canvas not found in runtime');
-    return;
-  }
+  if (!canvas) return;
 
-  // Check attributes from container first, then canvas
-  const chartType = container.getAttribute('data-chart-type') || canvas.getAttribute('data-chart-type') || 'pie';
-  const title = container.getAttribute('data-title') || canvas.getAttribute('data-title') || 'My Pie Chart';
-  const chartDataAttr = container.getAttribute('data-chart-data') || canvas.getAttribute('data-chart-data');
-
-  if (!chartDataAttr) {
-    console.warn('No pie chart data found in runtime');
-    return;
-  }
-
+  const chartType = container.getAttribute('data-chart-type') || 'doughnut';
+  const title = container.getAttribute('data-title') || 'Browser Market Share';
+  const subTitle = container.getAttribute('data-sub-title') || '';
+  const chartDataAttr = container.getAttribute('data-chart-data');
+  
   let chartData = [];
-  try {
-    // Decode HTML entities
-    const decodedData = chartDataAttr
-      .replace(/&quot;/g, '"')
-      .replace(/&amp;/g, '&');
-    chartData = JSON.parse(decodedData);
-    console.log('Runtime pie chart data loaded, type:', chartType, 'data:', chartData);
-  } catch (e) {
-    console.error('Invalid pie chart data in runtime:', e);
-    return;
+  if (!chartDataAttr) chartData = getDefaultPieData();
+  else {
+      try {
+        const map = { '&quot;': '"', '&amp;': '&' };
+        const decodedData = chartDataAttr.replace(/&quot;|&amp;/g, m => map[m]);
+        chartData = JSON.parse(decodedData);
+        if (!chartData.length) chartData = getDefaultPieData();
+      } catch (e) { chartData = getDefaultPieData(); }
   }
 
   loadLibraries().then(() => {
-    renderPieChart(canvas, chartData, chartType, title);
-  }).catch(err => {
-    console.error('Failed to load pie chart in runtime:', err);
-  });
+    renderPieChart(canvas, chartData, chartType, title, subTitle, container);
+  }).catch(err => {});
 }
 
-// Helper function to generate sequential point labels (same as other chart components)
-function generatePointLabel(existingPoints) {
-  const colors = ['Red', 'Green', 'Blue', 'Yellow', 'Purple', 'Orange', 'Pink', 'Cyan', 'Magenta', 'Teal'];
-  const numeric = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'];
-  
-  // Try to detect pattern from existing points
-  if (existingPoints.length > 0) {
-    const firstLabel = existingPoints[0].label;
-    
-    // Check if using colors
-    if (colors.includes(firstLabel)) {
-      const usedColors = existingPoints.map(p => p.label);
-      const availableColor = colors.find(c => !usedColors.includes(c));
-      return availableColor || 'New';
-    }
-    
-    // Check if using numeric
-    if (numeric.includes(firstLabel)) {
-      const usedNumbers = existingPoints.map(p => p.label);
-      const availableNumber = numeric.find(n => !usedNumbers.includes(n));
-      return availableNumber || (existingPoints.length + 1).toString();
-    }
-  }
-  
-  // Default to sequential colors
-  return colors[existingPoints.length % colors.length] || (existingPoints.length + 1).toString();
-}
-
-// Commands (only in editor)
 if (typeof editor !== 'undefined') {
-  // Add layer command
+  // ... (Команды add-layer, remove-layer и т.д. остаются те же) ...
   editor.Commands.add('pie-chart:add-layer', {
     run: (editor, sender, options = {}) => {
       const component = options.component || editor.getSelected();
-      if (!component || component.get('type') !== 'pie-chart-json') {
-        editor.Modal.open({ title: 'Error', content: 'Please select a Pie Chart component.' });
-        return;
-      }
-
+      if (!component || component.get('type') !== 'pie-chart-json') return;
       const chartDataTrait = component.getTrait('chart-data');
-      let chartData = [];
-      try {
-        chartData = JSON.parse(chartDataTrait.getValue() || '[]');
-      } catch (e) {
-        console.error('Invalid JSON in chart-data:', e);
-        editor.Modal.open({ title: 'Error', content: 'Invalid chart data format.' });
-        return;
-      }
+      let chartData = JSON.parse(chartDataTrait.getValue() || '[]');
+      if (!chartData.length) chartData = getDefaultPieData();
+      if (chartData.length >= 5) return;
 
-      if (chartData.length >= 5) {
-        editor.Modal.open({ title: 'Error', content: 'Maximum 5 layers allowed.' });
-        return;
-      }
-
-      // For pie charts, create a new layer with default points
-      const newLayerId = 'layer-' + (chartData.length + 1);
-      const newLayerColor = getSequentialColor(chartData.length);
+      const baseLayer = chartData[0];
+      const newPoints = baseLayer.points.map(p => ({ label: p.label, value: Math.floor(Math.random() * 50) + 10, color: p.color }));
+      chartData.push({ id: 'l-'+(chartData.length+1), name: 'Year '+(2024+chartData.length), color: '#fff', points: newPoints });
       
-      const newPoints = [
-        { label: 'Red', value: 30, color: newLayerColor },
-        { label: 'Green', value: 20, color: newLayerColor },
-        { label: 'Blue', value: 25, color: newLayerColor }
-      ];
-
-      chartData.push({
-        id: newLayerId,
-        name: 'Layer ' + (chartData.length + 1),
-        color: newLayerColor,
-        points: newPoints
-      });
-
       chartDataTrait.setValue(JSON.stringify(chartData));
       initPieChartEditor(component);
-      editor.Modal.open({ title: 'Success', content: 'Layer added successfully!' });
     }
   });
-
-  // Remove layer command
   editor.Commands.add('pie-chart:remove-layer', {
     run: (editor, sender, options = {}) => {
       const component = options.component || editor.getSelected();
-      if (!component || component.get('type') !== 'pie-chart-json') {
-        editor.Modal.open({ title: 'Error', content: 'Please select a Pie Chart component.' });
-        return;
-      }
-
+      if (!component || component.get('type') !== 'pie-chart-json') return;
       const chartDataTrait = component.getTrait('chart-data');
-      let chartData = [];
-      try {
-        chartData = JSON.parse(chartDataTrait.getValue() || '[]');
-      } catch (e) {
-        console.error('Invalid JSON in chart-data:', e);
-        editor.Modal.open({ title: 'Error', content: 'Invalid chart data format.' });
-        return;
-      }
-
-      if (chartData.length <= 1) {
-        editor.Modal.open({ title: 'Error', content: 'At least one layer must remain.' });
-        return;
-      }
-
-      chartData.pop();
-      chartDataTrait.setValue(JSON.stringify(chartData));
-      initPieChartEditor(component);
-      editor.Modal.open({ title: 'Success', content: 'Layer removed successfully!' });
+      let chartData = JSON.parse(chartDataTrait.getValue() || '[]');
+      if (chartData.length <= 1) return;
+      chartData.pop(); chartDataTrait.setValue(JSON.stringify(chartData)); initPieChartEditor(component);
     }
   });
-
-  // Add point command - FIXED: no random values
   editor.Commands.add('pie-chart:add-point', {
     run: (editor, sender, options = {}) => {
       const component = options.component || editor.getSelected();
-      if (!component || component.get('type') !== 'pie-chart-json') {
-        editor.Modal.open({ title: 'Error', content: 'Please select a Pie Chart component.' });
-        return;
-      }
-
+      if (!component || component.get('type') !== 'pie-chart-json') return;
       const chartDataTrait = component.getTrait('chart-data');
-      let chartData = [];
-      try {
-        chartData = JSON.parse(chartDataTrait.getValue() || '[]');
-      } catch (e) {
-        console.error('Invalid JSON in chart-data:', e);
-        editor.Modal.open({ title: 'Error', content: 'Invalid chart data format.' });
-        return;
-      }
-
-      if (chartData.length === 0) {
-        editor.Modal.open({ title: 'Error', content: 'No layers available. Add a layer first.' });
-        return;
-      }
-
-      // Check if we can add more points
-      if (chartData[0].points.length >= 10) {
-        editor.Modal.open({ title: 'Error', content: 'Maximum 10 points per layer allowed.' });
-        return;
-      }
-
-      // Generate consistent label for all layers
-      const newLabel = generatePointLabel(chartData[0].points);
-
-      // Add point to all layers with FIXED DEFAULT value (20)
-      chartData.forEach(layer => {
-        layer.points.push({
-          label: newLabel,
-          value: 20, // Fixed value instead of random
-          color: layer.color
-        });
-      });
-
-      chartDataTrait.setValue(JSON.stringify(chartData));
-      initPieChartEditor(component);
-      editor.Modal.open({ title: 'Success', content: 'Point added to all layers!' });
+      let chartData = JSON.parse(chartDataTrait.getValue() || '[]');
+      if (!chartData.length || chartData[0].points.length >= 12) return;
+      const newLabel = 'Item ' + (chartData[0].points.length + 1);
+      chartData.forEach(layer => { layer.points.push({ label: newLabel, value: 10, color: '#999' }); });
+      chartDataTrait.setValue(JSON.stringify(chartData)); initPieChartEditor(component);
     }
   });
-
-  // Remove point command
   editor.Commands.add('pie-chart:remove-point', {
     run: (editor, sender, options = {}) => {
       const component = options.component || editor.getSelected();
-      if (!component || component.get('type') !== 'pie-chart-json') {
-        editor.Modal.open({ title: 'Error', content: 'Please select a Pie Chart component.' });
-        return;
-      }
-
+      if (!component || component.get('type') !== 'pie-chart-json') return;
       const chartDataTrait = component.getTrait('chart-data');
-      let chartData = [];
-      try {
-        chartData = JSON.parse(chartDataTrait.getValue() || '[]');
-      } catch (e) {
-        console.error('Invalid JSON in chart-data:', e);
-        editor.Modal.open({ title: 'Error', content: 'Invalid chart data format.' });
-        return;
+      let chartData = JSON.parse(chartDataTrait.getValue() || '[]');
+      if (chartData.every(l => l.points.length > 1)) {
+        chartData.forEach(layer => { layer.points.pop(); });
+        chartDataTrait.setValue(JSON.stringify(chartData)); initPieChartEditor(component);
       }
-
-      if (chartData.length === 0) {
-        editor.Modal.open({ title: 'Error', content: 'No layers available.' });
-        return;
-      }
-
-      // Check if we can remove points
-      let canRemove = true;
-      chartData.forEach(layer => {
-        if (layer.points.length <= 1) {
-          canRemove = false;
-        }
-      });
-
-      if (!canRemove) {
-        editor.Modal.open({ title: 'Error', content: 'At least one point must remain in each layer.' });
-        return;
-      }
-
-      // Remove last point from all layers
-      chartData.forEach(layer => {
-        layer.points.pop();
-      });
-
-      chartDataTrait.setValue(JSON.stringify(chartData));
-      initPieChartEditor(component);
-      editor.Modal.open({ title: 'Success', content: 'Point removed from all layers!' });
     }
   });
-
-  // Helper function for sequential colors
-  function getSequentialColor(index) {
-    const colors = [
-      '#ff6384', '#36a2eb', '#ffcd56', '#4bc0c0', '#9966ff',
-      '#ff9f40', '#ff6384', '#c9cbcf', '#4bc0c0', '#ff6384'
-    ];
-    return colors[index % colors.length];
-  }
 }
 
-// Initialize based on context
 if (typeof model !== 'undefined') {
-  // In editor
   if (model.getEl()) {
-    // Initial render
     setTimeout(() => initPieChartEditor(model), 100);
-
-    // Listen for trait changes
-    model.on('change:traits', () => {
-      setTimeout(() => initPieChartEditor(model), 100);
-    });
-
-    // Also listen for attribute changes
-    model.on('change:attributes', () => {
-      setTimeout(() => initPieChartEditor(model), 100);
-    });
+    model.on('change:traits', () => setTimeout(() => initPieChartEditor(model), 50));
+    model.on('change:attributes', () => setTimeout(() => initPieChartEditor(model), 50));
+    model.on('change:style', () => setTimeout(() => initPieChartEditor(model), 10));
   }
 } else {
-  // In runtime (exported HTML)
   const container = this;
   if (container && container.getAttribute('data-component-id') === 'pie-chart-json') {
     setTimeout(() => initPieChartRuntime(container), 100);
   }
 }
-`,
-    styleConfig: {
-      sectors: []
-    }
+`
   },
 
   {
