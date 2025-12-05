@@ -48,6 +48,25 @@ input[type="number"] {
   @apply bg-dsl-purple-700;
 }
 
+/* Ограничиваем высоту фрейма редактора, чтобы он не вылезал за пределы экрана */
+.gjs-cv-canvas {
+  height: 100% !important;
+  width: 100% !important;
+  /* top/left/right/bottom обычно управляются GrapesJS, но height важно зафиксировать */
+}
+
+/* Убираем скролл на контейнере редактора, если он появляется */
+.gjs-editor {
+  overflow: hidden !important;
+}
+
+/* Убедимся, что рабочая область (frame) имеет свой скролл внутри, а не снаружи */
+.gjs-frame {
+  /* Это iframe */
+  height: 100% !important;
+  width: 100% !important;
+}
+
 /* --- ОСНОВНЫЕ СТИЛИ ИНТЕРФЕЙСА GRAPESJS --- */
 
 /* 1. Рамка выбранного компонента (Highlighter) */
