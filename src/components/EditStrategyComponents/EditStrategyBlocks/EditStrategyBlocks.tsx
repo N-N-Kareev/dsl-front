@@ -12,25 +12,74 @@ import { useSelector } from "react-redux";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
 import { Tooltip } from "@mui/material";
+import {
+  ConfigElement,
+  useElementsWithColors,
+} from "../../EditStrategyComponentsSecond/EditStrategyScriptWizard/EditStrategyScriptWizard";
+import { ScriptInstanceSection } from "@/src/store/counter/scriptInstanceBlockDraftSlice";
+import { updateScriptInstanceElementValueAction } from "@/src/store/actions/Script/updateScriptInstanceElementValueAction";
+import { useSearchParams } from "next/navigation";
+import NumberCircle from "../../WidgetSettingsBuilder/SettingsBuilderCSSUI/NumberCircle/NumberCircle";
+import { RenderField } from "../../SideBarUPD/helpers/renderMetadataValueField";
 
-const EditStrategyBlocks = ({
-  scriptBlockDraftId,
-}: {
-  scriptBlockDraftId: string;
+interface EditStrategyBlocksProps {
+  blockSections: ScriptInstanceSection[] | null;
+}
+
+const EditStrategyBlocks: React.FC<EditStrategyBlocksProps> = ({
+  blockSections,
 }) => {
-  useEffect(() => {
-    store.dispatch(getScriptBlockDraftAction(scriptBlockDraftId));
-  }, [scriptBlockDraftId]);
-
-  const scriptBlockDraft = useSelector(
-    (state: State) => state.scriptBlockDraft,
+  const scriptInstanceBlockDraft = useSelector(
+    (state: State) => state.scriptInstanceBlockDraft,
   );
+  const searchParams = useSearchParams();
+  const scriptId = searchParams.get("scriptId");
+  const instanceBlockSections = scriptInstanceBlockDraft?.blockSections || [];
+  const elementColors = useElementsWithColors(instanceBlockSections);
+  const instance = useSelector((state: State) => state.scriptInstanceDraft);
+  const [configElements, setConfigElements] = useState<ConfigElement[]>([]);
+  const [showTooltip, setShowTooltip] = useState(false);
 
-  const io = scriptBlockDraft?.io ?? [];
+  const io = scriptInstanceBlockDraft?.io ?? [];
+
   const inputs = io ? io.filter((item) => item.type === "INPUT") : [];
+
   const outputs = io ? io.filter((item) => item.type === "OUTPUT") : [];
 
-  const [showTooltip, setShowTooltip] = useState(false);
+  useEffect(() => {
+    if (!instanceBlockSections) return;
+
+    const allElements: ConfigElement[] = [];
+    instanceBlockSections.forEach(function (section) {
+      section.tabs.forEach((tab): void => {
+        tab.elements.forEach((el) => {
+          allElements.push({
+            id: el.id,
+            name: el.name,
+            value: el.value,
+            metadata: el.metadata,
+            color: elementColors[el.id] || "#fff",
+            type: el.type,
+          });
+        });
+      });
+    });
+    setConfigElements(allElements);
+  }, [instanceBlockSections, elementColors]);
+
+  if (!scriptId || !instance) return null;
+
+  const handleBlur = (key: string, value: any, el: ConfigElement | null) => {
+    if (!el) return;
+    store.dispatch(
+      updateScriptInstanceElementValueAction(
+        scriptId,
+        instance?.draftId,
+        el.id,
+        { ...el.value, [key]: value },
+      ),
+    );
+  };
 
   return (
     <Box
@@ -59,7 +108,8 @@ const EditStrategyBlocks = ({
             Block UI
           </TypographyMontserrat500>
           <div className="flex justify-center items-center w-full h-full p-6">
-            {scriptBlockDraft && scriptBlockDraft.type === "RHOMBUS" ? (
+            {scriptInstanceBlockDraft &&
+            scriptInstanceBlockDraft.type === "RHOMBUS" ? (
               <div
                 className="flex justify-center items-center mx-auto mt-4"
                 style={{
@@ -108,12 +158,12 @@ const EditStrategyBlocks = ({
                       height: 35,
                     }}
                   >
-                    {scriptBlockDraft?.content?.icon
+                    {scriptInstanceBlockDraft?.content?.icon
                       ? (() => {
                           try {
                             const IconComponent =
                               require("@/src/helpers/getIconsHelper").getIconById(
-                                scriptBlockDraft?.content?.icon,
+                                scriptInstanceBlockDraft?.content?.icon,
                               );
                             return IconComponent ? <IconComponent /> : "📦";
                           } catch {
@@ -155,12 +205,12 @@ const EditStrategyBlocks = ({
                     className="w-5 h-5 flex items-center justify-center text-[#3D3AB8] text-s font-bold"
                     style={{ marginLeft: 15 }}
                   >
-                    {scriptBlockDraft?.content?.icon
+                    {scriptInstanceBlockDraft?.content?.icon
                       ? (() => {
                           try {
                             const IconComponent =
                               require("@/src/helpers/getIconsHelper").getIconById(
-                                scriptBlockDraft?.content?.icon,
+                                scriptInstanceBlockDraft?.content?.icon,
                               );
                             return IconComponent ? <IconComponent /> : "📦";
                           } catch {
@@ -174,18 +224,18 @@ const EditStrategyBlocks = ({
                       sx={{ fontSize: "14px" }}
                       className="text-sm font-medium"
                     >
-                      {scriptBlockDraft?.content &&
-                      scriptBlockDraft?.content.title
-                        ? scriptBlockDraft.content.title
+                      {scriptInstanceBlockDraft?.content &&
+                      scriptInstanceBlockDraft?.content.title
+                        ? scriptInstanceBlockDraft.content.title
                         : "Без названия"}
                     </TypographyMontserrat600>
                     <TypographyMontserrat600
                       sx={{ fontSize: "12px" }}
                       className="text-sm font-medium"
                     >
-                      {scriptBlockDraft?.content &&
-                      scriptBlockDraft?.content.subTitle
-                        ? scriptBlockDraft.content.subTitle
+                      {scriptInstanceBlockDraft?.content &&
+                      scriptInstanceBlockDraft?.content.subTitle
+                        ? scriptInstanceBlockDraft.content.subTitle
                         : "Без подзаголовка"}
                     </TypographyMontserrat600>
                   </Stack>
@@ -200,9 +250,9 @@ const EditStrategyBlocks = ({
                     >
                       <Tooltip
                         title={
-                          scriptBlockDraft?.content &&
-                          scriptBlockDraft?.content.text
-                            ? scriptBlockDraft.content.text
+                          scriptInstanceBlockDraft?.content &&
+                          scriptInstanceBlockDraft?.content.text
+                            ? scriptInstanceBlockDraft.content.text
                             : "Описание отсутствует"
                         }
                       >
@@ -231,7 +281,7 @@ const EditStrategyBlocks = ({
                 <div
                   className=" flex flex-row p-4 overflow-auto relative"
                   style={{
-                    backgroundColor: "#3D3AB85E",
+                    backgroundColor: "#10161c",
                     justifyContent: "space-between",
                   }}
                 >
@@ -240,10 +290,7 @@ const EditStrategyBlocks = ({
                     style={{ marginRight: 20 }}
                   >
                     {inputs.map((input) => (
-                      <div
-                        key={input.draftId}
-                        className="flex items-center gap-4"
-                      >
+                      <div key={input.id} className="flex items-center gap-4">
                         <div
                           className="w-2.5 h-2.5 rounded-full"
                           style={{ backgroundColor: input.color }}
@@ -286,15 +333,40 @@ const EditStrategyBlocks = ({
                       </div>
                     ))}
                   </div>
+                  <div className="flex flex-col gap-3 justify-center items-center">
+                    {configElements.map((el, index) => (
+                      <div
+                        key={el.id}
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "8px",
+                          padding: "6px 12px",
+                          borderRadius: "6px",
+                          border: `1px solid ${el.color}`,
+                          color: "white",
+                          fontSize: "12px",
+                          background: "rgba(255,255,255,0.08)",
+                          minWidth: "120px",
+                          justifyContent: "flex-start",
+                        }}
+                      >
+                        <NumberCircle
+                          name={(index + 1).toString()}
+                          color={el.color}
+                          isPosition={false}
+                          isCSSUI
+                        />
+                        {el.name}
+                      </div>
+                    ))}
+                  </div>
                   <div
                     className="flex flex-col m-2 gap-4 items-end justify-around"
                     style={{ marginLeft: 20 }}
                   >
                     {outputs.map((output) => (
-                      <div
-                        key={output.draftId}
-                        className="flex items-center gap-4"
-                      >
+                      <div key={output.id} className="flex items-center gap-4">
                         <span className="text-xs font-medium">
                           {output.label}
                         </span>
@@ -404,6 +476,9 @@ const EditStrategyBlocks = ({
                       height: "34px",
                     }}
                   >
+                    <TypographyMontserrat500 sx={{ fontSize: "14px", mr: 1 }}>
+                      {`${ioItem.type}:`}
+                    </TypographyMontserrat500>
                     <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
                       {ioItem.label}
                     </TypographyMontserrat500>
@@ -425,6 +500,60 @@ const EditStrategyBlocks = ({
                 </Box>
               </Box>
             ))}
+          {configElements.length > 0 ? (
+            configElements.map((el, index) => (
+              <Box
+                key={el.id}
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  marginBottom: "1px",
+                }}
+              >
+                <NumberCircle
+                  name={(index + 1).toString()}
+                  color={el.color}
+                  isPosition={false}
+                  isCSSUI
+                />
+                <Box
+                  sx={{
+                    display: "flex",
+                    alignItems: "center",
+                    padding: "8px 47px 9px 18px",
+                    background: "rgba(255, 255, 255, 0.15)",
+                    borderRadius: "4px",
+                    height: "34px",
+                    marginLeft: "10px",
+                    marginRight: "5px",
+                  }}
+                >
+                  <TypographyMontserrat500 sx={{ minWidth: "60px" }}>
+                    {el.name}
+                  </TypographyMontserrat500>
+                </Box>
+
+                {Object.entries(el.value).map(([key, val]) => (
+                  <div key={key} className="p-0 rounded flex flex-col gap-0">
+                    <RenderField
+                      type={el.type}
+                      keyProp={key}
+                      value={val}
+                      onChange={handleBlur}
+                      elem={el}
+                      inline={true}
+                    />
+                  </div>
+                ))}
+              </Box>
+            ))
+          ) : (
+            <TypographyMontserrat500
+              sx={{ fontSize: "14px", color: "rgba(255,255,255,0.6)", pl: 1 }}
+            >
+              No configuration elements
+            </TypographyMontserrat500>
+          )}
         </Box>
       </Box>
     </Box>
