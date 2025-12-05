@@ -1,9 +1,8 @@
 "use client";
 import React, { useState } from "react";
 import { ComponentType } from "../../ScriptWizard/config/componentTypes";
-
-const baseInputClass =
-  "bg-[#4b4f57] text-white rounded border border-gray-600 px-2 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500";
+import { TextFieldConfCustom } from "@/src/styles/muiEditorStyles";
+import { Checkbox, FormControlLabel, Box } from "@mui/material";
 
 function safelyParseJSON(value: string, fallback: any) {
   try {
@@ -23,108 +22,150 @@ export const RenderField: React.FC<{
 }> = ({ type, keyProp, value, onChange, elem, inline }) => {
   const [localValue, setLocalValue] = useState(value);
 
-  //  Boolean
+  //
+  // BOOLEAN
+  //
   if (typeof value === "boolean") {
     return (
-      <input
-        type="checkbox"
-        placeholder={keyProp}
-        checked={!!localValue}
-        onChange={(e) => {
-          setLocalValue(e.target.checked);
-          onChange(keyProp, e.target.checked, elem);
-        }}
-        className="w-4 h-4 accent-blue-500"
+      <FormControlLabel
+        control={
+          <Checkbox
+            checked={!!localValue}
+            onChange={(e) => {
+              setLocalValue(e.target.checked);
+              onChange(keyProp, e.target.checked, elem);
+            }}
+            sx={{
+              color: "#D3D6E7",
+              "&.Mui-checked": { color: "#4170FF" },
+            }}
+          />
+        }
+        label={inline ? "" : keyProp}
       />
     );
   }
 
-  //  Number
+  //
+  // NUMBER
+  //
   if (typeof value === "number") {
     return (
-      <input
+      <TextFieldConfCustom
         type="number"
-        placeholder={keyProp}
+        label={inline ? undefined : keyProp}
         value={localValue}
         onChange={(e) => setLocalValue(Number(e.target.value))}
         onBlur={() => onChange(keyProp, Number(localValue), elem)}
-        className={baseInputClass}
+        InputLabelProps={{
+          shrink: false,
+          style: { height: "34px" },
+        }}
+        variant="outlined"
+        inputProps={{
+          style: { height: "34px", padding: "0 14px" },
+        }}
+        sx={{ width: "300px", height: "34px" }}
       />
     );
   }
 
-  //  Array of objects
+  //
+  // ARRAY OF OBJECTS
+  //
   if (Array.isArray(value) && value.every((v) => typeof v === "object")) {
     return (
-      <div className="flex flex-col gap-2 bg-[#3a3f46] p-2 rounded">
+      <Box
+        sx={{ display: "flex", flexDirection: "column", gap: 2, width: 300 }}
+      >
         {localValue.map((item: any, idx: number) => (
-          <div
+          <Box
             key={idx}
-            className="flex flex-col gap-1 p-2 bg-[#2b2f35] rounded border border-gray-700"
+            sx={{
+              p: 2,
+              borderRadius: 1,
+              background: "rgba(255,255,255,0.12)",
+              border: "1px solid rgba(255,255,255,0.2)",
+              display: "flex",
+              flexDirection: "column",
+              gap: 1,
+            }}
           >
             {Object.entries(item).map(([fieldKey, fieldVal]) => (
-              <div key={fieldKey} className="flex flex-col gap-1">
-                {inline ? null : (
-                  <label className="text-xs text-gray-300">{fieldKey}</label>
-                )}
-                <input
-                  placeholder={fieldKey}
-                  type="text"
-                  value={
-                    typeof fieldVal === "object"
-                      ? JSON.stringify(fieldVal)
-                      : String(fieldVal ?? "")
-                  }
-                  onChange={(e) => {
-                    const newVal = e.target.value;
-                    const parsed =
-                      typeof fieldVal === "object"
-                        ? safelyParseJSON(newVal, fieldVal)
-                        : newVal;
+              <TextFieldConfCustom
+                key={fieldKey}
+                label={inline ? undefined : fieldKey}
+                value={
+                  typeof fieldVal === "object"
+                    ? JSON.stringify(fieldVal)
+                    : (fieldVal ?? "")
+                }
+                onChange={(e) => {
+                  const newVal = e.target.value;
 
-                    const updated = [...localValue];
-                    updated[idx] = { ...updated[idx], [fieldKey]: parsed };
-                    setLocalValue(updated);
-                  }}
-                  onBlur={() => onChange(keyProp, localValue, elem)}
-                  className={baseInputClass}
-                />
-              </div>
+                  const parsed =
+                    typeof fieldVal === "object"
+                      ? safelyParseJSON(newVal, fieldVal)
+                      : newVal;
+
+                  const updated = [...localValue];
+                  updated[idx] = { ...updated[idx], [fieldKey]: parsed };
+                  setLocalValue(updated);
+                }}
+                onBlur={() => onChange(keyProp, localValue, elem)}
+                InputLabelProps={{
+                  shrink: false,
+                  style: { height: "34px" },
+                }}
+                variant="outlined"
+                inputProps={{
+                  style: { height: "34px", padding: "0 14px" },
+                }}
+                sx={{ width: "300px", height: "34px" }}
+              />
             ))}
-          </div>
+          </Box>
         ))}
-      </div>
+      </Box>
     );
   }
 
-  //  Simple array (e.g. ["a", "b"])
+  //
+  // SIMPLE ARRAY OF STRINGS
+  //
   if (Array.isArray(value)) {
     return (
-      <textarea
-        placeholder={keyProp}
-        value={localValue.join(",")}
-        onChange={(e) => setLocalValue(e.target.value.split(","))}
-        onBlur={() =>
-          onChange(
-            keyProp,
-            localValue.map((s: string) => s.trim()),
-            elem,
-          )
+      <TextFieldConfCustom
+        multiline
+        minRows={2}
+        label={inline ? undefined : keyProp}
+        value={localValue.join(", ")}
+        onChange={(e) =>
+          setLocalValue(e.target.value.split(",").map((v) => v.trim()))
         }
-        className={`${baseInputClass} resize-none`}
+        onBlur={() => onChange(keyProp, localValue, elem)}
+        InputLabelProps={{
+          shrink: false,
+          style: { height: "34px" },
+        }}
+        variant="outlined"
+        inputProps={{
+          style: { height: "34px", padding: "0 14px" },
+        }}
+        sx={{ width: "300px", height: "34px" }}
       />
     );
   }
 
-  //  Default string input
+  //
+  // DEFAULT: STRING
+  //
   return (
-    <input
-      type="text"
-      placeholder={keyProp}
+    <TextFieldConfCustom
+      label={inline ? undefined : keyProp}
       value={String(localValue ?? "")}
       onChange={(e) => setLocalValue(e.target.value)}
       onBlur={() => onChange(keyProp, localValue, elem)}
-      className={baseInputClass}
     />
   );
 };

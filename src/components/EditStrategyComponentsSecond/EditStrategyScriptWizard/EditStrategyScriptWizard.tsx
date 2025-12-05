@@ -29,7 +29,7 @@ interface SectionUIState {
   activeTabIndex: number;
 }
 
-interface ConfigElement<T extends ComponentType = ComponentType> {
+export interface ConfigElement<T extends ComponentType = ComponentType> {
   id: string;
   value: any;
   type: T;
@@ -53,7 +53,7 @@ export const generateRandomColor = (): string => {
 };
 
 // Хук для генерации уникальных цветов для элементов
-const useElementsWithColors = (
+export const useElementsWithColors = (
   configurationSections: ScriptInstanceSection[] | null,
 ) => {
   const [coloredElements, setColoredElements] = useState<
