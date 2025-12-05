@@ -196,6 +196,7 @@ export const bodyStyleSectors = [
 
 export const gjsOptions: EditorConfig = {
   height: '100vh',
+  showOffsets: true, // ИСПРАВЛЕНО: true вместо 1
   undoManager: { trackSelection: true },
   selectorManager: { componentFirst: true },
   projectData: {
@@ -224,10 +225,7 @@ export const gjsOptions: EditorConfig = {
               ?.getWrapper()
               .find((c: { getEl: () => any }) => c.getEl() === el)[0];
             if (comp) {
-              comp.addStyle({
-                width: `${width}px`,
-                height: `${height}px`
-              });
+              comp.addStyle({ width: `${width}px`, height: `${height}px` });
             }
           }
         }
@@ -241,110 +239,13 @@ export const gjsOptions: EditorConfig = {
       direction: 'horizontal',
       blockId: 'tabs',
       label: 'Tabs',
-      content: {
-        type: 'tabs',
-        components: []
-      }
+      content: { type: 'tabs', components: [] }
     }
   },
   container: '#gjs',
   fromElement: true,
   dragMode: 'translate',
-  // canvas: {
-  //   styles: [],
-  //   scripts: ['https://cdn.jsdelivr.net/npm/chart.js'],
-  //   frameStyle: `
-  //   body {
-  //     background-color: #3D3AB81A;
-  //     border: 1px solid #3D3AB899;
-  //   }
 
-  //   /* Ховер: заливка и обводка синим */
-  //   .gjs-hovered:not(.gjs-selected) {
-  //     position: relative;
-  //     outline: 2px solid #3D3AB8 !important;
-  //     outline-offset: 0;
-  //   }
-  //   .gjs-hovered:not(.gjs-selected)::before {
-  //     content: '';
-  //     position: absolute;
-  //     inset: 0;
-  //     background: #3D3AB840;
-  //     pointer-events: none;
-  //     z-index: 9998;
-  //     border-radius: inherit;
-  //   }
-
-  //   /* Выбранный элемент: красная полупрозрачная заливка */
-  //   .gjs-selected {
-  //     position: relative;
-  //   }
-  //   .gjs-selected::before {
-  //     content: '';
-  //     position: absolute;
-  //     inset: 0;
-  //     background: #FA000E1A; /* заливка выбранного */
-  //     pointer-events: none;
-  //     z-index: 9999;
-  //     border-radius: inherit;
-  //   }
-  // `
-  // }
-  // canvas: {
-  //   styles: [],
-  //   scripts: ['https://cdn.jsdelivr.net/npm/chart.js'],
-  //   frameStyle: `
-  //   body {
-  //     background-color: #3D3AB81A;
-  //     border: 1px solid #3D3AB899;
-  //   }
-
-  //   /* Ховер: заливка и обводка синим */
-  //   .gjs-hovered:not(.gjs-selected) {
-  //     outline: 2px solid #FA000E !important;
-  //     outline-offset: 0;
-  //     /* Используем внутреннюю тень вместо ::before для заливки */
-  //     box-shadow: inset 0 0 0 9999px #3D3AB840 !important;
-  //   }
-
-  //   /* Выбранный элемент: красная полупрозрачная заливка */
-  //   .gjs-selected {
-  //     /* outline не обязателен, если есть внешняя рамка highlighter, но можно оставить */
-  //     /* outline: 2px solid #FA000E !important; */
-
-  //     /* Используем внутреннюю тень вместо ::before для заливки */
-  //     box-shadow: inset 0 0 0 9999px #FA000E1A !important;
-  //   }
-
-  //   /* Исключение для картинок и видео (т.к. box-shadow inset на них может быть не виден) */
-  //   img.gjs-hovered, video.gjs-hovered,
-  //   img.gjs-selected, video.gjs-selected {
-  //      outline: 2px solid currentColor !important; /* Цвет берется от контекста */
-  //      /* Для медиа-элементов лучше использовать простой outline или фильтр, т.к. заливку внутрь не сделать */
-  //      filter: sepia(30%) hue-rotate(190deg) saturate(500%); /* Легкий эффект подсветки */
-  //   }
-  //   img.gjs-selected, video.gjs-selected {
-  //      filter: sepia(30%) hue-rotate(-50deg) saturate(600%); /* Красноватый оттенок для выбора */
-  //   }
-
-  //       /* Защита для сложных компонентов с absolute children */
-  //   .text-input-container.gjs-hovered,
-  //   .text-input-container.gjs-selected {
-  //     position: relative !important; /* Фиксируем relative, так как он там и так есть */
-  //     z-index: auto !important;      /* Не меняем z-index контейнера, чтобы не ломать контекст */
-  //     transform: none !important;    /* Transform тоже создает новый контекст, запрещаем его */
-  //   }
-
-  //   /* Если подсветка применяется к инпуту внутри */
-  //   .text-input.gjs-hovered,
-  //   .text-input.gjs-selected {
-  //      position: relative !important;
-  //      /* z-index должен быть таким, как в исходном CSS компонента, или выше, если надо подсветить */
-  //      /* Но лучше не менять его динамически, если не обязательно */
-  //   }
-
-  // `
-  // }
   canvas: {
     styles: [],
     scripts: ['https://cdn.jsdelivr.net/npm/chart.js'],
@@ -356,56 +257,46 @@ export const gjsOptions: EditorConfig = {
 
     /* --- ХОВЕР (Синий) --- */
     .gjs-hovered:not(.gjs-selected) {
-      /* ИСПРАВЛЕНО: Здесь был красный #FA000E, поставили синий #3D3AB8 */
       outline: 2px solid #3D3AB8 !important; 
       outline-offset: 0;
-      
-      /* Синяя полупрозрачная заливка */
       box-shadow: inset 0 0 0 9999px #3D3AB840 !important;
     }
 
     /* --- ВЫБРАННЫЙ (Красный) --- */
     .gjs-selected {
-      /* Красная полупрозрачная заливка */
       box-shadow: inset 0 0 0 9999px #FA000E1A !important;
-      
-      /* Рамку обычно рисует внешний highlighter, но если надо тут - раскомментируйте */
-      /* outline: 2px solid #FA000E !important; */
     }
     
-    /* --- Исключение для картинок и видео --- */
+    /* --- Исключения для медиа --- */
     img.gjs-hovered, video.gjs-hovered {
-       outline: 2px solid #3D3AB8 !important; /* Синий при ховере */
+       outline: 2px solid #3D3AB8 !important;
        filter: sepia(30%) hue-rotate(190deg) saturate(500%);
     }
-    
     img.gjs-selected, video.gjs-selected {
-       outline: 2px solid #FA000E !important; /* Красный при выборе */
+       outline: 2px solid #FA000E !important;
        filter: sepia(30%) hue-rotate(-50deg) saturate(600%);
     }
 
-    /* --- Защита от "прыжков" верстки для сложных компонентов --- */
+    /* --- Защита от прыжков --- */
     .text-input-container.gjs-hovered,
     .text-input-container.gjs-selected {
       position: relative !important; 
       z-index: auto !important;      
       transform: none !important;    
-      isolation: isolate; /* Дополнительная изоляция контекста */
+      isolation: isolate;
     }
-    
-    .text-input.gjs-hovered,
-    .text-input.gjs-selected {
+    .text-input.gjs-hovered, .text-input.gjs-selected {
        position: relative !important;
     }
 
-        /* --- ОТКЛЮЧЕНИЕ ПОДСВЕТКИ ДЛЯ BODY --- */
+    /* --- ОТКЛЮЧЕНИЕ ПОДСВЕТКИ BODY --- */
     body.gjs-selected, body.gjs-hovered,
     [data-gjs-type="wrapper"].gjs-selected,
     [data-gjs-type="wrapper"].gjs-hovered {
        box-shadow: none !important;
        outline: none !important;
     }
-  `
+    `
   }
 };
 

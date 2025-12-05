@@ -143,3 +143,41 @@ body.gjs-hovered,
   box-shadow: none !important;
   outline: none !important;
 }
+
+/* Включаем видимость */
+/* --- ВИЗУАЛИЗАЦИЯ ОТСТУПОВ ПРИ НАВЕДЕНИИ --- */
+
+/* 1. Делаем контейнер видимым */
+.gjs-cv-spot[data-spot-type="spacing"] {
+  opacity: 1 !important;
+  pointer-events: none;
+  visibility: visible !important; /* На случай если скрыто */
+}
+
+/* 2. MARGIN - СИНИЙ (#4170FF4D) */
+/* Используем все возможные варианты классов, которые были в разных версиях */
+.gjs-sp-margin,
+.gjs-sp-margin-top,
+.gjs-sp-margin-right,
+.gjs-sp-margin-bottom,
+.gjs-sp-margin-left,
+[data-spot-prop^="margin"] {
+  background-color: #4170ff4d !important;
+  border: 1px dashed rgba(65, 112, 255, 0.5); /* Добавил пунктир для заметности */
+}
+
+/* 3. PADDING - КРАСНЫЙ (#FA000E4D) */
+.gjs-sp-padding,
+.gjs-sp-padding-top,
+.gjs-sp-padding-right,
+.gjs-sp-padding-bottom,
+.gjs-sp-padding-left,
+[data-spot-prop^="padding"] {
+  background-color: #fa000e4d !important;
+  border: 1px dashed rgba(250, 0, 14, 0.5);
+}
+
+/* 4. CONTENT - Прозрачный или легкий фон */
+.gjs-sp-content {
+  background: none !important;
+}
