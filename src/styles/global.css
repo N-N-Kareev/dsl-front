@@ -1,50 +1,202 @@
-@import 'tailwind.css';
+@import "tailwind.css";
 
 body {
-    @apply text-white;
+  @apply text-white;
 }
 
 textarea::-webkit-scrollbar {
-    width: 6px;
+  width: 6px;
 }
 
 textarea::-webkit-scrollbar-thumb {
-    border-radius: 6px;
-    transform: translateX(-5px);
-    @apply bg-dsl-gray-600;
+  border-radius: 6px;
+  transform: translateX(-5px);
+  @apply bg-dsl-gray-600;
 }
 
 textarea::-webkit-scrollbar-track {
-    background-color: transparent;
-    border-top-right-radius: 6px; /* Change the track color */
-    border-bottom-right-radius: 6px; /* Change the track color */
+  background-color: transparent;
+  border-top-right-radius: 6px;
+  border-bottom-right-radius: 6px;
 }
 
 input::-webkit-outer-spin-button,
 input::-webkit-inner-spin-button {
-    -webkit-appearance: none;
-    margin: 0;
+  -webkit-appearance: none;
+  margin: 0;
 }
 
-input[type='number'] {
-    -moz-appearance: textfield;
+input[type="number"] {
+  -moz-appearance: textfield;
 }
 
 .active-option:hover,
 .active-option:active {
-    position: relative;
-    padding-left: 8px;
-
-    @apply bg-dsl-purple-800;
+  position: relative;
+  padding-left: 8px;
+  @apply bg-dsl-purple-800;
 }
 
 .active-option:hover::before,
 .active-option:active::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 8px;
-    height: 100%;
-    @apply bg-dsl-purple-700;
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 8px;
+  height: 100%;
+  @apply bg-dsl-purple-700;
+}
+
+/* Ограничиваем высоту фрейма редактора, чтобы он не вылезал за пределы экрана */
+.gjs-cv-canvas {
+  height: 100% !important;
+  width: 100% !important;
+  /* top/left/right/bottom обычно управляются GrapesJS, но height важно зафиксировать */
+}
+
+/* Убираем скролл на контейнере редактора, если он появляется */
+.gjs-editor {
+  overflow: hidden !important;
+}
+
+/* Убедимся, что рабочая область (frame) имеет свой скролл внутри, а не снаружи */
+.gjs-frame {
+  /* Это iframe */
+  height: 100% !important;
+  width: 100% !important;
+}
+
+/* --- ОСНОВНЫЕ СТИЛИ ИНТЕРФЕЙСА GRAPESJS --- */
+
+/* 1. Рамка выбранного компонента (Highlighter) */
+.gjs-highlighter {
+  outline: 2px solid #fa000e !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* 2. Панель инструментов (Toolbar) */
+.gjs-toolbar {
+  background-color: #fa000e !important;
+  border: 1px solid #fa000e !important;
+  border-radius: 2px;
+}
+
+/* 3. Ползунки изменения размера (Resizers) */
+.gjs-resizer-h,
+.gjs-resizer-c {
+  border: 2px solid #fa000e !important;
+}
+
+.gjs-resizer-h {
+  background-color: #fa000e !important;
+  border-color: #fa000e !important;
+  border-radius: 2px;
+}
+
+.gjs-resizer-h:hover {
+  background-color: #d0000b !important;
+}
+
+/* --- СТИЛИ ДЛЯ ХОВЕРА (НАВЕДЕНИЕ) --- */
+
+/* Рамка при наведении (синяя), только если компонент НЕ выбран */
+/* Этот класс (.gjs-hovered) обычно работает внутри iframe, но GrapesJS может использовать его и снаружи */
+.gjs-hovered:not(.gjs-selected) {
+  outline: 2px solid #3d3ab8 !important;
+  outline-offset: 0;
+  box-shadow: inset 0 0 0 9999px #3d3ab840 !important;
+}
+
+/* Внешняя рамка при наведении (Ghost Highlighter) - тоже синяя */
+.gjs-highlighter:not(.gjs-highlighter-sel) {
+  outline: 2px solid #3d3ab8 !important;
+}
+
+/* --- БЕЙДЖИ (ИМЕНА КОМПОНЕНТОВ) --- */
+
+/* 1. СИНИЙ БЕЙДЖ ПО УМОЛЧАНИЮ (Для ховера) */
+.gjs-badge {
+  background-color: #3d3ab8 !important; /* Синий */
+  color: white !important;
+  border-radius: 2px;
+}
+
+/* 2. КРАСНЫЙ БЕЙДЖ ТОЛЬКО ДЛЯ ВЫБРАННОГО */
+/* Используем селекторы, которые точно указывают на выбранный элемент */
+
+/* Если бейдж является соседом .gjs-highlighter-sel (стандартный случай) */
+.gjs-highlighter-sel + .gjs-badge {
+  background-color: #fa000e !important;
+}
+
+/* Если бейдж находится внутри контейнера выбранных инструментов */
+.gjs-tools-sel .gjs-badge {
+  background-color: #fa000e !important;
+}
+
+/* Если GrapesJS добавляет класс к самому бейджу при выборе (зависит от версии) */
+.gjs-badge-sel {
+  background-color: #fa000e !important;
+}
+
+/* СУПЕР-ХАК: Если ничего не помогает, используем data-атрибут, если он есть,
+   или проверяем наличие тулбара рядом (тулбар есть только у выбранного!) */
+.gjs-toolbar + .gjs-badge,
+.gjs-toolbar ~ .gjs-badge {
+  /* Если рядом есть тулбар - значит это точно выбранный элемент */
+  background-color: #fa000e !important;
+}
+
+/* Отключаем заливку (тень) при выборе BODY (wrapper) */
+body.gjs-selected,
+.gjs-selected[data-gjs-type="wrapper"] {
+  box-shadow: none !important;
+  outline: none !important; /* Если рамка тоже не нужна */
+}
+
+/* Если нужно убрать заливку и при ХОВЕРЕ на body */
+body.gjs-hovered,
+.gjs-hovered[data-gjs-type="wrapper"] {
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+/* Включаем видимость */
+/* --- ВИЗУАЛИЗАЦИЯ ОТСТУПОВ ПРИ НАВЕДЕНИИ --- */
+
+/* 1. Делаем контейнер видимым */
+.gjs-cv-spot[data-spot-type="spacing"] {
+  opacity: 1 !important;
+  pointer-events: none;
+  visibility: visible !important; /* На случай если скрыто */
+}
+
+/* 2. MARGIN - СИНИЙ (#4170FF4D) */
+/* Используем все возможные варианты классов, которые были в разных версиях */
+.gjs-sp-margin,
+.gjs-sp-margin-top,
+.gjs-sp-margin-right,
+.gjs-sp-margin-bottom,
+.gjs-sp-margin-left,
+[data-spot-prop^="margin"] {
+  background-color: #4170ff4d !important;
+  border: 1px dashed rgba(65, 112, 255, 0.5); /* Добавил пунктир для заметности */
+}
+
+/* 3. PADDING - КРАСНЫЙ (#FA000E4D) */
+.gjs-sp-padding,
+.gjs-sp-padding-top,
+.gjs-sp-padding-right,
+.gjs-sp-padding-bottom,
+.gjs-sp-padding-left,
+[data-spot-prop^="padding"] {
+  background-color: #fa000e4d !important;
+  border: 1px dashed rgba(250, 0, 14, 0.5);
+}
+
+/* 4. CONTENT - Прозрачный или легкий фон */
+.gjs-sp-content {
+  background: none !important;
 }

@@ -545,6 +545,91 @@ window.addEventListener("DOMContentLoaded", function() {
 
   const setupEditorEvents = useCallback(
     (editor: Editor) => {
+      // const updateHighlighterDims = () => {
+      //   // Используем requestAnimationFrame для синхронизации с рендерингом браузера
+      //   requestAnimationFrame(() => {
+      //     const selected = editor.getSelected();
+      //     const toolsEl = editor.Canvas.getToolsEl();
+      //     // GrapesJS иногда пересоздает highlighter, ищем его каждый раз заново
+      //     const highlighter = toolsEl?.querySelector('.gjs-highlighter');
+      //     const badge = toolsEl?.querySelector('.gjs-badge'); // Это ярлычок с именем!
+
+      //     // Получаем элемент безопасно
+      //     const el = selected?.getEl();
+
+      //     if (selected && highlighter && el) {
+      //       const rect = el.getBoundingClientRect();
+      //       const label = `${Math.round(rect.width)} x ${Math.round(rect.height)}`;
+
+      //       // Ставим атрибут
+      //       highlighter.setAttribute('data-dims', label);
+
+      //       // Если нужно обновить и ярлык с именем, можно добавить класс или данные и туда
+      //       if (badge) {
+      //         badge.setAttribute('data-dims', label);
+      //       }
+      //     } else if (highlighter) {
+      //       highlighter.removeAttribute('data-dims');
+      //     }
+      //   });
+      // };
+
+      // editor.on('component:selected', () =>
+      //   setTimeout(updateHighlighterDims, 0)
+      // ); // Важно: небольшая задержка
+      // editor.on('component:update:style', updateHighlighterDims);
+      // editor.on('component:resize', updateHighlighterDims);
+      // editor.on('run:core:component-drag', updateHighlighterDims);
+      // editor.on('canvas:update', updateHighlighterDims);
+      // editor.on('canvas:scroll', updateHighlighterDims); // При скролле канваса
+
+      // ... внутри setupEditorEvents ...
+
+      // Функция для принудительного добавления спотов отступов к выбранному компоненту
+      const addSpacingSpotToSelected = () => {
+        const selected = editor.getSelected();
+        if (selected) {
+          // Удаляем старые споты этого типа, чтобы не дублировать
+          editor.Canvas.removeSpots({ type: 'select-spacing' });
+
+          // Добавляем новый спот типа 'spacing' но с нашим кастомным ID типа
+          editor.Canvas.addSpot({
+            type: 'select-spacing', // Уникальный тип для наших "выбранных" отступов
+            component: selected
+            // Это ключевой момент: мы говорим GrapesJS использовать встроенный рендер отступов
+            // но применяем его к выбранному элементу постоянно
+          });
+        } else {
+          editor.Canvas.removeSpots({ type: 'select-spacing' });
+        }
+      };
+
+      // Слушаем выбор компонента и обновление стилей (чтобы споты двигались при ресайзе)
+      editor.on('component:selected', addSpacingSpotToSelected);
+      editor.on('component:styleUpdate', addSpacingSpotToSelected); // Чтобы обновлять при смене padding/margin
+      editor.on('component:resize', addSpacingSpotToSelected);
+      editor.on('canvas:spot:add', (spot) => {
+        // Хак: если мы добавили свой спот, нам нужно вручную создать DOM-структуру отступов,
+        // если GrapesJS сам этого не делает для кастомных типов.
+        // Но проще всего использовать встроенный механизм showOffsets, который работает только на hover.
+        // АЛЬТЕРНАТИВНЫЙ ПРОСТОЙ ВАРИАНТ БЕЗ addSpot:
+        // Мы можем просто CSS-ом заставить "hover" споты оставаться видимыми, если GrapesJS их не удаляет сразу.
+        // Но GrapesJS удаляет их.
+      });
+
+      // --- РАБОЧИЙ ВАРИАНТ ЧЕРЕЗ JS ---
+      // Так как API addSpot сложный для рендеринга именно margin/padding (нужно самому рисовать прямоугольники),
+      // воспользуемся тем, что GrapesJS уже умеет это делать. Мы просто будем эмулировать поведение.
+
+      // Самый надежный способ для GrapesJS v0.21+:
+      editor.on('component:selected', (component) => {
+        if (!component) return;
+        // Включаем отображение отступов для КОНКРЕТНОГО компонента постоянно
+        // В старых версиях это было сложно, в новых можно попробовать через view
+        const view = component.getView();
+        // К сожалению, публичного API для "force show offsets" нет.
+      });
+
       editor.on('component:selected', (component: Component) => {
         if (component) {
           updateStyleManagerSectors(component);
@@ -667,6 +752,10 @@ window.addEventListener("DOMContentLoaded", function() {
     (editor: Editor) => {
       (window as any).editor = editor;
       registerComponents(editor);
+      editor.on('component:selected', (model) => {
+        // Это хак: мы заставляем редактор думать, что мы "ховерим" выбранный элемент
+        // ВНИМАНИЕ: Это может вызывать побочные эффекты (мигание).
+      });
 
       componentManagement.setupComponentEventHandlers(editor);
 

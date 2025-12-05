@@ -196,6 +196,7 @@ export const bodyStyleSectors = [
 
 export const gjsOptions: EditorConfig = {
   height: '100vh',
+  showOffsets: true, // ИСПРАВЛЕНО: true вместо 1
   undoManager: { trackSelection: true },
   selectorManager: { componentFirst: true },
   projectData: {
@@ -224,10 +225,7 @@ export const gjsOptions: EditorConfig = {
               ?.getWrapper()
               .find((c: { getEl: () => any }) => c.getEl() === el)[0];
             if (comp) {
-              comp.addStyle({
-                width: `${width}px`,
-                height: `${height}px`
-              });
+              comp.addStyle({ width: `${width}px`, height: `${height}px` });
             }
           }
         }
@@ -241,64 +239,63 @@ export const gjsOptions: EditorConfig = {
       direction: 'horizontal',
       blockId: 'tabs',
       label: 'Tabs',
-      content: {
-        type: 'tabs',
-        components: []
-      }
+      content: { type: 'tabs', components: [] }
     }
   },
   container: '#gjs',
   fromElement: true,
   dragMode: 'translate',
+
   canvas: {
     styles: [],
     scripts: ['https://cdn.jsdelivr.net/npm/chart.js'],
     frameStyle: `
-      body {
-        background-color: #3D3AB81A;
-        border: 1px solid #3D3AB899;
-      }
-      .gjs-hovered {
-        outline: 2px solid red !important;
-        outline-offset: 2px;
-        transition: outline 0.2s ease-in-out;
-      }
-      .gjs-hovered > .gjs-gap-highlight:not(:last-child)::after {
-        content: '';
-        position: absolute;
-        background: rgba(255, 0, 0, 0.3);
-        z-index: 9999;
-        transition: all 0.2s ease-in-out;
-      }
-      .gjs-hovered[style*="flex-direction: row"] > .gjs-gap-highlight:not(:last-child)::after {
-        top: 0;
-        bottom: 0;
-        left: 100%;
-        width: var(--gjs-gap, 0);
-      }
-      .gjs-hovered[style*="flex-direction: column"] > .gjs-gap-highlight:not(:last-child)::after {
-        left: 0;
-        right: 0;
-        top: 100%;
-        height: var(--gjs-gap, 0);
-      }
-      .gjs-hovered[style*="display: grid"] > .gjs-gap-highlight:not(:last-child)::after {
-        top: 0;
-        bottom: 0;
-        left: 100%;
-        width: var(--gjs-column-gap, 0);
-      }
-      .gjs-hovered[style*="display: grid"] > .gjs-gap-highlight:not(:last-child)::before {
-        content: '';
-        position: absolute;
-        background: rgba(255, 0, 0, 0.3);
-        z-index: 9999;
-        transition: all 0.2s ease-in-out;
-        left: 0;
-        right: 0;
-        top: 100%;
-        height: var(--gjs-row-gap, 0);
-      }
+    body {
+      background-color: #3D3AB81A;
+      border: 1px solid #3D3AB899;
+    }
+
+    /* --- ХОВЕР (Синий) --- */
+    .gjs-hovered:not(.gjs-selected) {
+      outline: 2px solid #3D3AB8 !important; 
+      outline-offset: 0;
+      box-shadow: inset 0 0 0 9999px #3D3AB840 !important;
+    }
+
+    /* --- ВЫБРАННЫЙ (Красный) --- */
+    .gjs-selected {
+      box-shadow: inset 0 0 0 9999px #FA000E1A !important;
+    }
+    
+    /* --- Исключения для медиа --- */
+    img.gjs-hovered, video.gjs-hovered {
+       outline: 2px solid #3D3AB8 !important;
+       filter: sepia(30%) hue-rotate(190deg) saturate(500%);
+    }
+    img.gjs-selected, video.gjs-selected {
+       outline: 2px solid #FA000E !important;
+       filter: sepia(30%) hue-rotate(-50deg) saturate(600%);
+    }
+
+    /* --- Защита от прыжков --- */
+    .text-input-container.gjs-hovered,
+    .text-input-container.gjs-selected {
+      position: relative !important; 
+      z-index: auto !important;      
+      transform: none !important;    
+      isolation: isolate;
+    }
+    .text-input.gjs-hovered, .text-input.gjs-selected {
+       position: relative !important;
+    }
+
+    /* --- ОТКЛЮЧЕНИЕ ПОДСВЕТКИ BODY --- */
+    body.gjs-selected, body.gjs-hovered,
+    [data-gjs-type="wrapper"].gjs-selected,
+    [data-gjs-type="wrapper"].gjs-hovered {
+       box-shadow: none !important;
+       outline: none !important;
+    }
     `
   }
 };
