@@ -132,7 +132,7 @@ export default function EditorContent() {
         style={{
           display: 'flex',
           flexDirection: 'column',
-          height: 'auto',
+          height: '100vh',
           overflow: 'hidden'
         }}
       >
@@ -154,8 +154,8 @@ export default function EditorContent() {
           />
           <div className={`flex flex-grow ${MAIN_BORDER_COLOR}`}>
             <LeftSidebar />
-            <div className='gjs-column-m flex flex-col flex-grow'>
-              <Canvas className='flex-grow gjs-custom-editor-canvas' />
+            <div className='gjs-column-m flex flex-col flex-grow h-full overflow-hidden relative'>
+              <Canvas className='flex-grow gjs-custom-editor-canvas h-full w-full' />
             </div>
             <RightSidebar
               className={`gjs-column-r w-[300px] border-l ${MAIN_BORDER_COLOR}`}

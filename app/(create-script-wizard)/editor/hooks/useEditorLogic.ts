@@ -545,6 +545,44 @@ window.addEventListener("DOMContentLoaded", function() {
 
   const setupEditorEvents = useCallback(
     (editor: Editor) => {
+      // const updateHighlighterDims = () => {
+      //   // Используем requestAnimationFrame для синхронизации с рендерингом браузера
+      //   requestAnimationFrame(() => {
+      //     const selected = editor.getSelected();
+      //     const toolsEl = editor.Canvas.getToolsEl();
+      //     // GrapesJS иногда пересоздает highlighter, ищем его каждый раз заново
+      //     const highlighter = toolsEl?.querySelector('.gjs-highlighter');
+      //     const badge = toolsEl?.querySelector('.gjs-badge'); // Это ярлычок с именем!
+
+      //     // Получаем элемент безопасно
+      //     const el = selected?.getEl();
+
+      //     if (selected && highlighter && el) {
+      //       const rect = el.getBoundingClientRect();
+      //       const label = `${Math.round(rect.width)} x ${Math.round(rect.height)}`;
+
+      //       // Ставим атрибут
+      //       highlighter.setAttribute('data-dims', label);
+
+      //       // Если нужно обновить и ярлык с именем, можно добавить класс или данные и туда
+      //       if (badge) {
+      //         badge.setAttribute('data-dims', label);
+      //       }
+      //     } else if (highlighter) {
+      //       highlighter.removeAttribute('data-dims');
+      //     }
+      //   });
+      // };
+
+      // editor.on('component:selected', () =>
+      //   setTimeout(updateHighlighterDims, 0)
+      // ); // Важно: небольшая задержка
+      // editor.on('component:update:style', updateHighlighterDims);
+      // editor.on('component:resize', updateHighlighterDims);
+      // editor.on('run:core:component-drag', updateHighlighterDims);
+      // editor.on('canvas:update', updateHighlighterDims);
+      // editor.on('canvas:scroll', updateHighlighterDims); // При скролле канваса
+
       editor.on('component:selected', (component: Component) => {
         if (component) {
           updateStyleManagerSectors(component);

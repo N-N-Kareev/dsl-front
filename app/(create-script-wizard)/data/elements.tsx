@@ -2229,6 +2229,224 @@ model.on('change:attributes', () => {
         changeProp: true
       }
     ],
+    //     styles: `
+    // .mui-row-wrapper {
+    //   display: flex;
+    //   flex-direction: row;
+    //   flex-wrap: nowrap;
+    //   padding: 16px;
+    //   background-color: #3D3AB84D;
+    //   border: 2px solid #3D3AB8;
+    //   border-radius: 8px;
+    //   min-height: 120px;
+    //   box-sizing: border-box;
+    //   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    //   font-family: 'Roboto', sans-serif;
+    //   overflow-y: visible !important;
+    //   position: relative;
+    //   -webkit-overflow-scrolling: touch;
+    // }
+
+    // /* Скролл */
+    // .scrollable-row { overflow-x: auto !important; flex-wrap: nowrap !important; width: 100% !important; }
+    // .non-scrollable-row { overflow-x: hidden !important; flex-wrap: wrap !important; width: fit-content !important; }
+    // .scrollable-row::-webkit-scrollbar { display: none !important; }
+    // .scrollable-row { -ms-overflow-style: none !important; scrollbar-width: none !important; }
+
+    // /* ЯЧЕЙКИ — КЛЮЧЕВЫЕ ИЗМЕНЕНИЯ */
+    // .mui-column-subcolumn {
+    //   background-color: #3D3AB84D;
+    //   border: 2px solid #3D3AB8;
+    //   color: #ffffff;
+    //   padding: 16px;
+    //   border-radius: 4px;
+    //   box-sizing: border-box;
+    //   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    //   transition: transform 0.2s, box-shadow 0.2s;
+    //   flex: 0 0 auto;
+
+    //   /* Теперь только минимальный размер + возможность роста */
+    //   min-width: 135px;
+    //   min-height: 135px;
+    //   width: auto;
+    //   height: auto;
+
+    //   /* aspect-ratio только для пустых ячеек */
+    //   aspect-ratio: 1/1;
+
+    //   display: flex;
+    //   align-items: center;
+    //   justify-content: center;
+    //   z-index: 1;
+    // }
+
+    // /* Когда внутри есть контент — убираем aspect-ratio */
+    // .mui-column-subcolumn > :not(.gjs-comp-selected):not(.gjs-resizer) {
+    //   aspect-ratio: unset !important;
+    // }
+
+    // .mui-column-subcolumn:hover {
+    //   transform: translateY(-2px);
+    //   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+    // }
+
+    // .gjs-resizer {
+    //   background-color: red !important;
+    //   border: 2px solid yellow !important;
+    //   z-index: 10000 !important;
+    //   width: 12px !important;
+    //   height: 12px !important;
+    // }
+    // `,
+
+    //     script: `
+    // let subcolumnCounter = 4;
+    // let isResizing = false;
+
+    // // Универсальная функция — синхронно увеличивает все ячейки до нужного размера
+    // function syncAllCellsToSize(model, newSize) {
+    //   const allCells = model.find('.mui-column-subcolumn');
+    //   const paddedSize = newSize + 32; // + padding
+
+    //   allCells.forEach(cell => {
+    //     const el = cell.getEl();
+    //     el.style.minWidth = paddedSize + 'px';
+    //     el.style.minHeight = paddedSize + 'px';
+    //     // width/height остаются auto
+
+    //     // Сохраняем как кастомный минимальный размер
+    //     cell.addAttributes({
+    //       'data-custom-min-size': paddedSize + 'px'
+    //     });
+
+    //     // Если у ячейки был жёсткий размер — сохраняем новый
+    //     cell.setStyle({
+    //       'min-width': paddedSize + 'px',
+    //       'min-height': paddedSize + 'px',
+    //       'width': 'auto',
+    //       'height': 'auto'
+    //     });
+    //   });
+
+    //   // Обновляем контейнер
+    //   setTimeout(() => updateRow(model), 50);
+    // }
+
+    // // Слушаем добавление контента в любую ячейку
+    // model.on('component:add', (child) => {
+    //   const parent = child.parent();
+    //   if (!parent) return;
+
+    //   if (parent.getEl()?.classList.contains('mui-column-subcolumn')) {
+    //     setTimeout(() => {
+    //       const cellEl = parent.getEl();
+    //       const inner = cellEl.children[0];
+    //       if (!inner) return;
+
+    //       const rect = inner.getBoundingClientRect();
+    //       const needed = Math.max(rect.width, rect.height, 135); // не меньше базового
+
+    //       syncAllCellsToSize(model, needed);
+    //     }, 150);
+    //   }
+    // });
+
+    // function updateRow(model) {
+    //   if (isResizing) return;
+    //   const wrapper = model.getEl();
+    //   if (!wrapper) return;
+
+    //   const subcolumns = parseInt(model.getTrait('subcolumns')?.getValue() || '4', 10);
+    //   const spacing = parseInt(model.getTrait('spacing')?.getValue() || '16', 10);
+    //   const scrollable = model.getTrait('scrollable')?.getValue() || false;
+    //   const mainAxisAlignment = model.getTrait('main-axis-alignment')?.getValue() || 'flex-start';
+    //   const crossAxisAlignment = model.getTrait('cross-axis-alignment')?.getValue() || 'stretch';
+    //   const minMax = model.getTrait('minMax')?.getValue() || 'min';
+    //   const baseCellSize = minMax === 'min' ? 135 : 270;
+
+    //   // Управление скроллом
+    //   let overflowX = scrollable ? 'auto' : 'hidden';
+    //   let widthStyle = scrollable ? '100%' : 'fit-content';
+    //   wrapper.classList.toggle('scrollable-row', scrollable);
+    //   wrapper.classList.toggle('non-scrollable-row', !scrollable);
+
+    //   const wrapperStyles = {
+    //     'gap': spacing + 'px',
+    //     'overflow-x': overflowX,
+    //     'justify-content': mainAxisAlignment,
+    //     'align-items': crossAxisAlignment,
+    //     'width': widthStyle,
+    //     'height': 'auto',
+    //     'min-height': (baseCellSize + 32) + 'px',
+    //     'flex-wrap': scrollable ? 'nowrap' : 'wrap'
+    //   };
+
+    //   Object.entries(wrapperStyles).forEach(([k, v]) => wrapper.style[k] = v);
+    //   model.setStyle(wrapperStyles);
+
+    //   updateSubcolumns(model, subcolumns, baseCellSize);
+    // }
+
+    // function updateSubcolumns(model, targetCount, baseSize) {
+    //   const current = model.find('.mui-column-subcolumn');
+    //   const diff = targetCount - current.length;
+
+    //   if (diff > 0) addSubcolumns(model, diff, baseSize);
+    //   else if (diff < 0) removeSubcolumns(model, -diff);
+
+    //   // Применяем базовые min-size (или кастомные, если есть)
+    //   current.forEach(cell => {
+    //     const custom = cell.getAttributes()['data-custom-min-size'];
+    //     const size = custom ? parseInt(custom) - 32 : baseSize;
+    //     const el = cell.getEl();
+    //     el.style.minWidth = (size + 32) + 'px';
+    //     el.style.minHeight = (size + 32) + 'px';
+    //   });
+    // }
+
+    // function addSubcolumns(model, count, baseSize) {
+    //   for (let i = 0; i < count; i++) {
+    //     subcolumnCounter++;
+    //     model.append({
+    //       type: 'column-subcolumn',
+    //       tagName: 'div',
+    //       attributes: { class: 'mui-column-subcolumn', 'data-subcolumn-id': 'subcolumn-' + subcolumnCounter },
+    //       draggable: false, droppable: true, editable: true, selectable: true,
+    //       resizable: {
+    //         cr: true, bc: true, minDim: 50, maxDim: 1200,
+    //         updateTarget: (el, rect) => {
+    //           const size = Math.max(rect.w || rect.width, rect.h || rect.height, 50);
+    //           const clamped = Math.min(size, 1200);
+    //           const padded = clamped + 32;
+
+    //           el.style.minWidth = padded + 'px';
+    //           el.style.minHeight = padded + 'px';
+
+    //           const editor = (window).editor;
+    //           if (editor?.getSelected()?.getEl() === el) {
+    //             syncAllCellsToSize(model, clamped);
+    //           }
+    //         }
+    //       }
+    //     });
+    //   }
+    // }
+
+    // function removeSubcolumns(model, count) {
+    //   const cells = model.find('.mui-column-subcolumn');
+    //   cells.slice(-count).forEach(c => c.remove());
+    // }
+
+    // // Инициализация + слушатели (остаются как были)
+    // if (model?.getEl()) updateRow(model);
+    // ['subcolumns','spacing','scrollable','main-axis-alignment','cross-axis-alignment','minMax'].forEach(trait => {
+    //   const t = model.getTrait(trait);
+    //   t?.on('change', () => setTimeout(() => updateRow(model), 10));
+    // });
+
+    // model.on('component:resize:start', () => isResizing = true);
+    // model.on('component:resize:end', () => { isResizing = false; updateRow(model); });
+    // `,
     styles: `
 .mui-row-wrapper {
   display: flex;
@@ -2238,22 +2456,42 @@ model.on('change:attributes', () => {
   background-color: #3D3AB84D;
   border: 2px solid #3D3AB8;
   border-radius: 8px;
+  
+  /* ВЫСОТА: Автоматическая, но не больше 100% родителя */
+  height: auto;
+  max-height: 100%;
+  /* Если контент не влезает по высоте - скроллим */
+  overflow-y: auto !important; 
+  
   min-height: 120px;
   box-sizing: border-box;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
   font-family: 'Roboto', sans-serif;
-  overflow-y: visible !important;
+  
   position: relative;
   -webkit-overflow-scrolling: touch;
+  
+  /* ШИРИНА: Всегда полная */
+  width: 100%;
 }
 
 /* Скролл */
-.scrollable-row { overflow-x: auto !important; flex-wrap: nowrap !important; width: 100% !important; }
-.non-scrollable-row { overflow-x: hidden !important; flex-wrap: wrap !important; width: fit-content !important; }
-.scrollable-row::-webkit-scrollbar { display: none !important; }
-.scrollable-row { -ms-overflow-style: none !important; scrollbar-width: none !important; }
+.scrollable-row { 
+  overflow-x: auto !important; 
+  flex-wrap: nowrap !important; 
+  width: 100% !important; 
+}
+.non-scrollable-row { 
+  overflow-x: hidden !important; 
+  flex-wrap: wrap !important; 
+  width: 100% !important; 
+}
+/* Скрываем стандартные скроллбары для красоты, если нужно */
+.scrollable-row::-webkit-scrollbar, .mui-row-wrapper::-webkit-scrollbar { display: none !important; }
+.scrollable-row, .mui-row-wrapper { -ms-overflow-style: none !important; scrollbar-width: none !important; }
 
-/* ЯЧЕЙКИ — КЛЮЧЕВЫЕ ИЗМЕНЕНИЯ */
+
+/* ЯЧЕЙКИ */
 .mui-column-subcolumn {
   background-color: #3D3AB84D;
   border: 2px solid #3D3AB8;
@@ -2263,24 +2501,21 @@ model.on('change:attributes', () => {
   box-sizing: border-box;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
   transition: transform 0.2s, box-shadow 0.2s;
-  flex: 0 0 auto;
-
-  /* Теперь только минимальный размер + возможность роста */
+  
+  /* Flex: растягиваемся */
+  flex: 1 1 0;
   min-width: 135px;
   min-height: 135px;
   width: auto;
   height: auto;
-
-  /* aspect-ratio только для пустых ячеек */
+  
   aspect-ratio: 1/1;
-
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 1;
 }
 
-/* Когда внутри есть контент — убираем aspect-ratio */
 .mui-column-subcolumn > :not(.gjs-comp-selected):not(.gjs-resizer) {
   aspect-ratio: unset !important;
 }
@@ -2298,28 +2533,20 @@ model.on('change:attributes', () => {
   height: 12px !important;
 }
 `,
-
     script: `
 let subcolumnCounter = 4;
 let isResizing = false;
 
-// Универсальная функция — синхронно увеличивает все ячейки до нужного размера
 function syncAllCellsToSize(model, newSize) {
   const allCells = model.find('.mui-column-subcolumn');
-  const paddedSize = newSize + 32; // + padding
+  const paddedSize = newSize + 32; 
 
   allCells.forEach(cell => {
     const el = cell.getEl();
     el.style.minWidth = paddedSize + 'px';
     el.style.minHeight = paddedSize + 'px';
-    // width/height остаются auto
 
-    // Сохраняем как кастомный минимальный размер
-    cell.addAttributes({
-      'data-custom-min-size': paddedSize + 'px'
-    });
-
-    // Если у ячейки был жёсткий размер — сохраняем новый
+    cell.addAttributes({ 'data-custom-min-size': paddedSize + 'px' });
     cell.setStyle({
       'min-width': paddedSize + 'px',
       'min-height': paddedSize + 'px',
@@ -2327,25 +2554,19 @@ function syncAllCellsToSize(model, newSize) {
       'height': 'auto'
     });
   });
-
-  // Обновляем контейнер
   setTimeout(() => updateRow(model), 50);
 }
 
-// Слушаем добавление контента в любую ячейку
 model.on('component:add', (child) => {
   const parent = child.parent();
   if (!parent) return;
-
   if (parent.getEl()?.classList.contains('mui-column-subcolumn')) {
     setTimeout(() => {
       const cellEl = parent.getEl();
       const inner = cellEl.children[0];
       if (!inner) return;
-
       const rect = inner.getBoundingClientRect();
-      const needed = Math.max(rect.width, rect.height, 135); // не меньше базового
-
+      const needed = Math.max(rect.width, rect.height, 135); 
       syncAllCellsToSize(model, needed);
     }, 150);
   }
@@ -2364,15 +2585,19 @@ function updateRow(model) {
   const minMax = model.getTrait('minMax')?.getValue() || 'min';
   const baseCellSize = minMax === 'min' ? 135 : 270;
 
-  // Управление скроллом
   let overflowX = scrollable ? 'auto' : 'hidden';
-  let widthStyle = scrollable ? '100%' : 'fit-content';
+  let widthStyle = '100%';
+
   wrapper.classList.toggle('scrollable-row', scrollable);
   wrapper.classList.toggle('non-scrollable-row', !scrollable);
 
   const wrapperStyles = {
     'gap': spacing + 'px',
     'overflow-x': overflowX,
+    // ВАЖНО: Ограничиваем высоту
+    'max-height': '100%', 
+    'overflow-y': 'auto',
+    
     'justify-content': mainAxisAlignment,
     'align-items': crossAxisAlignment,
     'width': widthStyle,
@@ -2390,12 +2615,11 @@ function updateRow(model) {
 function updateSubcolumns(model, targetCount, baseSize) {
   const current = model.find('.mui-column-subcolumn');
   const diff = targetCount - current.length;
-
   if (diff > 0) addSubcolumns(model, diff, baseSize);
   else if (diff < 0) removeSubcolumns(model, -diff);
 
-  // Применяем базовые min-size (или кастомные, если есть)
-  current.forEach(cell => {
+  const cells = model.find('.mui-column-subcolumn');
+  cells.forEach(cell => {
     const custom = cell.getAttributes()['data-custom-min-size'];
     const size = custom ? parseInt(custom) - 32 : baseSize;
     const el = cell.getEl();
@@ -2418,10 +2642,8 @@ function addSubcolumns(model, count, baseSize) {
           const size = Math.max(rect.w || rect.width, rect.h || rect.height, 50);
           const clamped = Math.min(size, 1200);
           const padded = clamped + 32;
-
           el.style.minWidth = padded + 'px';
           el.style.minHeight = padded + 'px';
-
           const editor = (window).editor;
           if (editor?.getSelected()?.getEl() === el) {
             syncAllCellsToSize(model, clamped);
@@ -2437,7 +2659,6 @@ function removeSubcolumns(model, count) {
   cells.slice(-count).forEach(c => c.remove());
 }
 
-// Инициализация + слушатели (остаются как были)
 if (model?.getEl()) updateRow(model);
 ['subcolumns','spacing','scrollable','main-axis-alignment','cross-axis-alignment','minMax'].forEach(trait => {
   const t = model.getTrait(trait);
@@ -2447,12 +2668,12 @@ if (model?.getEl()) updateRow(model);
 model.on('component:resize:start', () => isResizing = true);
 model.on('component:resize:end', () => { isResizing = false; updateRow(model); });
 `,
+
     styleConfig: {
       sectors: []
     }
   },
 
-  //Column
   {
     id: 'column',
     type: 'column',
@@ -2513,8 +2734,6 @@ model.on('component:resize:end', () => { isResizing = false; updateRow(model); }
                     'data-custom-width': clampedSize + 'px',
                     'data-custom-height': clampedSize + 'px'
                   });
-
-                  console.log('Styles saved to model:', styles);
                 }
               }
             }
@@ -2542,21 +2761,16 @@ model.on('component:resize:end', () => { isResizing = false; updateRow(model); }
               const size = Math.max(width, height);
               const clampedSize = Math.max(50, Math.min(1200, size));
 
-              console.log('Resizing row-column to:', clampedSize + 'px');
-
-              // Применяем стили к DOM
               el.style.width = clampedSize + 'px';
               el.style.height = clampedSize + 'px';
               el.style.minWidth = clampedSize + 'px';
               el.style.minHeight = clampedSize + 'px';
               el.style.aspectRatio = '1/1';
 
-              // Получаем компонент через редактор
               const editor = (window as any).editor;
               if (editor) {
                 const component = editor.getSelected();
                 if (component && component.getEl() === el) {
-                  // Сохраняем стили в модель GrapesJS
                   const styles = {
                     width: clampedSize + 'px',
                     height: clampedSize + 'px',
@@ -2568,13 +2782,10 @@ model.on('component:resize:end', () => { isResizing = false; updateRow(model); }
                   component.setStyle(styles);
                   component.trigger('change:style');
 
-                  // Сохраняем размер в пользовательских атрибутах
                   component.addAttributes({
                     'data-custom-width': clampedSize + 'px',
                     'data-custom-height': clampedSize + 'px'
                   });
-
-                  console.log('Styles saved to model:', styles);
                 }
               }
             }
@@ -2601,9 +2812,6 @@ model.on('component:resize:end', () => { isResizing = false; updateRow(model); }
               const height = rect.height || rect.h;
               const size = Math.max(width, height);
               const clampedSize = Math.max(50, Math.min(1200, size));
-
-              console.log('Resizing row-column to:', clampedSize + 'px');
-
               el.style.width = clampedSize + 'px';
               el.style.height = clampedSize + 'px';
               el.style.minWidth = clampedSize + 'px';
@@ -2628,8 +2836,6 @@ model.on('component:resize:end', () => { isResizing = false; updateRow(model); }
                     'data-custom-width': clampedSize + 'px',
                     'data-custom-height': clampedSize + 'px'
                   });
-
-                  console.log('Styles saved to model:', styles);
                 }
               }
             }
@@ -2656,22 +2862,16 @@ model.on('component:resize:end', () => { isResizing = false; updateRow(model); }
               const height = rect.height || rect.h;
               const size = Math.max(width, height);
               const clampedSize = Math.max(50, Math.min(1200, size));
-
-              console.log('Resizing row-column to:', clampedSize + 'px');
-
-              // Применяем стили к DOM
               el.style.width = clampedSize + 'px';
               el.style.height = clampedSize + 'px';
               el.style.minWidth = clampedSize + 'px';
               el.style.minHeight = clampedSize + 'px';
               el.style.aspectRatio = '1/1';
 
-              // Получаем компонент через редактор
               const editor = (window as any).editor;
               if (editor) {
                 const component = editor.getSelected();
                 if (component && component.getEl() === el) {
-                  // Сохраняем стили в модель GrapesJS
                   const styles = {
                     width: clampedSize + 'px',
                     height: clampedSize + 'px',
@@ -2682,14 +2882,10 @@ model.on('component:resize:end', () => { isResizing = false; updateRow(model); }
 
                   component.setStyle(styles);
                   component.trigger('change:style');
-
-                  // Сохраняем размер в пользовательских атрибутах
                   component.addAttributes({
                     'data-custom-width': clampedSize + 'px',
                     'data-custom-height': clampedSize + 'px'
                   });
-
-                  console.log('Styles saved to model:', styles);
                 }
               }
             }
@@ -2868,7 +3064,8 @@ model.on('component:resize:end', () => { isResizing = false; updateRow(model); }
       }
     ],
     styles: `
-    .mui-column-wrapper {
+/* КОНТЕЙНЕР КОЛОНКИ */
+.mui-column-wrapper {
   display: flex;
   flex-direction: column;
   flex-wrap: nowrap;
@@ -2876,41 +3073,35 @@ model.on('component:resize:end', () => { isResizing = false; updateRow(model); }
   background-color: #3D3AB84D;
   border: 2px solid #3D3AB8;
   border-radius: 8px;
-  min-height: 200px;
+  
+  /* ВЫСОТА И ШИРИНА: Занимаем всё доступное пространство */
+  width: 100%;
+  min-height: 300px; /* Базовая высота */
+  height: auto; /* Растем по контенту */
   box-sizing: border-box;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
   font-family: 'Roboto', sans-serif;
-  overflow-x: hidden !important;
   position: relative;
   -webkit-overflow-scrolling: touch;
-  width: fit-content !important; /* Важно: ширина по содержимому */
+  gap: 16px;
 }
 
-/* Стили для вертикального скролла */
 .scrollable-column {
   overflow-y: auto !important;
   overflow-x: hidden !important;
   flex-wrap: nowrap !important;
-  height: 100vh !important; /* Фиксированная высота для скролла */
-  max-height: 100vh !important;
+  /* Фиксируем высоту, чтобы появился скролл */
+  height: 100% !important; 
+  max-height: 100vh !important; 
 }
 
 .non-scrollable-column {
-  overflow-y: hidden !important;
-  overflow-x: hidden !important;
-  height: fit-content !important;
-  max-height: none !important;
+  overflow: visible !important;
+  height: auto !important;
 }
 
-/* Полностью скрываем скроллбар */
-.scrollable-column::-webkit-scrollbar {
-  display: none !important;
-}
-
-.scrollable-column {
-  -ms-overflow-style: none !important;
-  scrollbar-width: none !important;
-}
+.scrollable-column::-webkit-scrollbar { display: none !important; }
+.scrollable-column { -ms-overflow-style: none !important; scrollbar-width: none !important; }
 
 .mui-row-column {
   background-color: #3D3AB84D;
@@ -2921,67 +3112,28 @@ model.on('component:resize:end', () => { isResizing = false; updateRow(model); }
   box-sizing: border-box;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
   transition: transform 0.2s, box-shadow 0.2s;
-  flex: 0 0 auto;
-  width: 135px;
-  height: 135px;
-  min-width: 135px;
+  flex: 1 1 0; 
+  min-width: 100%;
   min-height: 135px;
-  aspect-ratio: 1/1;
+  width: auto;
+  height: auto;
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 1;
 }
 
-/* Стили для режима max */
-.column-max-mode .mui-row-column {
-  width: 270px;
-  height: 270px;
-  min-width: 270px;
-  min-height: 270px;
-}
-
 .mui-row-column:hover {
   transform: translateY(-2px);
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
 }
+// .gjs-resizer {
+//   background-color: red !important;
+//   border: 2px solid yellow !important;
+//   z-index: 10000 !important;
+// }
+`,
 
-.gjs-resizer {
-  background-color: red !important;
-  border: 2px solid yellow !important;
-  z-index: 10000 !important;
-  width: 12px !important;
-  height: 12px !important;
-  cursor: ns-resize !important;
-}
-
-@media (max-width: 600px) {
-  .mui-column-wrapper {
-    flex-direction: row;
-    width: auto !important;
-    height: auto !important;
-  }
-  
-  .scrollable-column {
-    height: 300px !important;
-    max-height: 300px !important;
-  }
-  
-  .mui-row-column {
-    width: 100px;
-    height: 100px;
-    min-width: 100px;
-    min-height: 100px;
-  }
-  
-  .column-max-mode .mui-row-column {
-    width: 150px;
-    height: 150px;
-    min-width: 150px;
-    min-height: 150px;
-  }
-}
-    `,
     script: `
     let columnCounter = 4;
 let isResizing = false;
@@ -7999,6 +8151,538 @@ if (typeof model !== 'undefined') {
       ]
     }
   },
+
+  //   {
+  //     id: 'table',
+  //     type: 'table',
+  //     label: 'Table',
+  //     category: 'Main',
+  //     content: {
+  //       tagName: 'div',
+  //       attributes: { class: 'table-wrapper' },
+  //       components: [
+  //         {
+  //           tagName: 'h3',
+  //           attributes: { class: 'table-header' },
+  //           content: 'Table',
+  //           editable: true,
+  //           selectable: true,
+  //           droppable: false
+  //         },
+  //         {
+  //           tagName: 'div',
+  //           attributes: { class: 'table-content' },
+  //           components: [
+  //             {
+  //               tagName: 'table',
+  //               attributes: { class: 'table' },
+  //               droppable: false,
+  //               components: [
+  //                 {
+  //                   tagName: 'thead',
+  //                   components: [
+  //                     {
+  //                       tagName: 'tr',
+  //                       components: [
+  //                         { tagName: 'th', content: 'Header 1', droppable: true },
+  //                         { tagName: 'th', content: 'Header 2', droppable: true }
+  //                       ]
+  //                     }
+  //                   ]
+  //                 },
+  //                 {
+  //                   tagName: 'tbody',
+  //                   components: [
+  //                     {
+  //                       tagName: 'tr',
+  //                       components: [
+  //                         { tagName: 'td', content: 'Cell 1', droppable: true },
+  //                         { tagName: 'td', content: 'Cell 2', droppable: true }
+  //                       ]
+  //                     }
+  //                   ]
+  //                 }
+  //               ]
+  //             }
+  //           ]
+  //         }
+  //       ]
+  //     },
+  //     block: true,
+  //     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 18.385V5.615C4 5.171 4.15833 4.791 4.475 4.475C4.791 4.15833 5.171 4 5.615 4H18.385C18.829 4 19.209 4.15833 19.525 4.475C19.8417 4.791 20 5.171 20 5.615V18.385C20 18.829 19.8417 19.209 19.525 19.525C19.209 19.8417 18.829 20 18.385 20H5.615C5.171 20 4.791 19.8417 4.475 19.525C4.15833 19.209 4 18.829 4 18.385ZM5 9.154H19V5.615C19 5.43567 18.9423 5.28833 18.827 5.173C18.7117 5.05767 18.5643 5 18.385 5H5.615C5.43567 5 5.28833 5.05767 5.173 5.173C5.05767 5.28833 5 5.43567 5 5.615V9.154ZM9.998 14.077H14.002V10.154H9.998V14.077ZM9.998 19H14.002V15.077H9.998V19ZM5 14.077H8.998V10.154H5V14.077ZM15.002 14.077H19V10.154H15.002V14.077ZM5.615 19H8.998V15.077H5V18.385C5 18.5643 5.05767 18.7117 5.173 18.827C5.28833 18.9423 5.43567 19 5.615 19ZM15.002 19H18.385C18.5643 19 18.7117 18.9423 18.827 18.827C18.9423 18.7117 19 18.5643 19 18.385V15.077H15.002V19Z" fill="white"/></svg>`,
+  //     traits: [
+  //       {
+  //         id: 'table-data',
+  //         name: 'table-data',
+  //         type: 'json',
+  //         label: 'Data',
+  //         changeProp: true,
+  //         value: JSON.stringify([
+  //           ['H1', 'H2'],
+  //           ['D1', 'D2']
+  //         ])
+  //       },
+  //       {
+  //         id: 'header',
+  //         name: 'header',
+  //         type: 'text',
+  //         label: 'Title',
+  //         changeProp: true,
+  //         value: 'Table'
+  //       },
+  //       {
+  //         id: 'showHeader',
+  //         name: 'showHeader',
+  //         type: 'checkbox',
+  //         label: 'Show Header',
+  //         changeProp: true,
+  //         value: true
+  //       }
+  //     ],
+
+  //     // --- STYLE CONFIG ---
+  //     // Мы вешаем все переменные на контейнер (.table-wrapper), а дети их используют.
+  //     styleConfig: {
+  //       target: '.table-wrapper',
+  //       sectors: [
+  //         {
+  //           id: 'table-style',
+  //           name: 'Table Style',
+  //           open: true,
+  //           properties: [
+  //             {
+  //               id: 'width',
+  //               name: 'Width',
+  //               property: '--table-width',
+  //               type: 'number',
+  //               default: '100',
+  //               units: ['%', 'px', 'vw']
+  //             },
+  //             {
+  //               id: 'height',
+  //               name: 'Height',
+  //               property: '--table-height',
+  //               type: 'number',
+  //               default: 'auto',
+  //               units: ['px', '%', 'vh', 'auto']
+  //             },
+  //             {
+  //               id: 'min-width',
+  //               name: 'Min-Width',
+  //               property: '--table-min-width',
+  //               type: 'number',
+  //               default: '100',
+  //               units: ['px', '%', 'vw']
+  //             },
+  //             {
+  //               id: 'min-height',
+  //               name: 'Min-Height',
+  //               property: '--table-min-height',
+  //               type: 'number',
+  //               default: 'auto',
+  //               units: ['px', '%', 'vh', 'auto']
+  //             },
+  //             {
+  //               id: 'max-width',
+  //               name: 'Max-Width',
+  //               property: '--table-max-width',
+  //               type: 'number',
+  //               default: 'auto',
+  //               units: ['px', '%', 'vw', 'auto']
+  //             },
+  //             {
+  //               id: 'max-height',
+  //               name: 'Max-Height',
+  //               property: '--table-max-height',
+  //               type: 'number',
+  //               default: 'auto',
+  //               units: ['px', '%', 'vh', 'auto']
+  //             },
+  //             {
+  //               id: 'bg-color',
+  //               name: 'Background Color',
+  //               property: '--table-bg',
+  //               type: 'color',
+  //               default: '#10161C80'
+  //             },
+  //             {
+  //               id: 'border-color',
+  //               name: 'Border Color',
+  //               property: '--table-border-color',
+  //               type: 'color',
+  //               default: '#3D3AB8'
+  //             },
+  //             {
+  //               id: 'border-width',
+  //               name: 'Border Width',
+  //               property: '--table-border-width',
+  //               type: 'number',
+  //               default: 2,
+  //               units: ['px']
+  //             }
+  //           ]
+  //         },
+  //         {
+  //           id: 'header-style',
+  //           name: 'Header Style',
+  //           open: true,
+  //           properties: [
+  //             {
+  //               id: 'header-bg',
+  //               name: 'Header Background',
+  //               property: '--header-bg',
+  //               type: 'color',
+  //               default: '#10161C'
+  //             },
+  //             {
+  //               id: 'header-border-color',
+  //               name: 'Border Color',
+  //               property: '--header-border-color',
+  //               type: 'color',
+  //               default: '#3D3AB8'
+  //             },
+  //             {
+  //               id: 'header-border-width',
+  //               name: 'Border Width',
+  //               property: '--header-border-width',
+  //               type: 'number',
+  //               default: 1,
+  //               units: ['px']
+  //             },
+  //             {
+  //               id: 'header-font-size',
+  //               name: 'Font Size',
+  //               property: '--header-fs',
+  //               type: 'number',
+  //               default: 16,
+  //               units: ['px']
+  //             },
+  //             {
+  //               id: 'header-font-color',
+  //               name: 'Font Color',
+  //               property: '--header-color',
+  //               type: 'color',
+  //               default: '#FFFFFF'
+  //             }
+  //           ]
+  //         },
+  //         {
+  //           id: 'cell-style',
+  //           name: 'Cell Style',
+  //           open: true,
+  //           properties: [
+  //             {
+  //               id: 'cell-height',
+  //               name: 'Height',
+  //               property: '--cell-height',
+  //               type: 'number',
+  //               default: 'auto',
+  //               units: ['px', '%', 'auto']
+  //             },
+  //             {
+  //               id: 'cell-min-height',
+  //               name: 'Min-Height',
+  //               property: '--cell-min-height',
+  //               type: 'number',
+  //               default: 'auto',
+  //               units: ['px', '%', 'auto']
+  //             },
+  //             {
+  //               id: 'cell-max-height',
+  //               name: 'Max-Height',
+  //               property: '--cell-max-height',
+  //               type: 'number',
+  //               default: 'auto',
+  //               units: ['px', '%', 'auto']
+  //             }
+  //           ]
+  //         }
+  //       ]
+  //     },
+  //     // --- STYLES ---
+  //     // ВАЖНО: Здесь мы определяем переменные и используем их.
+  //     //   styles: `
+  //     //   .table-wrapper {
+  //     //     display: flex;
+  //     //     flex-direction: column;
+
+  //     //     /* --- CSS VARIABLES DEFAULTS --- */
+  //     //     --table-width: 100%;
+  //     //     --table-height: auto;
+  //     //     --table-min-width: 100px;
+  //     //     --table-min-height: auto;
+  //     //     --table-max-width: none;
+  //     //     --table-max-height: none;
+  //     //     --table-bg: #10161C80;
+
+  //     //     /* BORDER VARIABLES */
+  //     //     --table-border-color: #3D3AB8;
+  //     //     --table-border-width: 2px;
+
+  //     //     /* HEADER VARIABLES */
+  //     //     --header-bg: #10161C;
+  //     //     --header-border-color: #3D3AB8;
+  //     //     --header-border-width: 1px;
+  //     //     --header-fs: 16px;
+  //     //     --header-color: #ffffff;
+
+  //     //     /* CELL VARIABLES */
+  //     //     --cell-height: auto;
+  //     //     --cell-min-height: auto;
+  //     //     --cell-max-height: none;
+  //     //     /* ----------------------------- */
+
+  //     //     width: var(--table-width);
+  //     //     height: var(--table-height);
+  //     //     min-width: var(--table-min-width);
+  //     //     min-height: var(--table-min-height);
+  //     //     max-width: var(--table-max-width);
+  //     //     max-height: var(--table-max-height);
+
+  //     //     background-color: var(--table-bg);
+
+  //     //     /* --- BORDER LOGIC (EXPLICIT) --- */
+  //     //     border-style: solid;
+
+  //     //     border-top-width: var(--table-border-width, 0px);
+  //     //     border-right-width: var(--table-border-width, 0px);
+  //     //     border-bottom-width: var(--table-border-width, 0px);
+  //     //     border-left-width: var(--table-border-width, 0px);
+
+  //     //     border-top-color: var(--table-border-color, transparent);
+  //     //     border-right-color: var(--table-border-color, transparent);
+  //     //     border-bottom-color: var(--table-border-color, transparent);
+  //     //     border-left-color: var(--table-border-color, transparent);
+  //     //     /* ------------------------------ */
+
+  //     //     border-radius: 12px;
+  //     //     overflow: hidden;
+  //     //     box-sizing: border-box;
+  //     //   }
+
+  //     //   .table-header {
+  //     //     background-color: var(--header-bg);
+  //     //     color: var(--header-color);
+  //     //     font-size: var(--header-fs);
+  //     //     padding: 10px;
+  //     //     margin: 0;
+  //     //     text-align: center;
+  //     //     display: block;
+
+  //     //     /* Header Border (Bottom Only) */
+  //     //     border-bottom-style: solid;
+  //     //     border-bottom-width: var(--header-border-width, 1px);
+  //     //     border-bottom-color: var(--header-border-color, transparent);
+  //     //   }
+
+  //     //   .table-content {
+  //     //     width: 100%;
+  //     //     overflow-x: auto;
+  //     //     flex: 1;
+  //     //   }
+
+  //     //   .table {
+  //     //     width: 100%;
+  //     //     border-collapse: collapse;
+  //     //     color: #FFFFFF;
+  //     //     table-layout: auto;
+  //     //   }
+
+  //     //   .table th, .table td {
+  //     //     padding: 12px;
+  //     //     /* Для внутренних ячеек оставляем фиксированный бордер или тоже выносим в переменные, если нужно */
+  //     //     border: 1px solid #FFFFFF26;
+  //     //     text-align: left;
+  //     //     vertical-align: top;
+  //     //     min-width: 50px;
+  //     //     position: relative;
+
+  //     //     /* Cell Dimensions */
+  //     //     height: var(--cell-height);
+  //     //     min-height: var(--cell-min-height);
+  //     //     max-height: var(--cell-max-height);
+  //     //   }
+
+  //     //   .table th {
+  //     //     background-color: #10161C;
+  //     //     font-weight: bold;
+  //     //   }
+
+  //     //   .table td.gjs-hovered, .table th.gjs-hovered {
+  //     //     outline: 2px solid #3D3AB8 !important;
+  //     //     background-color: rgba(61, 58, 184, 0.1);
+  //     //   }
+  //     // `,
+  //     styles: `
+  //     /* ... (общие стили body можно опустить, они глобальные) ... */
+
+  //     .table-wrapper {
+  //       display: flex;
+  //       flex-direction: column;
+
+  //       /* DEFAULTS (чтобы работало даже без ID стилей) */
+  //       --t-width: 100%;
+  //       --t-bg: #10161C80;
+  //       --t-bc: #3D3AB8;
+  //       --t-bw: 2px;
+
+  //       --h-bg: #10161C;
+  //       --h-bc: #3D3AB8;
+  //       --h-bw: 1px;
+  //       --h-fs: 16px;
+  //       --h-fc: #FFFFFF;
+
+  //       --c-h: auto;
+  //       --c-min-h: auto;
+  //       --c-max-h: none;
+
+  //       /* Применяем переменные к самому врапперу */
+  //       width: var(--table-width, 100%);
+  //       height: var(--table-height, auto);
+  //       min-width: var(--table-min-width, 100px);
+  //       background-color: var(--table-bg, #10161C80);
+
+  //       border-style: solid;
+  //       border-top-width: var(--table-border-width, 0px);
+  //       border-right-width: var(--table-border-width, 0px);
+  //       border-bottom-width: var(--table-border-width, 0px);
+  //       border-left-width: var(--table-border-width, 0px);
+  //       border-color: var(--table-border-color, #3D3AB8);
+
+  //       border-radius: 12px;
+  //       overflow: hidden;
+  //       box-sizing: border-box;
+  //     }
+
+  //     .table-header {
+  //       /* Используем переменные, наследуемые от .table-wrapper */
+  //       background-color: var(--header-bg, #10161C);
+  //       color: var(--header-color, #ffffff);
+  //       font-size: var(--header-fs, 16px);
+
+  //       padding: 10px;
+  //       margin: 0;
+  //       text-align: center;
+  //       display: block;
+
+  //       border-bottom-style: solid;
+  //       border-bottom-width: var(--header-border-width, 1px);
+  //       border-bottom-color: var(--header-border-color, #3D3AB8);
+  //     }
+
+  //     .table-content {
+  //       width: 100%;
+  //       overflow-x: auto;
+  //       flex: 1;
+  //     }
+
+  //     .table {
+  //       width: 100%;
+  //       border-collapse: collapse;
+  //       color: #FFFFFF;
+  //       table-layout: auto;
+  //     }
+
+  //     .table th, .table td {
+  //       padding: 12px;
+  //       border: 1px solid rgba(255, 255, 255, 0.15);
+  //       text-align: left;
+  //       vertical-align: top;
+  //       min-width: 50px;
+  //       position: relative;
+
+  //       /* Размеры ячеек через переменные */
+  //       height: var(--cell-height, auto);
+  //       min-height: var(--cell-min-height, auto);
+  //       max-height: var(--cell-max-height, none);
+  //     }
+
+  //     .table th {
+  //       /* ИСПРАВЛЕНИЕ: Используем переменную или тот же фон, что у хедера,
+  //          либо прозрачный, чтобы видеть фон враппера.
+  //          Если хотите жесткий цвет по дефолту, но меняемый - нужна переменная. */
+  //       background-color: var(--header-bg, #10161C); /* Теперь TH будет того же цвета, что и заголовок таблицы */
+  //       font-weight: bold;
+  //       color: var(--header-color, #ffffff); /* Текст тоже берем из настроек хедера */
+  //     }
+
+  //     .table td.gjs-hovered, .table th.gjs-hovered {
+  //       outline: 2px solid #3D3AB8 !important;
+  //       background-color: rgba(61, 58, 184, 0.1);
+  //     }
+  //   `,
+
+  //     script: `
+  //   var initTableComponent = function() {
+  //     var el = this;
+  //     var isEditor = typeof model !== 'undefined' && model.getTrait;
+
+  //     if (isEditor) {
+  //       var isUpdating = false;
+  //       var update = function() {
+  //         if (isUpdating) return;
+  //         isUpdating = true;
+  //         try {
+  //           var traits = model.getTraits();
+
+  //           var headerComp = model.find('.table-header')[0];
+  //           if (headerComp) {
+  //              var headerText = traits.find(t => t.getName() === 'header').getValue() || 'Table';
+  //              var showHeader = traits.find(t => t.getName() === 'showHeader').getValue();
+
+  //              if (headerComp.get('content') !== headerText) headerComp.components(headerText);
+  //              headerComp.addStyle({ display: showHeader ? 'block' : 'none' });
+  //           }
+
+  //           var tableTrait = traits.find(t => t.getName() === 'table-data');
+  //           var tableData = [];
+  //           try { tableData = JSON.parse(tableTrait.getValue()); } catch(e){}
+
+  //           if (tableData && tableData.length > 0) {
+  //              var tableModel = model.find('table')[0];
+  //              if (tableModel) smartUpdate(tableModel, tableData);
+  //           }
+
+  //         } catch(e) { console.error(e); }
+  //         isUpdating = false;
+  //       };
+
+  //       var smartUpdate = function(tableModel, data) {
+  //          var thead = tableModel.find('thead')[0];
+  //          var tbody = tableModel.find('tbody')[0];
+  //          if (!thead || !tbody) return;
+
+  //          var headRow = thead.find('tr')[0] || thead.append({tagName:'tr'})[0];
+  //          syncRow(headRow, data[0], 'th');
+
+  //          var bodyData = data.slice(1);
+  //          var rows = tbody.find('tr');
+  //          while(rows.length > bodyData.length) rows.pop().remove();
+  //          bodyData.forEach(function(rowData, i) {
+  //             var row = rows[i];
+  //             if (!row) row = tbody.append({tagName:'tr'})[0];
+  //             syncRow(row, rowData, 'td');
+  //          });
+  //       };
+
+  //       var syncRow = function(row, rowData, type) {
+  //          var cells = row.find(type);
+  //          while(cells.length > rowData.length) cells.pop().remove();
+  //          rowData.forEach(function(txt, i) {
+  //             var cell = cells[i];
+  //             if (!cell) {
+  //                row.append({ type: type, tagName: type, content: txt, droppable: true, selectable: true });
+  //             }
+  //          });
+  //       };
+
+  //       model.on('change:traits', update);
+  //       update();
+  //     }
+  //   };
+  //   initTableComponent.bind(this)();
+  // `
+  //   },
   {
     id: 'table',
     type: 'table',
@@ -8023,7 +8707,7 @@ if (typeof model !== 'undefined') {
             {
               tagName: 'table',
               attributes: { class: 'table' },
-              droppable: false, // Сама таблица не принимает дроп, только ячейки
+              droppable: false,
               components: [
                 {
                   tagName: 'thead',
@@ -8031,19 +8715,8 @@ if (typeof model !== 'undefined') {
                     {
                       tagName: 'tr',
                       components: [
-                        // ВАЖНО: droppable: true позволяет кидать сюда компоненты
-                        {
-                          tagName: 'th',
-                          content: 'Header 1',
-                          droppable: true,
-                          selectable: true
-                        },
-                        {
-                          tagName: 'th',
-                          content: 'Header 2',
-                          droppable: true,
-                          selectable: true
-                        }
+                        { tagName: 'th', content: 'Header 1', droppable: true },
+                        { tagName: 'th', content: 'Header 2', droppable: true }
                       ]
                     }
                   ]
@@ -8054,18 +8727,8 @@ if (typeof model !== 'undefined') {
                     {
                       tagName: 'tr',
                       components: [
-                        {
-                          tagName: 'td',
-                          content: 'Cell 1',
-                          droppable: true,
-                          selectable: true
-                        },
-                        {
-                          tagName: 'td',
-                          content: 'Cell 2',
-                          droppable: true,
-                          selectable: true
-                        }
+                        { tagName: 'td', content: 'Cell 1', droppable: true },
+                        { tagName: 'td', content: 'Cell 2', droppable: true }
                       ]
                     }
                   ]
@@ -8077,26 +8740,24 @@ if (typeof model !== 'undefined') {
       ]
     },
     block: true,
-    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <path d="M4 18.385V5.615C4 5.171 4.15833 4.791 4.475 4.475C4.791 4.15833 5.171 4 5.615 4H18.385C18.829 4 19.209 4.15833 19.525 4.475C19.8417 4.791 20 5.171 20 5.615V18.385C20 18.829 19.8417 19.209 19.525 19.525C19.209 19.8417 18.829 20 18.385 20H5.615C5.171 20 4.791 19.8417 4.475 19.525C4.15833 19.209 4 18.829 4 18.385ZM5 9.154H19V5.615C19 5.43567 18.9423 5.28833 18.827 5.173C18.7117 5.05767 18.5643 5 18.385 5H5.615C5.43567 5 5.28833 5.05767 5.173 5.173C5.05767 5.28833 5 5.43567 5 5.615V9.154ZM9.998 14.077H14.002V10.154H9.998V14.077ZM9.998 19H14.002V15.077H9.998V19ZM5 14.077H8.998V10.154H5V14.077ZM15.002 14.077H19V10.154H15.002V14.077ZM5.615 19H8.998V15.077H5V18.385C5 18.5643 5.05767 18.7117 5.173 18.827C5.28833 18.9423 5.43567 19 5.615 19ZM15.002 19H18.385C18.5643 19 18.7117 18.9423 18.827 18.827C18.9423 18.7117 19 18.5643 19 18.385V15.077H15.002V19Z" fill="white"/>
-  </svg>`,
+    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 18.385V5.615C4 5.171 4.15833 4.791 4.475 4.475C4.791 4.15833 5.171 4 5.615 4H18.385C18.829 4 19.209 4.15833 19.525 4.475C19.8417 4.791 20 5.171 20 5.615V18.385C20 18.829 19.8417 19.209 19.525 19.525C19.209 19.8417 18.829 20 18.385 20H5.615C5.171 20 4.791 19.8417 4.475 19.525C4.15833 19.209 4 18.829 4 18.385ZM5 9.154H19V5.615C19 5.43567 18.9423 5.28833 18.827 5.173C18.7117 5.05767 18.5643 5 18.385 5H5.615C5.43567 5 5.28833 5.05767 5.173 5.173C5.05767 5.28833 5 5.43567 5 5.615V9.154ZM9.998 14.077H14.002V10.154H9.998V14.077ZM9.998 19H14.002V15.077H9.998V19ZM5 14.077H8.998V10.154H5V14.077ZM15.002 14.077H19V10.154H15.002V14.077ZM5.615 19H8.998V15.077H5V18.385C5 18.5643 5.05767 18.7117 5.173 18.827C5.28833 18.9423 5.43567 19 5.615 19ZM15.002 19H18.385C18.5643 19 18.7117 18.9423 18.827 18.827C18.9423 18.7117 19 18.5643 19 18.385V15.077H15.002V19Z" fill="white"/></svg>`,
     traits: [
       {
         id: 'table-data',
         name: 'table-data',
         type: 'json',
-        label: 'Table Data',
+        label: 'Data',
         changeProp: true,
         value: JSON.stringify([
-          ['Header 1', 'Header 2'],
-          ['Row 1, Col 1', 'Row 1, Col 2']
+          ['H1', 'H2'],
+          ['D1', 'D2']
         ])
       },
       {
         id: 'header',
         name: 'header',
         type: 'text',
-        label: 'Table Title',
+        label: 'Title',
         changeProp: true,
         value: 'Table'
       },
@@ -8108,270 +8769,330 @@ if (typeof model !== 'undefined') {
         changeProp: true,
         value: true
       }
-      // Убрал трейты стилей (headerColor и т.д.), так как лучше управлять ими через Style Manager,
-      // но если они вам нужны для логики скрипта, можете вернуть.
     ],
+
     styleConfig: {
       target: '.table-wrapper',
       sectors: [
         {
-          id: 'dimensions',
-          name: 'Dimensions',
+          id: 'table-style',
+          name: 'Table Style',
           open: true,
           properties: [
             {
               id: 'width',
               name: 'Width',
-              property: 'width',
+              property: '--table-width',
               type: 'number',
-              default: '100%',
-              units: ['px', '%'],
-              selector: '.table-wrapper'
+              default: '100',
+              units: ['%', 'px', 'vw']
             },
             {
               id: 'height',
               name: 'Height',
-              property: 'height',
+              property: '--table-height',
               type: 'number',
               default: 'auto',
-              units: ['px', '%', 'vh'],
-              selector: '.table-wrapper'
-            }
-          ]
-        },
-        {
-          id: 'wrapper-style',
-          name: 'Wrapper Style',
-          open: true,
-          properties: [
-            {
-              id: 'bg',
-              name: 'Background',
-              property: 'background-color',
-              type: 'color',
-              default: '#10161C80',
-              selector: '.table-wrapper'
+              units: ['px', '%', 'vh', 'auto']
             },
             {
-              id: 'border-c', // Уникальный ID
+              id: 'min-width',
+              name: 'Min-Width',
+              property: '--table-min-width',
+              type: 'number',
+              default: '100',
+              units: ['px', '%', 'vw']
+            },
+            {
+              id: 'min-height',
+              name: 'Min-Height',
+              property: '--table-min-height',
+              type: 'number',
+              default: 'auto',
+              units: ['px', '%', 'vh', 'auto']
+            },
+            {
+              id: 'max-width',
+              name: 'Max-Width',
+              property: '--table-max-width',
+              type: 'number',
+              default: 'auto',
+              units: ['px', '%', 'vw', 'auto']
+            },
+            {
+              id: 'max-height',
+              name: 'Max-Height',
+              property: '--table-max-height',
+              type: 'number',
+              default: 'auto',
+              units: ['px', '%', 'vh', 'auto']
+            },
+
+            {
+              id: 'bg-color',
+              name: 'Background Color',
+              property: '--table-bg',
+              type: 'color',
+              default: '#10161C80'
+            },
+            {
+              id: 'border-color',
               name: 'Border Color',
-              property: 'border-color', // Убедитесь, что это строка 'border-color'
+              property: '--table-border-color',
               type: 'color',
-              default: '#3D3AB8',
-              selector: '.table-wrapper'
+              default: '#3D3AB8'
             },
             {
-              id: 'border-w',
+              id: 'border-width',
               name: 'Border Width',
-              property: 'border-width',
+              property: '--table-border-width',
               type: 'number',
               default: 2,
-              units: ['px'],
-              selector: '.table-wrapper'
+              units: ['px']
             }
           ]
         },
         {
-          id: 'title-style',
-          name: 'Title Style',
+          id: 'header-style',
+          name: 'Header Style',
           open: true,
           properties: [
             {
-              id: 'title-bg',
-              name: 'Title Bg',
-              property: 'background-color',
+              id: 'header-bg',
+              name: 'Background',
+              property: '--header-bg',
               type: 'color',
-              default: '#10161C',
-              selector: '.table-header'
+              default: '#10161C'
             },
             {
-              id: 'title-color',
-              name: 'Title Color',
-              property: 'color',
+              id: 'header-border-color',
+              name: 'Border Color',
+              property: '--header-border-color',
               type: 'color',
-              default: '#FFFFFF',
-              selector: '.table-header'
+              default: '#3D3AB8'
             },
             {
-              id: 'title-align',
-              name: 'Align',
-              property: 'text-align',
-              type: 'select',
-              default: 'center',
-              options: [
-                {
-                  id: 'left',
-                  label: 'Left',
-                  value: 'left',
-                  name: ''
-                },
-                {
-                  id: 'center',
-                  label: 'Center',
-                  value: 'center',
-                  name: ''
-                },
-                {
-                  id: 'right',
-                  label: 'Right',
-                  value: 'right',
-                  name: ''
-                }
-              ],
-              selector: '.table-header'
-            }
-          ]
-        },
-        {
-          id: 'header-style', // Columns
-          name: 'Columns Style',
-          open: true,
-          properties: [
-            {
-              id: 'th-bg',
-              name: 'Col Bg',
-              property: 'background-color',
-              type: 'color',
-              default: '#10161C',
-              selector: '.table th'
+              id: 'header-border-width',
+              name: 'Border Width',
+              property: '--header-border-width',
+              type: 'number',
+              default: 1,
+              units: ['px']
             },
             {
-              id: 'th-color',
-              name: 'Col Color',
-              property: 'color',
+              id: 'header-font-size',
+              name: 'Font Size',
+              property: '--header-fs',
+              type: 'number',
+              default: 16,
+              units: ['px']
+            },
+            {
+              id: 'header-font-color',
+              name: 'Font Color',
+              property: '--header-color',
               type: 'color',
-              default: '#FFFFFF',
-              selector: '.table th'
+              default: '#FFFFFF'
             }
           ]
         },
         {
           id: 'cell-style',
-          name: 'Cells Style',
+          name: 'Cell Style',
           open: true,
           properties: [
             {
-              id: 'td-bg',
-              name: 'Cell Bg',
-              property: 'background-color',
-              type: 'color',
-              default: 'transparent', // Прозрачный по умолчанию для тела
-              selector: '.table td'
+              id: 'cell-height',
+              name: 'Height',
+              property: '--cell-height',
+              type: 'number',
+              default: 'auto',
+              units: ['px', '%', 'auto']
             },
             {
-              id: 'td-color',
-              name: 'Cell Color',
-              property: 'color',
+              id: 'cell-min-height',
+              name: 'Min-Height',
+              property: '--cell-min-height',
+              type: 'number',
+              default: 'auto',
+              units: ['px', '%', 'auto']
+            },
+            {
+              id: 'cell-max-height',
+              name: 'Max-Height',
+              property: '--cell-max-height',
+              type: 'number',
+              default: 'auto',
+              units: ['px', '%', 'auto']
+            },
+
+            // --- НОВЫЕ СВОЙСТВА ---
+            {
+              id: 'cell-color',
+              name: 'Text Color',
+              property: '--cell-color',
               type: 'color',
-              default: '#FFFFFF',
-              selector: '.table td'
+              default: '#FFFFFF'
+            },
+            {
+              id: 'cell-border-color',
+              name: 'Border Color',
+              property: '--cell-border-color',
+              type: 'color',
+              default: '#FFFFFF26'
+            },
+            {
+              id: 'cell-border-width',
+              name: 'Border Width',
+              property: '--cell-border-width',
+              type: 'number',
+              default: 1,
+              units: ['px']
             }
           ]
         }
       ]
     },
+
     styles: `
-      .table-wrapper {
-        display: flex;
-        flex-direction: column;
-        width: 100%;
-        min-width: 100px;
-        background-color: #10161C80;
-        border: 2px solid #3D3AB8;
-        border-radius: 12px;
-        overflow: hidden;
-        box-sizing: border-box;
-      }
+    .table-wrapper {
+      display: flex;
+      flex-direction: column;
       
-      .table-header {
-        background-color: #10161C;
-        color: #ffffff;
-        padding: 10px;
-        margin: 0;
-        text-align: center;
-        border-bottom: 1px solid #3D3AB8;
-        display: block; /* По умолчанию */
-      }
+      /* --- DEFAULTS --- */
+      --table-width: 100%;
+      --table-height: auto;
+      --table-min-width: 100px;
+      --table-bg: #10161C80;
+      --table-border-color: #3D3AB8;
+      --table-border-width: 2px;
 
-      .table-content {
-        width: 100%;
-        overflow-x: auto;
-        flex: 1;
-      }
+      --header-bg: #10161C;
+      --header-border-color: #3D3AB8;
+      --header-border-width: 1px;
+      --header-fs: 16px;
+      --header-color: #ffffff;
 
-      .table {
-        width: 100%;
-        border-collapse: collapse;
-        color: #FFFFFF;
-        table-layout: auto;
-      }
+      --cell-height: auto;
+      --cell-min-height: auto;
+      --cell-max-height: none;
+      
+      /* Cell Defaults */
+      --cell-color: #FFFFFF;
+      --cell-border-color: rgba(255, 255, 255, 0.15);
+      --cell-border-width: 1px;
+      /* ---------------- */
 
-      .table th, .table td {
-        padding: 12px;
-        border: 1px solid #FFFFFF26;
-        text-align: left;
-        vertical-align: top;
-        min-width: 50px;
-        position: relative; /* Для позиционирования дропа */
-      }
-
-      /* Стили для колонок заголовка */
-      .table th {
-        background-color: #10161C;
-        font-weight: bold;
-      }
-
-      /* Подсветка для дропа */
-      .table td.gjs-hovered, .table th.gjs-hovered {
-        outline: 2px solid #3D3AB8 !important;
-        background-color: rgba(61, 58, 184, 0.1);
-      }
-    `,
-    script: `
-  // Инициализация функции обновления таблицы
-  var initTableComponent = function() {
-    var el = this; // В контексте GrapesJS 'this' - это DOM элемент
+      width: var(--table-width);
+      height: var(--table-height);
+      min-width: var(--table-min-width);
+      min-height: var(--table-min-height);
+      max-width: var(--table-max-width, none);
+      max-height: var(--table-max-height, none);
+      
+      background-color: var(--table-bg);
+      
+      border-style: solid;
+      border-top-width: var(--table-border-width);
+      border-right-width: var(--table-border-width);
+      border-bottom-width: var(--table-border-width);
+      border-left-width: var(--table-border-width);
+      border-color: var(--table-border-color);
+      
+      border-radius: 12px;
+      overflow: hidden;
+      box-sizing: border-box;
+    }
     
-    // Проверка: мы в редакторе или на сайте?
-    // На сайте model не определен или не имеет методов getTrait
+    .table-header {
+      background-color: var(--header-bg);
+      color: var(--header-color);
+      font-size: var(--header-fs);
+      padding: 10px;
+      margin: 0;
+      text-align: center;
+      display: block;
+      
+      border-bottom-style: solid;
+      border-bottom-width: var(--header-border-width);
+      border-bottom-color: var(--header-border-color);
+    }
+
+    .table-content {
+      width: 100%;
+      overflow-x: auto;
+      flex: 1;
+    }
+
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      color: #FFFFFF;
+      table-layout: auto;
+    }
+
+    .table th, .table td {
+      padding: 12px;
+      text-align: left;
+      vertical-align: top;
+      min-width: 50px;
+      position: relative;
+      
+      /* Dimensions */
+      height: var(--cell-height);
+      min-height: var(--cell-min-height);
+      max-height: var(--cell-max-height);
+      
+      /* Cell Styles */
+      color: var(--cell-color);
+      
+      border-style: solid;
+      border-width: var(--cell-border-width);
+      border-color: var(--cell-border-color);
+    }
+
+    .table th {
+      /* Header Cells: inherit Header style unless overridden */
+      background-color: var(--header-bg); 
+      color: var(--header-color); 
+      font-weight: bold;
+    }
+    
+    .table td.gjs-hovered, .table th.gjs-hovered {
+      outline: 2px solid #3D3AB8 !important;
+      background-color: rgba(61, 58, 184, 0.1);
+    }
+  `,
+
+    script: `
+  var initTableComponent = function() {
+    var el = this; 
     var isEditor = typeof model !== 'undefined' && model.getTrait;
 
     if (isEditor) {
-      // === ЛОГИКА РЕДАКТОРА ===
       var isUpdating = false;
-
       var update = function() {
         if (isUpdating) return;
         isUpdating = true;
-
         try {
           var traits = model.getTraits();
           
-          // 1. Обновление заголовка
           var headerComp = model.find('.table-header')[0];
           if (headerComp) {
              var headerText = traits.find(t => t.getName() === 'header').getValue() || 'Table';
              var showHeader = traits.find(t => t.getName() === 'showHeader').getValue();
              
-             if (headerComp.get('content') !== headerText) {
-                headerComp.components(headerText);
-             }
-             
-             var displayStyle = showHeader ? 'block' : 'none';
-             // Применяем стиль через модель, чтобы он попал в CSS
-             headerComp.addStyle({ display: displayStyle });
+             if (headerComp.get('content') !== headerText) headerComp.components(headerText);
+             headerComp.addStyle({ display: showHeader ? 'block' : 'none' });
           }
 
-          // 2. Обновление структуры (ваша логика)
           var tableTrait = traits.find(t => t.getName() === 'table-data');
           var tableData = [];
           try { tableData = JSON.parse(tableTrait.getValue()); } catch(e){}
 
           if (tableData && tableData.length > 0) {
              var tableModel = model.find('table')[0];
-             if (tableModel) {
-                smartUpdate(tableModel, tableData);
-             }
+             if (tableModel) smartUpdate(tableModel, tableData);
           }
 
         } catch(e) { console.error(e); }
@@ -8383,16 +9104,12 @@ if (typeof model !== 'undefined') {
          var tbody = tableModel.find('tbody')[0];
          if (!thead || !tbody) return;
 
-         // Header
          var headRow = thead.find('tr')[0] || thead.append({tagName:'tr'})[0];
          syncRow(headRow, data[0], 'th');
 
-         // Body
          var bodyData = data.slice(1);
          var rows = tbody.find('tr');
-         
          while(rows.length > bodyData.length) rows.pop().remove();
-
          bodyData.forEach(function(rowData, i) {
             var row = rows[i];
             if (!row) row = tbody.append({tagName:'tr'})[0];
@@ -8403,28 +9120,18 @@ if (typeof model !== 'undefined') {
       var syncRow = function(row, rowData, type) {
          var cells = row.find(type);
          while(cells.length > rowData.length) cells.pop().remove();
-         
          rowData.forEach(function(txt, i) {
             var cell = cells[i];
             if (!cell) {
-               // Важно: droppable: true
                row.append({ type: type, tagName: type, content: txt, droppable: true, selectable: true });
-            } else {
-               // Обновляем текст, только если ячейка пуста
-               if (cell.components().length === 0) {
-                  // cell.components(txt); // Раскомментируйте, если нужно форсировать текст
-               }
             }
          });
       };
 
       model.on('change:traits', update);
-      // Запуск
       update();
     } 
   };
-
-  // Запуск функции
   initTableComponent.bind(this)();
 `
   },
@@ -10722,396 +11429,6 @@ if (typeof model !== 'undefined') {
       ]
     }
   },
-  //   {
-  //     id: 'password',
-  //     type: 'password',
-  //     label: 'Password',
-  //     category: 'Main',
-  //     content: {
-  //       tagName: 'div',
-  //       attributes: {
-  //         class: 'password-input-container'
-  //       },
-  //       components: [
-  //         {
-  //           tagName: 'input',
-  //           attributes: {
-  //             type: 'password',
-  //             class: 'password-input',
-  //             placeholder: 'Enter password'
-  //           },
-  //           draggable: false
-  //         },
-  //         {
-  //           tagName: 'button',
-  //           attributes: {
-  //             type: 'button',
-  //             class: 'password-toggle'
-  //           },
-  //           draggable: false,
-  //           components: [
-  //             {
-  //               tagName: 'img',
-  //               attributes: {
-  //                 class: 'password-toggle-icon',
-  // src: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHZpZXdCb3g9IjAgMCAyMCAyMCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTEyLjUgMTBDMTIuNSAxMS4zODA3IDExLjM4MDcgMTIuNSA5Ljk5OTk4IDEyLjVDOC42MTkzMSAxMi41IDcuNSAxMS4zODA3IDcuNSAxMEM3LjUgOC42MTkyNSA4LjYxOTMxIDcuNSA5Ljk5OTk4IDcuNUMxMS4zODA3IDcuNSAxMi41IDguNjE5MjUgMTIuNSAxMFoiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8cGF0aCBkPSJNMTAuMDAyNiA0LjE2NjYzQzYuMjcxMjUgNC4xNjY2MyAzLjExMjY4IDYuNjE5MDMgMi4wNTA3OCA5Ljk5OTk2QzMuMTEyNjYgMTMuMzgwOSA2LjI3MTI1IDE1LjgzMzMgMTAuMDAyNiAxNS44MzMzQzEzLjczNCAxNS44MzMzIDE2Ljg5MjUgMTMuMzgwOSAxNy45NTQ1IDkuOTk5OTZDMTYuODkyNSA2LjYxOTA1IDEzLjczNCA0LjE2NjYzIDEwLjAwMjYgNC4xNjY2M1oiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8L3N2Zz4='
-  //               },
-  //               draggable: false
-  //             }
-  //           ]
-  //         },
-  //         {
-  //           tagName: 'a',
-  //           attributes: {
-  //             class: 'password-footer-link',
-  //             href: '#'
-  //           },
-  //           content: 'Forget Password?',
-  //           draggable: false
-  //         }
-  //       ]
-  //     },
-  //     block: true,
-  //     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-  //   <path d="M11.9983 10V14M10.2659 11L13.73 13M13.7297 11L10.2656 13" stroke="white" stroke-linecap="round"/>
-  //   <path d="M6.73265 10V14M5.00023 11L8.46433 13M8.4641 11L5 13" stroke="white" stroke-linecap="round"/>
-  //   <path d="M17.2679 10V14M15.5354 11L18.9995 13M18.9993 11L15.5352 13" stroke="white" stroke-linecap="round"/>
-  //   <path d="M22 12C22 15.7712 22 17.6569 20.8284 18.8284C19.6569 20 17.7712 20 14 20H10C6.22876 20 4.34315 20 3.17157 18.8284C2 17.6569 2 15.7712 2 12C2 8.22876 2 6.34315 3.17157 5.17157C4.34315 4 6.22876 4 10 4H14C17.7712 4 19.6569 4 20.8284 5.17157C21.4816 5.82475 21.7706 6.69989 21.8985 8" stroke="white" stroke-linecap="round"/>
-  //   </svg>
-  //   `,
-  //     traits: [
-  //       {
-  //         id: 'placeholder',
-  //         name: 'placeholder',
-  //         label: 'Placeholder',
-  //         type: 'text',
-  //         changeProp: true,
-  //         value: 'Enter password'
-  //       },
-  //       {
-  //         id: 'showToggle',
-  //         name: 'showToggle',
-  //         label: 'Show Toggle',
-  //         type: 'checkbox',
-  //         changeProp: true,
-  //         value: true
-  //       },
-  //       {
-  //         id: 'selectImage',
-  //         name: 'selectImage',
-  //         label: 'Select Icon',
-  //         type: 'select-icon',
-  //         changeProp: true,
-  //         value:
-  // 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHZpZXdCb3g9IjAgMCAyMCAyMCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTEyLjUgMTBDMTIuNSAxMS4zODA3IDExLjM4MDcgMTIuNSA9Ljk5OTk4IDEyLjVDOC42MTkzMSAxMi41IDcuNSAxMS4zODA3IDcuNSAxMEM3LjUgOC42MTkyNSA4LjYxOTMxIDcuNSA9Ljk5OTk4IDcuNUMxMS4zODA3IDcuNSAxMi41IDguNjE5MjUgMTIuNSAxMFoiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8cGF0aCBkPSJNMTAuMDAyNiA0LjE2NjYzQzYuMjcxMjUgNC4xNjY2MyAzLjExMjY4IDYuNjE5MDMgMi4wNTA3OCA5Ljk5OTk2QzMuMTEyNjYgMTMuMzgwOSA2LjI3MTI1IDE1LjgzMzMgMTAuMDAyNiAxNS44MzMzQzEzLjczNCAxNS44MzMzIDE2Ljg5MjUgMTMuMzgwOSAxNy45NTQ1IDkuOTk5OTZDMTYuODkyNSA2LjYxOTA1IDEzLjczNCA0LjE2NjYzIDEwLjAwMjYgNC4xNjY2M1oiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8L3N2Zz4='
-  //       },
-  //       {
-  //         id: 'footerText',
-  //         name: 'footerText',
-  //         label: 'Footer Text',
-  //         type: 'text',
-  //         changeProp: true,
-  //         value: 'Forget Password ?'
-  //       }
-  //     ],
-  //     styles: `
-  // @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap');
-  // .password-input-container {
-  //   position: relative;
-  //   display: flex;
-  //   flex-direction: column;
-  //   align-items: center;
-  //   width: fit-content;
-  //   height: auto;
-  //   min-height: unset;
-  //   overflow: visible;
-  // }
-
-  // .password-input {
-  //   width: 100%;
-  //   height: 48px;
-  //   padding: 0 44px 0 16px;
-  //  border: var(--border-width, 0px) solid var(--border-color, transparent);
-  //   border-radius: 6px;
-  //   font-size: var(--font-size, 16px);
-  //   color: var(--color, #FFFFFF);
-  //   background-color: var(--background-color, #FFFFFF1A);
-  //   font-family: 'Montserrat', sans-serif;
-  //   box-sizing: border-box;
-  // }
-
-  // .password-input:focus {
-  //   outline: none;
-  //   border-color: #3182ce;
-  //   box-shadow: 0 0 0 2px #FFFFFF1A;
-  // }
-  //       .password-toggle {
-  //         position: absolute;
-  //         right: 10px;
-  //         top: 24px;
-  //         transform: translateY(-50%);
-  //         background: none;
-  //         border: none;
-  //         cursor: pointer;
-  //         padding: 0;
-  //       }
-  //       .password-toggle-icon {
-  //         width: 20px;
-  //         height: 20px;
-  //         object-fit: contain;
-  //       }
-  //       .password-toggle:hover {
-  //         opacity: 0.8;
-  //       }
-  //       .password-footer-link {
-  //         margin-top: 10px;
-  //         color: #4170FF;
-  //         font-size: 14px;
-  //         font-family: 'Montserrat', sans-serif;
-  //         text-decoration: none;
-  //       }
-  //       .password-footer-link:hover {
-  //         text-decoration: underline;
-  //       }
-  //     `,
-  //     script: `
-  //   function updatePasswordField(model) {
-  //     console.log('updatePasswordField called:', model.changed);
-  //     if (!model || !model.getEl()) {
-  //       console.error('No model or wrapper element');
-  //       return;
-  //     }
-
-  //     const container = model.getEl();
-  //     const traits = model.getTraits();
-
-  //     try {
-  //       // === 1. PLACEHOLDER (DOM + СОХРАНЕНИЕ В КОМПОНЕНТ) ===
-  //       const inputEl = container.querySelector('.password-input');
-  //       if (inputEl) {
-  //         const placeholder = traits.find(t => t.getName() === 'placeholder')?.getValue() || 'Enter password';
-  //         inputEl.placeholder = placeholder;
-
-  //         // *** КЛЮЧЕВОЕ: СОХРАНЯЕМ В КОМПОНЕНТ ДЛЯ ЭКСПОРТА ***
-  //         const inputComp = model.find('input.password-input')[0];
-  //         if (inputComp) inputComp.addAttributes({ placeholder });
-
-  //         console.log('Input updated: placeholder=', placeholder);
-  //       }
-
-  //       // === 2. TOGGLE + ICON (DOM + СОХРАНЕНИЕ) ===
-  //       const toggleEl = container.querySelector('.password-toggle');
-  //       if (toggleEl) {
-  //         const showToggle = traits.find(t => t.getName() === 'showToggle')?.getValue() !== false;
-  //         toggleEl.style.display = showToggle ? 'inline-block' : 'none';
-
-  //         // *** СОХРАНЕНИЕ В DATA-АТРИБУТ ***
-  //         model.addAttributes({ 'data-show-toggle': showToggle });
-
-  //         // Icon
-  //         const iconEl = toggleEl.querySelector('.password-toggle-icon');
-  //         const selectImageTrait = traits.find(t => t.getName() === 'selectImage');
-  //         if (iconEl && selectImageTrait?.getValue()) {
-  //           const src = selectImageTrait.getValue();
-  //           if (src.startsWith('data:image')) {
-  //             iconEl.src = src;
-
-  //             // *** СОХРАНЕНИЕ В КОМПОНЕНТ ***
-  //             const iconComp = model.find('img.password-toggle-icon')[0];
-  //             if (iconComp) iconComp.addAttributes({ src });
-  //           }
-  //         }
-
-  //         // Toggle handler
-  //         if (toggleEl._clickHandler) toggleEl.removeEventListener('click', toggleEl._clickHandler);
-  //         toggleEl._clickHandler = () => {
-  //           if (inputEl) inputEl.type = inputEl.type === 'password' ? 'text' : 'password';
-  //         };
-  //         toggleEl.addEventListener('click', toggleEl._clickHandler);
-  //       }
-
-  //       // === 3. FOOTER TEXT (DOM + СОХРАНЕНИЕ) ===
-  //       const footerLinkEl = container.querySelector('.password-footer-link');
-  //       if (footerLinkEl) {
-  //         const footerText = traits.find(t => t.getName() === 'footerText')?.getValue() || 'Forget Password?';
-  //         footerLinkEl.textContent = footerText;
-
-  //         // *** КЛЮЧЕВОЕ: СОХРАНЯЕМ В КОМПОНЕНТ ***
-  //         const footerComp = model.find('a.password-footer-link')[0];
-  //         if (footerComp) footerComp.set('content', footerText);
-  //       }
-
-  //     } catch (e) {
-  //       console.error('Error updating password field:', e);
-  //     }
-  //   }
-
-  //   // GrapesJS Editor
-  //   if (model && model.getEl()) {
-  //     updatePasswordField(model);
-  //   }
-
-  //   // ✅ ПОЛНЫЙ НАБОР СЛУШАТЕЛЕЙ
-  //   model.on('change', () => updatePasswordField(model));
-  //   model.on('change:traits', () => setTimeout(() => updatePasswordField(model), 0));
-  //   model.on('change:style', () => updatePasswordField(model));
-  //   model.on('change:components', () => updatePasswordField(model));
-  //   model.on('load', () => updatePasswordField(model));
-  //   model.on('active', () => updatePasswordField(model));
-
-  //   // *** STANDALONE РЕЖИМ (работает без model) ***
-  //   if (typeof model === 'undefined') {
-  //     function initStandalone() {
-  //       const container = document.currentScript?.previousElementSibling;
-  //       if (container?.classList.contains('password-input-container')) {
-  //         const inputEl = container.querySelector('.password-input');
-  //         const toggleEl = container.querySelector('.password-toggle');
-  //         const iconEl = container.querySelector('.password-toggle-icon');
-  //         const footerEl = container.querySelector('.password-footer-link');
-
-  //         // Применяем data-*
-  //         inputEl.placeholder = container.getAttribute('data-placeholder') || 'Enter password';
-  //         footerEl.textContent = container.getAttribute('data-footer-text') || 'Forget Password?';
-
-  //         if (container.hasAttribute('data-select-image') && iconEl) {
-  //           iconEl.src = container.getAttribute('data-select-image');
-  //         }
-  //         if (container.hasAttribute('data-show-toggle') && toggleEl) {
-  //           toggleEl.style.display = 'inline-block';
-  //           toggleEl.onclick = () => inputEl.type = inputEl.type === 'password' ? 'text' : 'password';
-  //         }
-  //       }
-  //     }
-  //     if (document.readyState === 'loading') {
-  //       document.addEventListener('DOMContentLoaded', initStandalone);
-  //     } else {
-  //       initStandalone();
-  //     }
-  //   }
-  // `,
-  //     styleConfig: {
-  //       target: '.password-input',
-  //       sectors: [
-  //         {
-  //           id: 'dimension',
-  //           name: 'Dimension',
-  //           open: true,
-  //           properties: [
-  //             {
-  //               id: 'width',
-  //               name: 'Width',
-  //               property: 'width',
-  //               type: 'number',
-  //               default: 365,
-  //               units: ['px', '%', 'vw'],
-  //               selector: '.password-input'
-  //             },
-  //             {
-  //               id: 'height',
-  //               name: 'Height',
-  //               property: 'height',
-  //               type: 'number',
-  //               default: 'auto',
-  //               units: ['px', '%', 'vh', 'auto'],
-  //               selector: '.password-input'
-  //             },
-  //             {
-  //               id: 'min-width',
-  //               name: 'Min-Width',
-  //               property: 'min-width',
-  //               type: 'number',
-  //               default: 'fit-content',
-  //               units: ['px', '%', 'vw'],
-  //               selector: '.password-input'
-  //             },
-  //             {
-  //               id: 'min-height',
-  //               name: 'Min-Height',
-  //               property: 'min-height',
-  //               type: 'number',
-  //               default: 44,
-  //               units: ['px', '%', 'vh'],
-  //               selector: '.password-input'
-  //             },
-  //             {
-  //               id: 'max-width',
-  //               name: 'Max-Width',
-  //               property: 'max-width',
-  //               type: 'number',
-  //               default: 365,
-  //               units: ['px', '%', 'vw'],
-  //               selector: '.password-input'
-  //             },
-  //             {
-  //               id: 'max-height',
-  //               name: 'Max-Height',
-  //               property: 'max-height',
-  //               type: 'number',
-  //               default: 'auto',
-  //               units: ['px', '%', 'vh', 'auto'],
-  //               selector: '.password-input'
-  //             }
-  //           ]
-  //         },
-  //         {
-  //           id: 'style',
-  //           name: 'Style',
-  //           open: true,
-  //           properties: [
-  //             {
-  //               id: 'border-color',
-  //               name: 'Border Color',
-  //               property: 'border-color',
-  //               type: 'color',
-  //               default: 'transparent',
-  //               selector: '.password-input'
-  //             },
-  //             {
-  //               id: 'background-color',
-  //               name: 'Background Color',
-  //               property: 'background-color',
-  //               type: 'color',
-  //               default: '#FFFFFF1A',
-  //               selector: '.password-input'
-  //             },
-  //             {
-  //               id: 'border-width',
-  //               name: 'Border Width',
-  //               property: 'border-width',
-  //               type: 'number',
-  //               default: 0,
-  //               units: ['px'],
-  //               selector: '.password-input'
-  //             }
-  //           ]
-  //         },
-  //         {
-  //           id: 'text',
-  //           name: 'Text',
-  //           open: true,
-  //           properties: [
-  //             {
-  //               id: 'font-size',
-  //               name: 'Font Size',
-  //               property: 'font-size',
-  //               type: 'number',
-  //               default: 16,
-  //               units: ['px'],
-  //               selector: '.password-input'
-  //             },
-  //             {
-  //               id: 'color',
-  //               name: 'Color',
-  //               property: 'color',
-  //               type: 'color',
-  //               default: '#FFFFFF',
-  //               selector: '.password-input'
-  //             }
-  //           ]
-  //         }
-  //       ]
-  //     }
-  //   },
 
   {
     id: 'password',
@@ -21000,32 +21317,25 @@ export function registerComponents(editor: Editor) {
     editor.refresh();
   };
 
-  // --- Функция инициализации дефолтных значений ---
-  // --- Функция инициализации дефолтных значений ---
   const applyDefaults = (model: any, config: any) => {
     if (!config.styleConfig) return;
     const id = model.getId();
 
     config.styleConfig.sectors.forEach((sector: any) => {
       sector.properties.forEach((prop: any) => {
-        // Пропускаем свойства без default
         if (prop.default === undefined) return;
 
-        // 🔍 ОТЛАДКА: Ищем виновника [object Object]
         if (!prop.property || typeof prop.property !== 'string') {
           console.error('🚨 НАЙДЕНА ОШИБКА В КОНФИГЕ! Свойство сломано:', prop);
           console.error('Сектор:', sector.name);
-          return; // Пропускаем этот цикл
+          return;
         }
 
         let val = prop.default;
-        // Логика для number + units
         if (prop.type === 'number' && prop.units && typeof val === 'number') {
           val = val + prop.units[0];
         }
 
-        // Если selector не задан явно, используем target
-        // Для переменных selector обычно пустой, поэтому fallback на target
         const selector = prop.selector || config.styleConfig.target;
 
         updateStyleTarget(
@@ -21039,15 +21349,47 @@ export function registerComponents(editor: Editor) {
     });
   };
 
-  // --- Глобальные обработчики (если нужны) ---
   editor.on('component:add', (model) => {
     const attributes = model.getAttributes();
     if (!attributes.id) {
       model.addAttributes({ id: model.getId() });
     }
   });
+  editor.on('component:hover', (cmp) => {
+    const el = cmp.getEl() as HTMLElement | null;
+    if (!el) return;
 
-  // --- Регистрация счетчиков (как в вашем коде) ---
+    const cs = getComputedStyle(el);
+    const gap = cs.gap || cs.rowGap || '0px';
+    const rowGap = cs.rowGap || '0px';
+    const colGap = cs.columnGap || '0px';
+
+    el.style.setProperty('--gjs-gap', gap);
+    el.style.setProperty('--gjs-row-gap', rowGap);
+    el.style.setProperty('--gjs-column-gap', colGap);
+
+    Array.from(el.children).forEach((child, idx, arr) => {
+      const ch = child as HTMLElement;
+      // не трогаем последний, чтобы :not(:last-child) в твоём CSS отработал
+      if (idx < arr.length - 1) {
+        ch.classList.add('gjs-gap-highlight');
+      }
+    });
+  });
+
+  editor.on('component:unhover', (cmp) => {
+    const el = cmp.getEl() as HTMLElement | null;
+    if (!el) return;
+
+    el.style.removeProperty('--gjs-gap');
+    el.style.removeProperty('--gjs-row-gap');
+    el.style.removeProperty('--gjs-column-gap');
+
+    Array.from(el.children).forEach((child) => {
+      (child as HTMLElement).classList.remove('gjs-gap-highlight');
+    });
+  });
+
   editor.Components.addType('counter-value', {
     isComponent: (el) =>
       el.tagName === 'SPAN' && el.classList.contains('counter-value'),
