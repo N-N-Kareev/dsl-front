@@ -89,7 +89,7 @@ const CheckboxModal = ({ checkboxProps }: { checkboxProps: CheckboxProps }) => {
         </Stack>
         <Stack direction="column" gap="9px">
           <TypographyMontserrat500 fontSize="14px">
-            Slider Color
+            Checkbox Color
           </TypographyMontserrat500>
           <Box paddingLeft="24px">
             <ColorPicker
