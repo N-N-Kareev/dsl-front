@@ -26,6 +26,7 @@ import type {
 import { useEffect, useState } from 'react';
 
 import { FlexStyleField } from './FlexStyleField';
+import { GridStyleField } from './GridStyleField'; // [1] Добавляем импорт
 import ColorElement from './ColorElement';
 import { OptionType } from './types';
 import { CustomSelect } from './Select';
@@ -152,11 +153,20 @@ export default function StylePropertyField({
     'align-self',
     'flex-grow-shrink-group'
   ].includes(propId);
+  const isGridField = ['justify-self'].includes(propId);
 
   if (isCustomFlexField) {
     // Рендерим через отдельный компонент
     inputToRender = (
       <FlexStyleField
+        prop={prop}
+        onChange={onChange}
+        value={value}
+      />
+    );
+  } else if (isGridField) {
+    inputToRender = (
+      <GridStyleField
         prop={prop}
         onChange={onChange}
         value={value}

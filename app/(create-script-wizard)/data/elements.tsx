@@ -5118,6 +5118,573 @@ model.on('component:styleUpdate', (comp) => {
   },
   // Button Component
 
+  // {
+  //   id: 'button',
+  //   type: 'custom-button',
+  //   label: 'Button',
+  //   category: 'Main',
+  //   content: {
+  //     tagName: 'button',
+  //     content: 'Enter text',
+  //     attributes: {
+  //       class: 'component-button',
+  //       'data-component-id': 'button'
+  //     },
+  //     components: [
+  //       {
+  //         type: 'image-icon',
+  //         tagName: 'img',
+  //         attributes: {
+  //           class: 'button-icon',
+  //           src: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTgiIGhlaWdodD0iMTgiIHZpZXdCb3g9IjAgMCAxOCAxOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTkgMEM0LjAyOTQ3IDAgMCA0LjAyOTQ3IDAgOUMwIDEzLjk3MDggNC4wMjk0NyAxOCA5IDE4QzEzLjk3MDggMTggMTggMTMuOTcwOCAxOCA5QzE4IDQuMDI5NDcgMTMuOTcwOCAwIDkgMFpNOSAxNi44OTI3QzQuNjU3NzggMTYuODkyNyAxLjEyNSAxMy4zNDIyIDEuMTI1IDguOTk5OTZDMS4xMjUgNC42NTc3NSA0LjY1Nzc4IDEuMTI0OTYgOSAxLjEyNDk2QzEzLjM0MjIgMS4xMjQ5NiAxNi44NzUgNC42NTc3NiAxNi44NzUgOC45OTk5NkMxNi44NzUgMTMuMzQyMiAxMy4zNDIyIDE2Ljg5MjcgOSAxNi44OTI3Wk0xMi41OTE4IDUuNzA2ODRMNy4zMTEzNiAxMS4wMjA1TDQuOTMzMzkgOC42NDI1M0M0LjcxMzczIDguNDIyODggNC4zNTc2NyA4LjQyMjg4IDQuMTM3NzMgOC42NDI1M0MzLjkxODA4IDguODYyMTkgMy45MTgwOCA5LjIxODI1IDQuMTM3NzMgOS40Mzc5MUw2LjkyMTgzIDEyLjIyMjNDNy4xNDE0OCAxMi40NDE3IDcuNDk3NTQgMTIuNDQxNyA3LjcxNzQ4IDEyLjIyMjNDNy43NDI3OSAxMi4xOTcgNy43NjQ0NyAxIiBmaWxsPSJ3aGl0ZSIvPgo8L3N2Zz4K'
+  //         },
+  //         droppable: false,
+  //         editable: true,
+  //         selectable: false,
+  //         draggable: false
+  //       },
+  //       {
+  //         tagName: 'span',
+  //         attributes: { class: 'button-label' },
+  //         content: 'Enter text',
+  //         droppable: false,
+  //         editable: false,
+  //         selectable: false,
+  //         draggable: false
+  //       }
+  //     ],
+  //     droppable: false,
+  //     editable: true,
+  //     selectable: true
+  //   },
+  //   script: `
+  //     function updateButton(model) {
+  //       if (!model || typeof model.getEl !== 'function') return;
+
+  //       const buttonEl = model.getEl();
+  //       if (!buttonEl) return;
+
+  //       const traits = model.getTraits();
+
+  //       try {
+  //         // 1. ТЕКСТ
+  //         const labelEl = buttonEl.querySelector('.button-label');
+  //         const textTrait = traits.find(t => t.getName() === 'text');
+  //         if (labelEl && textTrait) {
+  //           const text = textTrait.getValue() || 'Enter text';
+  //           labelEl.textContent = text;
+  //           // Синхронизация для экспорта
+  //           const labelComp = model.find('.button-label')?.[0];
+  //           if (labelComp) {
+  //                if (labelComp.get('type') === 'text') labelComp.set('content', text);
+  //                else labelComp.components(text);
+  //           }
+  //         }
+
+  //         // 2. ИКОНКА
+  //         const iconEl = buttonEl.querySelector('.button-icon');
+  //         const iconTrait = traits.find(t => t.getName() === 'selectIcon');
+  //         if (iconEl && iconTrait) {
+  //           let src = iconTrait.getValue();
+  //           const defaultIcon = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTgiIGhlaWdodD0iMTgiIHZpZXdCb3g9IjAgMCAxOCAxOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNOSAwQzQuMDI5NDcgMCAwIDQuMDI5NDcgMCA5QzAgMTMuOTcwOCA0LjAyOTQ3IDE4IDkgMThDMTMuOTcwOCAxOCAxOCAxMy45NzA4IDE4IDlDMTggNC4wMjk0NyAxMy45NzA4IDAgOSAwWk05IDE2Ljg5MjdDNC42NTc3OCAxNi44OTI3IDEuMTI1IDEzLjM0MjIgMS4xMjUgOC45OTk5NkMxLjEyNSA0LjY1Nzc1IDQuNjU3NzggMS4xMjQ5NiA5IDEuMTI0OTZDMTMuMzQyMiAxLjEyNDk2IDE2Ljg3NSA0LjY1Nzc2IDE2Ljg3NSA4Ljk5OTk2QzE2Ljg3NSAxMy4zNDIyIDEzLjM0MjIgMTYuODkyNyA5IDE2Ljg5MjdaTTEyLjU5MTggNS43MDY4NEw3LjMxMTM2IDExLjAyMDVMNC45MzMzOSA4LjY0MjUzQzQuNzEzNzMgOC40MjI4OCA0LjM1NzY3IDguNDIyODggNC4xMzc3MyA4LjY0MjUzQzMuOTE4MDggOC44NjIxOSAzLjkxODA4IDkuMjE4MjUgNC4xMzc3MyA5LjQzNzkxTDYuOTIxODMgMTIuMjIyM0M3LjE0MTQ4IDEyLjQ0MTcgNy40OTc1NCAxMi40NDE3IDcuNzE3NDggMTIuMjIyM0M3Ljc0Mjc5IDEyLjE9NyA3Ljc2NDQ3IDEyLjE2OTQgNy43ODQxNiAxMi4xNjk0TDEzLjM4NzggNi41MDI0OEMxMy42MDcyIDYuMjgyODMgMTMuNjA3MiA1LjkyNjc2IDEzLjM4NzggNS43MDY4NEMxMy4xNjc4IDUuNDg3MTkgMTIuODExOCA1LjQ4NzE5IDEyLjU5MTggNS43MDY4NFoiIGZpbGw9IndoaXRlIi8+PC9zdmc+';
+  //           if (!src) src = defaultIcon;
+
+  //           if (src.startsWith('data:image') || src.startsWith('http')) {
+  //             iconEl.src = src;
+  //             const iconComp = model.findType('image-icon')?.[0];
+  //             if (iconComp) iconComp.addAttributes({ src });
+  //           }
+  //         }
+
+  //         // 3. FLEX DIRECTION (Ориентация)
+  //         const isColumn = traits.find(t => t.getName() === 'axis')?.getValue() === 'column';
+  //         const buttonPosition = traits.find(t => t.getName() === 'buttonPosition')?.getValue() || 'left';
+
+  //         let dir = 'row';
+  //         if (isColumn) {
+  //             dir = buttonPosition === 'left' ? 'column' : 'column-reverse';
+  //         } else {
+  //             dir = buttonPosition === 'left' ? 'row' : 'row-reverse';
+  //         }
+
+  //        const styles = model.getStyle();
+  //       const gapX = styles['--gap-x'] || '10px';
+  //       const gapY = styles['--gap-y'] || '10px';
+
+  //       model.addStyle({
+  //         'display': 'flex',
+  //         'flex-direction': dir,
+  //         '--gap-x': gapX,
+  //         '--gap-y': gapY
+  //       });
+
+  //       } catch (e) {
+  //         console.error('Button update error:', e);
+  //       }
+  //     }
+
+  //     (function init() {
+  //       if (typeof model === 'undefined' || !model) return;
+  //       setTimeout(() => updateButton(model), 0);
+  //     })();
+
+  //     if (typeof model !== 'undefined') {
+  //       model.on('change:traits', () => setTimeout(() => updateButton(model), 0));
+  //     }
+  //   `,
+  //   styles: `
+  //     @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap');
+
+  //     .component-button {
+  //       /* Дефолтные значения переменных */
+  //       --bg: #4170FF;
+  //       --bc: #2563eb;
+  //       --bw: 1px;
+  //       --color: #FFFFFF;
+  //       --fs: 16px;
+  //       --gap-x: 10px;
+  //       --gap-y: 10px;
+
+  //       --width: auto;
+  //       --height: 44px;
+  //       --min-width: 131px;
+  //       --min-height: 40px;
+
+  //       /* Применение размеров */
+  //       width: var(--width);
+  //       height: var(--height);
+  //       min-width: var(--min-width);
+  //       min-height: var(--min-height);
+
+  //       padding: 8px 16px;
+
+  //       display: flex;
+  //       align-items: center;
+  //       justify-content: center;
+  //       text-align: center;
+  //       column-gap: var(--gap-x, 10px);
+  //       row-gap: var(--gap-y, 10px);
+
+  //       background-color: var(--bg);
+  //       color: var(--color);
+  //       font-size: var(--fs);
+
+  //       border-style: solid;
+  //       border-top-width: var(--bw);
+  //       border-right-width: var(--bw);
+  //       border-bottom-width: var(--bw);
+  //       border-left-width: var(--bw);
+
+  //       border-top-color: var(--bc);
+  //       border-right-color: var(--bc);
+  //       border-bottom-color: var(--bc);
+  //       border-left-color: var(--bc);
+
+  //       border-radius: 6px;
+  //       cursor: pointer;
+  //       box-sizing: border-box;
+  //       font-family: 'Montserrat', sans-serif;
+  //       transition: background-color 0.2s;
+  //     }
+
+  //     .component-button:hover {
+  //       filter: brightness(0.9);
+  //     }
+
+  //     .button-icon {
+  //       object-fit: contain;
+  //       display: inline-block;
+  //       width: 20px;
+  //       height: 20px;
+  //     }
+
+  //     .button-label {
+  //       margin: 0;
+  //       padding: 0;
+  //       pointer-events: none;
+  //     }
+  //   `,
+  //   styleConfig: {
+  //     target: '.component-button',
+  //     sectors: [
+  //       // В ваш файл конфигурации стилей (styleConfig)
+  //       {
+  //         id: 'flex-children',
+  //         name: 'Flex-Children',
+  //         open: true,
+  //         properties: [
+  //           // 1. Flex Order Type (2 иконки)
+  //           {
+  //             id: 'flex-order-type',
+  //             name: 'Flex Order Type',
+  //             property: 'order-type', // Псевдо-свойство (можно мапить на реальный order через JS, или просто UI)
+  //             type: 'radio',
+  //             default: '0',
+  //             options: [
+  //               {
+  //                 id: 'type1',
+  //                 label: 'Type 1',
+  //                 name: '',
+  //                 value: ''
+  //               },
+  //               {
+  //                 id: 'type2',
+  //                 label: 'Type 2',
+  //                 name: '',
+  //                 value: ''
+  //               }
+  //             ]
+  //           },
+  //           {
+  //             id: 'order',
+  //             name: 'Order',
+  //             property: 'order',
+  //             type: 'number',
+  //             default: '0'
+  //           },
+  //           {
+  //             id: 'flex-grow-shrink-group',
+  //             name: 'Flex Shrink/Grow',
+  //             type: 'composite',
+  //             property: 'flex-group',
+  //             properties: [
+  //               {
+  //                 id: 'flex-basis',
+  //                 name: 'Basis',
+  //                 property: 'flex-basis',
+  //                 type: 'number',
+  //                 units: ['px', '%', 'auto'],
+  //                 default: 'auto'
+  //               },
+  //               {
+  //                 id: 'flex-shrink',
+  //                 name: 'Shrink', // Для идентификации иконки
+  //                 property: 'flex-shrink',
+  //                 type: 'number',
+  //                 default: '1'
+  //               },
+  //               {
+  //                 id: 'flex-grow',
+  //                 name: 'Grow',
+  //                 property: 'flex-grow',
+  //                 type: 'number',
+  //                 default: '0'
+  //               }
+  //             ]
+  //           },
+  //           {
+  //             id: 'align-self',
+  //             name: 'Align Self',
+  //             property: 'align-self',
+  //             type: 'radio',
+  //             default: 'auto',
+  //             options: [
+  //               {
+  //                 id: 'auto',
+  //                 label: 'Auto',
+  //                 name: '',
+  //                 value: ''
+  //               },
+  //               {
+  //                 id: 'flex-start',
+  //                 label: 'Start',
+  //                 name: '',
+  //                 value: ''
+  //               },
+  //               {
+  //                 id: 'center',
+  //                 label: 'Center',
+  //                 name: '',
+  //                 value: ''
+  //               },
+  //               {
+  //                 id: 'stretch',
+  //                 label: 'Stretch',
+  //                 name: '',
+  //                 value: ''
+  //               }
+  //             ]
+  //           }
+  //         ]
+  //       },
+
+  //       // 2. GRID Layout Settings
+  //       {
+  //         id: 'layout-grid',
+  //         name: 'Grid Settings',
+  //         open: false,
+  //         properties: [
+  //           {
+  //             id: 'grid-template-columns',
+  //             name: 'Columns',
+  //             property: 'grid-template-columns',
+  //             type: 'text', // Или composite, если у вас есть сложный инпут
+  //             default: '1fr 1fr',
+  //             placeholder: '1fr 1fr'
+  //           },
+  //           {
+  //             id: 'grid-template-rows',
+  //             name: 'Rows',
+  //             property: 'grid-template-rows',
+  //             type: 'text',
+  //             default: 'auto',
+  //             placeholder: 'auto'
+  //           },
+  //           {
+  //             id: 'grid-gap',
+  //             name: 'Gap',
+  //             property: 'gap',
+  //             type: 'number',
+  //             units: ['px', '%', 'rem'],
+  //             default: '10px'
+  //           }
+  //         ]
+  //       },
+
+  //       // 3. POSITION Settings
+  //       {
+  //         id: 'layout-position',
+  //         name: 'Position Settings',
+  //         open: false,
+  //         properties: [
+  //           {
+  //             id: 'position',
+  //             name: 'Type',
+  //             property: 'position',
+  //             type: 'select',
+  //             default: 'static',
+  //             options: [
+  //               {
+  //                 id: 'static',
+  //                 label: 'Static',
+  //                 name: '',
+  //                 value: ''
+  //               },
+  //               {
+  //                 id: 'relative',
+  //                 label: 'Relative',
+  //                 name: '',
+  //                 value: ''
+  //               },
+  //               {
+  //                 id: 'absolute',
+  //                 label: 'Absolute',
+  //                 name: '',
+  //                 value: ''
+  //               },
+  //               {
+  //                 id: 'fixed',
+  //                 label: 'Fixed',
+  //                 name: '',
+  //                 value: ''
+  //               },
+  //               {
+  //                 id: 'sticky',
+  //                 label: 'Sticky',
+  //                 name: '',
+  //                 value: ''
+  //               }
+  //             ]
+  //           },
+  //           {
+  //             id: 'z-index',
+  //             name: 'Z-Index',
+  //             property: 'z-index',
+  //             type: 'number',
+  //             default: 'auto'
+  //           },
+  //           {
+  //             id: 'top',
+  //             name: 'Top',
+  //             property: 'top',
+  //             type: 'number',
+  //             units: ['px', '%', 'vh'],
+  //             default: 'auto'
+  //           },
+  //           {
+  //             id: 'right',
+  //             name: 'Right',
+  //             property: 'right',
+  //             type: 'number',
+  //             units: ['px', '%', 'vw'],
+  //             default: 'auto'
+  //           },
+  //           {
+  //             id: 'bottom',
+  //             name: 'Bottom',
+  //             property: 'bottom',
+  //             type: 'number',
+  //             units: ['px', '%', 'vh'],
+  //             default: 'auto'
+  //           },
+  //           {
+  //             id: 'left',
+  //             name: 'Left',
+  //             property: 'left',
+  //             type: 'number',
+  //             units: ['px', '%', 'vw'],
+  //             default: 'auto'
+  //           }
+  //         ]
+  //       },
+  //       {
+  //         id: 'style',
+  //         name: 'Style',
+  //         open: true,
+  //         properties: [
+  //           {
+  //             id: 'background-color',
+  //             name: 'Color',
+  //             property: '--bg',
+  //             type: 'color',
+  //             default: '#4170FF'
+  //           },
+  //           {
+  //             id: 'border-color',
+  //             name: 'Border Color',
+  //             property: '--bc',
+  //             type: 'color',
+  //             default: '#2563eb'
+  //           },
+  //           // ПЕРЕМЕННЫЕ ДЛЯ GAP
+  //           {
+  //             id: 'gap-x',
+  //             name: 'Gap X',
+  //             property: '--gap-x',
+  //             type: 'number',
+  //             default: 10,
+  //             units: ['px', '%', 'vw']
+  //           },
+  //           {
+  //             id: 'gap-y',
+  //             name: 'Gap Y',
+  //             property: '--gap-y',
+  //             type: 'number',
+  //             default: 10,
+  //             units: ['px', '%', 'vh']
+  //           },
+  //           {
+  //             id: 'border-width',
+  //             name: 'Border Width',
+  //             property: '--bw',
+  //             type: 'number',
+  //             default: 1,
+  //             units: ['px']
+  //           }
+  //         ]
+  //       },
+  //       {
+  //         id: 'size',
+  //         name: 'Size',
+  //         open: true,
+  //         properties: [
+  //           {
+  //             id: 'width',
+  //             name: 'Width',
+  //             property: '--width',
+  //             type: 'number',
+  //             default: 'auto',
+  //             units: ['px', '%', 'auto', 'vw']
+  //           },
+  //           {
+  //             id: 'height',
+  //             name: 'Height',
+  //             property: '--height',
+  //             type: 'number',
+  //             default: 44,
+  //             units: ['px', '%', 'auto', 'vh']
+  //           },
+  //           {
+  //             id: 'min-width',
+  //             name: 'Min-Width',
+  //             property: '--min-width',
+  //             type: 'number',
+  //             default: 131,
+  //             units: ['px', '%', 'vw']
+  //           },
+  //           {
+  //             id: 'min-height',
+  //             name: 'Min-Height',
+  //             property: '--min-height',
+  //             type: 'number',
+  //             default: 40,
+  //             units: ['px', '%', 'vh']
+  //           }
+  //         ]
+  //       },
+  //       {
+  //         id: 'header-text',
+  //         name: 'Text',
+  //         open: true,
+  //         properties: [
+  //           {
+  //             id: 'font-size',
+  //             name: 'Font Size',
+  //             property: '--fs',
+  //             type: 'number',
+  //             default: 16,
+  //             units: ['px']
+  //           },
+  //           {
+  //             id: 'color',
+  //             name: 'Color',
+  //             property: '--color',
+  //             type: 'color',
+  //             default: '#FFFFFF'
+  //           }
+  //         ]
+  //       }
+  //     ]
+  //   },
+  //   block: true,
+  // icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+  // <path fill-rule="evenodd" clip-rule="evenodd" d="M0 5.33334C0 2.38781 2.38781 0 5.33334 0C8.27885 0 10.6667 2.38781 10.6667 5.33334C10.6667 8.27885 8.27885 10.6667 5.33334 10.6667C2.38781 10.6667 0 8.27885 0 5.33334ZM5.33334 9.33334C3.1242 9.33334 1.33334 7.54248 1.33334 5.33334C1.33334 3.1242 3.1242 1.33334 5.33334 1.33334C7.54248 1.33334 9.33334 3.1242 9.33334 5.33334C9.33334 7.54248 7.54248 9.33334 5.33334 9.33334ZM0 24V13.3334H10.6667V24H0ZM1.33334 22.6666V14.6666H9.33334V22.6666H1.33334ZM24 10.6667L18 0L12 10.6667H24ZM21.7203 9.33334L18 2.71964L14.2797 9.33334H21.7203ZM17.3334 24V19.3334H12.6666V18H17.3334V13.3334H18.6666V18H23.3334V19.3334H18.6666V24H17.3334Z" fill="white"/>
+  // </svg>`,
+  //   traits: [
+  //     {
+  //       id: 'text',
+  //       name: 'text',
+  //       type: 'text',
+  //       label: 'Button Text',
+  //       changeProp: true,
+  //       value: 'Enter text'
+  //     },
+  //     {
+  //       id: 'axis',
+  //       name: 'Axis',
+  //       type: 'select',
+  //       label: 'Axis',
+  //       changeProp: true,
+  //       value: 'row',
+  //       options: [
+  //         { id: 'row', name: 'Horizontal', value: 'row' },
+  //         { id: 'column', name: 'Vertical', value: 'column' }
+  //       ]
+  //     },
+  //     {
+  //       id: 'button-position',
+  //       name: 'buttonPosition',
+  //       label: 'Text Position',
+  //       type: 'select',
+  //       changeProp: true,
+  //       value: 'left',
+  //       options: [
+  //         { id: 'left', name: 'Left', value: 'left' },
+  //         { id: 'right', name: 'Right', value: 'right' }
+  //       ]
+  //     },
+  //     {
+  //       id: 'select-icon',
+  //       name: 'selectIcon',
+  //       label: 'Select Icon',
+  //       type: 'select-icon',
+  //       changeProp: true,
+  //       value:
+  //         'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTgiIGhlaWdodD0iMTgiIHZpZXdCb3g9IjAgMCAxOCAxOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNOSAwQzQuMDI5NDcgMCAwIDQuMDI5NDcgMCA5QzAgMTMuOTcwOCA0LjAyOTQ3IDE4IDkgMThDMTMuOTcwOCAxOCAxOCAxMy45NzA4IDE4IDlDMTggNC4wMjk0NyAxMy45NzA4IDAgOSAwWk05IDE2Ljg5MjdDNC42NTc3OCAxNi44OTI3IDEuMTI1IDEzLjM0MjIgMS4xMjUgOC45OTk5NkMxLjEyNSA0LjY1Nzc1IDQuNjU3NzggMS4xMjQ5NiA5IDEuMTI0OTZDMTMuMzQyMiAxLjEyNDk2IDE2Ljg3NSA0LjY1Nzc2IDE2Ljg3NSA4Ljk5OTk2QzE2Ljg3NSAxMy4zNDIyIDEzLjM0MjIgMTYuODkyNyA5IDE2Ljg5MjdaTTEyLjU5MTggNS43MDY4NEw3LjMxMTM2IDExLjAyMDVMNC45MzMzOSA4LjY0MjUzQzQuNzEzNzMgOC40MjI4OCA0LjM1NzY3IDguNDIyODggNC4xMzc3MyA4LjY0MjUzQzMuOTE4MDggOC44NjIxOSAzLjkxODA4IDkuMjE4MjUgNC4xMzc3MyA5LjQzNzkxTDYuOTIxODMgMTIuMjIyM0M3LjE0MTQ4IDEyLjQ0MTcgNy40OTc1NCAxMi40NDE3IDcuNzE3NDggMTIuMjIyM0M3Ljc0Mjc5IDEyLjE9NyA3Ljc2NDQ3IDEyLjE2OTQgNy43ODQxNiAxMi4xNjk0TDEzLjM4NzggNi41MDI0OEMxMy42MDcyIDYuMjgyODMgMTMuNjA3MiA1LjkyNjc2IDEzLjM4NzggNS43MDY4NEMxMy4xNjc4IDUuNDg3MTkgMTIuODExOCA1LjQ4NzE5IDEyLjU5MTggNS43MDY4NFoiIGZpbGw9IndoaXRlIi8+PC9zdmc+'
+  //     }
+  //   ]
+  // },
+
   {
     id: 'button',
     type: 'custom-button',
@@ -5153,7 +5720,7 @@ model.on('component:styleUpdate', (comp) => {
           draggable: false
         }
       ],
-      droppable: false,
+      droppable: true,
       editable: true,
       selectable: true
     },
@@ -5173,7 +5740,8 @@ model.on('component:styleUpdate', (comp) => {
           if (labelEl && textTrait) {
             const text = textTrait.getValue() || 'Enter text';
             labelEl.textContent = text;
-            // Синхронизация для экспорта
+            
+            // Синхронизация
             const labelComp = model.find('.button-label')?.[0];
             if (labelComp) {
                  if (labelComp.get('type') === 'text') labelComp.set('content', text);
@@ -5186,8 +5754,8 @@ model.on('component:styleUpdate', (comp) => {
           const iconTrait = traits.find(t => t.getName() === 'selectIcon');
           if (iconEl && iconTrait) {
             let src = iconTrait.getValue();
-            const defaultIcon = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTgiIGhlaWdodD0iMTgiIHZpZXdCb3g9IjAgMCAxOCAxOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNOSAwQzQuMDI5NDcgMCAwIDQuMDI5NDcgMCA5QzAgMTMuOTcwOCA0LjAyOTQ3IDE4IDkgMThDMTMuOTcwOCAxOCAxOCAxMy45NzA4IDE4IDlDMTggNC4wMjk0NyAxMy45NzA4IDAgOSAwWk05IDE2Ljg5MjdDNC42NTc3OCAxNi44OTI3IDEuMTI1IDEzLjM0MjIgMS4xMjUgOC45OTk5NkMxLjEyNSA0LjY1Nzc1IDQuNjU3NzggMS4xMjQ5NiA5IDEuMTI0OTZDMTMuMzQyMiAxLjEyNDk2IDE2Ljg3NSA0LjY1Nzc2IDE2Ljg3NSA4Ljk5OTk2QzE2Ljg3NSAxMy4zNDIyIDEzLjM0MjIgMTYuODkyNyA5IDE2Ljg5MjdaTTEyLjU5MTggNS43MDY4NEw3LjMxMTM2IDExLjAyMDVMNC45MzMzOSA4LjY0MjUzQzQuNzEzNzMgOC40MjI4OCA0LjM1NzY3IDguNDIyODggNC4xMzc3MyA4LjY0MjUzQzMuOTE4MDggOC44NjIxOSAzLjkxODA4IDkuMjE4MjUgNC4xMzc3MyA5LjQzNzkxTDYuOTIxODMgMTIuMjIyM0M3LjE0MTQ4IDEyLjQ0MTcgNy40OTc1NCAxMi40NDE3IDcuNzE3NDggMTIuMjIyM0M3Ljc0Mjc5IDEyLjE9NyA3Ljc2NDQ3IDEyLjE2OTQgNy43ODQxNiAxMi4xNjk0TDEzLjM4NzggNi41MDI0OEMxMy42MDcyIDYuMjgyODMgMTMuNjA3MiA1LjkyNjc2IDEzLjM4NzggNS43MDY4NEMxMy4xNjc4IDUuNDg3MTkgMTIuODExOCA1LjQ4NzE5IDEyLjU5MTggNS43MDY4NFoiIGZpbGw9IndoaXRlIi8+PC9zdmc+';
-            if (!src) src = defaultIcon;
+            const defaultIcon =  'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTgiIGhlaWdodD0iMTgiIHZpZXdCb3g9IjAgMCAxOCAxOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTkgMEM0LjAyOTQ3IDAgMCA0LjAyOTQ3IDAgOUMwIDEzLjk3MDggNC4wMjk0NyAxOCA5IDE4QzEzLjk3MDggMTggMTggMTMuOTcwOCAxOCA5QzE4IDQuMDI5NDcgMTMuOTcwOCAwIDkgMFpNOSAxNi44OTI3QzQuNjU3NzggMTYuODkyNyAxLjEyNSAxMy4zNDIyIDEuMTI1IDguOTk5OTZDMS4xMjUgNC42NTc3NSA0LjY1Nzc4IDEuMTI0OTYgOSAxLjEyNDk2QzEzLjM0MjIgMS4xMjQ5NiAxNi44NzUgNC42NTc3NiAxNi44NzUgOC45OTk5NkMxNi44NzUgMTMuMzQyMiAxMy4zNDIyIDE2Ljg5MjcgOSAxNi44OTI3Wk0xMi41OTE4IDUuNzA2ODRMNy4zMTEzNiAxMS4wMjA1TDQuOTMzMzkgOC42NDI1M0M0LjcxMzczIDguNDIyODggNC4zNTc2NyA4LjQyMjg4IDQuMTM3NzMgOC42NDI1M0MzLjkxODA4IDguODYyMTkgMy45MTgwOCA5LjIxODI1IDQuMTM3NzMgOS40Mzc5MUw2LjkyMTgzIDEyLjIyMjNDNy4xNDE0OCAxMi40NDE3IDcuNDk3NTQgMTIuNDQxNyA3LjcxNzQ4IDEyLjIyMjNDNy43NDI3OSAxMi4xOTcgNy43NjQ0NyAxIiBmaWxsPSJ3aGl0ZSIvPgo8L3N2Zz4K'
+             if (!src) src = defaultIcon;
 
             if (src.startsWith('data:image') || src.startsWith('http')) {
               iconEl.src = src;
@@ -5196,7 +5764,7 @@ model.on('component:styleUpdate', (comp) => {
             }
           }
 
-          // 3. FLEX DIRECTION (Ориентация)
+          // 3. FLEX DIRECTION
           const isColumn = traits.find(t => t.getName() === 'axis')?.getValue() === 'column';
           const buttonPosition = traits.find(t => t.getName() === 'buttonPosition')?.getValue() || 'left';
 
@@ -5207,16 +5775,16 @@ model.on('component:styleUpdate', (comp) => {
               dir = buttonPosition === 'left' ? 'row' : 'row-reverse';
           }
 
-         const styles = model.getStyle();
-        const gapX = styles['--gap-x'] || '10px';
-        const gapY = styles['--gap-y'] || '10px';
+          const styles = model.getStyle();
+          const gapX = styles['--gap-x'] || '10px';
+          const gapY = styles['--gap-y'] || '10px';
 
-        model.addStyle({
-          'display': 'flex',
-          'flex-direction': dir,
-          '--gap-x': gapX,
-          '--gap-y': gapY
-        });
+          model.addStyle({
+            'display': 'flex',
+            'flex-direction': dir,
+            '--gap-x': gapX,
+            '--gap-y': gapY
+          });
 
         } catch (e) {
           console.error('Button update error:', e);
@@ -5236,7 +5804,7 @@ model.on('component:styleUpdate', (comp) => {
       @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap');
 
       .component-button {
-        /* Дефолтные значения переменных */
+        /* CSS Переменные для базовых стилей */
         --bg: #4170FF;
         --bc: #2563eb;
         --bw: 1px;
@@ -5249,6 +5817,20 @@ model.on('component:styleUpdate', (comp) => {
         --height: 44px;
         --min-width: 131px;
         --min-height: 40px;
+
+        /* 3. ИЗМЕНЕНИЕ: CSS Переменные для Flex-Children */
+        --order: 0;
+        --flex-grow: 0;
+        --flex-shrink: 1;
+        --flex-basis: auto;
+        --align-self: auto;
+
+        /* Применение переменных Flex */
+        order: var(--order);
+        flex-grow: var(--flex-grow);
+        flex-shrink: var(--flex-shrink);
+        flex-basis: var(--flex-basis);
+        align-self: var(--align-self);
 
         /* Применение размеров */
         width: var(--width);
@@ -5307,38 +5889,27 @@ model.on('component:styleUpdate', (comp) => {
     styleConfig: {
       target: '.component-button',
       sectors: [
-        // В ваш файл конфигурации стилей (styleConfig)
         {
           id: 'flex-children',
           name: 'Flex-Children',
           open: true,
           properties: [
-            // 1. Flex Order Type (2 иконки)
             {
               id: 'flex-order-type',
               name: 'Flex Order Type',
-              property: 'order-type', // Псевдо-свойство (можно мапить на реальный order через JS, или просто UI)
+              property: 'order-type', // UI Only
               type: 'radio',
               default: '0',
               options: [
-                {
-                  id: 'type1',
-                  label: 'Type 1',
-                  name: '',
-                  value: ''
-                },
-                {
-                  id: 'type2',
-                  label: 'Type 2',
-                  name: '',
-                  value: ''
-                }
+                { id: 'type1', label: 'Type 1', name: '', value: '' },
+                { id: 'type2', label: 'Type 2', name: '', value: '' }
               ]
             },
             {
               id: 'order',
               name: 'Order',
-              property: 'order',
+              // 3. ИЗМЕНЕНИЕ: Привязка к переменной
+              property: '--order',
               type: 'number',
               default: '0'
             },
@@ -5351,22 +5922,24 @@ model.on('component:styleUpdate', (comp) => {
                 {
                   id: 'flex-basis',
                   name: 'Basis',
-                  property: 'flex-basis',
+                  // 3. ИЗМЕНЕНИЕ: Привязка к переменной
+                  property: '--flex-basis',
                   type: 'number',
-                  units: ['px', '%', 'auto'],
+                  // 2. ИЗМЕНЕНИЕ: Убраны units: ['px', '%', 'auto']
                   default: 'auto'
                 },
                 {
                   id: 'flex-shrink',
-                  name: 'Shrink', // Для идентификации иконки
-                  property: 'flex-shrink',
+                  name: 'Shrink',
+                  // 3. ИЗМЕНЕНИЕ: Привязка к переменной
+                  property: '--flex-shrink',
                   type: 'number',
                   default: '1'
                 },
                 {
                   id: 'flex-grow',
                   name: 'Grow',
-                  property: 'flex-grow',
+                  property: '--flex-grow',
                   type: 'number',
                   default: '0'
                 }
@@ -5375,73 +5948,93 @@ model.on('component:styleUpdate', (comp) => {
             {
               id: 'align-self',
               name: 'Align Self',
-              property: 'align-self',
+              // 3. ИЗМЕНЕНИЕ: Привязка к переменной
+              property: '--align-self',
               type: 'radio',
               default: 'auto',
               options: [
-                {
-                  id: 'auto',
-                  label: 'Auto',
-                  name: '',
-                  value: ''
-                },
+                { id: 'auto', label: 'Auto', name: '', value: 'auto' },
                 {
                   id: 'flex-start',
                   label: 'Start',
                   name: '',
-                  value: ''
+                  value: 'flex-start'
                 },
-                {
-                  id: 'center',
-                  label: 'Center',
-                  name: '',
-                  value: ''
-                },
-                {
-                  id: 'stretch',
-                  label: 'Stretch',
-                  name: '',
-                  value: ''
-                }
+                { id: 'center', label: 'Center', name: '', value: 'center' },
+                { id: 'stretch', label: 'Stretch', name: '', value: 'stretch' }
               ]
             }
           ]
         },
 
-        // 2. GRID Layout Settings
+        // Остальные секторы (Grid, Position, Style, Size, Text) оставляем как есть,
         {
           id: 'layout-grid',
-          name: 'Grid Settings',
+          name: 'Grid-Children', // Обновленное имя
           open: false,
           properties: [
             {
-              id: 'grid-template-columns',
-              name: 'Columns',
-              property: 'grid-template-columns',
-              type: 'text', // Или composite, если у вас есть сложный инпут
-              default: '1fr 1fr',
-              placeholder: '1fr 1fr'
+              id: 'grid-column-start',
+              name: 'Start Column',
+              property: 'grid-column-start',
+              type: 'number', // Или 'text' если нужны значения типа 'span 2'
+              default: 'auto'
             },
             {
-              id: 'grid-template-rows',
-              name: 'Rows',
-              property: 'grid-template-rows',
-              type: 'text',
-              default: 'auto',
-              placeholder: 'auto'
-            },
-            {
-              id: 'grid-gap',
-              name: 'Gap',
-              property: 'gap',
+              id: 'grid-column-end',
+              name: 'End Column',
+              property: 'grid-column-end',
               type: 'number',
-              units: ['px', '%', 'rem'],
-              default: '10px'
+              default: 'auto'
+            },
+            {
+              id: 'grid-row-start',
+              name: 'Start Row',
+              property: 'grid-row-start',
+              type: 'number',
+              default: 'auto'
+            },
+            {
+              id: 'grid-row-end',
+              name: 'End Row',
+              property: 'grid-row-end',
+              type: 'number',
+              default: 'auto'
+            },
+            {
+              id: 'justify-self',
+              name: 'Justify-Self',
+              property: 'justify-self',
+              type: 'radio',
+              default: 'start',
+              options: [
+                { id: 'start', label: 'Start' }, // Иконка 1
+                { id: 'end', label: 'End' }, // Иконка 2
+                { id: 'stretch', label: 'Stretch' }, // Иконка 3
+                { id: 'auto', label: 'Auto' }, // Иконка 4 (проверьте значение, подходит ли 'auto' под вашу логику)
+                { id: 'center', label: 'Center' } // Иконка 5
+              ]
+            },
+            {
+              id: 'align-self',
+              name: 'Align-Self',
+              property: 'align-self',
+              type: 'radio',
+              default: 'auto',
+              options: [
+                { id: 'auto', label: 'Auto', name: '', value: 'auto' },
+                {
+                  id: 'flex-start',
+                  label: 'Start',
+                  name: '',
+                  value: 'flex-start'
+                },
+                { id: 'center', label: 'Center', name: '', value: 'center' },
+                { id: 'stretch', label: 'Stretch', name: '', value: 'stretch' }
+              ]
             }
           ]
         },
-
-        // 3. POSITION Settings
         {
           id: 'layout-position',
           name: 'Position Settings',
@@ -5454,36 +6047,11 @@ model.on('component:styleUpdate', (comp) => {
               type: 'select',
               default: 'static',
               options: [
-                {
-                  id: 'static',
-                  label: 'Static',
-                  name: '',
-                  value: ''
-                },
-                {
-                  id: 'relative',
-                  label: 'Relative',
-                  name: '',
-                  value: ''
-                },
-                {
-                  id: 'absolute',
-                  label: 'Absolute',
-                  name: '',
-                  value: ''
-                },
-                {
-                  id: 'fixed',
-                  label: 'Fixed',
-                  name: '',
-                  value: ''
-                },
-                {
-                  id: 'sticky',
-                  label: 'Sticky',
-                  name: '',
-                  value: ''
-                }
+                { id: 'static', label: 'Static', value: '' },
+                { id: 'relative', label: 'Relative', value: '' },
+                { id: 'absolute', label: 'Absolute', value: '' },
+                { id: 'fixed', label: 'Fixed', value: '' },
+                { id: 'sticky', label: 'Sticky', value: '' }
               ]
             },
             {
@@ -5498,7 +6066,7 @@ model.on('component:styleUpdate', (comp) => {
               name: 'Top',
               property: 'top',
               type: 'number',
-              units: ['px', '%', 'vh'],
+              units: ['px', '%'],
               default: 'auto'
             },
             {
@@ -5506,7 +6074,7 @@ model.on('component:styleUpdate', (comp) => {
               name: 'Right',
               property: 'right',
               type: 'number',
-              units: ['px', '%', 'vw'],
+              units: ['px', '%'],
               default: 'auto'
             },
             {
@@ -5514,7 +6082,7 @@ model.on('component:styleUpdate', (comp) => {
               name: 'Bottom',
               property: 'bottom',
               type: 'number',
-              units: ['px', '%', 'vh'],
+              units: ['px', '%'],
               default: 'auto'
             },
             {
@@ -5522,7 +6090,7 @@ model.on('component:styleUpdate', (comp) => {
               name: 'Left',
               property: 'left',
               type: 'number',
-              units: ['px', '%', 'vw'],
+              units: ['px', '%'],
               default: 'auto'
             }
           ]
@@ -5546,7 +6114,6 @@ model.on('component:styleUpdate', (comp) => {
               type: 'color',
               default: '#2563eb'
             },
-            // ПЕРЕМЕННЫЕ ДЛЯ GAP
             {
               id: 'gap-x',
               name: 'Gap X',
@@ -5641,6 +6208,7 @@ model.on('component:styleUpdate', (comp) => {
     <path fill-rule="evenodd" clip-rule="evenodd" d="M0 5.33334C0 2.38781 2.38781 0 5.33334 0C8.27885 0 10.6667 2.38781 10.6667 5.33334C10.6667 8.27885 8.27885 10.6667 5.33334 10.6667C2.38781 10.6667 0 8.27885 0 5.33334ZM5.33334 9.33334C3.1242 9.33334 1.33334 7.54248 1.33334 5.33334C1.33334 3.1242 3.1242 1.33334 5.33334 1.33334C7.54248 1.33334 9.33334 3.1242 9.33334 5.33334C9.33334 7.54248 7.54248 9.33334 5.33334 9.33334ZM0 24V13.3334H10.6667V24H0ZM1.33334 22.6666V14.6666H9.33334V22.6666H1.33334ZM24 10.6667L18 0L12 10.6667H24ZM21.7203 9.33334L18 2.71964L14.2797 9.33334H21.7203ZM17.3334 24V19.3334H12.6666V18H17.3334V13.3334H18.6666V18H23.3334V19.3334H18.6666V24H17.3334Z" fill="white"/>
     </svg>`,
     traits: [
+      // ... (ваши трейты)
       {
         id: 'text',
         name: 'text',
@@ -5679,8 +6247,7 @@ model.on('component:styleUpdate', (comp) => {
         label: 'Select Icon',
         type: 'select-icon',
         changeProp: true,
-        value:
-          'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTgiIGhlaWdodD0iMTgiIHZpZXdCb3g9IjAgMCAxOCAxOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNOSAwQzQuMDI5NDcgMCAwIDQuMDI5NDcgMCA5QzAgMTMuOTcwOCA0LjAyOTQ3IDE4IDkgMThDMTMuOTcwOCAxOCAxOCAxMy45NzA4IDE4IDlDMTggNC4wMjk0NyAxMy45NzA4IDAgOSAwWk05IDE2Ljg5MjdDNC42NTc3OCAxNi44OTI3IDEuMTI1IDEzLjM0MjIgMS4xMjUgOC45OTk5NkMxLjEyNSA0LjY1Nzc1IDQuNjU3NzggMS4xMjQ5NiA5IDEuMTI0OTZDMTMuMzQyMiAxLjEyNDk2IDE2Ljg3NSA0LjY1Nzc2IDE2Ljg3NSA4Ljk5OTk2QzE2Ljg3NSAxMy4zNDIyIDEzLjM0MjIgMTYuODkyNyA5IDE2Ljg5MjdaTTEyLjU5MTggNS43MDY4NEw3LjMxMTM2IDExLjAyMDVMNC45MzMzOSA4LjY0MjUzQzQuNzEzNzMgOC40MjI4OCA0LjM1NzY3IDguNDIyODggNC4xMzc3MyA4LjY0MjUzQzMuOTE4MDggOC44NjIxOSAzLjkxODA4IDkuMjE4MjUgNC4xMzc3MyA5LjQzNzkxTDYuOTIxODMgMTIuMjIyM0M3LjE0MTQ4IDEyLjQ0MTcgNy40OTc1NCAxMi40NDE3IDcuNzE3NDggMTIuMjIyM0M3Ljc0Mjc5IDEyLjE9NyA3Ljc2NDQ3IDEyLjE2OTQgNy43ODQxNiAxMi4xNjk0TDEzLjM4NzggNi41MDI0OEMxMy42MDcyIDYuMjgyODMgMTMuNjA3MiA1LjkyNjc2IDEzLjM4NzggNS43MDY4NEMxMy4xNjc4IDUuNDg3MTkgMTIuODExOCA1LjQ4NzE5IDEyLjU5MTggNS43MDY4NFoiIGZpbGw9IndoaXRlIi8+PC9zdmc+'
+        value: '...'
       }
     ]
   },
