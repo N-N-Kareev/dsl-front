@@ -10,6 +10,7 @@ interface UseEditorLogicProps {
   widgetTemplateDraftId: string;
   dispatch: any;
   setSelectedTab: (tab: number) => void;
+  onOpenCode?: () => void;
 }
 
 export const useEditorLogic = (props: UseEditorLogicProps) => {
@@ -18,6 +19,8 @@ export const useEditorLogic = (props: UseEditorLogicProps) => {
     widgetTemplateDraftId: props.widgetTemplateDraftId,
     isDraftReady: props.isDraftReady
   });
+
+  const { onOpenCode } = props;
 
   useEffect(() => {
     draftStateRef.current = {
@@ -752,10 +755,16 @@ window.addEventListener("DOMContentLoaded", function() {
     (editor: Editor) => {
       (window as any).editor = editor;
       registerComponents(editor);
-      editor.on('component:selected', (model) => {
-        // Это хак: мы заставляем редактор думать, что мы "ховерим" выбранный элемент
-        // ВНИМАНИЕ: Это может вызывать побочные эффекты (мигание).
-      });
+
+      if (onOpenCode) {
+        editor.Commands.add('core:open-code', {
+          run: (editor) => {
+            onOpenCode(); // Вызываем открытие модалки
+            editor.stopCommand('core:open-code'); // Снимаем выделение с кнопки
+          }
+        });
+      }
+      editor.on('component:selected', (model) => {});
 
       componentManagement.setupComponentEventHandlers(editor);
 
@@ -763,7 +772,7 @@ window.addEventListener("DOMContentLoaded", function() {
 
       setupEditorEvents(editor);
     },
-    [componentManagement, setupEditorCommands, setupEditorEvents]
+    [componentManagement, setupEditorCommands, setupEditorEvents, onOpenCode]
   );
 
   return {
