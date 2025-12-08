@@ -5335,7 +5335,6 @@ model.on('component:styleUpdate', (comp) => {
                 }
               ]
             },
-            // 2. Order (Input)
             {
               id: 'order',
               name: 'Order',
@@ -5343,13 +5342,20 @@ model.on('component:styleUpdate', (comp) => {
               type: 'number',
               default: '0'
             },
-            // 3. Flex Shrink/Grow/Basis (Composite)
             {
               id: 'flex-grow-shrink-group',
               name: 'Flex Shrink/Grow',
               type: 'composite',
               property: 'flex-group',
               properties: [
+                {
+                  id: 'flex-basis',
+                  name: 'Basis',
+                  property: 'flex-basis',
+                  type: 'number',
+                  units: ['px', '%', 'auto'],
+                  default: 'auto'
+                },
                 {
                   id: 'flex-shrink',
                   name: 'Shrink', // Для идентификации иконки
@@ -5363,18 +5369,9 @@ model.on('component:styleUpdate', (comp) => {
                   property: 'flex-grow',
                   type: 'number',
                   default: '0'
-                },
-                {
-                  id: 'flex-basis',
-                  name: 'Basis',
-                  property: 'flex-basis',
-                  type: 'number',
-                  units: ['px', '%', 'auto'],
-                  default: 'auto'
                 }
               ]
             },
-            // 4. Align Self (4 иконки)
             {
               id: 'align-self',
               name: 'Align Self',
