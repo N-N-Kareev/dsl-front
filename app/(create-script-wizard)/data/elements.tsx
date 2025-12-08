@@ -10952,6 +10952,23 @@ if (typeof model !== 'undefined') {
         label: 'Show Header',
         changeProp: true,
         value: true
+      },
+      // --- НОВЫЕ ТРЕЙТЫ ---
+      {
+        id: 'enableScroll',
+        name: 'enableScroll',
+        type: 'checkbox',
+        label: 'Pagination/Scroll',
+        changeProp: true,
+        value: true
+      },
+      {
+        id: 'stickyHeader',
+        name: 'stickyHeader',
+        type: 'checkbox',
+        label: 'Sticky Header',
+        changeProp: true,
+        value: false
       }
     ],
 
@@ -11185,20 +11202,22 @@ if (typeof model !== 'undefined') {
       display: block;
     }
 
-
     .table-content {
       width: 100%;
-      overflow-x: auto;
+      overflow-x: auto; /* Scroll by default */
       flex: 1;
     }
-
+    
+    /* Класс для отключения скролла */
+    .table-content.no-scroll {
+        overflow-x: visible;
+    }
 
     .table {
       width: 100%;
       border-collapse: collapse;
       table-layout: auto;
     }
-
 
     .table th {
       background-color: var(--header-bg);
@@ -11213,7 +11232,15 @@ if (typeof model !== 'undefined') {
       padding: 14px;
       text-align: left;
     }
-
+    
+    /* Класс для Sticky Header */
+    .table th.sticky-header {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        /* Тень вместо бордера, чтобы не исчезал при скролле */
+        box-shadow: 0 1px 0 var(--header-bc);
+    }
 
     .table td {
       background-color: var(--cell-bg);
@@ -11238,7 +11265,7 @@ if (typeof model !== 'undefined') {
     var isEditor = typeof model !== 'undefined' && model.getTrait;
 
     if (isEditor) {
-      // Значения по умолчанию для новых ячеек
+      // Дефолтные значения для новых ячеек
       var DEFAULTS = {
         lang: 'English',
         country: 'Ireland',
@@ -11259,8 +11286,26 @@ if (typeof model !== 'undefined') {
              if (headerComp.get('content') !== headerText) headerComp.components(headerText);
              headerComp.addStyle({ display: showHeader ? 'block' : 'none' });
           }
+          
+          // 2. Scroll & Sticky Logic
+          var enableScroll = traits.find(t => t.getName() === 'enableScroll')?.getValue();
+          var stickyHeader = traits.find(t => t.getName() === 'stickyHeader')?.getValue();
+          
+          // Применяем класс скролла
+          var contentComp = model.find('.table-content')[0];
+          if (contentComp) {
+            if(enableScroll) contentComp.removeClass('no-scroll');
+            else contentComp.addClass('no-scroll');
+          }
+          
+          // Применяем класс Sticky ко всем TH
+          var ths = model.find('th');
+          ths.forEach(function(th) {
+            if(stickyHeader) th.addClass('sticky-header');
+            else th.removeClass('sticky-header');
+          });
 
-          // 2. JSON Data Logic
+          // 3. JSON Data Logic
           var tableTrait = traits.find(t => t.getName() === 'table-data');
           var tableData = [];
           try { tableData = JSON.parse(tableTrait.getValue()); } catch(e){}
@@ -11279,7 +11324,7 @@ if (typeof model !== 'undefined') {
 
          // Sync Header Row
          var headRow = thead.find('tr')[0] || thead.append({tagName:'tr'})[0];
-         syncRow(headRow, data[0], 'th', 0); // передаем индекс строки 0
+         syncRow(headRow, data[0], 'th', 0);
 
          // Sync Body Rows
          var bodyData = data.slice(1);
@@ -11292,18 +11337,23 @@ if (typeof model !== 'undefined') {
          bodyData.forEach(function(rowData, i) {
             var row = rows[i];
             if (!row) row = tbody.append({tagName:'tr'})[0];
-            syncRow(row, rowData, 'td', i + 1); // передаем реальный индекс строки
+            syncRow(row, rowData, 'td', i + 1);
+         });
+         
+         // После обновления структуры, нужно снова применить sticky класс к новым TH
+         var stickyHeader = model.getTrait('stickyHeader')?.getValue();
+         var ths = tableModel.find('th');
+         ths.forEach(function(th) {
+            if(stickyHeader) th.addClass('sticky-header');
+            else th.removeClass('sticky-header');
          });
       };
 
       var syncRow = function(row, rowData, type, rowIndex) {
          var cells = row.find(type);
-         
-         // Удаляем лишние ячейки
          while(cells.length > rowData.length) cells.pop().remove();
          
          rowData.forEach(function(txt, colIndex) {
-            // Определяем контент: если txt пустой, берем дефолт
             var content = txt;
             if (!content) {
                 if (type === 'th') content = DEFAULTS.header;
@@ -11314,7 +11364,6 @@ if (typeof model !== 'undefined') {
 
             var cell = cells[colIndex];
             if (!cell) {
-               // Создаем новую ячейку
                row.append({ 
                    type: type, 
                    tagName: type, 
@@ -11323,9 +11372,6 @@ if (typeof model !== 'undefined') {
                    selectable: true 
                });
             } else {
-               // Опционально: Обновляем контент существующей ячейки, если данные изменились
-               // ВАЖНО: Это может сбрасывать курсор при редактировании текста напрямую, 
-               // поэтому обновляем только если отличие явное и мы не в режиме редактирования текста
                if (cell.get('content') !== content && !cell.get('contenteditable')) {
                    cell.components(content);
                }
@@ -11334,7 +11380,6 @@ if (typeof model !== 'undefined') {
       };
 
       model.on('change:traits', update);
-      // Запускаем обновление сразу
       update();
     } 
   };
