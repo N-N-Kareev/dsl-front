@@ -66,6 +66,7 @@ interface BaseTrait {
   label: string;
   changeProp?: boolean;
   placeholder?: string;
+  default?: string;
 }
 
 interface TextTrait extends BaseTrait {
@@ -9732,6 +9733,1068 @@ if (typeof model !== 'undefined') {
   //   initTableComponent.bind(this)();
   // `
   //   },
+  //   {
+  //     id: 'table',
+  //     type: 'table',
+  //     label: 'Table',
+  //     category: 'Main',
+  //     content: {
+  //       tagName: 'div',
+  //       attributes: { class: 'table-wrapper' },
+  //       components: [
+  //         {
+  //           tagName: 'h3',
+  //           attributes: { class: 'table-header' },
+  //           content: 'Table',
+  //           editable: true,
+  //           selectable: true,
+  //           droppable: false
+  //         },
+  //         {
+  //           tagName: 'div',
+  //           attributes: { class: 'table-content' },
+  //           components: [
+  //             {
+  //               tagName: 'table',
+  //               attributes: { class: 'table' },
+  //               droppable: false,
+  //               components: [
+  //                 {
+  //                   tagName: 'thead',
+  //                   components: [
+  //                     {
+  //                       tagName: 'tr',
+  //                       components: [
+  //                         { tagName: 'th', content: 'Header 1', droppable: true },
+  //                         { tagName: 'th', content: 'Header 2', droppable: true }
+  //                       ]
+  //                     }
+  //                   ]
+  //                 },
+  //                 {
+  //                   tagName: 'tbody',
+  //                   components: [
+  //                     {
+  //                       tagName: 'tr',
+  //                       components: [
+  //                         { tagName: 'td', content: 'Cell 1', droppable: true },
+  //                         { tagName: 'td', content: 'Cell 2', droppable: true }
+  //                       ]
+  //                     }
+  //                   ]
+  //                 }
+  //               ]
+  //             }
+  //           ]
+  //         }
+  //       ]
+  //     },
+  //     block: true,
+  //     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 18.385V5.615C4 5.171 4.15833 4.791 4.475 4.475C4.791 4.15833 5.171 4 5.615 4H18.385C18.829 4 19.209 4.15833 19.525 4.475C19.8417 4.791 20 5.171 20 5.615V18.385C20 18.829 19.8417 19.209 19.525 19.525C19.209 19.8417 18.829 20 18.385 20H5.615C5.171 20 4.791 19.8417 4.475 19.525C4.15833 19.209 4 18.829 4 18.385ZM5 9.154H19V5.615C19 5.43567 18.9423 5.28833 18.827 5.173C18.7117 5.05767 18.5643 5 18.385 5H5.615C5.43567 5 5.28833 5.05767 5.173 5.173C5.05767 5.28833 5 5.43567 5 5.615V9.154ZM9.998 14.077H14.002V10.154H9.998V14.077ZM9.998 19H14.002V15.077H9.998V19ZM5 14.077H8.998V10.154H5V14.077ZM15.002 14.077H19V10.154H15.002V14.077ZM5.615 19H8.998V15.077H5V18.385C5 18.5643 5.05767 18.7117 5.173 18.827C5.28833 18.9423 5.43567 19 5.615 19ZM15.002 19H18.385C18.5643 19 18.7117 18.9423 18.827 18.827C18.9423 18.7117 19 18.5643 19 18.385V15.077H15.002V19Z" fill="white"/></svg>`,
+  //     traits: [
+  //       {
+  //         id: 'table-data',
+  //         name: 'table-data',
+  //         type: 'json',
+  //         label: 'Data',
+  //         changeProp: true,
+  //         value: JSON.stringify([
+  //           ['H1', 'H2'],
+  //           ['D1', 'D2']
+  //         ])
+  //       },
+  //       {
+  //         id: 'header',
+  //         name: 'header',
+  //         type: 'text',
+  //         label: 'Title',
+  //         changeProp: true,
+  //         value: 'Table'
+  //       },
+  //       {
+  //         id: 'showHeader',
+  //         name: 'showHeader',
+  //         type: 'checkbox',
+  //         label: 'Show Header',
+  //         changeProp: true,
+  //         value: true
+  //       }
+  //     ],
+
+  //     // styleConfig: {
+  //     //   target: '.table-wrapper',
+  //     //   sectors: [
+  //     //     {
+  //     //       id: 'table-style',
+  //     //       name: 'Table Style',
+  //     //       open: true,
+  //     //       properties: [
+  //     //         {
+  //     //           id: 'width',
+  //     //           name: 'Width',
+  //     //           property: '--table-width',
+  //     //           type: 'number',
+  //     //           default: '100',
+  //     //           units: ['%', 'px', 'vw']
+  //     //         },
+  //     //         {
+  //     //           id: 'height',
+  //     //           name: 'Height',
+  //     //           property: '--table-height',
+  //     //           type: 'number',
+  //     //           default: 'auto',
+  //     //           units: ['px', '%', 'vh', 'auto']
+  //     //         },
+  //     //         {
+  //     //           id: 'min-width',
+  //     //           name: 'Min-Width',
+  //     //           property: '--table-min-width',
+  //     //           type: 'number',
+  //     //           default: '100',
+  //     //           units: ['px', '%', 'vw']
+  //     //         },
+  //     //         {
+  //     //           id: 'min-height',
+  //     //           name: 'Min-Height',
+  //     //           property: '--table-min-height',
+  //     //           type: 'number',
+  //     //           default: 'auto',
+  //     //           units: ['px', '%', 'vh', 'auto']
+  //     //         },
+  //     //         {
+  //     //           id: 'max-width',
+  //     //           name: 'Max-Width',
+  //     //           property: '--table-max-width',
+  //     //           type: 'number',
+  //     //           default: 'auto',
+  //     //           units: ['px', '%', 'vw', 'auto']
+  //     //         },
+  //     //         {
+  //     //           id: 'max-height',
+  //     //           name: 'Max-Height',
+  //     //           property: '--table-max-height',
+  //     //           type: 'number',
+  //     //           default: 'auto',
+  //     //           units: ['px', '%', 'vh', 'auto']
+  //     //         },
+
+  //     //         {
+  //     //           id: 'bg-color',
+  //     //           name: 'Background Color',
+  //     //           property: '--table-bg',
+  //     //           type: 'color',
+  //     //           default: '#10161C80'
+  //     //         },
+  //     //         {
+  //     //           id: 'border-color',
+  //     //           name: 'Border Color',
+  //     //           property: '--table-border-color',
+  //     //           type: 'color',
+  //     //           default: '#3D3AB8'
+  //     //         },
+  //     //         {
+  //     //           id: 'border-width',
+  //     //           name: 'Border Width',
+  //     //           property: '--table-border-width',
+  //     //           type: 'number',
+  //     //           default: 2,
+  //     //           units: ['px']
+  //     //         }
+  //     //       ]
+  //     //     },
+  //     //     {
+  //     //       id: 'header-style',
+  //     //       name: 'Header Style',
+  //     //       open: true,
+  //     //       properties: [
+  //     //         {
+  //     //           id: 'header-bg',
+  //     //           name: 'Background',
+  //     //           property: '--header-bg',
+  //     //           type: 'color',
+  //     //           default: '#10161C'
+  //     //         },
+  //     //         {
+  //     //           id: 'header-border-color',
+  //     //           name: 'Border Color',
+  //     //           property: '--header-border-color',
+  //     //           type: 'color',
+  //     //           default: '#3D3AB8'
+  //     //         },
+  //     //         {
+  //     //           id: 'header-border-width',
+  //     //           name: 'Border Width',
+  //     //           property: '--header-border-width',
+  //     //           type: 'number',
+  //     //           default: 1,
+  //     //           units: ['px']
+  //     //         },
+  //     //         {
+  //     //           id: 'header-font-size',
+  //     //           name: 'Font Size',
+  //     //           property: '--header-fs',
+  //     //           type: 'number',
+  //     //           default: 16,
+  //     //           units: ['px']
+  //     //         },
+  //     //         {
+  //     //           id: 'header-font-color',
+  //     //           name: 'Font Color',
+  //     //           property: '--header-color',
+  //     //           type: 'color',
+  //     //           default: '#FFFFFF'
+  //     //         }
+  //     //       ]
+  //     //     },
+  //     //     {
+  //     //       id: 'cell-style',
+  //     //       name: 'Cell Style',
+  //     //       open: true,
+  //     //       properties: [
+  //     //         {
+  //     //           id: 'cell-height',
+  //     //           name: 'Height',
+  //     //           property: '--cell-height',
+  //     //           type: 'number',
+  //     //           default: 'auto',
+  //     //           units: ['px', '%', 'auto']
+  //     //         },
+  //     //         {
+  //     //           id: 'cell-min-height',
+  //     //           name: 'Min-Height',
+  //     //           property: '--cell-min-height',
+  //     //           type: 'number',
+  //     //           default: 'auto',
+  //     //           units: ['px', '%', 'auto']
+  //     //         },
+  //     //         {
+  //     //           id: 'cell-max-height',
+  //     //           name: 'Max-Height',
+  //     //           property: '--cell-max-height',
+  //     //           type: 'number',
+  //     //           default: 'auto',
+  //     //           units: ['px', '%', 'auto']
+  //     //         },
+
+  //     //         // --- НОВЫЕ СВОЙСТВА ---
+  //     //         {
+  //     //           id: 'cell-color',
+  //     //           name: 'Text Color',
+  //     //           property: '--cell-color',
+  //     //           type: 'color',
+  //     //           default: '#FFFFFF'
+  //     //         },
+  //     //         {
+  //     //           id: 'cell-border-color',
+  //     //           name: 'Border Color',
+  //     //           property: '--cell-border-color',
+  //     //           type: 'color',
+  //     //           default: '#FFFFFF26'
+  //     //         },
+  //     //         {
+  //     //           id: 'cell-border-width',
+  //     //           name: 'Border Width',
+  //     //           property: '--cell-border-width',
+  //     //           type: 'number',
+  //     //           default: 1,
+  //     //           units: ['px']
+  //     //         }
+  //     //       ]
+  //     //     }
+  //     //   ]
+  //     // },
+
+  //     styleConfig: {
+  //       target: '.table-wrapper',
+  //       sectors: [
+  //         {
+  //           id: 'layout',
+  //           name: 'Layout & Size',
+  //           open: true,
+  //           properties: [
+  //             {
+  //               id: 'width',
+  //               name: 'Width',
+  //               property: '--t-width',
+  //               type: 'number',
+  //               default: '100',
+  //               units: ['%', 'px', 'vw']
+  //             },
+  //             {
+  //               id: 'min-height',
+  //               name: 'Min Height',
+  //               property: '--t-min-height',
+  //               type: 'number',
+  //               default: 'auto',
+  //               units: ['px', '%', 'vh', 'auto']
+  //             },
+  //             {
+  //               id: 'border-radius',
+  //               name: 'Radius',
+  //               property: '--t-radius',
+  //               type: 'number',
+  //               default: 8,
+  //               units: ['px']
+  //             }
+  //           ]
+  //         },
+  //         {
+  //           id: 'colors',
+  //           name: 'Container Colors',
+  //           open: true,
+  //           properties: [
+  //             {
+  //               id: 'bg-color',
+  //               name: 'Background',
+  //               property: '--t-bg',
+  //               type: 'color',
+  //               default: '#10161C'
+  //             },
+  //             {
+  //               id: 'border-color',
+  //               name: 'Border Color',
+  //               property: '--t-bc',
+  //               type: 'color',
+  //               default: '#3D3AB8'
+  //             },
+  //             {
+  //               id: 'border-width',
+  //               name: 'Border Width',
+  //               property: '--t-bw',
+  //               type: 'number',
+  //               default: 2,
+  //               units: ['px']
+  //             }
+  //           ]
+  //         },
+  //         {
+  //           id: 'main-title',
+  //           name: 'Main Title Style',
+  //           open: false,
+  //           properties: [
+  //             {
+  //               id: 'title-bg',
+  //               name: 'Background',
+  //               property: '--title-bg',
+  //               type: 'color',
+  //               default: 'transparent'
+  //             },
+  //             {
+  //               id: 'title-color',
+  //               name: 'Text Color',
+  //               property: '--title-color',
+  //               type: 'color',
+  //               default: '#FFFFFF'
+  //             },
+  //             {
+  //               id: 'title-fs',
+  //               name: 'Font Size',
+  //               property: '--title-fs',
+  //               type: 'number',
+  //               default: 18,
+  //               units: ['px']
+  //             }
+  //           ]
+  //         },
+  //         {
+  //           id: 'table-header',
+  //           name: 'Columns Header (TH)',
+  //           open: false,
+  //           properties: [
+  //             {
+  //               id: 'th-bg',
+  //               name: 'Header BG',
+  //               property: '--th-bg',
+  //               type: 'color',
+  //               default: '#1E252B'
+  //             },
+  //             {
+  //               id: 'th-color',
+  //               name: 'Text Color',
+  //               property: '--th-color',
+  //               type: 'color',
+  //               default: '#FFFFFF'
+  //             },
+  //             {
+  //               id: 'th-fs',
+  //               name: 'Font Size',
+  //               property: '--th-fs',
+  //               type: 'number',
+  //               default: 16,
+  //               units: ['px']
+  //             },
+  //             {
+  //               id: 'th-border-color',
+  //               name: 'Separator Color',
+  //               property: '--th-bc',
+  //               type: 'color',
+  //               default: '#3D3AB8'
+  //             }
+  //           ]
+  //         },
+  //         {
+  //           id: 'cells',
+  //           name: 'Cells (TD)',
+  //           open: false,
+  //           properties: [
+  //             {
+  //               id: 'td-color',
+  //               name: 'Text Color',
+  //               property: '--td-color',
+  //               type: 'color',
+  //               default: '#E2E8F0'
+  //             },
+  //             {
+  //               id: 'td-fs',
+  //               name: 'Font Size',
+  //               property: '--td-fs',
+  //               type: 'number',
+  //               default: 14,
+  //               units: ['px']
+  //             },
+  //             {
+  //               id: 'td-border-color',
+  //               name: 'Border Color',
+  //               property: '--td-bc',
+  //               type: 'color',
+  //               default: '#FFFFFF26'
+  //             },
+  //             {
+  //               id: 'td-padding',
+  //               name: 'Padding',
+  //               property: '--td-pad',
+  //               type: 'number',
+  //               default: 12,
+  //               units: ['px']
+  //             }
+  //           ]
+  //         },
+  //         {
+  //           id: 'zebra',
+  //           name: 'Row Striping',
+  //           open: false,
+  //           properties: [
+  //             {
+  //               id: 'odd-row-bg',
+  //               name: 'Odd Row BG',
+  //               property: '--row-odd-bg',
+  //               type: 'color',
+  //               default: 'transparent'
+  //             },
+  //             {
+  //               id: 'even-row-bg',
+  //               name: 'Even Row BG',
+  //               property: '--row-even-bg',
+  //               type: 'color',
+  //               default: '#FFFFFF0D'
+  //             }
+  //           ]
+  //         }
+  //       ]
+  //     },
+
+  //     styles: `
+  //     .table-wrapper {
+  //       display: flex;
+  //       flex-direction: column;
+
+  //       /* --- CSS Variables Defintion --- */
+
+  //       /* Container */
+  //       --t-width: 100%;
+  //       --t-min-height: auto;
+  //       --t-bg: #10161C;
+  //       --t-bc: #3D3AB8;
+  //       --t-bw: 2px;
+  //       --t-radius: 8px;
+
+  //       /* Main Title */
+  //       --title-bg: transparent;
+  //       --title-color: #FFFFFF;
+  //       --title-fs: 18px;
+
+  //       /* Table Header (TH) */
+  //       --th-bg: #1E252B;
+  //       --th-color: #FFFFFF;
+  //       --th-fs: 16px;
+  //       --th-bc: #3D3AB8; /* Border color for headers */
+
+  //       /* Cells (TD) */
+  //       --td-color: #E2E8F0;
+  //       --td-fs: 14px;
+  //       --td-bc: rgba(255, 255, 255, 0.1);
+  //       --td-pad: 12px;
+
+  //       /* Zebra Striping */
+  //       --row-odd-bg: transparent;
+  //       --row-even-bg: rgba(255, 255, 255, 0.05);
+
+  //       /* --------------------------- */
+
+  //       width: var(--t-width);
+  //       min-height: var(--t-min-height);
+  //       background-color: var(--t-bg);
+
+  //       border: var(--t-bw) solid var(--t-bc);
+  //       border-radius: var(--t-radius);
+
+  //       overflow: hidden;
+  //       box-sizing: border-box;
+  //       font-family: 'Roboto', sans-serif;
+  //     }
+
+  //     .table-main-title {
+  //       margin: 0;
+  //       padding: 12px 16px;
+  //       background-color: var(--title-bg);
+  //       color: var(--title-color);
+  //       font-size: var(--title-fs);
+  //       font-weight: 600;
+  //       border-bottom: 1px solid var(--th-bc);
+  //       text-align: left;
+  //     }
+
+  //     .table-content {
+  //       width: 100%;
+  //       overflow-x: auto; /* Scroll table horizontal if needed */
+  //     }
+
+  //     .table {
+  //       width: 100%;
+  //       border-collapse: collapse;
+  //       text-align: left;
+  //     }
+
+  //     /* --- Headers (TH) --- */
+  //     .table th {
+  //       background-color: var(--th-bg);
+  //       color: var(--th-color);
+  //       font-size: var(--th-fs);
+  //       font-weight: 600;
+  //       padding: var(--td-pad);
+  //       border-bottom: 2px solid var(--th-bc);
+  //       white-space: nowrap;
+  //     }
+
+  //     /* --- Cells (TD) --- */
+  //     .table td {
+  //       color: var(--td-color);
+  //       font-size: var(--td-fs);
+  //       padding: var(--td-pad);
+  //       border-bottom: 1px solid var(--td-bc);
+  //     }
+
+  //     /* Убираем нижнюю границу у последнего ряда, чтобы не дублировать рамку контейнера */
+  //     .table tbody tr:last-child td {
+  //       border-bottom: none;
+  //     }
+
+  //     /* --- Zebra Striping --- */
+  //     .table tbody tr:nth-child(odd) {
+  //       background-color: var(--row-odd-bg);
+  //     }
+  //     .table tbody tr:nth-child(even) {
+  //       background-color: var(--row-even-bg);
+  //     }
+
+  //     /* Hover effect for rows (optional, hardcoded for now) */
+  //     .table tbody tr:hover {
+  //       background-color: rgba(255, 255, 255, 0.1);
+  //     }
+  //     `,
+
+  //     script: `
+  //   var initTableComponent = function() {
+  //     var el = this;
+  //     var isEditor = typeof model !== 'undefined' && model.getTrait;
+
+  //     if (isEditor) {
+  //       var isUpdating = false;
+  //       var update = function() {
+  //         if (isUpdating) return;
+  //         isUpdating = true;
+  //         try {
+  //           var traits = model.getTraits();
+
+  //           var headerComp = model.find('.table-header')[0];
+  //           if (headerComp) {
+  //              var headerText = traits.find(t => t.getName() === 'header').getValue() || 'Table';
+  //              var showHeader = traits.find(t => t.getName() === 'showHeader').getValue();
+
+  //              if (headerComp.get('content') !== headerText) headerComp.components(headerText);
+  //              headerComp.addStyle({ display: showHeader ? 'block' : 'none' });
+  //           }
+
+  //           var tableTrait = traits.find(t => t.getName() === 'table-data');
+  //           var tableData = [];
+  //           try { tableData = JSON.parse(tableTrait.getValue()); } catch(e){}
+
+  //           if (tableData && tableData.length > 0) {
+  //              var tableModel = model.find('table')[0];
+  //              if (tableModel) smartUpdate(tableModel, tableData);
+  //           }
+
+  //         } catch(e) { console.error(e); }
+  //         isUpdating = false;
+  //       };
+
+  //       var smartUpdate = function(tableModel, data) {
+  //          var thead = tableModel.find('thead')[0];
+  //          var tbody = tableModel.find('tbody')[0];
+  //          if (!thead || !tbody) return;
+
+  //          var headRow = thead.find('tr')[0] || thead.append({tagName:'tr'})[0];
+  //          syncRow(headRow, data[0], 'th');
+
+  //          var bodyData = data.slice(1);
+  //          var rows = tbody.find('tr');
+  //          while(rows.length > bodyData.length) rows.pop().remove();
+  //          bodyData.forEach(function(rowData, i) {
+  //             var row = rows[i];
+  //             if (!row) row = tbody.append({tagName:'tr'})[0];
+  //             syncRow(row, rowData, 'td');
+  //          });
+  //       };
+
+  //       var syncRow = function(row, rowData, type) {
+  //          var cells = row.find(type);
+  //          while(cells.length > rowData.length) cells.pop().remove();
+  //          rowData.forEach(function(txt, i) {
+  //             var cell = cells[i];
+  //             if (!cell) {
+  //                row.append({ type: type, tagName: type, content: txt, droppable: true, selectable: true });
+  //             }
+  //          });
+  //       };
+
+  //       model.on('change:traits', update);
+  //       update();
+  //     }
+  //   };
+  //   initTableComponent.bind(this)();
+  // `
+  //   },
+
+  //   {
+  //     id: 'table',
+  //     type: 'table',
+  //     label: 'Table',
+  //     category: 'Main',
+  //     content: {
+  //       tagName: 'div',
+  //       attributes: { class: 'table-wrapper' },
+  //       components: [
+  //         {
+  //           tagName: 'h3',
+  //           attributes: { class: 'table-header' },
+  //           content: 'Table',
+  //           editable: true,
+  //           selectable: true,
+  //           droppable: false
+  //         },
+  //         {
+  //           tagName: 'div',
+  //           attributes: { class: 'table-content' },
+  //           components: [
+  //             {
+  //               tagName: 'table',
+  //               attributes: { class: 'table' },
+  //               droppable: false,
+  //               components: [
+  //                 {
+  //                   tagName: 'thead',
+  //                   components: [
+  //                     {
+  //                       tagName: 'tr',
+  //                       components: [
+  //                         { tagName: 'th', content: 'Header 1', droppable: true },
+  //                         { tagName: 'th', content: 'Header 2', droppable: true }
+  //                       ]
+  //                     }
+  //                   ]
+  //                 },
+  //                 {
+  //                   tagName: 'tbody',
+  //                   components: [
+  //                     {
+  //                       tagName: 'tr',
+  //                       components: [
+  //                         { tagName: 'td', content: 'Cell 1', droppable: true },
+  //                         { tagName: 'td', content: 'Cell 2', droppable: true }
+  //                       ]
+  //                     }
+  //                   ]
+  //                 }
+  //               ]
+  //             }
+  //           ]
+  //         }
+  //       ]
+  //     },
+  //     block: true,
+  //     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 18.385V5.615C4 5.171 4.15833 4.791 4.475 4.475C4.791 4.15833 5.171 4 5.615 4H18.385C18.829 4 19.209 4.15833 19.525 4.475C19.8417 4.791 20 5.171 20 5.615V18.385C20 18.829 19.8417 19.209 19.525 19.525C19.209 19.8417 18.829 20 18.385 20H5.615C5.171 20 4.791 19.8417 4.475 19.525C4.15833 19.209 4 18.829 4 18.385ZM5 9.154H19V5.615C19 5.43567 18.9423 5.28833 18.827 5.173C18.7117 5.05767 18.5643 5 18.385 5H5.615C5.43567 5 5.28833 5.05767 5.173 5.173C5.05767 5.28833 5 5.43567 5 5.615V9.154ZM9.998 14.077H14.002V10.154H9.998V14.077ZM9.998 19H14.002V15.077H9.998V19ZM5 14.077H8.998V10.154H5V14.077ZM15.002 14.077H19V10.154H15.002V14.077ZM5.615 19H8.998V15.077H5V18.385C5 18.5643 5.05767 18.7117 5.173 18.827C5.28833 18.9423 5.43567 19 5.615 19ZM15.002 19H18.385C18.5643 19 18.7117 18.9423 18.827 18.827C18.9423 18.7117 19 18.5643 19 18.385V15.077H15.002V19Z" fill="white"/></svg>`,
+
+  //     // --- TRAITS (БЕЗ ИЗМЕНЕНИЙ) ---
+  //     traits: [
+  //       {
+  //         id: 'table-data',
+  //         name: 'table-data',
+  //         type: 'json',
+  //         label: 'Data',
+  //         changeProp: true,
+  //         value: JSON.stringify([
+  //           ['H1', 'H2'],
+  //           ['D1', 'D2']
+  //         ])
+  //       },
+  //       {
+  //         id: 'header',
+  //         name: 'header',
+  //         type: 'text',
+  //         label: 'Title',
+  //         changeProp: true,
+  //         value: 'Table'
+  //       },
+  //       {
+  //         id: 'showHeader',
+  //         name: 'showHeader',
+  //         type: 'checkbox',
+  //         label: 'Show Header',
+  //         changeProp: true,
+  //         value: true
+  //       }
+  //     ],
+
+  //     styleConfig: {
+  //       target: '.table-wrapper',
+  //       sectors: [
+  //         {
+  //           id: 'container-style',
+  //           name: 'Container Dimensions',
+  //           open: true,
+  //           properties: [
+  //             {
+  //               id: 'width',
+  //               name: 'Width',
+  //               property: '--table-width',
+  //               type: 'number',
+  //               default: '100',
+  //               units: ['%', 'px', 'vw']
+  //             },
+  //             {
+  //               id: 'bg-color',
+  //               name: 'Background',
+  //               property: '--table-bg',
+  //               type: 'color',
+  //               default: '#10161C80'
+  //             },
+  //             {
+  //               id: 'border-color',
+  //               name: 'Border Color',
+  //               property: '--table-border-color',
+  //               type: 'color',
+  //               default: '#3D3AB8'
+  //             },
+  //             {
+  //               id: 'border-width',
+  //               name: 'Border Width',
+  //               property: '--table-border-width',
+  //               type: 'number',
+  //               default: 2,
+  //               units: ['px']
+  //             },
+  //             {
+  //               id: 'border-radius',
+  //               name: 'Radius',
+  //               property: '--table-radius',
+  //               type: 'number',
+  //               default: 12,
+  //               units: ['px']
+  //             }
+  //           ]
+  //         },
+  //         {
+  //           id: 'title-style',
+  //           name: 'Main Title (H3)',
+  //           open: true,
+  //           properties: [
+  //             {
+  //               id: 'title-bg',
+  //               name: 'Background',
+  //               property: '--title-bg',
+  //               type: 'color',
+  //               default: '#10161C'
+  //             },
+  //             {
+  //               id: 'title-color',
+  //               name: 'Text Color',
+  //               property: '--title-color',
+  //               type: 'color',
+  //               default: '#FFFFFF'
+  //             },
+  //             {
+  //               id: 'title-fs',
+  //               name: 'Font Size',
+  //               property: '--title-fs',
+  //               type: 'number',
+  //               default: 16,
+  //               units: ['px']
+  //             },
+  //             {
+  //               id: 'title-border-color',
+  //               name: 'Separator Color',
+  //               property: '--title-bc',
+  //               type: 'color',
+  //               default: '#3D3AB8'
+  //             }
+  //           ]
+  //         },
+  //         {
+  //           id: 'th-style',
+  //           name: 'Table Headers (TH)',
+  //           open: false,
+  //           properties: [
+  //             {
+  //               id: 'th-bg',
+  //               name: 'Header Cell BG',
+  //               property: '--th-bg', // Переменная для TH
+  //               type: 'color',
+  //               default: '#1E252B'
+  //             },
+  //             {
+  //               id: 'th-color',
+  //               name: 'Text Color',
+  //               property: '--th-color',
+  //               type: 'color',
+  //               default: '#FFFFFF'
+  //             },
+  //             {
+  //               id: 'th-border-color',
+  //               name: 'Border Color',
+  //               property: '--th-bc',
+  //               type: 'color',
+  //               default: '#3D3AB8'
+  //             }
+  //           ]
+  //         },
+  //         {
+  //           id: 'cell-style',
+  //           name: 'Table Cells (TD)',
+  //           open: false,
+  //           properties: [
+  //             {
+  //               id: 'cell-color',
+  //               name: 'Text Color',
+  //               property: '--cell-color', // Переменная для TD
+  //               type: 'color',
+  //               default: '#FFFFFF'
+  //             },
+  //             {
+  //               id: 'cell-fs',
+  //               name: 'Font Size',
+  //               property: '--cell-fs',
+  //               type: 'number',
+  //               default: 14,
+  //               units: ['px']
+  //             },
+  //             {
+  //               id: 'cell-border-color',
+  //               name: 'Border Color',
+  //               property: '--cell-border-color',
+  //               type: 'color',
+  //               default: '#FFFFFF26'
+  //             },
+  //             {
+  //               id: 'cell-padding',
+  //               name: 'Padding',
+  //               property: '--cell-pad',
+  //               type: 'number',
+  //               default: 12,
+  //               units: ['px']
+  //             }
+  //           ]
+  //         }
+  //       ]
+  //     },
+
+  //     styles: `
+  //     .table-wrapper {
+  //       display: flex;
+  //       flex-direction: column;
+
+  //       /* --- ПЕРЕМЕННЫЕ (DEFAULTS) --- */
+
+  //       /* Container */
+  //       --table-width: 100%;
+  //       --table-bg: #10161C80;
+  //       --table-border-color: #3D3AB8;
+  //       --table-border-width: 2px;
+  //       --table-radius: 12px;
+
+  //       /* Main Title (H3) */
+  //       --title-bg: #10161C;
+  //       --title-color: #FFFFFF;
+  //       --title-fs: 16px;
+  //       --title-bc: #3D3AB8;
+
+  //       /* Table Headers (TH) */
+  //       --th-bg: #1E252B;
+  //       --th-color: #FFFFFF;
+  //       --th-bc: #3D3AB8;
+
+  //       /* Table Cells (TD) */
+  //       --cell-color: #FFFFFF;
+  //       --cell-fs: 14px;
+  //       --cell-border-color: rgba(255, 255, 255, 0.15);
+  //       --cell-pad: 12px;
+
+  //       /* ----------------------------- */
+
+  //       width: var(--table-width);
+  //       height: auto;
+
+  //       background-color: var(--table-bg);
+
+  //       border-style: solid;
+  //       border-width: var(--table-border-width);
+  //       border-color: var(--table-border-color);
+  //       border-radius: var(--table-radius);
+
+  //       overflow: hidden;
+  //       box-sizing: border-box;
+  //       font-family: 'Roboto', sans-serif;
+  //     }
+
+  //     /* Стилизация заголовка H3 через переменные */
+  //     .table-header {
+  //       background-color: var(--title-bg);
+  //       color: var(--title-color);
+  //       font-size: var(--title-fs);
+  //       padding: 10px;
+  //       margin: 0;
+  //       text-align: center;
+  //       display: block;
+
+  //       border-bottom: 1px solid var(--title-bc);
+  //     }
+
+  //     .table-content {
+  //       width: 100%;
+  //       overflow-x: auto;
+  //       flex: 1;
+  //     }
+
+  //     .table {
+  //       width: 100%;
+  //       border-collapse: collapse;
+  //       table-layout: auto;
+  //     }
+
+  //     /* Стилизация TH через переменные */
+  //     .table th {
+  //       background-color: var(--th-bg);
+  //       color: var(--th-color);
+  //       font-weight: bold;
+  //       padding: var(--cell-pad);
+  //       text-align: left;
+  //       border-bottom: 2px solid var(--th-bc);
+  //     }
+
+  //     /* Стилизация TD через переменные */
+  //     .table td {
+  //       color: var(--cell-color);
+  //       font-size: var(--cell-fs);
+  //       padding: var(--cell-pad);
+  //       text-align: left;
+  //       vertical-align: top;
+
+  //       border-bottom: 1px solid var(--cell-border-color);
+  //     }
+
+  //     /* Убираем нижнюю рамку у последнего ряда, чтобы не двоилась с контейнером */
+  //     .table tbody tr:last-child td {
+  //       border-bottom: none;
+  //     }
+
+  //     .table td.gjs-hovered, .table th.gjs-hovered {
+  //       outline: 2px solid #3D3AB8 !important;
+  //       background-color: rgba(61, 58, 184, 0.1);
+  //     }
+  //   `,
+
+  //     // --- SCRIPT (БЕЗ ИЗМЕНЕНИЙ) ---
+  //     script: `
+  //   var initTableComponent = function() {
+  //     var el = this;
+  //     var isEditor = typeof model !== 'undefined' && model.getTrait;
+
+  //     if (isEditor) {
+  //       var isUpdating = false;
+  //       var update = function() {
+  //         if (isUpdating) return;
+  //         isUpdating = true;
+  //         try {
+  //           var traits = model.getTraits();
+
+  //           var headerComp = model.find('.table-header')[0];
+  //           if (headerComp) {
+  //              var headerText = traits.find(t => t.getName() === 'header').getValue() || 'Table';
+  //              var showHeader = traits.find(t => t.getName() === 'showHeader').getValue();
+
+  //              if (headerComp.get('content') !== headerText) headerComp.components(headerText);
+  //              headerComp.addStyle({ display: showHeader ? 'block' : 'none' });
+  //           }
+
+  //           var tableTrait = traits.find(t => t.getName() === 'table-data');
+  //           var tableData = [];
+  //           try { tableData = JSON.parse(tableTrait.getValue()); } catch(e){}
+
+  //           if (tableData && tableData.length > 0) {
+  //              var tableModel = model.find('table')[0];
+  //              if (tableModel) smartUpdate(tableModel, tableData);
+  //           }
+
+  //         } catch(e) { console.error(e); }
+  //         isUpdating = false;
+  //       };
+
+  //       var smartUpdate = function(tableModel, data) {
+  //          var thead = tableModel.find('thead')[0];
+  //          var tbody = tableModel.find('tbody')[0];
+  //          if (!thead || !tbody) return;
+
+  //          var headRow = thead.find('tr')[0] || thead.append({tagName:'tr'})[0];
+  //          syncRow(headRow, data[0], 'th');
+
+  //          var bodyData = data.slice(1);
+  //          var rows = tbody.find('tr');
+  //          while(rows.length > bodyData.length) rows.pop().remove();
+  //          bodyData.forEach(function(rowData, i) {
+  //             var row = rows[i];
+  //             if (!row) row = tbody.append({tagName:'tr'})[0];
+  //             syncRow(row, rowData, 'td');
+  //          });
+  //       };
+
+  //       var syncRow = function(row, rowData, type) {
+  //          var cells = row.find(type);
+  //          while(cells.length > rowData.length) cells.pop().remove();
+  //          rowData.forEach(function(txt, i) {
+  //             var cell = cells[i];
+  //             if (!cell) {
+  //                row.append({ type: type, tagName: type, content: txt, droppable: true, selectable: true });
+  //             }
+  //          });
+  //       };
+
+  //       model.on('change:traits', update);
+  //       update();
+  //     }
+  //   };
+  //   initTableComponent.bind(this)();
+  // `
+  //   },
+
   {
     id: 'table',
     type: 'table',
@@ -9744,7 +10807,7 @@ if (typeof model !== 'undefined') {
         {
           tagName: 'h3',
           attributes: { class: 'table-header' },
-          content: 'Table',
+          content: 'Table Title',
           editable: true,
           selectable: true,
           droppable: false
@@ -9764,8 +10827,11 @@ if (typeof model !== 'undefined') {
                     {
                       tagName: 'tr',
                       components: [
-                        { tagName: 'th', content: 'Header 1', droppable: true },
-                        { tagName: 'th', content: 'Header 2', droppable: true }
+                        { tagName: 'th', content: 'Language', droppable: true },
+                        { tagName: 'th', content: 'Country', droppable: true },
+                        { tagName: 'th', content: 'Jan', droppable: true },
+                        { tagName: 'th', content: 'Feb', droppable: true },
+                        { tagName: 'th', content: 'Mar', droppable: true }
                       ]
                     }
                   ]
@@ -9776,8 +10842,71 @@ if (typeof model !== 'undefined') {
                     {
                       tagName: 'tr',
                       components: [
-                        { tagName: 'td', content: 'Cell 1', droppable: true },
-                        { tagName: 'td', content: 'Cell 2', droppable: true }
+                        { tagName: 'td', content: 'English', droppable: true },
+                        { tagName: 'td', content: 'Ireland', droppable: true },
+                        { tagName: 'td', content: '$362.392', droppable: true },
+                        { tagName: 'td', content: '$362.392', droppable: true },
+                        { tagName: 'td', content: '$362.392', droppable: true }
+                      ]
+                    },
+                    {
+                      tagName: 'tr',
+                      components: [
+                        { tagName: 'td', content: 'English', droppable: true },
+                        { tagName: 'td', content: 'Ireland', droppable: true },
+                        { tagName: 'td', content: '$362.392', droppable: true },
+                        { tagName: 'td', content: '$362.392', droppable: true },
+                        { tagName: 'td', content: '$362.392', droppable: true }
+                      ]
+                    },
+                    {
+                      tagName: 'tr',
+                      components: [
+                        { tagName: 'td', content: 'English', droppable: true },
+                        { tagName: 'td', content: 'Ireland', droppable: true },
+                        { tagName: 'td', content: '$362.392', droppable: true },
+                        { tagName: 'td', content: '$362.392', droppable: true },
+                        { tagName: 'td', content: '$362.392', droppable: true }
+                      ]
+                    },
+                    {
+                      tagName: 'tr',
+                      components: [
+                        { tagName: 'td', content: 'English', droppable: true },
+                        { tagName: 'td', content: 'Ireland', droppable: true },
+                        { tagName: 'td', content: '$362.392', droppable: true },
+                        { tagName: 'td', content: '$362.392', droppable: true },
+                        { tagName: 'td', content: '$362.392', droppable: true }
+                      ]
+                    },
+                    {
+                      tagName: 'tr',
+                      components: [
+                        { tagName: 'td', content: 'English', droppable: true },
+                        { tagName: 'td', content: 'Ireland', droppable: true },
+                        { tagName: 'td', content: '$362.392', droppable: true },
+                        { tagName: 'td', content: '$362.392', droppable: true },
+                        { tagName: 'td', content: '$362.392', droppable: true }
+                      ]
+                    },
+                    {
+                      tagName: 'tr',
+                      components: [
+                        { tagName: 'td', content: 'English', droppable: true },
+                        { tagName: 'td', content: 'Ireland', droppable: true },
+                        { tagName: 'td', content: '$362.392', droppable: true },
+                        { tagName: 'td', content: '$362.392', droppable: true },
+                        { tagName: 'td', content: '$362.392', droppable: true }
+                      ]
+                    },
+                    {
+                      tagName: 'tr',
+                      components: [
+                        { tagName: 'td', content: 'English', droppable: true },
+                        { tagName: 'td', content: 'Ireland', droppable: true },
+                        { tagName: 'td', content: '$362.392', droppable: true },
+                        { tagName: 'td', content: '$362.392', droppable: true },
+                        { tagName: 'td', content: '$362.392', droppable: true }
                       ]
                     }
                   ]
@@ -9790,6 +10919,7 @@ if (typeof model !== 'undefined') {
     },
     block: true,
     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 18.385V5.615C4 5.171 4.15833 4.791 4.475 4.475C4.791 4.15833 5.171 4 5.615 4H18.385C18.829 4 19.209 4.15833 19.525 4.475C19.8417 4.791 20 5.171 20 5.615V18.385C20 18.829 19.8417 19.209 19.525 19.525C19.209 19.8417 18.829 20 18.385 20H5.615C5.171 20 4.791 19.8417 4.475 19.525C4.15833 19.209 4 18.829 4 18.385ZM5 9.154H19V5.615C19 5.43567 18.9423 5.28833 18.827 5.173C18.7117 5.05767 18.5643 5 18.385 5H5.615C5.43567 5 5.28833 5.05767 5.173 5.173C5.05767 5.28833 5 5.43567 5 5.615V9.154ZM9.998 14.077H14.002V10.154H9.998V14.077ZM9.998 19H14.002V15.077H9.998V19ZM5 14.077H8.998V10.154H5V14.077ZM15.002 14.077H19V10.154H15.002V14.077ZM5.615 19H8.998V15.077H5V18.385C5 18.5643 5.05767 18.7117 5.173 18.827C5.28833 18.9423 5.43567 19 5.615 19ZM15.002 19H18.385C18.5643 19 18.7117 18.9423 18.827 18.827C18.9423 18.7117 19 18.5643 19 18.385V15.077H15.002V19Z" fill="white"/></svg>`,
+
     traits: [
       {
         id: 'table-data',
@@ -9798,8 +10928,14 @@ if (typeof model !== 'undefined') {
         label: 'Data',
         changeProp: true,
         value: JSON.stringify([
-          ['H1', 'H2'],
-          ['D1', 'D2']
+          ['Language', 'Country', 'Jan', 'Feb', 'Mar'],
+          ['English', 'Ireland', '$362.392', '$362.392', '$362.392'],
+          ['English', 'Ireland', '$362.392', '$362.392', '$362.392'],
+          ['English', 'Ireland', '$362.392', '$362.392', '$362.392'],
+          ['English', 'Ireland', '$362.392', '$362.392', '$362.392'],
+          ['English', 'Ireland', '$362.392', '$362.392', '$362.392'],
+          ['English', 'Ireland', '$362.392', '$362.392', '$362.392'],
+          ['English', 'Ireland', '$362.392', '$362.392', '$362.392']
         ])
       },
       {
@@ -9808,7 +10944,7 @@ if (typeof model !== 'undefined') {
         type: 'text',
         label: 'Title',
         changeProp: true,
-        value: 'Table'
+        value: 'Table Title'
       },
       {
         id: 'showHeader',
@@ -9817,6 +10953,23 @@ if (typeof model !== 'undefined') {
         label: 'Show Header',
         changeProp: true,
         value: true
+      },
+      // --- НОВЫЕ ТРЕЙТЫ ---
+      {
+        id: 'enableScroll',
+        name: 'enableScroll',
+        type: 'checkbox',
+        label: 'Pagination/Scroll',
+        changeProp: true,
+        value: true
+      },
+      {
+        id: 'stickyHeader',
+        name: 'stickyHeader',
+        type: 'checkbox',
+        label: 'Sticky Header',
+        changeProp: true,
+        value: false
       }
     ],
 
@@ -9876,10 +11029,9 @@ if (typeof model !== 'undefined') {
               default: 'auto',
               units: ['px', '%', 'vh', 'auto']
             },
-
             {
               id: 'bg-color',
-              name: 'Background Color',
+              name: 'Color',
               property: '--table-bg',
               type: 'color',
               default: '#10161C80'
@@ -9887,14 +11039,14 @@ if (typeof model !== 'undefined') {
             {
               id: 'border-color',
               name: 'Border Color',
-              property: '--table-border-color',
+              property: '--table-bc',
               type: 'color',
               default: '#3D3AB8'
             },
             {
               id: 'border-width',
               name: 'Border Width',
-              property: '--table-border-width',
+              property: '--table-bw',
               type: 'number',
               default: 2,
               units: ['px']
@@ -9908,7 +11060,7 @@ if (typeof model !== 'undefined') {
           properties: [
             {
               id: 'header-bg',
-              name: 'Background',
+              name: 'Color',
               property: '--header-bg',
               type: 'color',
               default: '#10161C'
@@ -9916,29 +11068,29 @@ if (typeof model !== 'undefined') {
             {
               id: 'header-border-color',
               name: 'Border Color',
-              property: '--header-border-color',
+              property: '--header-bc',
               type: 'color',
               default: '#3D3AB8'
             },
             {
               id: 'header-border-width',
               name: 'Border Width',
-              property: '--header-border-width',
+              property: '--header-bw',
               type: 'number',
               default: 1,
               units: ['px']
             },
             {
-              id: 'header-font-size',
-              name: 'Font Size',
+              id: 'header-fs',
+              name: 'Header Font Size',
               property: '--header-fs',
               type: 'number',
               default: 16,
               units: ['px']
             },
             {
-              id: 'header-font-color',
-              name: 'Font Color',
+              id: 'header-color',
+              name: 'Header Font Color',
               property: '--header-color',
               type: 'color',
               default: '#FFFFFF'
@@ -9947,15 +11099,22 @@ if (typeof model !== 'undefined') {
         },
         {
           id: 'cell-style',
-          name: 'Cell Style',
+          name: 'Cell',
           open: true,
           properties: [
+            {
+              id: 'cell-bg',
+              name: 'Background',
+              property: '--cell-bg',
+              type: 'color',
+              default: '#10161C80'
+            },
             {
               id: 'cell-height',
               name: 'Height',
               property: '--cell-height',
               type: 'number',
-              default: 'auto',
+              default: 44,
               units: ['px', '%', 'auto']
             },
             {
@@ -9963,7 +11122,7 @@ if (typeof model !== 'undefined') {
               name: 'Min-Height',
               property: '--cell-min-height',
               type: 'number',
-              default: 'auto',
+              default: 44,
               units: ['px', '%', 'auto']
             },
             {
@@ -9973,30 +11132,6 @@ if (typeof model !== 'undefined') {
               type: 'number',
               default: 'auto',
               units: ['px', '%', 'auto']
-            },
-
-            // --- НОВЫЕ СВОЙСТВА ---
-            {
-              id: 'cell-color',
-              name: 'Text Color',
-              property: '--cell-color',
-              type: 'color',
-              default: '#FFFFFF'
-            },
-            {
-              id: 'cell-border-color',
-              name: 'Border Color',
-              property: '--cell-border-color',
-              type: 'color',
-              default: '#FFFFFF26'
-            },
-            {
-              id: 'cell-border-width',
-              name: 'Border Width',
-              property: '--cell-border-width',
-              type: 'number',
-              default: 1,
-              units: ['px']
             }
           ]
         }
@@ -10008,108 +11143,120 @@ if (typeof model !== 'undefined') {
       display: flex;
       flex-direction: column;
       
-      /* --- DEFAULTS --- */
+      /* --- VARIABLES --- */
       --table-width: 100%;
       --table-height: auto;
       --table-min-width: 100px;
+      --table-min-height: auto;
+      --table-max-width: none;
+      --table-max-height: none;
       --table-bg: #10161C80;
-      --table-border-color: #3D3AB8;
-      --table-border-width: 2px;
-
+      --table-bc: #3D3AB8;
+      --table-bw: 2px;
+      
+      /* Header Style (H3 + TH) */
       --header-bg: #10161C;
-      --header-border-color: #3D3AB8;
-      --header-border-width: 1px;
+      --header-bc: #3D3AB8;
+      --header-bw: 1px;
       --header-fs: 16px;
-      --header-color: #ffffff;
+      --header-color: #FFFFFF;
 
+      /* Cell Style (TD) */
+      --cell-bg: #10161C80;
       --cell-height: auto;
-      --cell-min-height: auto;
+      --cell-min-height: 44px;
       --cell-max-height: none;
       
-      /* Cell Defaults */
-      --cell-color: #FFFFFF;
-      --cell-border-color: rgba(255, 255, 255, 0.15);
-      --cell-border-width: 1px;
       /* ---------------- */
 
       width: var(--table-width);
       height: var(--table-height);
       min-width: var(--table-min-width);
       min-height: var(--table-min-height);
-      max-width: var(--table-max-width, none);
-      max-height: var(--table-max-height, none);
+      max-width: var(--table-max-width);
+      max-height: var(--table-max-height);
       
       background-color: var(--table-bg);
       
       border-style: solid;
-      border-top-width: var(--table-border-width);
-      border-right-width: var(--table-border-width);
-      border-bottom-width: var(--table-border-width);
-      border-left-width: var(--table-border-width);
-      border-color: var(--table-border-color);
+      border-width: var(--table-bw);
+      border-color: var(--table-bc);
+      border-radius: var(--table-radius);
       
-      border-radius: 12px;
       overflow: hidden;
       box-sizing: border-box;
+      font-family: 'Roboto', sans-serif;
     }
     
     .table-header {
       background-color: var(--header-bg);
       color: var(--header-color);
       font-size: var(--header-fs);
+      
+      border-bottom-style: solid;
+      border-bottom-width: var(--header-bw);
+      border-bottom-color: var(--header-bc);
+      
       padding: 10px;
       margin: 0;
       text-align: center;
       display: block;
-      
-      border-bottom-style: solid;
-      border-bottom-width: var(--header-border-width);
-      border-bottom-color: var(--header-border-color);
     }
 
     .table-content {
       width: 100%;
-      overflow-x: auto;
+      overflow-x: auto; /* Scroll by default */
       flex: 1;
+    }
+    
+    /* Класс для отключения скролла */
+    .table-content.no-scroll {
+        overflow-x: visible;
     }
 
     .table {
       width: 100%;
       border-collapse: collapse;
-      color: #FFFFFF;
       table-layout: auto;
     }
 
-    .table th, .table td {
-      padding: 12px;
-      text-align: left;
-      vertical-align: top;
-      min-width: 50px;
-      position: relative;
+    .table th {
+      background-color: var(--header-bg);
+      color: var(--header-color);
+      font-size: var(--header-fs);
       
-      /* Dimensions */
+      border-bottom-style: solid;
+      border-bottom-width: var(--header-bw);
+      border-bottom-color: var(--header-bc);
+      
+      font-weight: bold;
+      padding: 14px;
+      text-align: left;
+    }
+    
+    /* Класс для Sticky Header */
+    .table th.sticky-header {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        /* Тень вместо бордера, чтобы не исчезал при скролле */
+        box-shadow: 0 1px 0 var(--header-bc);
+    }
+
+    .table td {
+      background-color: var(--cell-bg);
       height: var(--cell-height);
       min-height: var(--cell-min-height);
       max-height: var(--cell-max-height);
       
-      /* Cell Styles */
-      color: var(--cell-color);
+      color: #E2E8F0;
       
-      border-style: solid;
-      border-width: var(--cell-border-width);
-      border-color: var(--cell-border-color);
-    }
-
-    .table th {
-      /* Header Cells: inherit Header style unless overridden */
-      background-color: var(--header-bg); 
-      color: var(--header-color); 
-      font-weight: bold;
-    }
-    
-    .table td.gjs-hovered, .table th.gjs-hovered {
-      outline: 2px solid #3D3AB8 !important;
-      background-color: rgba(61, 58, 184, 0.1);
+      /* Hardcoded Styles as requested */
+      padding: 14px;
+      border: 1px solid #FFFFFF26;
+      
+      text-align: left;
+      vertical-align: top;
     }
   `,
 
@@ -10119,22 +11266,47 @@ if (typeof model !== 'undefined') {
     var isEditor = typeof model !== 'undefined' && model.getTrait;
 
     if (isEditor) {
-      var isUpdating = false;
+      // Дефолтные значения для новых ячеек
+      var DEFAULTS = {
+        lang: 'English',
+        country: 'Ireland',
+        money: '$362.392',
+        header: 'New Column'
+      };
+
       var update = function() {
-        if (isUpdating) return;
-        isUpdating = true;
         try {
           var traits = model.getTraits();
           
+          // 1. Header Logic (Title)
           var headerComp = model.find('.table-header')[0];
           if (headerComp) {
-             var headerText = traits.find(t => t.getName() === 'header').getValue() || 'Table';
+             var headerText = traits.find(t => t.getName() === 'header').getValue() || 'Table Title';
              var showHeader = traits.find(t => t.getName() === 'showHeader').getValue();
              
              if (headerComp.get('content') !== headerText) headerComp.components(headerText);
              headerComp.addStyle({ display: showHeader ? 'block' : 'none' });
           }
+          
+          // 2. Scroll & Sticky Logic
+          var enableScroll = traits.find(t => t.getName() === 'enableScroll')?.getValue();
+          var stickyHeader = traits.find(t => t.getName() === 'stickyHeader')?.getValue();
+          
+          // Применяем класс скролла
+          var contentComp = model.find('.table-content')[0];
+          if (contentComp) {
+            if(enableScroll) contentComp.removeClass('no-scroll');
+            else contentComp.addClass('no-scroll');
+          }
+          
+          // Применяем класс Sticky ко всем TH
+          var ths = model.find('th');
+          ths.forEach(function(th) {
+            if(stickyHeader) th.addClass('sticky-header');
+            else th.removeClass('sticky-header');
+          });
 
+          // 3. JSON Data Logic
           var tableTrait = traits.find(t => t.getName() === 'table-data');
           var tableData = [];
           try { tableData = JSON.parse(tableTrait.getValue()); } catch(e){}
@@ -10143,9 +11315,7 @@ if (typeof model !== 'undefined') {
              var tableModel = model.find('table')[0];
              if (tableModel) smartUpdate(tableModel, tableData);
           }
-
         } catch(e) { console.error(e); }
-        isUpdating = false;
       };
 
       var smartUpdate = function(tableModel, data) {
@@ -10153,26 +11323,59 @@ if (typeof model !== 'undefined') {
          var tbody = tableModel.find('tbody')[0];
          if (!thead || !tbody) return;
 
+         // Sync Header Row
          var headRow = thead.find('tr')[0] || thead.append({tagName:'tr'})[0];
-         syncRow(headRow, data[0], 'th');
+         syncRow(headRow, data[0], 'th', 0);
 
+         // Sync Body Rows
          var bodyData = data.slice(1);
          var rows = tbody.find('tr');
+         
+         // Удаляем лишние строки
          while(rows.length > bodyData.length) rows.pop().remove();
+         
+         // Обновляем или создаем строки
          bodyData.forEach(function(rowData, i) {
             var row = rows[i];
             if (!row) row = tbody.append({tagName:'tr'})[0];
-            syncRow(row, rowData, 'td');
+            syncRow(row, rowData, 'td', i + 1);
+         });
+         
+         // После обновления структуры, нужно снова применить sticky класс к новым TH
+         var stickyHeader = model.getTrait('stickyHeader')?.getValue();
+         var ths = tableModel.find('th');
+         ths.forEach(function(th) {
+            if(stickyHeader) th.addClass('sticky-header');
+            else th.removeClass('sticky-header');
          });
       };
 
-      var syncRow = function(row, rowData, type) {
+      var syncRow = function(row, rowData, type, rowIndex) {
          var cells = row.find(type);
          while(cells.length > rowData.length) cells.pop().remove();
-         rowData.forEach(function(txt, i) {
-            var cell = cells[i];
+         
+         rowData.forEach(function(txt, colIndex) {
+            var content = txt;
+            if (!content) {
+                if (type === 'th') content = DEFAULTS.header;
+                else if (colIndex === 0) content = DEFAULTS.lang;
+                else if (colIndex === 1) content = DEFAULTS.country;
+                else content = DEFAULTS.money;
+            }
+
+            var cell = cells[colIndex];
             if (!cell) {
-               row.append({ type: type, tagName: type, content: txt, droppable: true, selectable: true });
+               row.append({ 
+                   type: type, 
+                   tagName: type, 
+                   content: content, 
+                   droppable: true, 
+                   selectable: true 
+               });
+            } else {
+               if (cell.get('content') !== content && !cell.get('contenteditable')) {
+                   cell.components(content);
+               }
             }
          });
       };
@@ -10184,7 +11387,6 @@ if (typeof model !== 'undefined') {
   initTableComponent.bind(this)();
 `
   },
-
   {
     id: 'pie-chart-json',
     type: 'pie-chart-json',
@@ -12352,63 +13554,131 @@ if (typeof model !== 'undefined') {
       object-fit: contain;
     }
   `,
+    //     script: `
+    // function updateIcon(model) {
+    //   // 1. Безопасность: проверяем наличие модели и элемента
+    //   if (!model || typeof model.getEl !== 'function') return;
+    //   const imgEl = model.getEl();
+    //   if (!imgEl) return;
+
+    //   // 2. Проверка родителя: если иконка внутри кнопки, выходим
+    //   // closestType возвращает компонент или undefined. Проверяем просто на наличие.
+    //   const parentBtn = model.closestType ? model.closestType('custom-button') : null;
+    //   if (parentBtn) {
+    //     return;
+    //   }
+
+    //   // 3. Логика для самостоятельной иконки
+    //   const trait = model.getTrait('selectImage');
+    //   let src = trait?.getValue() || '';
+
+    //   // Дефолтная иконка (Base64 в одну строку)
+    //   const defaultSrc = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNNDUuNDk3OSAyOC42ODk5SDQwLjIxODVDNDAuMjE4NSAzMS40IDM5LjE0MTkgMzMuOTk5MSAzNy4yMjU2IDM1LjkxNTQgQzM1LjMwOTIgMzcuODMxNyAzMi43MTAyIDM4LjkwODMgMzAgMzguOTA4MyBDMjcuMjkgMzguOTA4MyAyNC42OTEgMzcuODMxNyAyMi43NzQ3IDM1LjkxNTQgQzIwLjg1ODQgMzMuOTk5MSAxOS43ODE4IDMxLjQgMTkuNzgxOCAyOC42ODk5SDUuNTAyMzNDNC4zNzYwOSAyOC43MTY0IDMuMzA1MzEgMjkuMTg0NSAyLjUyMTA3IDI5Ljk5MzIgQzEuNzM2ODMgMzAuODAyIDEuMzAxOTYgMzEuODg2NiAxLjMxMDE3IDMzLjAxMzFWMzMuMDEzMUMxLjMwMTk2IDU0Ljc3MjggMS43MzY4MyA1NS44NTc0IDIuNTIxMDcgNTYuNjY2MSBDMy4zMDUzMSA1Ny40NzQ5IDQuMzc2MDkgNTcuOTQzIDUuNTAyMzMgNTcuOTY5NEg1NC40OTc5QzU1LjYyNDIgNTcuOTQzIDU2LjY5NDkgNTcuNDc0OSA1Ny40NzkxIDU2LjY2NjEgQzU4LjI2MzMgNTUuODU3NCA1OC42OTgzIDU0Ljc3MjggNTguNjkwMSA1My42NDYzVjMzLjAxMzFDNTguNjk4MyAzMS44ODY2IDU4LjI2MzMgMzAuODAyIDU3LjQ3OTEgMjkuOTkzMiBDNTYuNjk0OSAyOS4xODQ1IDU1LjYyNDIgMjguNzE2NCA1NC40OTc5IDI4LjY4OTlaIiBzdHJva2U9IiM0MTcwRkYiIHN0cm9rZS13aWR0aD0iMi42MjAwOSIgc3Ryb2tlLW1pdGVybGltaXQ9IjEwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNNTEuNTUwNCAyOC40Mjc5VjEzLjk1MTlDNTEuNTUwNCA2LjY4MTE2IDUyLjcyOTQgMi4yOTI1MyA0Ni41MDY3IDIuMDMwNTJIMTQuMTQ4NkM3LjY2MzkyIDIuMDMwNTIgOC4zODQ0MSA2LjM1MzY3IDguMzg0NDEgMTIuOTAzOVYyOC43NTU0IiBzdHJva2U9IiM0MTcwRkYiIHN0cm9rZS13aWR0aD0iMi42MjAwOSIgc3Ryb2tlLW1pdGVybGltaXQ9IjEwIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMTguMjA5NiAxMi43NzI5SDE3Ljk0NzZDMTcuNzU3MSAxMi43NzEyIDE3LjU3NDcgMTIuNjk0NyAxNy40NDAgMTIuNTYwMEMxNy4zMDUyIDEyLjQyNTIgMTcuMjI4OCAxMi4yNDI5IDE3LjIyNzEgMTIuMDUyNFYxMS43OTA0QzE3LjIyODggMTEuNTk5OCAxNy4zMDUyIDExLjQxNzUgMTcuNDQwIDExLjI4MjhDMTcuNTc0NyAxMS4xNDggMTcuNzU3MSAxMS4wNzE1IDE3Ljk0NzYgMTEuMDY5OEgxOC4yMDk2QzE4LjQwMDEgMTEuMDcxNSAxOC41ODI1IDExLjE0OCAxOC43MTcyIDExLjI4MjhDMTguODUyIDExLjQxNzUgMTguOTI4NSAxMS41OTk4IDE4LjkzMDIgMTEuNzkwNFYxMi4wNTI0QzE4LjkyODUgMTIuMjQyOSAxOC44NTIgMTIuNDI1MiAxOC43MTcyIDEyLjU2MDBDMTguNTgyNSAxMi42OTQ3IDE4LjQwMDEgMTIuNzcxMiAxOC4yMDk2IDEyLjc3MjlaIiBmaWxsPSIjNDE3MEZGIiBzdHJva2U9IiM0MTcwRkYiIHN0cm9rZS13aWR0aD0iMS4zMTAwNCIgc3Ryb2tlLW1pdGVybGltaXQ9IjEwIi8+PHBhdGggZD0iTTIyLjAwODkgMTkuMTI2NkgyMS43NDY5QzIxLjU1NjMgMTkuMTI0OSAyMS4zNzQxIDE5LjA0ODUgMjEuMjM5MyAxOC45MTM3QzIxLjEwNDUgMTguNzc5IDIxLjAyODEgMTguNTk2NyAyMS4wMjY0IDE4LjQwNjFWMTguMTQ0MUMyMS4wMjgxIDE3Ljk1MzUgMjEuMTA0NSAxNy43NzEzIDIxLjIzOTMgMTcuNjM2NUMyMS4zNzQxIDE3LjUwMTggMjEuNTU2MyAxNy40MjUzIDIxLjc0NjkgMTcuNDIzNkgxMi4wMDg5QzIyLjE5OTUgMTcuNDI1MyAyMi4zODE3IDE3LjUwMTggMjIuNTE2NSAxNy42MzY1QzIyLjY1MTIgMTcuNzcxMyAyMi43Mjc3IDE3Ljk1MzUgMjIuNzI5NCAxOC4xNDQxVjE4LjQwNjFDMjIuNzM5NyAxOC41MDMzIDIyLjcyODIgMTguNjAxNSAyMi42OTU3IDE4LjY5MzZDIDIyLjY2MzEgMTguNzg1NyAyMi42MTAzIDE4Ljg2OTQgMjIuNTQxMyAxOC45Mzg0QzIyLjQ3MjIgMTkuMDA3NSAyMi4zODg1IDE5LjA2MDMgMjIuMjk2NCAxOS4wOTI4QzIyLjIwNDIgMTkuMTI1NCAyMi4xMDYgMTkuMTM3IDIyLjAwODkgMTkuMTI2NloiIGZpbGw9IiM0MTcwRkYiIHN0cm9rZT0iIzQxNzBGRiIgc3Ryb2tlLXdpZHRoPSIxLjMxMDA0IiBzdHJva2UtbWl0ZXJsaW1pdD0iMTAiLz48cGF0aCBkPSJNIDUxLjY4MTQgMTMuMDM0OUw1OC4wMzUxIDMwLjM5MyIgc3Ryb2tlPSIjNDE3MEZGIiBzdHJva2Utd2lkdGg9IjIuNjIwMDkiIHN0cm9rZS1taXRlcmxpbWl0PSIxMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTEuODk5NjYgMzAuNTg5NUw4LjE4Nzg3IDEzLjY4OTkiIHN0cm9rZT0iIzQxNzBGRiIgc3Ryb2tlLXdpZHRoPSIyLjYyMDA5IiBzdHJva2UtbWl0ZXJsaW1pdD0iMTAiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0yMy40NDk3IDExLjkyMTRIMzQuOTEyNiIgc3Ryb2tlPSIjNDE3MEZGIiBzdHJva2Utd2lkdGg9IjIuNjIwMDkiIHN0cm9rZS1taXRlcmxpbWl0PSIxMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTI2Ljk4NzEgMTguMjc1SDM4LjQ0OTkiIHN0cm9rZT0iIzQxNzBGRiIgc3Ryb2tlLXdpZHRoPSIyLjYyMDA5IiBzdHJva2UtbWl0ZXJsaW1pdD0iMTAiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==';
+
+    //   if (!src) {
+    //     src = defaultSrc;
+    //     // Устанавливаем значение в трейт только если отличается, чтобы не вызывать цикл
+    //     if (trait && trait.getValue() !== src) {
+    //         trait.setValue(src);
+    //     }
+    //   }
+
+    //   if (src.startsWith('data:image') || src.startsWith('http')) {
+    //     imgEl.src = src;
+    //     imgEl.setAttribute('src', src);
+    //   }
+    // }
+
+    // // Инициализация
+    // (function init() {
+    //   if (typeof model === 'undefined' || !model) return;
+
+    //   // Проверяем родителя перед первым запуском
+    //   const parentBtn = model.closestType ? model.closestType('custom-button') : null;
+
+    //   // Если родитель есть (объект), выходим, ничего не делаем
+    //   if (parentBtn) return;
+
+    //   // Иначе запускаем логику для свободной иконки
+    //   updateIcon(model);
+    // })();
+
+    // // Слушатель изменений
+    // if (typeof model !== 'undefined') {
+    //     model.on('change:selectImage', () => {
+    //       // Повторная проверка родителя
+    //       const parentBtn = model.closestType ? model.closestType('custom-button') : null;
+    //       if (parentBtn) return;
+
+    //       updateIcon(model);
+    //     });
+    // }
+    // `,
     script: `
 function updateIcon(model) {
-  // 1. Безопасность: проверяем наличие модели и элемента
   if (!model || typeof model.getEl !== 'function') return;
   const imgEl = model.getEl();
   if (!imgEl) return;
-
-  // 2. Проверка родителя: если иконка внутри кнопки, выходим
-  // closestType возвращает компонент или undefined. Проверяем просто на наличие.
+  
   const parentBtn = model.closestType ? model.closestType('custom-button') : null;
-  if (parentBtn) {
-    return;
-  }
+  if (parentBtn) return;
 
-  // 3. Логика для самостоятельной иконки
   const trait = model.getTrait('selectImage');
-  let src = trait?.getValue() || '';
-
-  // Дефолтная иконка (Base64 в одну строку)
+  const traitValue = trait?.getValue() || '';
+  
+  // Дефолтная иконка
   const defaultSrc = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNNDUuNDk3OSAyOC42ODk5SDQwLjIxODVDNDAuMjE4NSAzMS40IDM5LjE0MTkgMzMuOTk5MSAzNy4yMjU2IDM1LjkxNTQgQzM1LjMwOTIgMzcuODMxNyAzMi43MTAyIDM4LjkwODMgMzAgMzguOTA4MyBDMjcuMjkgMzguOTA4MyAyNC42OTEgMzcuODMxNyAyMi43NzQ3IDM1LjkxNTQgQzIwLjg1ODQgMzMuOTk5MSAxOS43ODE4IDMxLjQgMTkuNzgxOCAyOC42ODk5SDUuNTAyMzNDNC4zNzYwOSAyOC43MTY0IDMuMzA1MzEgMjkuMTg0NSAyLjUyMTA3IDI5Ljk5MzIgQzEuNzM2ODMgMzAuODAyIDEuMzAxOTYgMzEuODg2NiAxLjMxMDE3IDMzLjAxMzFWMzMuMDEzMUMxLjMwMTk2IDU0Ljc3MjggMS43MzY4MyA1NS44NTc0IDIuNTIxMDcgNTYuNjY2MSBDMy4zMDUzMSA1Ny40NzQ5IDQuMzc2MDkgNTcuOTQzIDUuNTAyMzMgNTcuOTY5NEg1NC40OTc5QzU1LjYyNDIgNTcuOTQzIDU2LjY5NDkgNTcuNDc0OSA1Ny40NzkxIDU2LjY2NjEgQzU4LjI2MzMgNTUuODU3NCA1OC42OTgzIDU0Ljc3MjggNTguNjkwMSA1My42NDYzVjMzLjAxMzFDNTguNjk4MyAzMS44ODY2IDU4LjI2MzMgMzAuODAyIDU3LjQ3OTEgMjkuOTkzMiBDNTYuNjk0OSAyOS4xODQ1IDU1LjYyNDIgMjguNzE2NCA1NC40OTc5IDI4LjY4OTlaIiBzdHJva2U9IiM0MTcwRkYiIHN0cm9rZS13aWR0aD0iMi42MjAwOSIgc3Ryb2tlLW1pdGVybGltaXQ9IjEwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNNTEuNTUwNCAyOC40Mjc5VjEzLjk1MTlDNTEuNTUwNCA2LjY4MTE2IDUyLjcyOTQgMi4yOTI1MyA0Ni41MDY3IDIuMDMwNTJIMTQuMTQ4NkM3LjY2MzkyIDIuMDMwNTIgOC4zODQ0MSA2LjM1MzY3IDguMzg0NDEgMTIuOTAzOVYyOC43NTU0IiBzdHJva2U9IiM0MTcwRkYiIHN0cm9rZS13aWR0aD0iMi42MjAwOSIgc3Ryb2tlLW1pdGVybGltaXQ9IjEwIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMTguMjA5NiAxMi43NzI5SDE3Ljk0NzZDMTcuNzU3MSAxMi43NzEyIDE3LjU3NDcgMTIuNjk0NyAxNy40NDAgMTIuNTYwMEMxNy4zMDUyIDEyLjQyNTIgMTcuMjI4OCAxMi4yNDI5IDE3LjIyNzEgMTIuMDUyNFYxMS43OTA0QzE3LjIyODggMTEuNTk5OCAxNy4zMDUyIDExLjQxNzUgMTcuNDQwIDExLjI4MjhDMTcuNTc0NyAxMS4xNDggMTcuNzU3MSAxMS4wNzE1IDE3Ljk0NzYgMTEuMDY5OEgxOC4yMDk2QzE4LjQwMDEgMTEuMDcxNSAxOC41ODI1IDExLjE0OCAxOC43MTcyIDExLjI4MjhDMTguODUyIDExLjQxNzUgMTguOTI4NSAxMS41OTk4IDE4LjkzMDIgMTEuNzkwNFYxMi4wNTI0QzE4LjkyODUgMTIuMjQyOSAxOC44NTIgMTIuNDI1MiAxOC43MTcyIDEyLjU2MDBDMTguNTgyNSAxMi42OTQ3IDE4LjQwMDEgMTIuNzcxMiAxOC4yMDk2IDEyLjc3MjlaIiBmaWxsPSIjNDE3MEZGIiBzdHJva2U9IiM0MTcwRkYiIHN0cm9rZS13aWR0aD0iMS4zMTAwNCIgc3Ryb2tlLW1pdGVybGltaXQ9IjEwIi8+PHBhdGggZD0iTTIyLjAwODkgMTkuMTI2NkgyMS43NDY5QzIxLjU1NjMgMTkuMTI0OSAyMS4zNzQxIDE5LjA0ODUgMjEuMjM5MyAxOC45MTM3QzIxLjEwNDUgMTguNzc5IDIxLjAyODEgMTguNTk2NyAyMS4wMjY0IDE4LjQwNjFWMTguMTQ0MUMyMS4wMjgxIDE3Ljk1MzUgMjEuMTA0NSAxNy43NzEzIDIxLjIzOTMgMTcuNjM2NUMyMS4zNzQxIDE3LjUwMTggMjEuNTU2MyAxNy40MjUzIDIxLjc0NjkgMTcuNDIzNkgxMi4wMDg5QzIyLjE5OTUgMTcuNDI1MyAyMi4zODE3IDE3LjUwMTggMjIuNTE2NSAxNy42MzY1QzIyLjY1MTIgMTcuNzcxMyAyMi43Mjc3IDE3Ljk1MzUgMjIuNzI5NCAxOC4xNDQxVjE4LjQwNjFDMjIuNzM5NyAxOC41MDMzIDIyLjcyODIgMTguNjAxNSAyMi42OTU3IDE4LjY5MzZDIDIyLjY2MzEgMTguNzg1NyAyMi42MTAzIDE4Ljg2OTQgMjIuNTQxMyAxOC45Mzg0QzIyLjQ3MjIgMTkuMDA3NSAyMi4zODg1IDE5LjA2MDMgMjIuMjk2NCAxOS4wOTI4QzIyLjIwNDIgMTkuMTI1NCAyMi4xMDYgMTkuMTM3IDIyLjAwODkgMTkuMTI2NloiIGZpbGw9IiM0MTcwRkYiIHN0cm9rZT0iIzQxNzBGRiIgc3Ryb2tlLXdpZHRoPSIxLjMxMDA0IiBzdHJva2UtbWl0ZXJsaW1pdD0iMTAiLz48cGF0aCBkPSJNIDUxLjY4MTQgMTMuMDM0OUw1OC4wMzUxIDMwLjM5MyIgc3Ryb2tlPSIjNDE3MEZGIiBzdHJva2Utd2lkdGg9IjIuNjIwMDkiIHN0cm9rZS1taXRlcmxpbWl0PSIxMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTEuODk5NjYgMzAuNTg5NUw4LjE4Nzg3IDEzLjY4OTkiIHN0cm9rZT0iIzQxNzBGRiIgc3Ryb2tlLXdpZHRoPSIyLjYyMDA5IiBzdHJva2UtbWl0ZXJsaW1pdD0iMTAiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0yMy40NDk3IDExLjkyMTRIMzQuOTEyNiIgc3Ryb2tlPSIjNDE3MEZGIiBzdHJva2Utd2lkdGg9IjIuNjIwMDkiIHN0cm9rZS1taXRlcmxpbWl0PSIxMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTI2Ljk4NzEgMTguMjc1SDM4LjQ0OTkiIHN0cm9rZT0iIzQxNzBGRiIgc3Ryb2tlLXdpZHRoPSIyLjYyMDA5IiBzdHJva2UtbWl0ZXJsaW1pdD0iMTAiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==';
 
-  if (!src) {
-    src = defaultSrc;
-    // Устанавливаем значение в трейт только если отличается, чтобы не вызывать цикл
-    if (trait && trait.getValue() !== src) {
-        trait.setValue(src);
-    }
+  // 2. Определяем, какую картинку показывать
+  let finalSrc = traitValue || defaultSrc;
+
+  // 3. Устанавливаем в DOM
+  if (imgEl.getAttribute('src') !== finalSrc) {
+     imgEl.src = finalSrc;
+     imgEl.setAttribute('src', finalSrc);
   }
 
-  if (src.startsWith('data:image') || src.startsWith('http')) {
-    imgEl.src = src;
-    imgEl.setAttribute('src', src);
+  // 4. ГЛАВНОЕ: Синхронизируем Модель и Трейт
+  // Это сохраняет состояние, чтобы при ресайзе (когда DOM перерисовывается)
+  // GrapesJS знал правильный src
+  
+  // Если в модели src отличается от finalSrc -> сохраняем
+  const modelSrc = model.getAttributes()['src'];
+  if (modelSrc !== finalSrc) {
+      model.addAttributes({ src: finalSrc });
+  }
+
+  // Если в трейте пусто, но мы поставили дефолт -> пишем в трейт (чтобы UI был в курсе)
+  if (!traitValue && finalSrc === defaultSrc && trait) {
+      // trait.setValue(defaultSrc); // Можно раскомментировать, если хотите видеть SVG код в инпуте
   }
 }
 
-// Инициализация
+// Инициализация при загрузке
 (function init() {
   if (typeof model === 'undefined' || !model) return;
-
-  // Проверяем родителя перед первым запуском
   const parentBtn = model.closestType ? model.closestType('custom-button') : null;
-  
-  // Если родитель есть (объект), выходим, ничего не делаем
   if (parentBtn) return;
-
-  // Иначе запускаем логику для свободной иконки
+  
   updateIcon(model);
 })();
 
-// Слушатель изменений
 if (typeof model !== 'undefined') {
+    // Слушаем изменение трейта пользователем
     model.on('change:selectImage', () => {
-      // Повторная проверка родителя
       const parentBtn = model.closestType ? model.closestType('custom-button') : null;
       if (parentBtn) return;
-      
       updateIcon(model);
+    });
+    
+    // Слушаем изменение атрибутов (например, Asset Manager меняет 'src')
+    // И обновляем трейт 'selectImage', чтобы они были в синхроне
+    model.on('change:attributes:src', () => {
+       const newSrc = model.getAttributes()['src'];
+       const trait = model.getTrait('selectImage');
+       if (trait && trait.getValue() !== newSrc) {
+           trait.setValue(newSrc);
+       }
     });
 }
 `,
@@ -21977,16 +23247,32 @@ model.on('style:property:change', () => {
     block: true,
     icon: '<svg width="24" height="25" viewBox="0 0 24 25" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5.75 3.5C5.02065 3.5 4.32118 3.78973 3.80546 4.30546C3.28973 4.82118 3 5.52065 3 6.25V18.75C3 19.4793 3.28973 20.1788 3.80546 20.6945C4.32118 21.2103 5.02065 21.5 5.75 21.5H18.25C18.9793 21.5 19.6788 21.2103 20.1945 20.6945C20.7103 20.1788 21 19.4793 21 18.75V6.25C21 5.52065 20.7103 4.82118 20.1945 4.30546C19.6788 3.78973 18.9793 3.5 18.25 3.5H5.75ZM11 5V6.25C11 6.84674 11.2371 7.41903 11.659 7.84099C12.081 8.26295 12.6533 8.5 13.25 8.5H19.5V18.75C19.5 19.44 18.94 20 18.25 20H5.75C5.06 20 4.5 19.44 4.5 18.75V6.25C4.5 5.56 5.06 5 5.75 5H11ZM19.5 7H13.25C13.0511 7 12.8603 6.92098 12.7197 6.78033C12.579 6.63968 12.5 6.44891 12.5 6.25V5H18.25C18.94 5 19.5 5.56 19.5 6.25V7Z" fill="white"/></svg>',
     traits: [
+      // {
+      //   id: 'tabs-count',
+      //   name: 'tabs-count',
+      //   type: 'number',
+      //   label: 'Number of Tabs',
+      //   min: 1,
+      //   max: 10,
+      //   changeProp: true,
+      //   value: 2
+      // },
       {
-        id: 'tabs-count',
-        name: 'tabs-count',
-        type: 'number',
-        label: 'Number of Tabs',
-        min: 1,
-        max: 10,
+        id: 'tabs',
+        name: 'tabs',
+        type: 'list',
+        label: 'Tabs',
         changeProp: true,
-        value: 2
+        value: JSON.stringify([
+          { id: 'tab1', label: 'Tab 1' },
+          { id: 'tab2', label: 'Tab 2' }
+        ]),
+        default: JSON.stringify([
+          { id: 'tab1', label: 'Tab 1' },
+          { id: 'tab2', label: 'Tab 2' }
+        ])
       },
+
       {
         id: 'orientation',
         name: 'orientation',
@@ -22050,265 +23336,463 @@ model.on('style:property:change', () => {
       ]
     },
     styles: `
-    .tabs-wrapper {
-  width: 100%;
-  min-height: 300px;
-  background-color: #10161C80;
-  border: 2px solid #3D3AB8;
-  border-radius: 12px;
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  font-family: 'Montserrat', sans-serif;
-}
-
-.tabs-wrapper.vertical {
-  flex-direction: row;
-}
-
-.tabs-nav {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.tabs-wrapper.vertical .tabs-nav {
-  flex-direction: column;
-  min-width: 120px;
-}
-
-.tab-button {
-  padding: 8px 16px;
-  border: none;
-  background: transparent;
-  color: #FFFFFF26;
-  cursor: pointer;
-  border-radius: 4px;
-  transition: all 0.3s ease;
-  font-family: inherit;
-  font-size: 14px;
-  white-space: nowrap;
-}
-
-.tab-button:hover {
-  color: #FFFFFF;
-  background: rgba(61, 58, 184, 0.3);
-}
-
-.tab-button.active {
-  color: #FFFFFF;
-  background: #3D3AB8;
-}
-
-.tabs-content {
-  min-height: 200px;
-  background: rgba(16, 22, 28, 0.5);
-  border-radius: 8px;
-  padding: 16px;
-  position: relative;
-}
-
-.tab-pane {
-  display: none;
-  width: 100%;
-  height: 100%;
-  min-height: 150px;
-}
-
-.tab-pane.active {
-  display: block;
-}
-
-/* Стили для droppable областей */
-.tab-pane {
-  min-height: 100px;
-  border: 2px dashed rgba(61, 58, 184, 0.3);
-  border-radius: 4px;
-  padding: 8px;
-}
-
-.tab-pane:empty::before {
-  content: 'Drop components here';
-  color: rgba(255, 255, 255, 0.3);
-  font-style: italic;
-}
-
-.placeholder-text {
-  color: rgba(255, 255, 255, 0.5);
-  font-style: italic;
-  padding: 8px;
-}
-
-@media (max-width: 768px) {
-  .tabs-wrapper.vertical {
+      .tabs-wrapper {
+    width: 100%;
+    min-height: 300px;
+    background-color: #10161C80;
+    border: 2px solid #3D3AB8;
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
     flex-direction: column;
+    gap: 12px;
+    font-family: 'Montserrat', sans-serif;
   }
-  
-  .tabs-wrapper.vertical .tabs-nav {
-    min-width: auto;
+
+  .tabs-wrapper.vertical {
     flex-direction: row;
-    overflow-x: auto;
   }
-}
-    `,
+
+  .tabs-nav {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .tabs-wrapper.vertical .tabs-nav {
+    flex-direction: column;
+    min-width: 120px;
+  }
+
+  .tab-button {
+    padding: 8px 16px;
+    border: none;
+    background: transparent;
+    color: #FFFFFF26;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all 0.3s ease;
+    font-family: inherit;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  .tab-button:hover {
+    color: #FFFFFF;
+    background: rgba(61, 58, 184, 0.3);
+  }
+
+  .tab-button.active {
+    color: #FFFFFF;
+    background: #3D3AB8;
+  }
+
+  .tabs-content {
+    min-height: 200px;
+    background: rgba(16, 22, 28, 0.5);
+    border-radius: 8px;
+    padding: 16px;
+    position: relative;
+  }
+
+  .tab-pane {
+    display: none;
+    width: 100%;
+    height: 100%;
+    min-height: 150px;
+  }
+
+  .tab-pane.active {
+    display: block;
+  }
+
+  /* Стили для droppable областей */
+  .tab-pane {
+    min-height: 100px;
+    border: 2px dashed rgba(61, 58, 184, 0.3);
+    border-radius: 4px;
+    padding: 8px;
+  }
+
+  .tab-pane:empty::before {
+    content: 'Drop components here';
+    color: rgba(255, 255, 255, 0.3);
+    font-style: italic;
+  }
+
+  .placeholder-text {
+    color: rgba(255, 255, 255, 0.5);
+    font-style: italic;
+    padding: 8px;
+  }
+
+  @media (max-width: 768px) {
+    .tabs-wrapper.vertical {
+      flex-direction: column;
+    }
+
+    .tabs-wrapper.vertical .tabs-nav {
+      min-width: auto;
+      flex-direction: row;
+      overflow-x: auto;
+    }
+  }
+      `,
+    //     script: `
+    //     function initTabsAdvanced(model) {
+    //   const wrapper = model.getEl();
+    //   if (!wrapper) {
+    //     setTimeout(() => initTabsAdvanced(model), 100);
+    //     return;
+    //   }
+
+    //   console.log('Initializing advanced tabs functionality');
+
+    //   // Функция для переключения вкладок
+    //   function switchTab(tabId) {
+    //     if (!tabId) return;
+
+    //     const allButtons = wrapper.querySelectorAll('.tab-button');
+    //     const allPanes = wrapper.querySelectorAll('.tab-pane');
+
+    //     // Снимаем активные классы
+    //     allButtons.forEach(btn => btn.classList.remove('active'));
+    //     allPanes.forEach(pane => pane.classList.remove('active'));
+
+    //     // Активируем выбранную вкладку
+    //     const targetBtn = wrapper.querySelector('.tab-button[data-tab="' + tabId + '"]');
+    //     const targetPane = wrapper.querySelector('.tab-pane[data-tab="' + tabId + '"]');
+
+    //     if (targetBtn) targetBtn.classList.add('active');
+    //     if (targetPane) targetPane.classList.add('active');
+
+    //     // Обновляем модель GrapesJS для правильного отображения в редакторе
+    //     setTimeout(() => {
+    //       const editor = model.em ? model.em.get('Editor') : null;
+    //       if (editor) {
+    //         editor.trigger('component:selected');
+    //       }
+    //     }, 50);
+    //   }
+
+    //   // Обработчик кликов
+    //   wrapper.addEventListener('click', function(e) {
+    //     const tabBtn = e.target.closest('.tab-button');
+    //     if (!tabBtn) return;
+
+    //     const tabId = tabBtn.getAttribute('data-tab');
+    //     switchTab(tabId);
+
+    //     e.preventDefault();
+    //     e.stopPropagation();
+    //   });
+
+    //   // Функция для обновления вкладок при изменении количества
+    //   function updateTabs() {
+    //     const tabsCount = model.get('tabs-count') || 2;
+    //     const editor = model.em ? model.em.get('Editor') : null;
+    //     if (!editor) return;
+
+    //     const component = model;
+    //     if (!component) return;
+
+    //     // Получаем компоненты навигации и контента
+    //     const navComponent = component.components().at(0);
+    //     const contentComponent = component.components().at(1);
+
+    //     if (!navComponent || !contentComponent) {
+    //       console.error('Navigation or content component not found');
+    //       return;
+    //     }
+
+    //     const currentTabsCount = navComponent.components().length;
+
+    //     if (tabsCount > currentTabsCount) {
+    //       // Добавляем новые вкладки
+    //       for (let i = currentTabsCount + 1; i <= tabsCount; i++) {
+    //         const tabId = 'tab' + i;
+
+    //         // Добавляем кнопку в навигацию
+    //         navComponent.components().add({
+    //           tagName: 'button',
+    //           attributes: {
+    //             class: 'tab-button',
+    //             'data-tab': tabId
+    //           },
+    //           content: 'Tab ' + i,
+    //           droppable: false,
+    //           draggable: false
+    //         });
+
+    //         // Добавляем панель контента
+    //         contentComponent.components().add({
+    //           tagName: 'div',
+    //           attributes: {
+    //             class: 'tab-pane',
+    //             'data-tab': tabId
+    //           },
+    //           components: [{
+    //             tagName: 'div',
+    //             content: 'Content for Tab ' + i,
+    //             attributes: { class: 'placeholder-text' }
+    //           }],
+    //           droppable: true,
+    //           draggable: false
+    //         });
+    //       }
+    //     } else if (tabsCount < currentTabsCount) {
+    //       // Удаляем лишние вкладки
+    //       const tabsToRemove = currentTabsCount - tabsCount;
+
+    //       // Удаляем кнопки (с конца)
+    //       for (let i = 0; i < tabsToRemove; i++) {
+    //         const lastNavComponent = navComponent.components().at(navComponent.components().length - 1);
+    //         if (lastNavComponent) {
+    //           navComponent.components().remove(lastNavComponent);
+    //         }
+    //       }
+
+    //       // Удаляем панели (с конца)
+    //       for (let i = 0; i < tabsToRemove; i++) {
+    //         const lastContentComponent = contentComponent.components().at(contentComponent.components().length - 1);
+    //         if (lastContentComponent) {
+    //           contentComponent.components().remove(lastContentComponent);
+    //         }
+    //       }
+    //     }
+
+    //     // Активируем первую вкладку, если нет активных
+    //     setTimeout(() => {
+    //       const hasActive = wrapper.querySelector('.tab-button.active');
+    //       if (!hasActive && navComponent.components().length > 0) {
+    //         const firstTabId = navComponent.components().at(0).get('attributes')['data-tab'];
+    //         switchTab(firstTabId);
+    //       }
+    //     }, 100);
+    //   }
+
+    //   // Обработчики для обновления вкладок
+    //   model.on('change:tabs-count', () => {
+    //     setTimeout(updateTabs, 50);
+    //   });
+
+    //   model.on('change:orientation', () => {
+    //     const orientation = model.get('orientation') || 'horizontal';
+    //     wrapper.className = 'tabs-wrapper ' + orientation;
+    //   });
+
+    //   // Инициализация
+    //   setTimeout(() => {
+    //     const firstTab = wrapper.querySelector('.tab-button[data-tab="tab1"]');
+    //     if (firstTab && !firstTab.classList.contains('active')) {
+    //       switchTab('tab1');
+    //     }
+    //   }, 200);
+    // }
+
+    // // Инициализация
+    // if (typeof model !== 'undefined') {
+    //   setTimeout(() => initTabsAdvanced(model), 200);
+    // }
+    //     `
     script: `
-    function initTabsAdvanced(model) {
+function initTabsAdvanced(model) {
   const wrapper = model.getEl();
   if (!wrapper) {
     setTimeout(() => initTabsAdvanced(model), 100);
     return;
   }
 
-  console.log('Initializing advanced tabs functionality');
+  // --- Вспомогательные функции ---
 
-  // Функция для переключения вкладок
   function switchTab(tabId) {
     if (!tabId) return;
+    // Приводим к строке на всякий случай
+    tabId = String(tabId);
 
     const allButtons = wrapper.querySelectorAll('.tab-button');
     const allPanes = wrapper.querySelectorAll('.tab-pane');
 
-    // Снимаем активные классы
-    allButtons.forEach(btn => btn.classList.remove('active'));
-    allPanes.forEach(pane => pane.classList.remove('active'));
-
-    // Активируем выбранную вкладку
-    const targetBtn = wrapper.querySelector('.tab-button[data-tab="' + tabId + '"]');
-    const targetPane = wrapper.querySelector('.tab-pane[data-tab="' + tabId + '"]');
-
-    if (targetBtn) targetBtn.classList.add('active');
-    if (targetPane) targetPane.classList.add('active');
-
-    // Обновляем модель GrapesJS для правильного отображения в редакторе
-    setTimeout(() => {
-      const editor = model.em ? model.em.get('Editor') : null;
-      if (editor) {
-        editor.trigger('component:selected');
-      }
-    }, 50);
+    allButtons.forEach(btn => {
+        // Управляем классами напрямую, минимизируя перерисовки
+        if(btn.getAttribute('data-tab') === tabId) {
+             btn.classList.add('active');
+        } else {
+             btn.classList.remove('active');
+        }
+    });
+    
+    allPanes.forEach(pane => {
+        if(pane.getAttribute('data-tab') === tabId) {
+             pane.classList.add('active');
+        } else {
+             pane.classList.remove('active');
+        }
+    });
   }
 
-  // Обработчик кликов
-  wrapper.addEventListener('click', function(e) {
-    const tabBtn = e.target.closest('.tab-button');
-    if (!tabBtn) return;
-
-    const tabId = tabBtn.getAttribute('data-tab');
-    switchTab(tabId);
-
-    e.preventDefault();
-    e.stopPropagation();
-  });
-
-  // Функция для обновления вкладок при изменении количества
-  function updateTabs() {
-    const tabsCount = model.get('tabs-count') || 2;
-    const editor = model.em ? model.em.get('Editor') : null;
-    if (!editor) return;
-
-    const component = model;
-    if (!component) return;
-
-    // Получаем компоненты навигации и контента
-    const navComponent = component.components().at(0);
-    const contentComponent = component.components().at(1);
-    
-    if (!navComponent || !contentComponent) {
-      console.error('Navigation or content component not found');
-      return;
+  function getTabsFromTrait() {
+    const traits = model.getTraits();
+    const tabsTrait = traits.find(t => t.getName() === 'tabs');
+    let tabs = [];
+    try {
+      const tabsValue = tabsTrait?.getValue();
+      if (typeof tabsValue === 'string') {
+        tabs = JSON.parse(tabsValue);
+      } else if (Array.isArray(tabsValue)) {
+        tabs = tabsValue;
+      }
+    } catch (e) {
+      console.error('Error parsing tabs trait:', e);
     }
     
-    const currentTabsCount = navComponent.components().length;
+    if (!tabs || tabs.length === 0) {
+        tabs = [
+            { id: 'tab1', label: 'Tab 1' }, 
+            { id: 'tab2', label: 'Tab 2' }
+        ];
+    }
     
-    if (tabsCount > currentTabsCount) {
-      // Добавляем новые вкладки
-      for (let i = currentTabsCount + 1; i <= tabsCount; i++) {
-        const tabId = 'tab' + i;
+    // ВАЖНО: Приводим ID к строке сразу здесь, чтобы везде сравнивать строки
+    return tabs.map(t => ({
+        id: String(t.id || t.value || 'tab-' + Math.random().toString(36).substr(2, 9)),
+        label: t.label || t.name || 'Tab'
+    }));
+  }
+
+  // --- Основная логика обновления (SMART DIFF) ---
+  function updateTabs() {
+    const tabsData = getTabsFromTrait();
+    const navComponent = model.components().at(0);
+    const contentComponent = model.components().at(1);
+    
+    if (!navComponent || !contentComponent) return;
+
+    const navColl = navComponent.components();
+    const contentColl = contentComponent.components();
+
+    // 1. Создаем Set из новых ID (все строки)
+    const newIds = new Set(tabsData.map(t => t.id));
+
+    // 2. УДАЛЕНИЕ (Remove)
+    // Удаляем только те, которых точно нет в новом списке
+    for (let i = navColl.length - 1; i >= 0; i--) {
+      const btn = navColl.at(i);
+      // Получаем атрибуты безопасно
+      const attrs = btn.get('attributes') || {};
+      const btnId = String(attrs['data-tab']); // Приводим к строке
+      
+      if (!newIds.has(btnId)) {
+        console.log('Removing old tab:', btnId);
+        navColl.remove(btn);
         
-        // Добавляем кнопку в навигацию
-        navComponent.components().add({
+        const paneToRemove = contentColl.filter(p => {
+             const pAttrs = p.get('attributes') || {};
+             return String(pAttrs['data-tab']) === btnId;
+        })[0];
+        
+        if (paneToRemove) contentColl.remove(paneToRemove);
+      }
+    }
+
+    // 3. ОБНОВЛЕНИЕ или СОЗДАНИЕ (Update / Create)
+    tabsData.forEach((tabItem, index) => {
+      // Ищем строго по строковому ID
+      const existingBtn = navColl.filter(c => {
+          const attrs = c.get('attributes') || {};
+          return String(attrs['data-tab']) === tabItem.id;
+      })[0];
+
+      if (existingBtn) {
+        // UPDATE: Изменяем только если реально поменялось
+        const currentContent = existingBtn.get('content');
+        if (currentContent !== tabItem.label) {
+          console.log('Updating tab label:', tabItem.id);
+          existingBtn.set('content', tabItem.label);
+        }
+        
+        // Можно добавить синхронизацию порядка (move), но это дорого для DOM
+      } else {
+        // CREATE: Создаем только если не нашли
+        console.log('Creating new tab:', tabItem.id);
+        
+        navColl.add({
           tagName: 'button',
           attributes: { 
             class: 'tab-button', 
-            'data-tab': tabId 
+            'data-tab': tabItem.id 
           },
-          content: 'Tab ' + i,
+          content: tabItem.label,
           droppable: false,
           draggable: false
-        });
-        
-        // Добавляем панель контента
-        contentComponent.components().add({
+        }, { at: index });
+
+        contentColl.add({
           tagName: 'div',
           attributes: { 
             class: 'tab-pane', 
-            'data-tab': tabId 
+            'data-tab': tabItem.id 
           },
           components: [{
             tagName: 'div',
-            content: 'Content for Tab ' + i,
+            content: 'Content for ' + tabItem.label,
             attributes: { class: 'placeholder-text' }
           }],
           droppable: true,
           draggable: false
         });
       }
-    } else if (tabsCount < currentTabsCount) {
-      // Удаляем лишние вкладки
-      const tabsToRemove = currentTabsCount - tabsCount;
-      
-      // Удаляем кнопки (с конца)
-      for (let i = 0; i < tabsToRemove; i++) {
-        const lastNavComponent = navComponent.components().at(navComponent.components().length - 1);
-        if (lastNavComponent) {
-          navComponent.components().remove(lastNavComponent);
-        }
-      }
-      
-      // Удаляем панели (с конца)
-      for (let i = 0; i < tabsToRemove; i++) {
-        const lastContentComponent = contentComponent.components().at(contentComponent.components().length - 1);
-        if (lastContentComponent) {
-          contentComponent.components().remove(lastContentComponent);
-        }
-      }
-    }
-    
-    // Активируем первую вкладку, если нет активных
+    });
+
+    // 4. Восстановление активного состояния
+    // Делаем это с небольшой задержкой, чтобы DOM успел отреагировать на add/remove
     setTimeout(() => {
-      const hasActive = wrapper.querySelector('.tab-button.active');
-      if (!hasActive && navComponent.components().length > 0) {
-        const firstTabId = navComponent.components().at(0).get('attributes')['data-tab'];
-        switchTab(firstTabId);
-      }
-    }, 100);
+        const activeInDom = wrapper.querySelector('.tab-button.active');
+        // Если вообще нет активной кнопки (даже после обновлений), активируем первую из списка
+        if (!activeInDom && tabsData.length > 0) {
+            switchTab(tabsData[0].id);
+        }
+    }, 50);
   }
 
-  // Обработчики для обновления вкладок
-  model.on('change:tabs-count', () => {
-    setTimeout(updateTabs, 50);
+  // --- Event Listeners ---
+
+  wrapper.addEventListener('click', function(e) {
+    const tabBtn = e.target.closest('.tab-button');
+    if (!tabBtn) return;
+    e.stopPropagation(); 
+    e.preventDefault();
+    switchTab(tabBtn.getAttribute('data-tab'));
   });
 
+  model.on('change:tabs', updateTabs);
+  
+  // Orientation
   model.on('change:orientation', () => {
     const orientation = model.get('orientation') || 'horizontal';
-    wrapper.className = 'tabs-wrapper ' + orientation;
+    const currentClass = wrapper.className;
+    if (orientation === 'vertical' && !currentClass.includes('vertical')) {
+        wrapper.classList.add('vertical');
+    } else if (orientation !== 'vertical' && currentClass.includes('vertical')) {
+        wrapper.classList.remove('vertical');
+    }
   });
 
-  // Инициализация
+  // Init
   setTimeout(() => {
-    const firstTab = wrapper.querySelector('.tab-button[data-tab="tab1"]');
-    if (firstTab && !firstTab.classList.contains('active')) {
-      switchTab('tab1');
-    }
-  }, 200);
+     // Проверяем класс ориентации
+     const orientation = model.get('orientation') || 'horizontal';
+     if (orientation === 'vertical') wrapper.classList.add('vertical');
+     
+     // Запускаем синхронизацию
+     updateTabs();
+  }, 100);
 }
 
-// Инициализация
 if (typeof model !== 'undefined') {
-  setTimeout(() => initTabsAdvanced(model), 200);
+  setTimeout(() => initTabsAdvanced(model), 100);
 }
-    `
+`
   }
 ];
 
