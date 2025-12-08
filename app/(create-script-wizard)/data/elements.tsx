@@ -6008,11 +6008,36 @@ model.on('component:styleUpdate', (comp) => {
               type: 'radio',
               default: 'start',
               options: [
-                { id: 'start', label: 'Start' }, // Иконка 1
-                { id: 'end', label: 'End' }, // Иконка 2
-                { id: 'stretch', label: 'Stretch' }, // Иконка 3
-                { id: 'auto', label: 'Auto' }, // Иконка 4 (проверьте значение, подходит ли 'auto' под вашу логику)
-                { id: 'center', label: 'Center' } // Иконка 5
+                {
+                  id: 'start',
+                  label: 'Start',
+                  name: '',
+                  value: ''
+                }, // Иконка 1
+                {
+                  id: 'end',
+                  label: 'End',
+                  name: '',
+                  value: ''
+                }, // Иконка 2
+                {
+                  id: 'stretch',
+                  label: 'Stretch',
+                  name: '',
+                  value: ''
+                }, // Иконка 3
+                {
+                  id: 'auto',
+                  label: 'Auto',
+                  name: '',
+                  value: ''
+                }, // Иконка 4 (проверьте значение, подходит ли 'auto' под вашу логику)
+                {
+                  id: 'center',
+                  label: 'Center',
+                  name: '',
+                  value: ''
+                } // Иконка 5
               ]
             },
             {
@@ -6037,30 +6062,78 @@ model.on('component:styleUpdate', (comp) => {
         },
         {
           id: 'layout-position',
-          name: 'Position Settings',
-          open: false,
+          name: 'Position Settings', // Имя не будет отображаться в UI
+          open: true,
           properties: [
             {
-              id: 'position',
-              name: 'Type',
-              property: 'position',
-              type: 'select',
-              default: 'static',
+              id: 'text-align', // Или 'align'
+              name: 'Align',
+              property: 'text-align', // Обычно это text-align, но может быть другое
+              type: 'radio',
+              default: 'left',
+              full: true, // Чтобы заняло всю ширину
               options: [
-                { id: 'static', label: 'Static', value: '' },
-                { id: 'relative', label: 'Relative', value: '' },
-                { id: 'absolute', label: 'Absolute', value: '' },
-                { id: 'fixed', label: 'Fixed', value: '' },
-                { id: 'sticky', label: 'Sticky', value: '' }
+                {
+                  id: 'left',
+                  label: 'Left',
+                  name: '',
+                  value: ''
+                },
+                {
+                  id: 'center',
+                  label: 'Center',
+                  name: '',
+                  value: ''
+                },
+                {
+                  id: 'right',
+                  label: 'Right',
+                  name: '',
+                  value: ''
+                }
               ]
             },
             {
-              id: 'z-index',
-              name: 'Z-Index',
-              property: 'z-index',
-              type: 'number',
-              default: 'auto'
+              id: 'position',
+              name: 'Position',
+              property: 'position',
+              type: 'select',
+              default: 'static',
+              full: true, // Обычно Position занимает всю ширину
+              options: [
+                {
+                  id: 'static',
+                  label: 'Static',
+                  name: '',
+                  value: ''
+                },
+                {
+                  id: 'relative',
+                  label: 'Relative',
+                  name: '',
+                  value: ''
+                },
+                {
+                  id: 'absolute',
+                  label: 'Absolute',
+                  name: '',
+                  value: ''
+                },
+                {
+                  id: 'fixed',
+                  label: 'Fixed',
+                  name: '',
+                  value: ''
+                },
+                {
+                  id: 'sticky',
+                  label: 'Sticky',
+                  name: '',
+                  value: ''
+                }
+              ]
             },
+
             {
               id: 'top',
               name: 'Top',
@@ -6078,17 +6151,17 @@ model.on('component:styleUpdate', (comp) => {
               default: 'auto'
             },
             {
-              id: 'bottom',
-              name: 'Bottom',
-              property: 'bottom',
+              id: 'left',
+              name: 'Left',
+              property: 'left',
               type: 'number',
               units: ['px', '%'],
               default: 'auto'
             },
             {
-              id: 'left',
-              name: 'Left',
-              property: 'left',
+              id: 'bottom',
+              name: 'Bottom',
+              property: 'bottom',
               type: 'number',
               units: ['px', '%'],
               default: 'auto'

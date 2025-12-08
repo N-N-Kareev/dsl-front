@@ -17,7 +17,6 @@ export default function CustomStyleManager({
   sectors,
   activeViewMode = 'Basic'
 }: CustomStyleManagerProps) {
-  // Список ID специальных секторов, которые нужно скрывать в Basic режиме
   const SPECIAL_SECTOR_IDS = [
     'flex-children',
     'layout-grid',
@@ -43,6 +42,8 @@ export default function CustomStyleManager({
       {sectors.map((sector) => {
         const sectorId = sector.getId();
 
+        // --- ЛОГИКА ФИЛЬТРАЦИИ ---
+
         if (activeViewMode === 'Flex') {
           // В режиме Flex показываем ТОЛЬКО сектор Flex
           if (sectorId !== 'flex-children') return null;
@@ -58,19 +59,42 @@ export default function CustomStyleManager({
           if (SPECIAL_SECTOR_IDS.includes(sectorId)) return null;
         }
 
-        // ----------------------------------
+        // --- СПЕЦИАЛЬНЫЙ РЕНДЕР ДЛЯ LAYOUT-POSITION ---
+        // Если это сектор layout-position, мы не оборачиваем его в Accordion,
+        // а просто рендерим список свойств.
+        if (sectorId === 'layout-position') {
+          return (
+            <Box
+              key={sectorId}
+              className='flex flex-wrap'
+              sx={{
+                color: 'rgba(255, 255, 255, 1)',
+                background: 'rgba(16, 22, 28, 0)',
+                padding: '8px'
+              }}
+            >
+              {sector.getProperties().map((prop) => (
+                <StylePropertyField
+                  key={prop.getId()}
+                  prop={prop}
+                />
+              ))}
+            </Box>
+          );
+        }
 
+        // --- СТАНДАРТНЫЙ РЕНДЕР (ACCORDION) ---
         return (
           <Accordion
             key={sectorId}
             disableGutters
-            // Автоматически раскрываем аккордеон, если мы в спец. режиме
+            // Автоматически раскрываем аккордеон, если мы в спец. режиме (хотя для Position это уже не актуально, но для Flex/Grid может пригодиться)
             defaultExpanded={activeViewMode !== 'Basic'}
             sx={{
               fontSize: '16px',
               fontWeight: '500',
               color: 'rgba(65, 112, 255, 1)',
-              backgroundColor: 'rgba(16, 22, 28, 0.5)',
+              background: 'rgba(16, 22, 28, 0.5)',
               '&.MuiAccordion-root': {
                 backgroundColor: 'rgba(16, 22, 28, 0.5)',
                 '&:before': {
@@ -100,7 +124,7 @@ export default function CustomStyleManager({
               className='flex flex-wrap'
               sx={{
                 color: 'rgba(255, 255, 255, 1)',
-                backgroundColor: 'rgba(16, 22, 28, 0.5)',
+                background: 'rgba(16, 22, 28, 0.5)',
                 padding: '8px'
               }}
             >
