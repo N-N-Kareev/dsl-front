@@ -21,6 +21,14 @@ const TypographyMontserrat500 = ({ children, ...props }) => (
   </Typography>
 );
 
+// Вынесем опции, чтобы использовать их для поиска лейбла
+const SELECT_OPTIONS = [
+  { value: '', label: 'Basic' },
+  { value: 'Flex', label: 'Flex' },
+  { value: 'Grid', label: 'Grid' },
+  { value: 'Position', label: 'Position' }
+];
+
 export default function CustomSelectorManager({
   selectors,
   selectedState,
@@ -67,6 +75,29 @@ export default function CustomSelectorManager({
 
   const targetStr = targets.join(', ');
 
+  // ЛОГИКА ОПРЕДЕЛЕНИЯ ЛЕЙБЛА
+  // 1. Сначала ищем в наших кастомных опциях (Flex, Grid...)
+  // 2. Если нет, ищем в стейтах GrapesJS (hover, click...)
+  // 3. Иначе Basic
+  let currentLabel = 'Basic';
+
+  // Ищем в жестко заданных опциях
+  const customOption = SELECT_OPTIONS.find(
+    (opt) => opt.value === selectedState
+  );
+  if (customOption) {
+    currentLabel = customOption.label;
+  } else if (selectedState) {
+    // Ищем в GrapesJS states
+    const gjsState = states.find((s) => s.id === selectedState);
+    if (gjsState) {
+      currentLabel = gjsState.getName();
+    } else {
+      // Если стейт задан, но мы не знаем его имя - просто выводим ID
+      currentLabel = selectedState;
+    }
+  }
+
   return (
     <div
       className='gjs-custom-selector-manager flex flex-col gap-2 text-left bg-[rgba(16,22,28,0.5)]'
@@ -81,23 +112,11 @@ export default function CustomSelectorManager({
           </TypographyMontserrat500>
           <CustomSelect
             maxWidth='202px'
-            options={[
-              { value: '', label: 'Basic' },
-              { value: 'Flex', label: 'Flex' },
-              { value: 'Grid', label: 'Grid' },
-              { value: 'Position', label: 'Position' }
-            ]}
-            // activeOption={
-            //   selectedState
-            //     ? {
-            //         value: selectedState,
-            //         label:
-            //           states
-            //             .find((state) => state.id === selectedState)
-            //             ?.getName() || 'Basic'
-            //       }
-            //     : { value: '', label: 'Basic' }
-            // }
+            options={SELECT_OPTIONS}
+            activeOption={{
+              value: selectedState || '',
+              label: currentLabel
+            }}
             onChange={(option) => setState(option.value)}
             placeholder='Basic'
             size='sm'
