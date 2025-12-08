@@ -333,33 +333,88 @@ export default function CustomTraitManager({
     handleTraitChange(trait, JSON.stringify(newData));
   };
 
+  // const handleAddRow = (trait: Trait, editor: Editor) => {
+  //   const newData = [...tableData];
+  //   if (newData.length >= 20) {
+  //     editor.Modal.open({
+  //       title: 'Error',
+  //       content: 'Maximum 20 rows allowed.'
+  //     });
+  //     return;
+  //   }
+  //   const newRow = Array(newData[0]?.length || 2).fill('New Cell');
+  //   newData.push(newRow);
+  //   setTableData(newData);
+  //   handleTraitChange(trait, JSON.stringify(newData));
+  // };
+
+  // const handleAddColumn = (trait: Trait, editor: Editor) => {
+  //   const newData = [...tableData];
+  //   if (newData[0]?.length >= 10) {
+  //     editor.Modal.open({
+  //       title: 'Error',
+  //       content: 'Maximum 10 columns allowed.'
+  //     });
+  //     return;
+  //   }
+  //   newData.forEach((row, i) => {
+  //     row.push(i === 0 ? 'New Header' : 'New Cell');
+  //   });
+  //   setTableData(newData);
+  //   handleTraitChange(trait, JSON.stringify(newData));
+  // };
+
   const handleAddRow = (trait: Trait, editor: Editor) => {
     const newData = [...tableData];
+
     if (newData.length >= 20) {
       editor.Modal.open({
-        title: 'Error',
-        content: 'Maximum 20 rows allowed.'
+        title: 'Limit Reached',
+        content: '<div style="padding: 10px">Maximum 20 rows allowed.</div>'
       });
       return;
     }
-    const newRow = Array(newData[0]?.length || 2).fill('New Cell');
+
+    // Определяем количество колонок. Если таблица пуста, создаем 5 по умолчанию
+    const colsCount = newData.length > 0 ? newData[0].length : 5;
+
+    // Создаем новую строку с "умным" заполнением
+    const newRow = Array.from({ length: colsCount }).map((_, index) => {
+      if (index === 0) return 'English';
+      if (index === 1) return 'Ireland';
+      return '$362.392';
+    });
+
     newData.push(newRow);
+
+    // Обновляем состояние и GrapesJS компонент
     setTableData(newData);
     handleTraitChange(trait, JSON.stringify(newData));
   };
 
   const handleAddColumn = (trait: Trait, editor: Editor) => {
-    const newData = [...tableData];
+    // Делаем глубокую копию, чтобы React точно увидел изменения (особенно для вложенных массивов)
+    const newData = tableData.map((row) => [...row]);
+
     if (newData[0]?.length >= 10) {
       editor.Modal.open({
-        title: 'Error',
-        content: 'Maximum 10 columns allowed.'
+        title: 'Limit Reached',
+        content: '<div style="padding: 10px">Maximum 10 columns allowed.</div>'
       });
       return;
     }
-    newData.forEach((row, i) => {
-      row.push(i === 0 ? 'New Header' : 'New Cell');
+
+    // Проходим по всем строкам и добавляем ячейку в конец
+    newData.forEach((row, rowIndex) => {
+      if (rowIndex === 0) {
+        // Это заголовок
+        row.push('New Month');
+      } else {
+        // Это тело таблицы - всегда добавляем денежное значение
+        row.push('$362.392');
+      }
     });
+
     setTableData(newData);
     handleTraitChange(trait, JSON.stringify(newData));
   };
@@ -429,91 +484,86 @@ export default function CustomTraitManager({
 
   useEffect(() => {
     traits.forEach((trait) => {
+      // --- ОБРАБОТКА TABLE DATA ---
       if (trait.getType() === 'json' && trait.getName() === 'table-data') {
+        // Данные, которые мы хотим видеть по умолчанию (копия из компонента GrapesJS)
+        const defaultTableData = [
+          ['Language', 'Country', 'Jan', 'Feb', 'Mar'],
+          ['English', 'Ireland', '$362.392', '$362.392', '$362.392'],
+          ['English', 'Ireland', '$362.392', '$362.392', '$362.392'],
+          ['English', 'Ireland', '$362.392', '$362.392', '$362.392'],
+          ['English', 'Ireland', '$362.392', '$362.392', '$362.392'],
+          ['English', 'Ireland', '$362.392', '$362.392', '$362.392'],
+          ['English', 'Ireland', '$362.392', '$362.392', '$362.392'],
+          ['English', 'Ireland', '$362.392', '$362.392', '$362.392']
+        ];
+
         try {
-          const parsedData = JSON.parse(trait.getValue() || '[]');
-          setTableData(
-            parsedData.length
-              ? parsedData
-              : [
-                  ['Header 1', 'Header 2'],
-                  ['Row 1, Col 1', 'Row 1, Col 2']
-                ]
-          );
+          const rawValue = trait.getValue();
+          // Если rawValue пустое, берем дефолтное значение трейта, если и его нет — пустой массив
+          const valueToParse = rawValue || trait.getDefault() || '[]';
+          const parsedData = JSON.parse(valueToParse);
+
+          setTableData(parsedData.length > 0 ? parsedData : defaultTableData);
         } catch (e) {
           console.error('Invalid JSON in table-data trait:', e);
-          setTableData([
-            ['Header 1', 'Header 2'],
-            ['Row 1, Col 1', 'Row 1, Col 2']
-          ]);
+          setTableData(defaultTableData);
         }
+
+        // --- ОБРАБОТКА CHART DATA ---
       } else if (
         trait.getType() === 'json' &&
         trait.getName() === 'chart-data'
       ) {
         try {
-          const parsedData = JSON.parse(trait.getValue() || '[]');
-          // Если данные есть - используем их, иначе генерируем дефолтные 12 точек
+          const rawValue = trait.getValue();
+          const parsedData = JSON.parse(rawValue || '[]');
           setChartData(parsedData.length ? parsedData : getDefaultChartData());
         } catch (e) {
           console.error('Invalid JSON in chart-data trait:', e);
           setChartData(getDefaultChartData());
         }
+
+        // --- ОБРАБОТКА CARDS ---
       } else if (trait.getType() === 'json' && trait.getName() === 'cards') {
+        const defaultCards = [
+          ...Array(6)
+            .fill()
+            .map((_, i) => ({
+              title: `Info ${i + 1}`,
+              description: 'Description',
+              image: 'https://via.placeholder.com/150'
+            }))
+        ];
+
         try {
-          const parsedData = JSON.parse(trait.getValue() || '[]');
-          setCardsData(
-            parsedData.length
-              ? parsedData
-              : [
-                  ...Array(6)
-                    .fill()
-                    .map((_, i) => ({
-                      title: `Info ${i + 1}`,
-                      description: 'Description',
-                      image: 'https://via.placeholder.com/150'
-                    }))
-                ]
-          );
+          const rawValue = trait.getValue();
+          const parsedData = JSON.parse(rawValue || '[]');
+          setCardsData(parsedData.length ? parsedData : defaultCards);
         } catch (e) {
           console.error('Invalid JSON in cards trait:', e);
-          setCardsData([
-            ...Array(6)
-              .fill()
-              .map((_, i) => ({
-                title: `Info ${i + 1}`,
-                description: 'Description',
-                image: 'https://via.placeholder.com/150'
-              }))
-          ]);
+          setCardsData(defaultCards);
         }
+
+        // --- ОБРАБОТКА ROAD MAP ---
       } else if (trait.getType() === 'json' && trait.getName() === 'road-map') {
+        const defaultRoadMap = [
+          {
+            id: crypto.randomUUID(),
+            title: 'Milestone 1',
+            date: '2025-07-10',
+            description: 'Description',
+            status: 'planned'
+          }
+        ];
+
         try {
-          const parsedData = JSON.parse(trait.getValue() || '[]');
-          setRoadMapData(
-            parsedData.length
-              ? parsedData
-              : [
-                  {
-                    id: crypto.randomUUID(),
-                    title: 'Milestone 1',
-                    date: '2025-07-10',
-                    description: 'Description',
-                    status: 'planned'
-                  }
-                ]
-          );
+          const rawValue = trait.getValue();
+          const parsedData = JSON.parse(rawValue || '[]');
+          setRoadMapData(parsedData.length ? parsedData : defaultRoadMap);
         } catch (e) {
           console.error('Invalid JSON in road-map trait:', e);
-          setRoadMapData([
-            {
-              id: crypto.randomUUID(),
-              title: 'Milestone 1',
-              date: '2025-07-10',
-              description: 'Description',
-              status: 'planned'
-            }
-          ]);
+          setRoadMapData(defaultRoadMap);
         }
       }
     });

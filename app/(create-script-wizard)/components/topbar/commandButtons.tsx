@@ -19,10 +19,10 @@ export const COMMAND_BUTTONS: CommandButtonConfig[] = [
     iconComponent: <RedoIcon />,
     disabled: (undoManager) => !undoManager?.hasRedo?.()
   },
-  {
-    id: 'core:error',
-    iconComponent: <ErrorIcon />
-  },
+  // {
+  //   id: 'core:error',
+  //   iconComponent: <ErrorIcon />
+  // },
   {
     id: 'core:open-code',
     iconComponent: <DocumentIcon />
