@@ -24186,7 +24186,6 @@ export function registerComponents(editor: Editor) {
           components: isComponentContent(config.content)
             ? config.content.components
             : undefined,
-          // Определяем, какие свойства можно стилизовать (для стандартного SM, если не переопределен)
           stylable: config.styleConfig
             ? config.styleConfig.sectors.flatMap((s) =>
                 s.properties.map((p) => p.property)
@@ -24209,58 +24208,6 @@ export function registerComponents(editor: Editor) {
             applyDefaults(this, config);
           }
 
-          // 2. Настройка StyleManager при выборе компонента
-          // this.on('active', () => {
-          //   if (!config.styleConfig || !sm) return;
-
-          //   const currentId = this.getId();
-
-          //   // Очищаем стандартные сектора GrapesJS, чтобы показать только наши настройки
-          //   sm.getSectors().reset();
-
-          //   // Добавляем сектора из конфигурации
-          //   config.styleConfig.sectors.forEach((sector) => {
-          //     sm.addSector(
-          //       sector.id,
-          //       {
-          //         name: sector.name,
-          //         open: sector.open,
-          //         properties: sector.properties.map((prop) => ({
-          //           ...prop,
-          //           // Внутри sectors.forEach ... properties.map:
-          //           change: (props) => {
-          //             let val = props.value !== undefined ? props.value : props;
-
-          //             // Важно: проверяем, чтобы val был числом для юнитов
-          //             if (
-          //               prop.type === 'number' &&
-          //               prop.units &&
-          //               !isNaN(parseFloat(val))
-          //             ) {
-          //               val = parseFloat(val) + prop.units[0];
-          //             }
-
-          //             // ЛОГИРОВАНИЕ ДЛЯ ПРОВЕРКИ
-          //             console.log(
-          //               `Changing property: ${prop.property}, Value: ${val}`
-          //             );
-
-          //             // !!! ВОТ ЗДЕСЬ БЫЛА ОШИБКА !!!
-          //             // Вы скорее всего передавали 'prop' вместо 'prop.property'
-          //             updateStyleTarget(
-          //               currentId,
-          //               config.styleConfig.target, // Target всегда родитель для переменных
-          //               prop.property, // <--- ПРОВЕРЬТЕ ЭТОТ АРГУМЕНТ (должна быть строка)
-          //               val,
-          //               config.styleConfig.target
-          //             );
-          //           }
-          //         }))
-          //       },
-          //       { at: 0 }
-          //     ); // Добавляем в начало
-          //   });
-          // });
           this.on('active', () => {
             if (!config.styleConfig || !sm) return;
 
