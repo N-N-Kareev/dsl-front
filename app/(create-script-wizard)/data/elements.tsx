@@ -4149,301 +4149,6 @@ model.on('change:attributes', () => {
     //    }
     // });
     // `,
-    styles: `
-    .mui-column-wrapper {
-      /* --- CSS VARIABLES (ПРИВЯЗКА) --- */
-      
-      /* Flex Children Vars */
-      --order: 0;
-      --flex-grow: 0;
-      --flex-shrink: 1;
-      --flex-basis: auto;
-      --align-self: auto;
-
-      /* Grid Children Vars */
-      --grid-column-start: auto;
-      --grid-column-end: auto;
-      --grid-row-start: auto;
-      --grid-row-end: auto;
-      --justify-self: start;
-
-      /* Position Vars */
-      --text-align: left;
-      --position: relative;
-      --top: auto;
-      --right: auto;
-      --bottom: auto;
-      --left: auto;
-      --z-index: auto;
-
-      /* --- ПРИМЕНЕНИЕ ПЕРЕМЕННЫХ --- */
-      order: var(--order);
-      flex-grow: var(--flex-grow);
-      flex-shrink: var(--flex-shrink);
-      flex-basis: var(--flex-basis);
-      align-self: var(--align-self);
-
-      grid-column-start: var(--grid-column-start);
-      grid-column-end: var(--grid-column-end);
-      grid-row-start: var(--grid-row-start);
-      grid-row-end: var(--grid-row-end);
-      justify-self: var(--justify-self);
-
-      text-align: var(--text-align);
-      position: var(--position);
-      top: var(--top);
-      right: var(--right);
-      bottom: var(--bottom);
-      left: var(--left);
-      z-index: var(--z-index);
-
-      /* --- ОРИГИНАЛЬНЫЕ СТИЛИ (Column Specific) --- */
-      display: flex;
-      flex-direction: column; /* Вертикальная ориентация */
-      flex-wrap: nowrap;
-      padding: 16px;
-      background-color: #3D3AB84D;
-      border: 2px solid #3D3AB8;
-      border-radius: 8px;
-      width: auto;
-      height: 100%; /* Занимает высоту родителя */
-      max-width: 100%;
-      overflow-x: auto !important; /* Скролл по горизонтали реже нужен, но оставим для консистенции */
-      min-width: 120px;
-      box-sizing: border-box;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-      font-family: 'Roboto', sans-serif;
-      -webkit-overflow-scrolling: touch;
-      overflow-y: hidden; 
-    }
-
-    .scrollable-column { 
-      overflow-y: auto !important; 
-      flex-wrap: nowrap !important; 
-      height: 100% !important; 
-    }
-    .non-scrollable-column { 
-      overflow-y: hidden !important; 
-      flex-wrap: wrap !important; /* Если нужно переносить на новую колонку, хотя в column wrap работает хитро */
-      height: 100% !important; 
-    }
-
-    /* Скроллбары */
-    .scrollable-column::-webkit-scrollbar, .mui-column-wrapper::-webkit-scrollbar { display: none !important; }
-    .scrollable-column, .mui-column-wrapper { -ms-overflow-style: none !important; scrollbar-width: none !important; }
-
-    .mui-row-column {
-      background-color: #3D3AB84D;
-      border: 2px solid #3D3AB8;
-      color: #ffffff;
-      padding: 16px;
-      border-radius: 4px;
-      box-sizing: border-box;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
-      transition: transform 0.2s, box-shadow 0.2s;
-      
-      flex: 1 1 0;
-      min-width: 135px;
-      min-height: 135px;
-      width: auto;
-      height: auto;
-      
-      aspect-ratio: 1/1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 1;
-    }
-
-    .mui-row-column:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
-    }
-
-    .gjs-resizer {
-      background-color: red !important;
-      border: 2px solid yellow !important;
-      z-index: 10000 !important;
-      width: 12px !important;
-      height: 12px !important;
-    }
-    `,
-    script: `
-      let subcolumnCounter = 4;
-      let isResizing = false;
-
-      // Логика аналогична Row, но для вертикальной ориентации
-      function syncAllCellsToSize(model, contentSize) {
-        const allCells = model.find('.mui-row-column');
-        const wrapperEl = model.getEl();
-        let maxAllowedSize = 2000;
-        
-        // Для Column ограничителем часто является высота, но ширина тоже важна
-        if (wrapperEl) {
-            const style = window.getComputedStyle(wrapperEl);
-            // Если Column, нас больше волнует ширина для квадратных ячеек
-            maxAllowedSize = wrapperEl.clientWidth - (parseFloat(style.paddingLeft) || 0) - (parseFloat(style.paddingRight) || 0);
-        }
-
-        let targetCellSize = contentSize + 32; 
-        if (targetCellSize > maxAllowedSize) targetCellSize = maxAllowedSize;
-
-        allCells.forEach(cell => {
-            const el = cell.getEl();
-            if (!el) return;
-            el.style.minWidth = targetCellSize + 'px';
-            el.style.minHeight = targetCellSize + 'px';
-            // el.style.maxWidth = '100%'; 
-            cell.addAttributes({ 'data-custom-min-size': targetCellSize + 'px' });
-            cell.setStyle({ 'min-width': targetCellSize + 'px', 'min-height': targetCellSize + 'px', 'width': 'auto', 'height': 'auto' });
-        });
-        setTimeout(() => updateColumn(model), 50);
-      }
-
-      function checkChildrenSize(model) {
-        if (isResizing) return;
-        const cells = model.find('.mui-row-column');
-        let maxContentSize = 0;
-        const minBaseSize = 135;
-        cells.forEach(cell => {
-            const el = cell.getEl();
-            if (!el) return;
-            Array.from(el.children).forEach(child => {
-                if (child.classList.contains('gjs-resizer') || child.classList.contains('gjs-comp-selected')) return;
-                const rect = child.getBoundingClientRect();
-                const size = Math.max(rect.width, rect.height);
-                if (size > maxContentSize) maxContentSize = size;
-            });
-        });
-        const target = Math.max(maxContentSize, minBaseSize);
-        const firstCell = cells[0];
-        const currentSizeAttr = firstCell?.getAttributes()['data-custom-min-size'];
-        const currentSize = currentSizeAttr ? parseInt(currentSizeAttr) - 32 : 0;
-        if (Math.abs(target - currentSize) > 2) {
-            syncAllCellsToSize(model, target);
-        }
-      }
-
-      model.on('component:add', (child) => {
-        setTimeout(() => checkChildrenSize(model), 100);
-        child.on('change:style', () => {
-            if (child._debounce) clearTimeout(child._debounce);
-            child._debounce = setTimeout(() => checkChildrenSize(model), 50);
-        });
-      });
-
-      model.listenTo(model.components(), 'change:style', (comp) => {
-          if (isResizing) return;
-          setTimeout(() => checkChildrenSize(model), 50);
-      });
-
-      function updateColumn(model) {
-        if (isResizing) return;
-        const wrapper = model.getEl();
-        if (!wrapper) return;
-
-        const subcolumns = parseInt(model.getTrait('subcolumns')?.getValue() || '4', 10);
-        const spacing = parseInt(model.getTrait('spacing')?.getValue() || '16', 10);
-        const scrollable = model.getTrait('scrollable')?.getValue() || false;
-        const mainAxisAlignment = model.getTrait('main-axis-alignment')?.getValue() || 'flex-start';
-        const crossAxisAlignment = model.getTrait('cross-axis-alignment')?.getValue() || 'stretch';
-        const minMax = model.getTrait('minMax')?.getValue() || 'min';
-        const baseCellSize = minMax === 'min' ? 135 : 270;
-
-        let overflowY = scrollable ? 'auto' : 'hidden';
-
-        wrapper.classList.toggle('scrollable-column', scrollable);
-        wrapper.classList.toggle('non-scrollable-column', !scrollable);
-
-        const wrapperStyles = {
-          'gap': spacing + 'px',
-          'overflow-y': overflowY,
-          'max-width': '100%', 
-          'justify-content': mainAxisAlignment,
-          'align-items': crossAxisAlignment,
-          'min-width': (baseCellSize + 32) + 'px',
-          'flex-wrap': scrollable ? 'nowrap' : 'wrap'
-        };
-
-        Object.entries(wrapperStyles).forEach(([k, v]) => wrapper.style[k] = v);
-        model.setStyle(wrapperStyles);
-
-        updateSubcolumns(model, subcolumns, baseCellSize);
-        setTimeout(() => checkChildrenSize(model), 50);
-      }
-
-      function updateSubcolumns(model, targetCount, baseSize) {
-          const current = model.find('.mui-row-column');
-          const diff = targetCount - current.length;
-          if (diff > 0) addSubcolumns(model, diff, baseSize);
-          else if (diff < 0) removeSubcolumns(model, -diff);
-          
-          // Для колонки проверяем ширину, чтобы ячейки не вылезали
-          const wrapperEl = model.getEl();
-          let maxW = 2000;
-          if (wrapperEl) {
-              const style = window.getComputedStyle(wrapperEl);
-              maxW = wrapperEl.clientWidth - (parseFloat(style.paddingLeft) + parseFloat(style.paddingRight));
-          }
-
-          const cells = model.find('.mui-row-column');
-          cells.forEach(cell => {
-            const custom = cell.getAttributes()['data-custom-min-size'];
-            let size = custom ? parseInt(custom) - 32 : baseSize;
-            if ((size + 32) > maxW) size = maxW - 32;
-            const el = cell.getEl();
-            el.style.minWidth = (size + 32) + 'px';
-            el.style.minHeight = (size + 32) + 'px';
-          });
-      }
-
-      function addSubcolumns(model, count, baseSize) {
-          for (let i = 0; i < count; i++) {
-            subcolumnCounter++;
-            model.append({
-              type: 'row-column',
-              tagName: 'div',
-              attributes: { class: 'mui-row-column', 'data-column-id': 'column-' + subcolumnCounter },
-              draggable: false, droppable: true, editable: true, selectable: true,
-              resizable: {
-                cr: true, bc: true, minDim: 50, maxDim: 2000, 
-                updateTarget: (el, rect) => {
-                  const parent = el.parentElement;
-                  let maxWidth = 1200;
-                  if (parent) {
-                     const pStyle = window.getComputedStyle(parent);
-                     maxWidth = parent.clientWidth - (parseFloat(pStyle.paddingLeft) || 0) - (parseFloat(pStyle.paddingRight) || 0);
-                  }
-                  const size = Math.max(rect.w || rect.width, rect.h || rect.height, 50);
-                  const clamped = Math.min(size, maxWidth); 
-                  let finalSize = clamped;
-                  const contentSize = Math.max(0, finalSize - 32);
-                  el.style.minWidth = finalSize + 'px';
-                  el.style.minHeight = finalSize + 'px';
-                  const editor = (window).editor;
-                  if (editor?.getSelected()?.getEl() === el) {
-                    syncAllCellsToSize(model, contentSize);
-                  }
-                }
-              }
-            });
-          }
-      }
-
-      function removeSubcolumns(model, count) {
-          const cells = model.find('.mui-row-column');
-          cells.slice(-count).forEach(c => c.remove());
-      }
-
-      if (model?.getEl()) updateColumn(model);
-      ['subcolumns','spacing','scrollable','main-axis-alignment','cross-axis-alignment','minMax'].forEach(trait => {
-        const t = model.getTrait(trait);
-        t?.on('change', () => setTimeout(() => updateColumn(model), 10));
-      });
-
-      model.on('component:resize:start', () => isResizing = true);
-      model.on('component:resize:end', () => { isResizing = false; updateColumn(model); });
-    `,
     styleConfig: {
       sectors: [
         {
@@ -4758,7 +4463,406 @@ model.on('change:attributes', () => {
           ]
         }
       ]
+    },
+    styles: `
+    .mui-column-wrapper {
+      /* --- CSS VARIABLES (ПРИВЯЗКА) --- */
+      
+      /* Flex Children Vars */
+      --order: 0;
+      --flex-grow: 0;
+      --flex-shrink: 1;
+      --flex-basis: auto;
+      --align-self: auto;
+
+      /* Grid Children Vars */
+      --grid-column-start: auto;
+      --grid-column-end: auto;
+      --grid-row-start: auto;
+      --grid-row-end: auto;
+      --justify-self: start;
+
+      /* Position Vars */
+      --text-align: left;
+      --position: relative;
+      --top: auto;
+      --right: auto;
+      --bottom: auto;
+      --left: auto;
+      --z-index: auto;
+
+      /* --- ПРИМЕНЕНИЕ ПЕРЕМЕННЫХ --- */
+      order: var(--order);
+      flex-grow: var(--flex-grow);
+      flex-shrink: var(--flex-shrink);
+      flex-basis: var(--flex-basis);
+      align-self: var(--align-self);
+
+      grid-column-start: var(--grid-column-start);
+      grid-column-end: var(--grid-column-end);
+      grid-row-start: var(--grid-row-start);
+      grid-row-end: var(--grid-row-end);
+      justify-self: var(--justify-self);
+
+      text-align: var(--text-align);
+      position: var(--position);
+      top: var(--top);
+      right: var(--right);
+      bottom: var(--bottom);
+      left: var(--left);
+      z-index: var(--z-index);
+
+      /* --- ОРИГИНАЛЬНЫЕ СТИЛИ (Column Specific) --- */
+      display: flex;
+      flex-direction: column; /* Вертикальная ориентация */
+      flex-wrap: nowrap;
+      padding: 16px;
+      background-color: #3D3AB84D;
+      border: 2px solid #3D3AB8;
+      border-radius: 8px;
+      width: auto;
+      height: 100%; /* Занимает высоту родителя */
+      max-width: 100%;
+      overflow-x: auto !important; /* Скролл по горизонтали реже нужен, но оставим для консистенции */
+      min-width: 120px;
+      box-sizing: border-box;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+      font-family: 'Roboto', sans-serif;
+      -webkit-overflow-scrolling: touch;
+      overflow-y: hidden; 
     }
+
+    .scrollable-column { 
+      overflow-y: auto !important; 
+      flex-wrap: nowrap !important; 
+      height: 100% !important; 
+    }
+    .non-scrollable-column { 
+      overflow-y: hidden !important; 
+      flex-wrap: wrap !important; /* Если нужно переносить на новую колонку, хотя в column wrap работает хитро */
+      height: 100% !important; 
+    }
+
+    /* Скроллбары */
+    .scrollable-column::-webkit-scrollbar, .mui-column-wrapper::-webkit-scrollbar { display: none !important; }
+    .scrollable-column, .mui-column-wrapper { -ms-overflow-style: none !important; scrollbar-width: none !important; }
+
+    .mui-row-column {
+      background-color: #3D3AB84D;
+      border: 2px solid #3D3AB8;
+      color: #ffffff;
+      padding: 16px;
+      border-radius: 4px;
+      box-sizing: border-box;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+      transition: transform 0.2s, box-shadow 0.2s;
+      
+      flex: 1 1 0;
+      min-width: 135px;
+      min-height: 135px;
+      width: auto;
+      height: auto;
+      
+      aspect-ratio: 1/1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1;
+    }
+
+    .mui-row-column:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+    }
+
+    .gjs-resizer {
+      background-color: red !important;
+      border: 2px solid yellow !important;
+      z-index: 10000 !important;
+      width: 12px !important;
+      height: 12px !important;
+    }
+    `,
+
+    script: `
+let columnCounter = 4;
+let isResizing = false;
+
+// --- 1. ФУНКЦИЯ ОБНОВЛЕНИЯ КОНТЕЙНЕРА ---
+function updateColumn(model) {
+  if (isResizing) return;
+  
+  const wrapper = model.getEl();
+  if (!wrapper) return;
+  
+  const columns = parseInt(model.getTrait('columns')?.getValue() || '4', 10);
+  const spacing = parseInt(model.getTrait('spacing')?.getValue() || '16', 10);
+  const scrollable = model.getTrait('scrollable')?.getValue() || false;
+  const mainAxisAlignment = model.getTrait('main-axis-alignment')?.getValue() || 'flex-start';
+  const crossAxisAlignment = model.getTrait('cross-axis-alignment')?.getValue() || 'stretch';
+  const minMax = model.getTrait('minMax')?.getValue() || 'min';
+  const cellSize = minMax === 'min' ? 135 : 270;
+
+  model.addAttributes({
+    'data-column-mode': minMax,
+    'data-cell-size': cellSize
+  });
+
+  // --- ВЫЧИСЛЕНИЕ ШИРИНЫ КОНТЕЙНЕРА ---
+  // Ищем самую широкую ячейку
+  let maxCellWidth = cellSize;
+  
+  const currentRowColumns = model.find('.mui-row-column');
+  currentRowColumns.forEach(rowCol => {
+      const customW = rowCol.getAttributes()['data-custom-width'];
+      const el = rowCol.getEl();
+      // Если элемент есть в DOM, берем его реальную ширину, иначе атрибут, иначе базу
+      let w = customW ? parseInt(customW) : (el ? el.offsetWidth : cellSize);
+      
+      // Защита от 0
+      if (!w || isNaN(w)) w = cellSize;
+      if (w > maxCellWidth) maxCellWidth = w;
+  });
+
+  // Ширина контейнера = Макс.ячейка + паддинги (32px)
+  const containerWidth = maxCellWidth + 32;
+
+  // --- УПРАВЛЕНИЕ ВЫСОТОЙ И СКРОЛЛОМ ---
+  let overflowY = 'visible';
+
+  if (scrollable) {
+    overflowY = 'auto';
+    wrapper.classList.add('scrollable-column');
+    wrapper.classList.remove('non-scrollable-column');
+  } else {
+    wrapper.classList.add('non-scrollable-column');
+    wrapper.classList.remove('scrollable-column');
+    // overflowY = 'visible' (или hidden, по желанию)
+  }
+
+  const wrapperStyles = {
+    'display': 'flex',
+    'flex-direction': 'column',
+    'gap': spacing + 'px',
+    'overflow-y': overflowY,
+    'overflow-x': 'hidden',
+    'justify-content': mainAxisAlignment,
+    'align-items': crossAxisAlignment,
+    
+    // ШИРИНА: Явно задаем ширину, чтобы flex не схлопывался
+    'width': containerWidth + 'px',
+    'min-width': containerWidth + 'px',
+    
+    // ВЫСОТА: Всегда 100% родителя
+    'height': '100%',
+    
+    'flex-wrap': 'nowrap'
+  };
+
+  Object.entries(wrapperStyles).forEach(([prop, value]) => {
+    wrapper.style[prop] = value;
+  });
+  model.setStyle(wrapperStyles);
+
+  updateRowColumns(model, columns, cellSize);
+}
+
+// --- 2. УПРАВЛЕНИЕ ДЕТЬМИ ---
+function updateRowColumns(model, targetCount, cellSize) {
+  const currentRowColumns = model.find('.mui-row-column');
+  const currentCount = currentRowColumns.length;
+
+  if (targetCount > currentCount) {
+    addRowColumns(model, targetCount - currentCount, cellSize);
+  } else if (targetCount < currentCount) {
+    removeRowColumns(model, currentCount - targetCount);
+  }
+  
+  currentRowColumns.forEach(rowCol => {
+    const customWidth = rowCol.getAttributes()['data-custom-width'];
+    const customHeight = rowCol.getAttributes()['data-custom-height'];
+    
+    if (customWidth && customHeight) {
+      updateRowColumnSize(rowCol, parseInt(customWidth), false);
+    } else {
+      updateRowColumnSize(rowCol, cellSize, true);
+    }
+  });
+}
+
+function addRowColumns(model, count, cellSize) {
+  for (let i = 0; i < count; i++) {
+    columnCounter++;
+    const newRowColumn = model.append({
+      type: 'row-column',
+      tagName: 'div',
+      attributes: {
+        class: 'mui-row-column',
+        'data-column-id': 'column-' + columnCounter
+      },
+      draggable: false, droppable: true, editable: true, selectable: true,
+      resizable: {
+        cr: true, bc: true, minDim: 50, maxDim: 2000,
+        
+        // --- ЛОГИКА РЕСАЙЗА ---
+        updateTarget: (el, rect) => {
+          const width = rect.width || rect.w;
+          const height = rect.height || rect.h;
+          
+          // 1. Ограничиваем ШИРИНУ доступным местом на экране (родитель родителя)
+          const wrapper = el.parentElement;
+          let maxWidth = 2000; // Default safe limit
+          
+          if (wrapper && wrapper.offsetParent) {
+             const grandParent = wrapper.offsetParent;
+             const gpStyle = window.getComputedStyle(grandParent);
+             // Доступно места = ширина гранд-родителя - паддинги гранд-родителя - паддинги враппера
+             const wStyle = window.getComputedStyle(wrapper);
+             
+             const gpWidth = grandParent.clientWidth;
+             const paddingGP = (parseFloat(gpStyle.paddingLeft)||0) + (parseFloat(gpStyle.paddingRight)||0);
+             const paddingWrapper = (parseFloat(wStyle.paddingLeft)||0) + (parseFloat(wStyle.paddingRight)||0);
+             
+             maxWidth = gpWidth - paddingGP - paddingWrapper;
+          }
+
+          // 2. ВЫСОТА ограничена 100% высоты враппера?
+          // Вы сказали "контейнер не превышает 100vh".
+          // Если мы растянем ячейку больше 100vh, появится скролл внутри враппера (если scrollable)
+          // Или она вылезет (если не scrollable).
+          // Ограничим высоту разумным пределом (например, высотой родителя, если надо)
+          
+          // Применяем лимиты
+          const size = Math.max(width, height); // Квадратная логика
+          let clampedSize = Math.min(size, maxWidth); // Не шире экрана
+          clampedSize = Math.max(50, clampedSize);
+
+          // Применяем стили
+          el.style.width = clampedSize + 'px';
+          el.style.height = clampedSize + 'px';
+          el.style.minWidth = clampedSize + 'px';
+          el.style.minHeight = clampedSize + 'px';
+          el.style.aspectRatio = '1/1';
+
+          const editor = (window).editor;
+          if (editor) {
+            const component = editor.getSelected();
+            if (component && component.getEl() === el) {
+              const styles = {
+                width: clampedSize + 'px',
+                height: clampedSize + 'px',
+                'min-width': clampedSize + 'px',
+                'min-height': clampedSize + 'px',
+                'aspect-ratio': '1/1'
+              };
+
+              component.setStyle(styles);
+              component.trigger('change:style');
+              component.addAttributes({
+                'data-custom-width': clampedSize + 'px',
+                'data-custom-height': clampedSize + 'px'
+              });
+              
+              // Обновляем ширину контейнера
+              if (model.resizeDebounce) clearTimeout(model.resizeDebounce);
+              model.resizeDebounce = setTimeout(() => updateColumn(model), 10);
+            }
+          }
+        }
+      }
+    });
+    
+    setTimeout(() => {
+      updateRowColumnSize(newRowColumn, cellSize, true);
+    }, 50);
+  }
+}
+
+function removeRowColumns(model, count) {
+  const rowColumns = model.find('.mui-row-column');
+  const toRemove = rowColumns.slice(-count);
+  toRemove.forEach(rowCol => rowCol.remove());
+}
+
+function updateRowColumnSize(rowCol, cellSize, forceSave = true) {
+  const el = rowCol.getEl();
+  if (!el) return;
+
+  const styles = {
+    'width': cellSize + 'px',
+    'height': cellSize + 'px',
+    'min-width': cellSize + 'px',
+    'min-height': cellSize + 'px',
+    'aspect-ratio': '1/1',
+    'flex-shrink': '0'
+  };
+
+  Object.entries(styles).forEach(([prop, value]) => {
+    el.style[prop] = value;
+  });
+
+  if (forceSave) {
+    rowCol.setStyle(styles);
+  }
+}
+
+function forceSaveRowColumnSize(rowCol) {
+  const el = rowCol.getEl();
+  if (!el) return;
+  const computedStyle = window.getComputedStyle(el);
+  const width = parseFloat(computedStyle.width);
+  const height = parseFloat(computedStyle.height);
+  if (width && height) {
+    const styles = {
+      'width': width + 'px', 'height': height + 'px',
+      'min-width': width + 'px', 'min-height': height + 'px',
+      'aspect-ratio': '1/1'
+    };
+    rowCol.setStyle(styles);
+    rowCol.addAttributes({ 'data-custom-width': width + 'px', 'data-custom-height': height + 'px' });
+  }
+}
+
+// ИНИЦИАЛИЗАЦИЯ
+if (model && model.getEl()) {
+  updateColumn(model);
+}
+
+const traitsToWatch = ['columns', 'spacing', 'scrollable', 'main-axis-alignment', 'cross-axis-alignment', 'minMax'];
+traitsToWatch.forEach(traitName => {
+  const trait = model.getTrait(traitName);
+  if (trait) {
+    trait.on('change', () => {
+      if (traitName === 'minMax') {
+        const currentRowColumns = model.find('.mui-row-column');
+        currentRowColumns.forEach(rowCol => {
+          rowCol.addAttributes({ 'data-custom-width': '', 'data-custom-height': '' });
+        });
+        updateColumn(model);
+      } else {
+        setTimeout(() => updateColumn(model), 10);
+      }
+    });
+  }
+});
+
+model.on('component:resize:start', () => { isResizing = true; });
+model.on('component:resize:end', (resizedComponent) => {
+  isResizing = false;
+  if (resizedComponent && resizedComponent.getEl && resizedComponent.getEl().classList.contains('mui-row-column')) {
+    forceSaveRowColumnSize(resizedComponent);
+    setTimeout(() => updateColumn(model), 50);
+  }
+});
+
+model.on('component:styleUpdate', (comp) => {
+   if (isResizing) return;
+   if (comp && comp.getEl && comp.getEl().classList.contains('mui-row-column')) {
+       if (model.styleDebounce) clearTimeout(model.styleDebounce);
+       model.styleDebounce = setTimeout(() => updateColumn(model), 100);
+   }
+});
+`
   },
 
   {
