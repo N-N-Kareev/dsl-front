@@ -82,21 +82,18 @@ export default function CustomStyleManager({
             </Box>
           );
         }
-
-        // --- СТАНДАРТНЫЙ РЕНДЕР (ACCORDION) ---
         return (
           <Accordion
             key={sectorId}
             disableGutters
-            // Автоматически раскрываем аккордеон, если мы в спец. режиме (хотя для Position это уже не актуально, но для Flex/Grid может пригодиться)
             defaultExpanded={activeViewMode !== 'Basic'}
             sx={{
               fontSize: '16px',
               fontWeight: '500',
               color: 'rgba(65, 112, 255, 1)',
-              background: 'rgba(16, 22, 28, 0.5)',
+              background: 'rgba(16, 22, 28, 0)',
               '&.MuiAccordion-root': {
-                backgroundColor: 'rgba(16, 22, 28, 0.5)',
+                backgroundColor: 'rgba(16, 22, 28, 0)',
                 '&:before': {
                   display: 'none'
                 }
@@ -106,9 +103,9 @@ export default function CustomStyleManager({
             <AccordionSummary
               expandIcon={AccordionIcon}
               sx={{
-                backgroundColor: 'rgba(16, 22, 28, 0.5)',
+                backgroundColor: 'rgba(16, 22, 28, 0)',
                 '&.MuiAccordionSummary-root': {
-                  backgroundColor: 'rgba(16, 22, 28, 0.5)'
+                  backgroundColor: 'rgba(16, 22, 28, 0)'
                 },
                 '& .MuiAccordionSummary-expandIconWrapper': {
                   transition: 'transform 0.3s ease',
@@ -124,7 +121,7 @@ export default function CustomStyleManager({
               className='flex flex-wrap'
               sx={{
                 color: 'rgba(255, 255, 255, 1)',
-                background: 'rgba(16, 22, 28, 0.5)',
+                background: 'rgba(16, 22, 28, 0)',
                 padding: '8px'
               }}
             >

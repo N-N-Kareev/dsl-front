@@ -1154,6 +1154,283 @@ export const components: ComponentConfig[] = [
     styleConfig: {
       sectors: [
         {
+          id: 'flex-children',
+          name: 'Flex-Children',
+          open: true,
+          properties: [
+            {
+              id: 'flex-order-type',
+              name: 'Flex Order Type',
+              property: 'order-type', // UI Only
+              type: 'radio',
+              default: '0',
+              options: [
+                { id: 'type1', label: 'Type 1', name: '', value: '' },
+                { id: 'type2', label: 'Type 2', name: '', value: '' }
+              ]
+            },
+            {
+              id: 'order',
+              name: 'Order',
+              // 3. ИЗМЕНЕНИЕ: Привязка к переменной
+              property: '--order',
+              type: 'number',
+              default: '0'
+            },
+            {
+              id: 'flex-grow-shrink-group',
+              name: 'Flex Shrink/Grow',
+              type: 'composite',
+              property: 'flex-group',
+              properties: [
+                {
+                  id: 'flex-basis',
+                  name: 'Basis',
+                  // 3. ИЗМЕНЕНИЕ: Привязка к переменной
+                  property: '--flex-basis',
+                  type: 'number',
+                  // 2. ИЗМЕНЕНИЕ: Убраны units: ['px', '%', 'auto']
+                  default: 'auto'
+                },
+                {
+                  id: 'flex-shrink',
+                  name: 'Shrink',
+                  // 3. ИЗМЕНЕНИЕ: Привязка к переменной
+                  property: '--flex-shrink',
+                  type: 'number',
+                  default: '1'
+                },
+                {
+                  id: 'flex-grow',
+                  name: 'Grow',
+                  property: '--flex-grow',
+                  type: 'number',
+                  default: '0'
+                }
+              ]
+            },
+            {
+              id: 'align-self',
+              name: 'Align Self',
+              // 3. ИЗМЕНЕНИЕ: Привязка к переменной
+              property: '--align-self',
+              type: 'radio',
+              default: 'auto',
+              options: [
+                { id: 'auto', label: 'Auto', name: '', value: 'auto' },
+                {
+                  id: 'flex-start',
+                  label: 'Start',
+                  name: '',
+                  value: 'flex-start'
+                },
+                { id: 'center', label: 'Center', name: '', value: 'center' },
+                { id: 'stretch', label: 'Stretch', name: '', value: 'stretch' }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'layout-grid',
+          name: 'Grid-Children', // Обновленное имя
+          open: false,
+          properties: [
+            {
+              id: 'grid-column-start',
+              name: 'Start Column',
+              property: 'grid-column-start',
+              type: 'number', // Или 'text' если нужны значения типа 'span 2'
+              default: 'auto'
+            },
+            {
+              id: 'grid-column-end',
+              name: 'End Column',
+              property: 'grid-column-end',
+              type: 'number',
+              default: 'auto'
+            },
+            {
+              id: 'grid-row-start',
+              name: 'Start Row',
+              property: 'grid-row-start',
+              type: 'number',
+              default: 'auto'
+            },
+            {
+              id: 'grid-row-end',
+              name: 'End Row',
+              property: 'grid-row-end',
+              type: 'number',
+              default: 'auto'
+            },
+            {
+              id: 'justify-self',
+              name: 'Justify-Self',
+              property: 'justify-self',
+              type: 'radio',
+              default: 'start',
+              options: [
+                {
+                  id: 'start',
+                  label: 'Start',
+                  name: '',
+                  value: ''
+                }, // Иконка 1
+                {
+                  id: 'end',
+                  label: 'End',
+                  name: '',
+                  value: ''
+                }, // Иконка 2
+                {
+                  id: 'stretch',
+                  label: 'Stretch',
+                  name: '',
+                  value: ''
+                }, // Иконка 3
+                {
+                  id: 'auto',
+                  label: 'Auto',
+                  name: '',
+                  value: ''
+                }, // Иконка 4 (проверьте значение, подходит ли 'auto' под вашу логику)
+                {
+                  id: 'center',
+                  label: 'Center',
+                  name: '',
+                  value: ''
+                } // Иконка 5
+              ]
+            },
+            {
+              id: 'align-self',
+              name: 'Align-Self',
+              property: 'align-self',
+              type: 'radio',
+              default: 'auto',
+              options: [
+                { id: 'auto', label: 'Auto', name: '', value: 'auto' },
+                {
+                  id: 'flex-start',
+                  label: 'Start',
+                  name: '',
+                  value: 'flex-start'
+                },
+                { id: 'center', label: 'Center', name: '', value: 'center' },
+                { id: 'stretch', label: 'Stretch', name: '', value: 'stretch' }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'layout-position',
+          name: 'Position Settings', // Имя не будет отображаться в UI
+          open: true,
+          properties: [
+            {
+              id: 'text-align', // Или 'align'
+              name: 'Align',
+              property: 'text-align', // Обычно это text-align, но может быть другое
+              type: 'radio',
+              default: 'left',
+              full: true, // Чтобы заняло всю ширину
+              options: [
+                {
+                  id: 'left',
+                  label: 'Left',
+                  name: '',
+                  value: ''
+                },
+                {
+                  id: 'center',
+                  label: 'Center',
+                  name: '',
+                  value: ''
+                },
+                {
+                  id: 'right',
+                  label: 'Right',
+                  name: '',
+                  value: ''
+                }
+              ]
+            },
+            {
+              id: 'position',
+              name: 'Position',
+              property: 'position',
+              type: 'select',
+              default: 'static',
+              full: true, // Обычно Position занимает всю ширину
+              options: [
+                {
+                  id: 'static',
+                  label: 'Static',
+                  name: '',
+                  value: ''
+                },
+                {
+                  id: 'relative',
+                  label: 'Relative',
+                  name: '',
+                  value: ''
+                },
+                {
+                  id: 'absolute',
+                  label: 'Absolute',
+                  name: '',
+                  value: ''
+                },
+                {
+                  id: 'fixed',
+                  label: 'Fixed',
+                  name: '',
+                  value: ''
+                },
+                {
+                  id: 'sticky',
+                  label: 'Sticky',
+                  name: '',
+                  value: ''
+                }
+              ]
+            },
+
+            {
+              id: 'top',
+              name: 'Top',
+              property: 'top',
+              type: 'number',
+              units: ['px', '%'],
+              default: 'auto'
+            },
+            {
+              id: 'right',
+              name: 'Right',
+              property: 'right',
+              type: 'number',
+              units: ['px', '%'],
+              default: 'auto'
+            },
+            {
+              id: 'left',
+              name: 'Left',
+              property: 'left',
+              type: 'number',
+              units: ['px', '%'],
+              default: 'auto'
+            },
+            {
+              id: 'bottom',
+              name: 'Bottom',
+              property: 'bottom',
+              type: 'number',
+              units: ['px', '%'],
+              default: 'auto'
+            }
+          ]
+        },
+        {
           id: 'dimension',
           name: 'Dimension',
           open: true,
@@ -2540,7 +2817,285 @@ model.on('component:resize:start', () => isResizing = true);
 model.on('component:resize:end', () => { isResizing = false; updateRow(model); });
 `,
     styleConfig: {
-      sectors: []
+      sectors: [
+        {
+          id: 'flex-children',
+          name: 'Flex-Children',
+          open: true,
+          properties: [
+            {
+              id: 'flex-order-type',
+              name: 'Flex Order Type',
+              property: 'order-type', // UI Only
+              type: 'radio',
+              default: '0',
+              options: [
+                { id: 'type1', label: 'Type 1', name: '', value: '' },
+                { id: 'type2', label: 'Type 2', name: '', value: '' }
+              ]
+            },
+            {
+              id: 'order',
+              name: 'Order',
+              // 3. ИЗМЕНЕНИЕ: Привязка к переменной
+              property: '--order',
+              type: 'number',
+              default: '0'
+            },
+            {
+              id: 'flex-grow-shrink-group',
+              name: 'Flex Shrink/Grow',
+              type: 'composite',
+              property: 'flex-group',
+              properties: [
+                {
+                  id: 'flex-basis',
+                  name: 'Basis',
+                  // 3. ИЗМЕНЕНИЕ: Привязка к переменной
+                  property: '--flex-basis',
+                  type: 'number',
+                  // 2. ИЗМЕНЕНИЕ: Убраны units: ['px', '%', 'auto']
+                  default: 'auto'
+                },
+                {
+                  id: 'flex-shrink',
+                  name: 'Shrink',
+                  // 3. ИЗМЕНЕНИЕ: Привязка к переменной
+                  property: '--flex-shrink',
+                  type: 'number',
+                  default: '1'
+                },
+                {
+                  id: 'flex-grow',
+                  name: 'Grow',
+                  property: '--flex-grow',
+                  type: 'number',
+                  default: '0'
+                }
+              ]
+            },
+            {
+              id: 'align-self',
+              name: 'Align Self',
+              // 3. ИЗМЕНЕНИЕ: Привязка к переменной
+              property: '--align-self',
+              type: 'radio',
+              default: 'auto',
+              options: [
+                { id: 'auto', label: 'Auto', name: '', value: 'auto' },
+                {
+                  id: 'flex-start',
+                  label: 'Start',
+                  name: '',
+                  value: 'flex-start'
+                },
+                { id: 'center', label: 'Center', name: '', value: 'center' },
+                { id: 'stretch', label: 'Stretch', name: '', value: 'stretch' }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'layout-grid',
+          name: 'Grid-Children', // Обновленное имя
+          open: false,
+          properties: [
+            {
+              id: 'grid-column-start',
+              name: 'Start Column',
+              property: 'grid-column-start',
+              type: 'number', // Или 'text' если нужны значения типа 'span 2'
+              default: 'auto'
+            },
+            {
+              id: 'grid-column-end',
+              name: 'End Column',
+              property: 'grid-column-end',
+              type: 'number',
+              default: 'auto'
+            },
+            {
+              id: 'grid-row-start',
+              name: 'Start Row',
+              property: 'grid-row-start',
+              type: 'number',
+              default: 'auto'
+            },
+            {
+              id: 'grid-row-end',
+              name: 'End Row',
+              property: 'grid-row-end',
+              type: 'number',
+              default: 'auto'
+            },
+            {
+              id: 'justify-self',
+              name: 'Justify-Self',
+              property: 'justify-self',
+              type: 'radio',
+              default: 'start',
+              options: [
+                {
+                  id: 'start',
+                  label: 'Start',
+                  name: '',
+                  value: ''
+                }, // Иконка 1
+                {
+                  id: 'end',
+                  label: 'End',
+                  name: '',
+                  value: ''
+                }, // Иконка 2
+                {
+                  id: 'stretch',
+                  label: 'Stretch',
+                  name: '',
+                  value: ''
+                }, // Иконка 3
+                {
+                  id: 'auto',
+                  label: 'Auto',
+                  name: '',
+                  value: ''
+                }, // Иконка 4 (проверьте значение, подходит ли 'auto' под вашу логику)
+                {
+                  id: 'center',
+                  label: 'Center',
+                  name: '',
+                  value: ''
+                } // Иконка 5
+              ]
+            },
+            {
+              id: 'align-self',
+              name: 'Align-Self',
+              property: 'align-self',
+              type: 'radio',
+              default: 'auto',
+              options: [
+                { id: 'auto', label: 'Auto', name: '', value: 'auto' },
+                {
+                  id: 'flex-start',
+                  label: 'Start',
+                  name: '',
+                  value: 'flex-start'
+                },
+                { id: 'center', label: 'Center', name: '', value: 'center' },
+                { id: 'stretch', label: 'Stretch', name: '', value: 'stretch' }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'layout-position',
+          name: 'Position Settings', // Имя не будет отображаться в UI
+          open: true,
+          properties: [
+            {
+              id: 'text-align', // Или 'align'
+              name: 'Align',
+              property: 'text-align', // Обычно это text-align, но может быть другое
+              type: 'radio',
+              default: 'left',
+              full: true, // Чтобы заняло всю ширину
+              options: [
+                {
+                  id: 'left',
+                  label: 'Left',
+                  name: '',
+                  value: ''
+                },
+                {
+                  id: 'center',
+                  label: 'Center',
+                  name: '',
+                  value: ''
+                },
+                {
+                  id: 'right',
+                  label: 'Right',
+                  name: '',
+                  value: ''
+                }
+              ]
+            },
+            {
+              id: 'position',
+              name: 'Position',
+              property: 'position',
+              type: 'select',
+              default: 'static',
+              full: true, // Обычно Position занимает всю ширину
+              options: [
+                {
+                  id: 'static',
+                  label: 'Static',
+                  name: '',
+                  value: ''
+                },
+                {
+                  id: 'relative',
+                  label: 'Relative',
+                  name: '',
+                  value: ''
+                },
+                {
+                  id: 'absolute',
+                  label: 'Absolute',
+                  name: '',
+                  value: ''
+                },
+                {
+                  id: 'fixed',
+                  label: 'Fixed',
+                  name: '',
+                  value: ''
+                },
+                {
+                  id: 'sticky',
+                  label: 'Sticky',
+                  name: '',
+                  value: ''
+                }
+              ]
+            },
+
+            {
+              id: 'top',
+              name: 'Top',
+              property: 'top',
+              type: 'number',
+              units: ['px', '%'],
+              default: 'auto'
+            },
+            {
+              id: 'right',
+              name: 'Right',
+              property: 'right',
+              type: 'number',
+              units: ['px', '%'],
+              default: 'auto'
+            },
+            {
+              id: 'left',
+              name: 'Left',
+              property: 'left',
+              type: 'number',
+              units: ['px', '%'],
+              default: 'auto'
+            },
+            {
+              id: 'bottom',
+              name: 'Bottom',
+              property: 'bottom',
+              type: 'number',
+              units: ['px', '%'],
+              default: 'auto'
+            }
+          ]
+        }
+      ]
     }
   },
 
@@ -3964,7 +4519,285 @@ model.on('component:resize:end', () => { isResizing = false; updateRow(model); }
     // });
     // `,
     styleConfig: {
-      sectors: []
+      sectors: [
+        {
+          id: 'flex-children',
+          name: 'Flex-Children',
+          open: true,
+          properties: [
+            {
+              id: 'flex-order-type',
+              name: 'Flex Order Type',
+              property: 'order-type', // UI Only
+              type: 'radio',
+              default: '0',
+              options: [
+                { id: 'type1', label: 'Type 1', name: '', value: '' },
+                { id: 'type2', label: 'Type 2', name: '', value: '' }
+              ]
+            },
+            {
+              id: 'order',
+              name: 'Order',
+              // 3. ИЗМЕНЕНИЕ: Привязка к переменной
+              property: '--order',
+              type: 'number',
+              default: '0'
+            },
+            {
+              id: 'flex-grow-shrink-group',
+              name: 'Flex Shrink/Grow',
+              type: 'composite',
+              property: 'flex-group',
+              properties: [
+                {
+                  id: 'flex-basis',
+                  name: 'Basis',
+                  // 3. ИЗМЕНЕНИЕ: Привязка к переменной
+                  property: '--flex-basis',
+                  type: 'number',
+                  // 2. ИЗМЕНЕНИЕ: Убраны units: ['px', '%', 'auto']
+                  default: 'auto'
+                },
+                {
+                  id: 'flex-shrink',
+                  name: 'Shrink',
+                  // 3. ИЗМЕНЕНИЕ: Привязка к переменной
+                  property: '--flex-shrink',
+                  type: 'number',
+                  default: '1'
+                },
+                {
+                  id: 'flex-grow',
+                  name: 'Grow',
+                  property: '--flex-grow',
+                  type: 'number',
+                  default: '0'
+                }
+              ]
+            },
+            {
+              id: 'align-self',
+              name: 'Align Self',
+              // 3. ИЗМЕНЕНИЕ: Привязка к переменной
+              property: '--align-self',
+              type: 'radio',
+              default: 'auto',
+              options: [
+                { id: 'auto', label: 'Auto', name: '', value: 'auto' },
+                {
+                  id: 'flex-start',
+                  label: 'Start',
+                  name: '',
+                  value: 'flex-start'
+                },
+                { id: 'center', label: 'Center', name: '', value: 'center' },
+                { id: 'stretch', label: 'Stretch', name: '', value: 'stretch' }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'layout-grid',
+          name: 'Grid-Children', // Обновленное имя
+          open: false,
+          properties: [
+            {
+              id: 'grid-column-start',
+              name: 'Start Column',
+              property: 'grid-column-start',
+              type: 'number', // Или 'text' если нужны значения типа 'span 2'
+              default: 'auto'
+            },
+            {
+              id: 'grid-column-end',
+              name: 'End Column',
+              property: 'grid-column-end',
+              type: 'number',
+              default: 'auto'
+            },
+            {
+              id: 'grid-row-start',
+              name: 'Start Row',
+              property: 'grid-row-start',
+              type: 'number',
+              default: 'auto'
+            },
+            {
+              id: 'grid-row-end',
+              name: 'End Row',
+              property: 'grid-row-end',
+              type: 'number',
+              default: 'auto'
+            },
+            {
+              id: 'justify-self',
+              name: 'Justify-Self',
+              property: 'justify-self',
+              type: 'radio',
+              default: 'start',
+              options: [
+                {
+                  id: 'start',
+                  label: 'Start',
+                  name: '',
+                  value: ''
+                }, // Иконка 1
+                {
+                  id: 'end',
+                  label: 'End',
+                  name: '',
+                  value: ''
+                }, // Иконка 2
+                {
+                  id: 'stretch',
+                  label: 'Stretch',
+                  name: '',
+                  value: ''
+                }, // Иконка 3
+                {
+                  id: 'auto',
+                  label: 'Auto',
+                  name: '',
+                  value: ''
+                }, // Иконка 4 (проверьте значение, подходит ли 'auto' под вашу логику)
+                {
+                  id: 'center',
+                  label: 'Center',
+                  name: '',
+                  value: ''
+                } // Иконка 5
+              ]
+            },
+            {
+              id: 'align-self',
+              name: 'Align-Self',
+              property: 'align-self',
+              type: 'radio',
+              default: 'auto',
+              options: [
+                { id: 'auto', label: 'Auto', name: '', value: 'auto' },
+                {
+                  id: 'flex-start',
+                  label: 'Start',
+                  name: '',
+                  value: 'flex-start'
+                },
+                { id: 'center', label: 'Center', name: '', value: 'center' },
+                { id: 'stretch', label: 'Stretch', name: '', value: 'stretch' }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'layout-position',
+          name: 'Position Settings', // Имя не будет отображаться в UI
+          open: true,
+          properties: [
+            {
+              id: 'text-align', // Или 'align'
+              name: 'Align',
+              property: 'text-align', // Обычно это text-align, но может быть другое
+              type: 'radio',
+              default: 'left',
+              full: true, // Чтобы заняло всю ширину
+              options: [
+                {
+                  id: 'left',
+                  label: 'Left',
+                  name: '',
+                  value: ''
+                },
+                {
+                  id: 'center',
+                  label: 'Center',
+                  name: '',
+                  value: ''
+                },
+                {
+                  id: 'right',
+                  label: 'Right',
+                  name: '',
+                  value: ''
+                }
+              ]
+            },
+            {
+              id: 'position',
+              name: 'Position',
+              property: 'position',
+              type: 'select',
+              default: 'static',
+              full: true, // Обычно Position занимает всю ширину
+              options: [
+                {
+                  id: 'static',
+                  label: 'Static',
+                  name: '',
+                  value: ''
+                },
+                {
+                  id: 'relative',
+                  label: 'Relative',
+                  name: '',
+                  value: ''
+                },
+                {
+                  id: 'absolute',
+                  label: 'Absolute',
+                  name: '',
+                  value: ''
+                },
+                {
+                  id: 'fixed',
+                  label: 'Fixed',
+                  name: '',
+                  value: ''
+                },
+                {
+                  id: 'sticky',
+                  label: 'Sticky',
+                  name: '',
+                  value: ''
+                }
+              ]
+            },
+
+            {
+              id: 'top',
+              name: 'Top',
+              property: 'top',
+              type: 'number',
+              units: ['px', '%'],
+              default: 'auto'
+            },
+            {
+              id: 'right',
+              name: 'Right',
+              property: 'right',
+              type: 'number',
+              units: ['px', '%'],
+              default: 'auto'
+            },
+            {
+              id: 'left',
+              name: 'Left',
+              property: 'left',
+              type: 'number',
+              units: ['px', '%'],
+              default: 'auto'
+            },
+            {
+              id: 'bottom',
+              name: 'Bottom',
+              property: 'bottom',
+              type: 'number',
+              units: ['px', '%'],
+              default: 'auto'
+            }
+          ]
+        }
+      ]
     },
     styles: `
 /* КОНТЕЙНЕР КОЛОНКИ */
@@ -5966,8 +6799,6 @@ model.on('component:styleUpdate', (comp) => {
             }
           ]
         },
-
-        // Остальные секторы (Grid, Position, Style, Size, Text) оставляем как есть,
         {
           id: 'layout-grid',
           name: 'Grid-Children', // Обновленное имя
