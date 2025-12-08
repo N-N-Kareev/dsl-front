@@ -81,18 +81,23 @@ export default function CustomSelectorManager({
           </TypographyMontserrat500>
           <CustomSelect
             maxWidth='202px'
-            options={[{ value: '', label: 'Basic' }]}
-            activeOption={
-              selectedState
-                ? {
-                    value: selectedState,
-                    label:
-                      states
-                        .find((state) => state.id === selectedState)
-                        ?.getName() || 'Basic'
-                  }
-                : { value: '', label: 'Basic' }
-            }
+            options={[
+              { value: '', label: 'Basic' },
+              { value: 'Flex', label: 'Flex' },
+              { value: 'Grid', label: 'Grid' },
+              { value: 'Position', label: 'Position' }
+            ]}
+            // activeOption={
+            //   selectedState
+            //     ? {
+            //         value: selectedState,
+            //         label:
+            //           states
+            //             .find((state) => state.id === selectedState)
+            //             ?.getName() || 'Basic'
+            //       }
+            //     : { value: '', label: 'Basic' }
+            // }
             onChange={(option) => setState(option.value)}
             placeholder='Basic'
             size='sm'

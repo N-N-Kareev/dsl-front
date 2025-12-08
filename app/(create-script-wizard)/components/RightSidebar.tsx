@@ -6,12 +6,14 @@ import {
 } from '@grapesjs/react';
 import Tab from '@mui/material/Tab';
 import Tabs from '@mui/material/Tabs';
+import { Box, useMediaQuery, useTheme } from '@mui/material';
+
 import CustomBlockManager from './CustomBlockManager';
 import { MAIN_TXT_COLOR, cx } from './common';
 import CustomStyleManager from './CustomStyleManager';
 import CustomTraitManager from './CustomTraitManager';
 import CustomComponentHeader from './CustomComponentHeader';
-import { Box, useMediaQuery, useTheme } from '@mui/material';
+import CustomSelectorManager from './CustomSelectorManager'; // [1] Добавляем импорт
 
 const defaultTabProps = {
   className: '!min-w-0',
@@ -192,6 +194,9 @@ export default function RightSidebar({
                   }
                 }}
               >
+                <SelectorsProvider>
+                  {(props) => <CustomSelectorManager {...props} />}
+                </SelectorsProvider>
                 <TraitsProvider>
                   {(props) => <CustomTraitManager {...props} />}
                 </TraitsProvider>
