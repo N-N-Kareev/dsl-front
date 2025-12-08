@@ -4875,8 +4875,18 @@ model.on('component:styleUpdate', (comp) => {
               type: 'radio',
               default: '0',
               options: [
-                { id: 'type1', label: 'Type 1', value: '' },
-                { id: 'type2', label: 'Type 2', value: '' }
+                {
+                  id: 'type1',
+                  label: 'Type 1',
+                  value: '',
+                  name: ''
+                },
+                {
+                  id: 'type2',
+                  label: 'Type 2',
+                  value: '',
+                  name: ''
+                }
               ]
             },
             {
@@ -4922,10 +4932,30 @@ model.on('component:styleUpdate', (comp) => {
               type: 'radio',
               default: 'auto',
               options: [
-                { id: 'auto', label: 'Auto', value: 'auto' },
-                { id: 'flex-start', label: 'Start', value: 'flex-start' },
-                { id: 'center', label: 'Center', value: 'center' },
-                { id: 'stretch', label: 'Stretch', value: 'stretch' }
+                {
+                  id: 'auto',
+                  label: 'Auto',
+                  value: 'auto',
+                  name: ''
+                },
+                {
+                  id: 'flex-start',
+                  label: 'Start',
+                  value: 'flex-start',
+                  name: ''
+                },
+                {
+                  id: 'center',
+                  label: 'Center',
+                  value: 'center',
+                  name: ''
+                },
+                {
+                  id: 'stretch',
+                  label: 'Stretch',
+                  value: 'stretch',
+                  name: ''
+                }
               ]
             }
           ]
@@ -4970,11 +5000,36 @@ model.on('component:styleUpdate', (comp) => {
               type: 'radio',
               default: 'start',
               options: [
-                { id: 'start', label: 'Start', value: 'start' },
-                { id: 'end', label: 'End', value: 'end' },
-                { id: 'stretch', label: 'Stretch', value: 'stretch' },
-                { id: 'auto', label: 'Auto', value: 'auto' },
-                { id: 'center', label: 'Center', value: 'center' }
+                {
+                  id: 'start',
+                  label: 'Start',
+                  value: 'start',
+                  name: ''
+                },
+                {
+                  id: 'end',
+                  label: 'End',
+                  value: 'end',
+                  name: ''
+                },
+                {
+                  id: 'stretch',
+                  label: 'Stretch',
+                  value: 'stretch',
+                  name: ''
+                },
+                {
+                  id: 'auto',
+                  label: 'Auto',
+                  value: 'auto',
+                  name: ''
+                },
+                {
+                  id: 'center',
+                  label: 'Center',
+                  value: 'center',
+                  name: ''
+                }
               ]
             },
             {
@@ -4984,10 +5039,30 @@ model.on('component:styleUpdate', (comp) => {
               type: 'radio',
               default: 'auto',
               options: [
-                { id: 'auto', label: 'Auto', value: 'auto' },
-                { id: 'flex-start', label: 'Start', value: 'flex-start' },
-                { id: 'center', label: 'Center', value: 'center' },
-                { id: 'stretch', label: 'Stretch', value: 'stretch' }
+                {
+                  id: 'auto',
+                  label: 'Auto',
+                  value: 'auto',
+                  name: ''
+                },
+                {
+                  id: 'flex-start',
+                  label: 'Start',
+                  value: 'flex-start',
+                  name: ''
+                },
+                {
+                  id: 'center',
+                  label: 'Center',
+                  value: 'center',
+                  name: ''
+                },
+                {
+                  id: 'stretch',
+                  label: 'Stretch',
+                  value: 'stretch',
+                  name: ''
+                }
               ]
             }
           ]
@@ -5005,9 +5080,24 @@ model.on('component:styleUpdate', (comp) => {
               default: 'center',
               full: true,
               options: [
-                { id: 'left', label: 'Left', value: 'left' },
-                { id: 'center', label: 'Center', value: 'center' },
-                { id: 'right', label: 'Right', value: 'right' }
+                {
+                  id: 'left',
+                  label: 'Left',
+                  value: 'left',
+                  name: ''
+                },
+                {
+                  id: 'center',
+                  label: 'Center',
+                  value: 'center',
+                  name: ''
+                },
+                {
+                  id: 'right',
+                  label: 'Right',
+                  value: 'right',
+                  name: ''
+                }
               ]
             },
             {
@@ -5018,11 +5108,36 @@ model.on('component:styleUpdate', (comp) => {
               default: 'relative',
               full: true,
               options: [
-                { id: 'static', label: 'Static', value: 'static' },
-                { id: 'relative', label: 'Relative', value: 'relative' },
-                { id: 'absolute', label: 'Absolute', value: 'absolute' },
-                { id: 'fixed', label: 'Fixed', value: 'fixed' },
-                { id: 'sticky', label: 'Sticky', value: 'sticky' }
+                {
+                  id: 'static',
+                  label: 'Static',
+                  value: 'static',
+                  name: ''
+                },
+                {
+                  id: 'relative',
+                  label: 'Relative',
+                  value: 'relative',
+                  name: ''
+                },
+                {
+                  id: 'absolute',
+                  label: 'Absolute',
+                  value: 'absolute',
+                  name: ''
+                },
+                {
+                  id: 'fixed',
+                  label: 'Fixed',
+                  value: 'fixed',
+                  name: ''
+                },
+                {
+                  id: 'sticky',
+                  label: 'Sticky',
+                  value: 'sticky',
+                  name: ''
+                }
               ]
             },
             {
@@ -24061,7 +24176,9 @@ export function registerComponents(editor: Editor) {
           tagName: isComponentContent(config.content)
             ? config.content.tagName
             : 'div',
-          draggable: config.content.draggable || '.container-wrapper, div',
+          draggable:
+            config.content.draggable ||
+            '.container-wrapper, div, button, .component-button',
           droppable: config.content.droppable || false,
           attributes: isComponentContent(config.content)
             ? config.content.attributes || { class: config.type }
