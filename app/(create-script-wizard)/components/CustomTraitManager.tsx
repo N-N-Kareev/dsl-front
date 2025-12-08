@@ -565,6 +565,19 @@ export default function CustomTraitManager({
           console.error('Invalid JSON in road-map trait:', e);
           setRoadMapData(defaultRoadMap);
         }
+      } else if (trait.getType() === 'list') {
+        // Попытка распарсить список при загрузке
+        try {
+          const rawValue = trait.getValue();
+          // Если пусто, берем дефолт или пустой массив
+          const val = rawValue || trait.getDefault() || '[]';
+          // Тут не нужно ничего сетить в стейт, если компонент рендерится напрямую из trait.getValue()
+          // Но если у вас есть локальный стейт для списка, его нужно обновить здесь.
+          // Если локального стейта нет (как в примере выше), то эта часть не критична для UI,
+          // но важна, чтобы убедиться, что данные валидны.
+        } catch (e) {
+          console.error('Invalid JSON list trait', e);
+        }
       }
     });
   }, [traits]);
@@ -2680,6 +2693,185 @@ export default function CustomTraitManager({
                             )}
                         </>
                       );
+                    // case 'list':
+                    //   return (
+                    //     <div
+                    //       key={name}
+                    //       className='w-full mb-2'
+                    //     >
+                    //       <label
+                    //         className={cx(
+                    //           'block capitalize mb-[11px] text-sm',
+                    //           MAIN_TXT_COLOR
+                    //         )}
+                    //         style={{
+                    //           fontSize: '14px',
+                    //           fontFamily: 'Montserrat'
+                    //         }}
+                    //       >
+                    //         {label}
+                    //       </label>
+                    //       <div
+                    //         style={{
+                    //           display: 'flex',
+                    //           flexDirection: 'column',
+                    //           gap: '8px'
+                    //         }}
+                    //       >
+                    //         {(() => {
+                    //           let items = [];
+                    //           try {
+                    //             items = JSON.parse(value || '[]');
+                    //           } catch (e) {
+                    //             console.error('Invalid JSON in list trait:', e);
+                    //           }
+                    //           return items.map((item, index) => (
+                    //             <div
+                    //               key={`${name}-${index}`}
+                    //               className='flex items-center gap-2'
+                    //             >
+                    //               <TextField
+                    //                 fullWidth
+                    //                 value={
+                    //                   typeof item === 'object'
+                    //                     ? item.label || ''
+                    //                     : item
+                    //                 }
+                    //                 onChange={(e) => {
+                    //                   const newItems = [...items];
+                    //                   if (typeof item === 'object') {
+                    //                     newItems[index] = {
+                    //                       ...item,
+                    //                       label: e.target.value,
+                    //                       value:
+                    //                         item.value || `option${index + 1}`
+                    //                     };
+                    //                   } else {
+                    //                     newItems[index] = e.target.value;
+                    //                     ascended;
+                    //                   }
+                    //                   handleTraitChange(
+                    //                     trait,
+                    //                     JSON.stringify(newItems)
+                    //                   );
+                    //                 }}
+                    //                 sx={{
+                    //                   height: '34px',
+                    //                   '& .MuiInputBase-root': {
+                    //                     height: '34px',
+                    //                     color: '#fff',
+                    //                     background: 'rgba(255, 255, 255, 0.1)',
+                    //                     borderRadius: '4px',
+                    //                     border: 'none'
+                    //                   },
+                    //                   '& .MuiInputBase-input': {
+                    //                     height: '34px',
+                    //                     padding: '0 14px',
+                    //                     boxSizing: 'border-box',
+                    //                     border: 'none'
+                    //                   },
+                    //                   '& .MuiOutlinedInput-notchedOutline': {
+                    //                     border: 'none'
+                    //                   },
+                    //                   '&:hover .MuiOutlinedInput-notchedOutline':
+                    //                     { border: 'none' },
+                    //                   '&.Mui-focused .MuiOutlinedInput-notchedOutline':
+                    //                     { border: 'none' }
+                    //                 }}
+                    //               />
+                    //               <button
+                    //                 style={{
+                    //                   width: '36px',
+                    //                   height: '36px',
+                    //                   background: '#3D3AB8',
+                    //                   borderRadius: '4px',
+                    //                   display: 'flex',
+                    //                   alignItems: 'center',
+                    //                   justifyContent: 'center',
+                    //                   cursor: 'pointer',
+                    //                   border: '0',
+                    //                   padding: '0'
+                    //                 }}
+                    //                 onClick={() => {
+                    //                   const newItems = items.filter(
+                    //                     (_, i) => i !== index
+                    //                   );
+                    //                   handleTraitChange(
+                    //                     trait,
+                    //                     JSON.stringify(newItems)
+                    //                   );
+                    //                 }}
+                    //                 title='Remove Item'
+                    //               >
+                    //                 <svg
+                    //                   width='20'
+                    //                   height='20'
+                    //                   viewBox='0 0 20 20'
+                    //                   fill='none'
+                    //                   xmlns='http://www.w3.org/2000/svg'
+                    //                 >
+                    //                   <path
+                    //                     fill-rule='evenodd'
+                    //                     clip-rule='evenodd'
+                    //                     d='M15.7094 5.37603C15.7806 5.30485 15.8372 5.22034 15.8758 5.12731C15.9144 5.03428 15.9343 4.93456 15.9343 4.83384C15.9344 4.73312 15.9146 4.63337 15.8761 4.54029C15.8376 4.44721 15.7812 4.36263 15.71 4.29136C15.6389 4.2201 15.5543 4.16355 15.4613 4.12495C15.3683 4.08635 15.2686 4.06645 15.1678 4.06639C15.0671 4.06633 14.9674 4.0861 14.8743 4.12459C14.7812 4.16308 14.6966 4.21952 14.6254 4.2907L10 8.91603L5.37603 4.2907C5.23211 4.14677 5.0369 4.06592 4.83336 4.06592C4.62982 4.06592 4.43462 4.14677 4.2907 4.2907C4.14677 4.43462 4.06592 4.62982 4.06592 4.83336C4.06592 5.0369 4.14677 5.23211 4.2907 5.37603L8.91603 10L4.2907 14.624C4.21943 14.6953 4.1629 14.7799 4.12434 14.873C4.08577 14.9661 4.06592 15.0659 4.06592 15.1667C4.06592 15.2675 4.08577 15.3673 4.12434 15.4604C4.1629 15.5535 4.21943 15.6381 4.2907 15.7094C4.43462 15.8533 4.62982 15.9341 4.83336 15.9341C4.93415 15.9341 5.03394 15.9143 5.12705 15.8757C5.22016 15.8372 5.30477 15.7806 5.37603 15.7094L10 11.084L14.6254 15.7094C14.7693 15.8531 14.9644 15.9338 15.1678 15.9337C15.3713 15.9335 15.5663 15.8526 15.71 15.7087C15.8538 15.5648 15.9345 15.3696 15.9343 15.1662C15.9342 14.9628 15.8533 14.7678 15.7094 14.624L11.084 10L15.7094 5.37603Z'
+                    //                     fill='white'
+                    //                   />
+                    //                 </svg>
+                    //               </button>
+                    //             </div>
+                    //           ));
+                    //         })()}
+                    //         <button
+                    //           style={{
+                    //             width: '36px',
+                    //             height: '36px',
+                    //             background: '#4170FF',
+                    //             borderRadius: '4px',
+                    //             display: 'flex',
+                    //             alignItems: 'center',
+                    //             justifyContent: 'center',
+                    //             cursor: 'pointer',
+                    //             border: '0',
+                    //             padding: '0'
+                    //           }}
+                    //           onClick={() => {
+                    //             let items = [];
+                    //             try {
+                    //               items = JSON.parse(value || '[]');
+                    //             } catch (e) {
+                    //               console.error(
+                    //                 'Invalid JSON in list trait:',
+                    //                 e
+                    //               );
+                    //             }
+                    //             const newItem = {
+                    //               value: `option${items.length + 1}`,
+                    //               label: `Option ${items.length + 1}`
+                    //             };
+                    //             items.push(newItem);
+                    //             handleTraitChange(trait, JSON.stringify(items));
+                    //           }}
+                    //           title='Add Item'
+                    //         >
+                    //           <svg
+                    //             width='20'
+                    //             height='20'
+                    //             viewBox='0 0 20 20'
+                    //             fill='none'
+                    //             xmlns='http://www.w3.org/2000/svg'
+                    //           >
+                    //             <path
+                    //               fill-rule='evenodd'
+                    //               clip-rule='evenodd'
+                    //               d='M10 3C10.5523 3 11 3.44772 11 4V9H16C16.5523 9 17 9.44772 17 10C17 10.5523 16.5523 11 16 11H11V16C11 16.5523 10.5523 17 10 17C9.44772 17 9 16.5523 9 16V11H4C3.44772 11 3 10.5523 3 10C3 9.44772 3.44772 9 4 9H9V4C9 3.44772 9.44772 3 10 3Z'
+                    //               fill='white'
+                    //             />
+                    //           </svg>
+                    //         </button>
+                    //       </div>
+                    //     </div>
+                    //   );
+
                     case 'list':
                       return (
                         <div
@@ -2708,106 +2900,137 @@ export default function CustomTraitManager({
                             {(() => {
                               let items = [];
                               try {
-                                items = JSON.parse(value || '[]');
+                                // Если value пустое, пробуем взять дефолт из самого трейта (если доступен объект trait)
+                                const valToParse =
+                                  value || trait.getDefault() || '[]';
+                                items = JSON.parse(valToParse);
                               } catch (e) {
                                 console.error('Invalid JSON in list trait:', e);
                               }
-                              return items.map((item, index) => (
-                                <div
-                                  key={`${name}-${index}`}
-                                  className='flex items-center gap-2'
-                                >
-                                  <TextField
-                                    fullWidth
-                                    value={
-                                      typeof item === 'object'
-                                        ? item.label || ''
-                                        : item
-                                    }
-                                    onChange={(e) => {
-                                      const newItems = [...items];
-                                      if (typeof item === 'object') {
-                                        newItems[index] = {
-                                          ...item,
-                                          label: e.target.value,
-                                          value:
-                                            item.value || `option${index + 1}`
-                                        };
-                                      } else {
-                                        newItems[index] = e.target.value;
-                                        ascended;
-                                      }
-                                      handleTraitChange(
-                                        trait,
-                                        JSON.stringify(newItems)
-                                      );
-                                    }}
-                                    sx={{
-                                      height: '34px',
-                                      '& .MuiInputBase-root': {
-                                        height: '34px',
-                                        color: '#fff',
-                                        background: 'rgba(255, 255, 255, 0.1)',
-                                        borderRadius: '4px',
-                                        border: 'none'
-                                      },
-                                      '& .MuiInputBase-input': {
-                                        height: '34px',
-                                        padding: '0 14px',
-                                        boxSizing: 'border-box',
-                                        border: 'none'
-                                      },
-                                      '& .MuiOutlinedInput-notchedOutline': {
-                                        border: 'none'
-                                      },
-                                      '&:hover .MuiOutlinedInput-notchedOutline':
-                                        { border: 'none' },
-                                      '&.Mui-focused .MuiOutlinedInput-notchedOutline':
-                                        { border: 'none' }
-                                    }}
-                                  />
-                                  <button
-                                    style={{
-                                      width: '36px',
-                                      height: '36px',
-                                      background: '#3D3AB8',
-                                      borderRadius: '4px',
-                                      display: 'flex',
-                                      alignItems: 'center',
-                                      justifyContent: 'center',
-                                      cursor: 'pointer',
-                                      border: '0',
-                                      padding: '0'
-                                    }}
-                                    onClick={() => {
-                                      const newItems = items.filter(
-                                        (_, i) => i !== index
-                                      );
-                                      handleTraitChange(
-                                        trait,
-                                        JSON.stringify(newItems)
-                                      );
-                                    }}
-                                    title='Remove Item'
+
+                              return items.map((item, index) => {
+                                // Определяем, какое поле редактировать: name (Tabs) или label (Select)
+                                // Приоритет: если есть name, используем name. Иначе label.
+                                const isTabStruct =
+                                  'name' in (item || {}) ||
+                                  'id' in (item || {});
+                                const displayValue =
+                                  typeof item === 'object'
+                                    ? isTabStruct
+                                      ? item.name
+                                      : item.label
+                                    : item;
+
+                                return (
+                                  <div
+                                    key={`${name}-${index}`}
+                                    className='flex items-center gap-2'
                                   >
-                                    <svg
-                                      width='20'
-                                      height='20'
-                                      viewBox='0 0 20 20'
-                                      fill='none'
-                                      xmlns='http://www.w3.org/2000/svg'
+                                    <TextField
+                                      fullWidth
+                                      value={displayValue || ''}
+                                      onChange={(e) => {
+                                        const newItems = [...items];
+                                        const newVal = e.target.value;
+
+                                        if (typeof item === 'object') {
+                                          if (isTabStruct) {
+                                            // Логика для TABS: обновляем name, сохраняем id
+                                            newItems[index] = {
+                                              ...item,
+                                              name: newVal,
+                                              id: item.id || `tab${index + 1}`
+                                            };
+                                          } else {
+                                            // Логика для SELECT: обновляем label, сохраняем value
+                                            newItems[index] = {
+                                              ...item,
+                                              label: newVal,
+                                              value:
+                                                item.value ||
+                                                `option${index + 1}`
+                                            };
+                                          }
+                                        } else {
+                                          // Простой массив строк
+                                          newItems[index] = newVal;
+                                        }
+
+                                        handleTraitChange(
+                                          trait,
+                                          JSON.stringify(newItems)
+                                        );
+                                      }}
+                                      sx={{
+                                        // Ваши стили TextField (без изменений)
+                                        height: '34px',
+                                        '& .MuiInputBase-root': {
+                                          height: '34px',
+                                          color: '#fff',
+                                          background:
+                                            'rgba(255, 255, 255, 0.1)',
+                                          borderRadius: '4px',
+                                          border: 'none'
+                                        },
+                                        '& .MuiInputBase-input': {
+                                          height: '34px',
+                                          padding: '0 14px',
+                                          boxSizing: 'border-box',
+                                          border: 'none'
+                                        },
+                                        '& .MuiOutlinedInput-notchedOutline': {
+                                          border: 'none'
+                                        },
+                                        '&:hover .MuiOutlinedInput-notchedOutline':
+                                          { border: 'none' },
+                                        '&.Mui-focused .MuiOutlinedInput-notchedOutline':
+                                          { border: 'none' }
+                                      }}
+                                    />
+                                    <button
+                                      style={{
+                                        width: '36px',
+                                        height: '36px',
+                                        background: '#3D3AB8',
+                                        borderRadius: '4px',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        cursor: 'pointer',
+                                        border: '0',
+                                        padding: '0'
+                                      }}
+                                      onClick={() => {
+                                        const newItems = items.filter(
+                                          (_, i) => i !== index
+                                        );
+                                        handleTraitChange(
+                                          trait,
+                                          JSON.stringify(newItems)
+                                        );
+                                      }}
+                                      title='Remove Item'
                                     >
-                                      <path
-                                        fill-rule='evenodd'
-                                        clip-rule='evenodd'
-                                        d='M15.7094 5.37603C15.7806 5.30485 15.8372 5.22034 15.8758 5.12731C15.9144 5.03428 15.9343 4.93456 15.9343 4.83384C15.9344 4.73312 15.9146 4.63337 15.8761 4.54029C15.8376 4.44721 15.7812 4.36263 15.71 4.29136C15.6389 4.2201 15.5543 4.16355 15.4613 4.12495C15.3683 4.08635 15.2686 4.06645 15.1678 4.06639C15.0671 4.06633 14.9674 4.0861 14.8743 4.12459C14.7812 4.16308 14.6966 4.21952 14.6254 4.2907L10 8.91603L5.37603 4.2907C5.23211 4.14677 5.0369 4.06592 4.83336 4.06592C4.62982 4.06592 4.43462 4.14677 4.2907 4.2907C4.14677 4.43462 4.06592 4.62982 4.06592 4.83336C4.06592 5.0369 4.14677 5.23211 4.2907 5.37603L8.91603 10L4.2907 14.624C4.21943 14.6953 4.1629 14.7799 4.12434 14.873C4.08577 14.9661 4.06592 15.0659 4.06592 15.1667C4.06592 15.2675 4.08577 15.3673 4.12434 15.4604C4.1629 15.5535 4.21943 15.6381 4.2907 15.7094C4.43462 15.8533 4.62982 15.9341 4.83336 15.9341C4.93415 15.9341 5.03394 15.9143 5.12705 15.8757C5.22016 15.8372 5.30477 15.7806 5.37603 15.7094L10 11.084L14.6254 15.7094C14.7693 15.8531 14.9644 15.9338 15.1678 15.9337C15.3713 15.9335 15.5663 15.8526 15.71 15.7087C15.8538 15.5648 15.9345 15.3696 15.9343 15.1662C15.9342 14.9628 15.8533 14.7678 15.7094 14.624L11.084 10L15.7094 5.37603Z'
-                                        fill='white'
-                                      />
-                                    </svg>
-                                  </button>
-                                </div>
-                              ));
+                                      <svg
+                                        width='20'
+                                        height='20'
+                                        viewBox='0 0 20 20'
+                                        fill='none'
+                                        xmlns='http://www.w3.org/2000/svg'
+                                      >
+                                        <path
+                                          fillRule='evenodd'
+                                          clipRule='evenodd'
+                                          d='M15.7094 5.37603C15.7806 5.30485 15.8372 5.22034 15.8758 5.12731C15.9144 5.03428 15.9343 4.93456 15.9343 4.83384C15.9344 4.73312 15.9146 4.63337 15.8761 4.54029C15.8376 4.44721 15.7812 4.36263 15.71 4.29136C15.6389 4.2201 15.5543 4.16355 15.4613 4.12495C15.3683 4.08635 15.2686 4.06645 15.1678 4.06639C15.0671 4.06633 14.9674 4.0861 14.8743 4.12459C14.7812 4.16308 14.6966 4.21952 14.6254 4.2907L10 8.91603L5.37603 4.2907C5.23211 4.14677 5.0369 4.06592 4.83336 4.06592C4.62982 4.06592 4.43462 4.14677 4.2907 4.2907C4.14677 4.43462 4.06592 4.62982 4.06592 4.83336C4.06592 5.0369 4.14677 5.23211 4.2907 5.37603L8.91603 10L4.2907 14.624C4.21943 14.6953 4.1629 14.7799 4.12434 14.873C4.08577 14.9661 4.06592 15.0659 4.06592 15.1667C4.06592 15.2675 4.08577 15.3673 4.12434 15.4604C4.1629 15.5535 4.21943 15.6381 4.2907 15.7094C4.43462 15.8533 4.62982 15.9341 4.83336 15.9341C4.93415 15.9341 5.03394 15.9143 5.12705 15.8757C5.22016 15.8372 5.30477 15.7806 5.37603 15.7094L10 11.084L14.6254 15.7094C14.7693 15.8531 14.9644 15.9338 15.1678 15.9337C15.3713 15.9335 15.5663 15.8526 15.71 15.7087C15.8538 15.5648 15.9345 15.3696 15.9343 15.1662C15.9342 14.9628 15.8533 14.7678 15.7094 14.624L11.084 10L15.7094 5.37603Z'
+                                          fill='white'
+                                        />
+                                      </svg>
+                                    </button>
+                                  </div>
+                                );
+                              });
                             })()}
+
                             <button
                               style={{
                                 width: '36px',
@@ -2824,17 +3047,37 @@ export default function CustomTraitManager({
                               onClick={() => {
                                 let items = [];
                                 try {
-                                  items = JSON.parse(value || '[]');
+                                  // И тут тоже берем дефолт, чтобы при добавлении в "пустой" список он не был null
+                                  const valToParse =
+                                    value || trait.getDefault() || '[]';
+                                  items = JSON.parse(valToParse);
                                 } catch (e) {
-                                  console.error(
-                                    'Invalid JSON in list trait:',
-                                    e
-                                  );
+                                  console.error('Invalid JSON', e);
                                 }
-                                const newItem = {
-                                  value: `option${items.length + 1}`,
-                                  label: `Option ${items.length + 1}`
-                                };
+
+                                // Интеллектуальное создание нового элемента
+                                // Если предыдущие элементы похожи на Tabs (есть id/name)
+                                const isTabStruct =
+                                  items.length > 0 &&
+                                  ('name' in items[0] || 'id' in items[0]);
+
+                                // Если список пуст, пытаемся угадать по имени трейта
+                                const isTabTrait = name === 'tabs-list';
+
+                                let newItem;
+                                if (isTabStruct || isTabTrait) {
+                                  newItem = {
+                                    id: `tab${items.length + 1}`,
+                                    name: `Tab ${items.length + 1}`
+                                  };
+                                } else {
+                                  // Default fallback (Select option style)
+                                  newItem = {
+                                    value: `option${items.length + 1}`,
+                                    label: `Option ${items.length + 1}`
+                                  };
+                                }
+
                                 items.push(newItem);
                                 handleTraitChange(trait, JSON.stringify(items));
                               }}
@@ -2848,8 +3091,8 @@ export default function CustomTraitManager({
                                 xmlns='http://www.w3.org/2000/svg'
                               >
                                 <path
-                                  fill-rule='evenodd'
-                                  clip-rule='evenodd'
+                                  fillRule='evenodd'
+                                  clipRule='evenodd'
                                   d='M10 3C10.5523 3 11 3.44772 11 4V9H16C16.5523 9 17 9.44772 17 10C17 10.5523 16.5523 11 16 11H11V16C11 16.5523 10.5523 17 10 17C9.44772 17 9 16.5523 9 16V11H4C3.44772 11 3 10.5523 3 10C3 9.44772 3.44772 9 4 9H9V4C9 3.44772 9.44772 3 10 3Z'
                                   fill='white'
                                 />
@@ -2858,6 +3101,7 @@ export default function CustomTraitManager({
                           </div>
                         </div>
                       );
+
                     case 'button':
                       const addLayerTrait = generalTraits.find(
                         (t) => t.getName() === 'add-layer'

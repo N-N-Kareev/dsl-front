@@ -23246,16 +23246,28 @@ model.on('style:property:change', () => {
     block: true,
     icon: '<svg width="24" height="25" viewBox="0 0 24 25" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5.75 3.5C5.02065 3.5 4.32118 3.78973 3.80546 4.30546C3.28973 4.82118 3 5.52065 3 6.25V18.75C3 19.4793 3.28973 20.1788 3.80546 20.6945C4.32118 21.2103 5.02065 21.5 5.75 21.5H18.25C18.9793 21.5 19.6788 21.2103 20.1945 20.6945C20.7103 20.1788 21 19.4793 21 18.75V6.25C21 5.52065 20.7103 4.82118 20.1945 4.30546C19.6788 3.78973 18.9793 3.5 18.25 3.5H5.75ZM11 5V6.25C11 6.84674 11.2371 7.41903 11.659 7.84099C12.081 8.26295 12.6533 8.5 13.25 8.5H19.5V18.75C19.5 19.44 18.94 20 18.25 20H5.75C5.06 20 4.5 19.44 4.5 18.75V6.25C4.5 5.56 5.06 5 5.75 5H11ZM19.5 7H13.25C13.0511 7 12.8603 6.92098 12.7197 6.78033C12.579 6.63968 12.5 6.44891 12.5 6.25V5H18.25C18.94 5 19.5 5.56 19.5 6.25V7Z" fill="white"/></svg>',
     traits: [
+      // {
+      //   id: 'tabs-count',
+      //   name: 'tabs-count',
+      //   type: 'number',
+      //   label: 'Number of Tabs',
+      //   min: 1,
+      //   max: 10,
+      //   changeProp: true,
+      //   value: 2
+      // },
       {
-        id: 'tabs-count',
-        name: 'tabs-count',
-        type: 'number',
-        label: 'Number of Tabs',
-        min: 1,
-        max: 10,
+        id: 'tabs',
+        name: 'tabs',
+        type: 'list',
+        label: 'Tabs',
         changeProp: true,
-        value: 2
+        value: JSON.stringify([
+          { id: 'tab1', label: 'Tab 1' },
+          { id: 'tab2', label: 'Tab 2' }
+        ])
       },
+
       {
         id: 'orientation',
         name: 'orientation',
@@ -23319,265 +23331,431 @@ model.on('style:property:change', () => {
       ]
     },
     styles: `
-    .tabs-wrapper {
-  width: 100%;
-  min-height: 300px;
-  background-color: #10161C80;
-  border: 2px solid #3D3AB8;
-  border-radius: 12px;
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  font-family: 'Montserrat', sans-serif;
-}
-
-.tabs-wrapper.vertical {
-  flex-direction: row;
-}
-
-.tabs-nav {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.tabs-wrapper.vertical .tabs-nav {
-  flex-direction: column;
-  min-width: 120px;
-}
-
-.tab-button {
-  padding: 8px 16px;
-  border: none;
-  background: transparent;
-  color: #FFFFFF26;
-  cursor: pointer;
-  border-radius: 4px;
-  transition: all 0.3s ease;
-  font-family: inherit;
-  font-size: 14px;
-  white-space: nowrap;
-}
-
-.tab-button:hover {
-  color: #FFFFFF;
-  background: rgba(61, 58, 184, 0.3);
-}
-
-.tab-button.active {
-  color: #FFFFFF;
-  background: #3D3AB8;
-}
-
-.tabs-content {
-  min-height: 200px;
-  background: rgba(16, 22, 28, 0.5);
-  border-radius: 8px;
-  padding: 16px;
-  position: relative;
-}
-
-.tab-pane {
-  display: none;
-  width: 100%;
-  height: 100%;
-  min-height: 150px;
-}
-
-.tab-pane.active {
-  display: block;
-}
-
-/* Стили для droppable областей */
-.tab-pane {
-  min-height: 100px;
-  border: 2px dashed rgba(61, 58, 184, 0.3);
-  border-radius: 4px;
-  padding: 8px;
-}
-
-.tab-pane:empty::before {
-  content: 'Drop components here';
-  color: rgba(255, 255, 255, 0.3);
-  font-style: italic;
-}
-
-.placeholder-text {
-  color: rgba(255, 255, 255, 0.5);
-  font-style: italic;
-  padding: 8px;
-}
-
-@media (max-width: 768px) {
-  .tabs-wrapper.vertical {
+      .tabs-wrapper {
+    width: 100%;
+    min-height: 300px;
+    background-color: #10161C80;
+    border: 2px solid #3D3AB8;
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
     flex-direction: column;
+    gap: 12px;
+    font-family: 'Montserrat', sans-serif;
   }
-  
-  .tabs-wrapper.vertical .tabs-nav {
-    min-width: auto;
+
+  .tabs-wrapper.vertical {
     flex-direction: row;
-    overflow-x: auto;
   }
-}
-    `,
+
+  .tabs-nav {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .tabs-wrapper.vertical .tabs-nav {
+    flex-direction: column;
+    min-width: 120px;
+  }
+
+  .tab-button {
+    padding: 8px 16px;
+    border: none;
+    background: transparent;
+    color: #FFFFFF26;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all 0.3s ease;
+    font-family: inherit;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  .tab-button:hover {
+    color: #FFFFFF;
+    background: rgba(61, 58, 184, 0.3);
+  }
+
+  .tab-button.active {
+    color: #FFFFFF;
+    background: #3D3AB8;
+  }
+
+  .tabs-content {
+    min-height: 200px;
+    background: rgba(16, 22, 28, 0.5);
+    border-radius: 8px;
+    padding: 16px;
+    position: relative;
+  }
+
+  .tab-pane {
+    display: none;
+    width: 100%;
+    height: 100%;
+    min-height: 150px;
+  }
+
+  .tab-pane.active {
+    display: block;
+  }
+
+  /* Стили для droppable областей */
+  .tab-pane {
+    min-height: 100px;
+    border: 2px dashed rgba(61, 58, 184, 0.3);
+    border-radius: 4px;
+    padding: 8px;
+  }
+
+  .tab-pane:empty::before {
+    content: 'Drop components here';
+    color: rgba(255, 255, 255, 0.3);
+    font-style: italic;
+  }
+
+  .placeholder-text {
+    color: rgba(255, 255, 255, 0.5);
+    font-style: italic;
+    padding: 8px;
+  }
+
+  @media (max-width: 768px) {
+    .tabs-wrapper.vertical {
+      flex-direction: column;
+    }
+
+    .tabs-wrapper.vertical .tabs-nav {
+      min-width: auto;
+      flex-direction: row;
+      overflow-x: auto;
+    }
+  }
+      `,
+    //     script: `
+    //     function initTabsAdvanced(model) {
+    //   const wrapper = model.getEl();
+    //   if (!wrapper) {
+    //     setTimeout(() => initTabsAdvanced(model), 100);
+    //     return;
+    //   }
+
+    //   console.log('Initializing advanced tabs functionality');
+
+    //   // Функция для переключения вкладок
+    //   function switchTab(tabId) {
+    //     if (!tabId) return;
+
+    //     const allButtons = wrapper.querySelectorAll('.tab-button');
+    //     const allPanes = wrapper.querySelectorAll('.tab-pane');
+
+    //     // Снимаем активные классы
+    //     allButtons.forEach(btn => btn.classList.remove('active'));
+    //     allPanes.forEach(pane => pane.classList.remove('active'));
+
+    //     // Активируем выбранную вкладку
+    //     const targetBtn = wrapper.querySelector('.tab-button[data-tab="' + tabId + '"]');
+    //     const targetPane = wrapper.querySelector('.tab-pane[data-tab="' + tabId + '"]');
+
+    //     if (targetBtn) targetBtn.classList.add('active');
+    //     if (targetPane) targetPane.classList.add('active');
+
+    //     // Обновляем модель GrapesJS для правильного отображения в редакторе
+    //     setTimeout(() => {
+    //       const editor = model.em ? model.em.get('Editor') : null;
+    //       if (editor) {
+    //         editor.trigger('component:selected');
+    //       }
+    //     }, 50);
+    //   }
+
+    //   // Обработчик кликов
+    //   wrapper.addEventListener('click', function(e) {
+    //     const tabBtn = e.target.closest('.tab-button');
+    //     if (!tabBtn) return;
+
+    //     const tabId = tabBtn.getAttribute('data-tab');
+    //     switchTab(tabId);
+
+    //     e.preventDefault();
+    //     e.stopPropagation();
+    //   });
+
+    //   // Функция для обновления вкладок при изменении количества
+    //   function updateTabs() {
+    //     const tabsCount = model.get('tabs-count') || 2;
+    //     const editor = model.em ? model.em.get('Editor') : null;
+    //     if (!editor) return;
+
+    //     const component = model;
+    //     if (!component) return;
+
+    //     // Получаем компоненты навигации и контента
+    //     const navComponent = component.components().at(0);
+    //     const contentComponent = component.components().at(1);
+
+    //     if (!navComponent || !contentComponent) {
+    //       console.error('Navigation or content component not found');
+    //       return;
+    //     }
+
+    //     const currentTabsCount = navComponent.components().length;
+
+    //     if (tabsCount > currentTabsCount) {
+    //       // Добавляем новые вкладки
+    //       for (let i = currentTabsCount + 1; i <= tabsCount; i++) {
+    //         const tabId = 'tab' + i;
+
+    //         // Добавляем кнопку в навигацию
+    //         navComponent.components().add({
+    //           tagName: 'button',
+    //           attributes: {
+    //             class: 'tab-button',
+    //             'data-tab': tabId
+    //           },
+    //           content: 'Tab ' + i,
+    //           droppable: false,
+    //           draggable: false
+    //         });
+
+    //         // Добавляем панель контента
+    //         contentComponent.components().add({
+    //           tagName: 'div',
+    //           attributes: {
+    //             class: 'tab-pane',
+    //             'data-tab': tabId
+    //           },
+    //           components: [{
+    //             tagName: 'div',
+    //             content: 'Content for Tab ' + i,
+    //             attributes: { class: 'placeholder-text' }
+    //           }],
+    //           droppable: true,
+    //           draggable: false
+    //         });
+    //       }
+    //     } else if (tabsCount < currentTabsCount) {
+    //       // Удаляем лишние вкладки
+    //       const tabsToRemove = currentTabsCount - tabsCount;
+
+    //       // Удаляем кнопки (с конца)
+    //       for (let i = 0; i < tabsToRemove; i++) {
+    //         const lastNavComponent = navComponent.components().at(navComponent.components().length - 1);
+    //         if (lastNavComponent) {
+    //           navComponent.components().remove(lastNavComponent);
+    //         }
+    //       }
+
+    //       // Удаляем панели (с конца)
+    //       for (let i = 0; i < tabsToRemove; i++) {
+    //         const lastContentComponent = contentComponent.components().at(contentComponent.components().length - 1);
+    //         if (lastContentComponent) {
+    //           contentComponent.components().remove(lastContentComponent);
+    //         }
+    //       }
+    //     }
+
+    //     // Активируем первую вкладку, если нет активных
+    //     setTimeout(() => {
+    //       const hasActive = wrapper.querySelector('.tab-button.active');
+    //       if (!hasActive && navComponent.components().length > 0) {
+    //         const firstTabId = navComponent.components().at(0).get('attributes')['data-tab'];
+    //         switchTab(firstTabId);
+    //       }
+    //     }, 100);
+    //   }
+
+    //   // Обработчики для обновления вкладок
+    //   model.on('change:tabs-count', () => {
+    //     setTimeout(updateTabs, 50);
+    //   });
+
+    //   model.on('change:orientation', () => {
+    //     const orientation = model.get('orientation') || 'horizontal';
+    //     wrapper.className = 'tabs-wrapper ' + orientation;
+    //   });
+
+    //   // Инициализация
+    //   setTimeout(() => {
+    //     const firstTab = wrapper.querySelector('.tab-button[data-tab="tab1"]');
+    //     if (firstTab && !firstTab.classList.contains('active')) {
+    //       switchTab('tab1');
+    //     }
+    //   }, 200);
+    // }
+
+    // // Инициализация
+    // if (typeof model !== 'undefined') {
+    //   setTimeout(() => initTabsAdvanced(model), 200);
+    // }
+    //     `
     script: `
-    function initTabsAdvanced(model) {
+function initTabsAdvanced(model) {
   const wrapper = model.getEl();
   if (!wrapper) {
     setTimeout(() => initTabsAdvanced(model), 100);
     return;
   }
 
-  console.log('Initializing advanced tabs functionality');
+  // --- Вспомогательные функции ---
 
-  // Функция для переключения вкладок
   function switchTab(tabId) {
     if (!tabId) return;
 
     const allButtons = wrapper.querySelectorAll('.tab-button');
     const allPanes = wrapper.querySelectorAll('.tab-pane');
 
-    // Снимаем активные классы
     allButtons.forEach(btn => btn.classList.remove('active'));
     allPanes.forEach(pane => pane.classList.remove('active'));
 
-    // Активируем выбранную вкладку
     const targetBtn = wrapper.querySelector('.tab-button[data-tab="' + tabId + '"]');
     const targetPane = wrapper.querySelector('.tab-pane[data-tab="' + tabId + '"]');
 
     if (targetBtn) targetBtn.classList.add('active');
     if (targetPane) targetPane.classList.add('active');
-
-    // Обновляем модель GrapesJS для правильного отображения в редакторе
-    setTimeout(() => {
-      const editor = model.em ? model.em.get('Editor') : null;
-      if (editor) {
-        editor.trigger('component:selected');
-      }
-    }, 50);
   }
 
-  // Обработчик кликов
-  wrapper.addEventListener('click', function(e) {
-    const tabBtn = e.target.closest('.tab-button');
-    if (!tabBtn) return;
-
-    const tabId = tabBtn.getAttribute('data-tab');
-    switchTab(tabId);
-
-    e.preventDefault();
-    e.stopPropagation();
-  });
-
-  // Функция для обновления вкладок при изменении количества
-  function updateTabs() {
-    const tabsCount = model.get('tabs-count') || 2;
-    const editor = model.em ? model.em.get('Editor') : null;
-    if (!editor) return;
-
-    const component = model;
-    if (!component) return;
-
-    // Получаем компоненты навигации и контента
-    const navComponent = component.components().at(0);
-    const contentComponent = component.components().at(1);
-    
-    if (!navComponent || !contentComponent) {
-      console.error('Navigation or content component not found');
-      return;
+  function getTabsFromTrait() {
+    const traits = model.getTraits();
+    const tabsTrait = traits.find(t => t.getName() === 'tabs');
+    let tabs = [];
+    try {
+      const tabsValue = tabsTrait?.getValue();
+      if (typeof tabsValue === 'string') {
+        tabs = JSON.parse(tabsValue);
+      } else if (Array.isArray(tabsValue)) {
+        tabs = tabsValue;
+      }
+    } catch (e) {
+      console.error('Error parsing tabs trait:', e);
     }
     
-    const currentTabsCount = navComponent.components().length;
+    // Если пусто или ошибка - дефолтные значения
+    if (!tabs || tabs.length === 0) {
+        tabs = [
+            { id: 'tab1', label: 'Tab 1' }, 
+            { id: 'tab2', label: 'Tab 2' }
+        ];
+    }
     
-    if (tabsCount > currentTabsCount) {
-      // Добавляем новые вкладки
-      for (let i = currentTabsCount + 1; i <= tabsCount; i++) {
-        const tabId = 'tab' + i;
-        
-        // Добавляем кнопку в навигацию
-        navComponent.components().add({
+    // НОРМАЛИЗАЦИЯ: Гарантируем, что у каждого элемента есть id
+    return tabs.map(t => ({
+        id: t.id || t.value || 'tab-' + Math.random().toString(36).substr(2, 9),
+        label: t.label || t.name || 'Tab'
+    }));
+  }
+
+  // --- Основная логика обновления (SYNC) ---
+  function updateTabs() {
+    const tabsData = getTabsFromTrait();
+    const navComponent = model.components().at(0);
+    const contentComponent = model.components().at(1);
+    
+    if (!navComponent || !contentComponent) return;
+
+    const navColl = navComponent.components();
+    const contentColl = contentComponent.components();
+
+    // 1. Создаем Set из новых ID
+    const newIds = new Set(tabsData.map(t => t.id));
+
+    // 2. УДАЛЕНИЕ (идем с конца)
+    for (let i = navColl.length - 1; i >= 0; i--) {
+      const btn = navColl.at(i);
+      const btnId = btn.getAttributes()['data-tab'];
+      
+      if (!newIds.has(btnId)) {
+        navColl.remove(btn);
+        // Удаляем соответствующий контент
+        const paneToRemove = contentColl.filter(p => p.getAttributes()['data-tab'] === btnId)[0];
+        if (paneToRemove) contentColl.remove(paneToRemove);
+      }
+    }
+
+    // 3. ОБНОВЛЕНИЕ и СОЗДАНИЕ
+    tabsData.forEach((tabItem, index) => {
+      // Ищем кнопку по ID
+      const existingBtn = navColl.filter(c => c.getAttributes()['data-tab'] === tabItem.id)[0];
+
+      if (existingBtn) {
+        // UPDATE
+        if (existingBtn.get('content') !== tabItem.label) {
+          existingBtn.set('content', tabItem.label);
+        }
+        // Опционально: переместить на правильную позицию, если порядок изменился
+        // const currentIndex = navColl.indexOf(existingBtn);
+        // if (currentIndex !== index) navColl.move(existingBtn, index);
+      } else {
+        // CREATE
+        navColl.add({
           tagName: 'button',
           attributes: { 
             class: 'tab-button', 
-            'data-tab': tabId 
+            'data-tab': tabItem.id 
           },
-          content: 'Tab ' + i,
+          content: tabItem.label,
           droppable: false,
           draggable: false
-        });
-        
-        // Добавляем панель контента
-        contentComponent.components().add({
+        }, { at: index });
+
+        contentColl.add({
           tagName: 'div',
           attributes: { 
             class: 'tab-pane', 
-            'data-tab': tabId 
+            'data-tab': tabItem.id 
           },
           components: [{
             tagName: 'div',
-            content: 'Content for Tab ' + i,
+            content: 'Content for ' + tabItem.label,
             attributes: { class: 'placeholder-text' }
           }],
           droppable: true,
           draggable: false
-        });
+        }); // Контент добавляем в конец, порядок в DOM pane не так критичен как в nav
       }
-    } else if (tabsCount < currentTabsCount) {
-      // Удаляем лишние вкладки
-      const tabsToRemove = currentTabsCount - tabsCount;
-      
-      // Удаляем кнопки (с конца)
-      for (let i = 0; i < tabsToRemove; i++) {
-        const lastNavComponent = navComponent.components().at(navComponent.components().length - 1);
-        if (lastNavComponent) {
-          navComponent.components().remove(lastNavComponent);
-        }
-      }
-      
-      // Удаляем панели (с конца)
-      for (let i = 0; i < tabsToRemove; i++) {
-        const lastContentComponent = contentComponent.components().at(contentComponent.components().length - 1);
-        if (lastContentComponent) {
-          contentComponent.components().remove(lastContentComponent);
-        }
-      }
-    }
-    
-    // Активируем первую вкладку, если нет активных
+    });
+
+    // 4. Восстановление активного состояния
     setTimeout(() => {
-      const hasActive = wrapper.querySelector('.tab-button.active');
-      if (!hasActive && navComponent.components().length > 0) {
-        const firstTabId = navComponent.components().at(0).get('attributes')['data-tab'];
-        switchTab(firstTabId);
-      }
-    }, 100);
+        const activeInDom = wrapper.querySelector('.tab-button.active');
+        // Если нет активной вкладки, но есть вкладки вообще - активируем первую
+        if (!activeInDom && tabsData.length > 0) {
+            switchTab(tabsData[0].id);
+        } 
+        // Если активная вкладка есть, но она "старая" (удалена), логика switchTab сама не сработает,
+        // но выше мы удалили DOM элементы, так что activeInDom будет null.
+    }, 50);
   }
 
-  // Обработчики для обновления вкладок
-  model.on('change:tabs-count', () => {
-    setTimeout(updateTabs, 50);
+  // --- Event Listeners ---
+
+  wrapper.addEventListener('click', function(e) {
+    const tabBtn = e.target.closest('.tab-button');
+    if (!tabBtn) return;
+    e.stopPropagation(); 
+    switchTab(tabBtn.getAttribute('data-tab'));
   });
 
+  model.on('change:tabs', updateTabs);
+  
   model.on('change:orientation', () => {
     const orientation = model.get('orientation') || 'horizontal';
-    wrapper.className = 'tabs-wrapper ' + orientation;
+    orientation === 'vertical' ? wrapper.classList.add('vertical') : wrapper.classList.remove('vertical');
   });
 
   // Инициализация
   setTimeout(() => {
-    const firstTab = wrapper.querySelector('.tab-button[data-tab="tab1"]');
-    if (firstTab && !firstTab.classList.contains('active')) {
-      switchTab('tab1');
-    }
-  }, 200);
+      const orientation = model.get('orientation') || 'horizontal';
+      if (orientation === 'vertical') wrapper.classList.add('vertical');
+      updateTabs();
+  }, 100);
 }
 
-// Инициализация
 if (typeof model !== 'undefined') {
-  setTimeout(() => initTabsAdvanced(model), 200);
+  setTimeout(() => initTabsAdvanced(model), 100);
 }
-    `
+`
   }
 ];
 
