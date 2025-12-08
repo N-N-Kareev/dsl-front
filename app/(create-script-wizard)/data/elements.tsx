@@ -5307,60 +5307,105 @@ model.on('component:styleUpdate', (comp) => {
     styleConfig: {
       target: '.component-button',
       sectors: [
+        // В ваш файл конфигурации стилей (styleConfig)
         {
-          id: 'layout-flex', // Уникальный ID, который вы будете искать в CustomStyleManager
-          name: 'Flex Settings',
-          open: false,
+          id: 'flex-children',
+          name: 'Flex-Children',
+          open: true,
           properties: [
+            // 1. Flex Order Type (2 иконки)
             {
-              id: 'flex-direction',
-              name: 'Direction',
-              property: 'flex-direction',
+              id: 'flex-order-type',
+              name: 'Flex Order Type',
+              property: 'order-type', // Псевдо-свойство (можно мапить на реальный order через JS, или просто UI)
               type: 'radio',
-              default: 'row',
+              default: '0',
               options: [
-                { id: 'row', label: 'Row' },
-                { id: 'column', label: 'Column' },
-                { id: 'row-reverse', label: 'Row Rev' },
-                { id: 'column-reverse', label: 'Col Rev' }
+                {
+                  id: 'type1',
+                  label: 'Type 1',
+                  name: '',
+                  value: ''
+                },
+                {
+                  id: 'type2',
+                  label: 'Type 2',
+                  name: '',
+                  value: ''
+                }
               ]
             },
+            // 2. Order (Input)
             {
-              id: 'justify-content',
-              name: 'Justify',
-              property: 'justify-content',
-              type: 'select',
-              default: 'flex-start',
-              options: [
-                { id: 'flex-start', label: 'Start' },
-                { id: 'center', label: 'Center' },
-                { id: 'flex-end', label: 'End' },
-                { id: 'space-between', label: 'Space Between' },
-                { id: 'space-around', label: 'Space Around' }
+              id: 'order',
+              name: 'Order',
+              property: 'order',
+              type: 'number',
+              default: '0'
+            },
+            // 3. Flex Shrink/Grow/Basis (Composite)
+            {
+              id: 'flex-grow-shrink-group',
+              name: 'Flex Shrink/Grow',
+              type: 'composite',
+              property: 'flex-group',
+              properties: [
+                {
+                  id: 'flex-shrink',
+                  name: 'Shrink', // Для идентификации иконки
+                  property: 'flex-shrink',
+                  type: 'number',
+                  default: '1'
+                },
+                {
+                  id: 'flex-grow',
+                  name: 'Grow',
+                  property: 'flex-grow',
+                  type: 'number',
+                  default: '0'
+                },
+                {
+                  id: 'flex-basis',
+                  name: 'Basis',
+                  property: 'flex-basis',
+                  type: 'number',
+                  units: ['px', '%', 'auto'],
+                  default: 'auto'
+                }
               ]
             },
+            // 4. Align Self (4 иконки)
             {
-              id: 'align-items',
-              name: 'Align',
-              property: 'align-items',
-              type: 'select',
-              default: 'stretch',
-              options: [
-                { id: 'flex-start', label: 'Start' },
-                { id: 'center', label: 'Center' },
-                { id: 'flex-end', label: 'End' },
-                { id: 'stretch', label: 'Stretch' }
-              ]
-            },
-            {
-              id: 'flex-wrap',
-              name: 'Wrap',
-              property: 'flex-wrap',
+              id: 'align-self',
+              name: 'Align Self',
+              property: 'align-self',
               type: 'radio',
-              default: 'nowrap',
+              default: 'auto',
               options: [
-                { id: 'nowrap', label: 'No Wrap' },
-                { id: 'wrap', label: 'Wrap' }
+                {
+                  id: 'auto',
+                  label: 'Auto',
+                  name: '',
+                  value: ''
+                },
+                {
+                  id: 'flex-start',
+                  label: 'Start',
+                  name: '',
+                  value: ''
+                },
+                {
+                  id: 'center',
+                  label: 'Center',
+                  name: '',
+                  value: ''
+                },
+                {
+                  id: 'stretch',
+                  label: 'Stretch',
+                  name: '',
+                  value: ''
+                }
               ]
             }
           ]
@@ -5412,11 +5457,36 @@ model.on('component:styleUpdate', (comp) => {
               type: 'select',
               default: 'static',
               options: [
-                { id: 'static', label: 'Static' },
-                { id: 'relative', label: 'Relative' },
-                { id: 'absolute', label: 'Absolute' },
-                { id: 'fixed', label: 'Fixed' },
-                { id: 'sticky', label: 'Sticky' }
+                {
+                  id: 'static',
+                  label: 'Static',
+                  name: '',
+                  value: ''
+                },
+                {
+                  id: 'relative',
+                  label: 'Relative',
+                  name: '',
+                  value: ''
+                },
+                {
+                  id: 'absolute',
+                  label: 'Absolute',
+                  name: '',
+                  value: ''
+                },
+                {
+                  id: 'fixed',
+                  label: 'Fixed',
+                  name: '',
+                  value: ''
+                },
+                {
+                  id: 'sticky',
+                  label: 'Sticky',
+                  name: '',
+                  value: ''
+                }
               ]
             },
             {

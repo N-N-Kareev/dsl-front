@@ -18,7 +18,11 @@ export default function CustomStyleManager({
   activeViewMode = 'Basic'
 }: CustomStyleManagerProps) {
   // Список ID специальных секторов, которые нужно скрывать в Basic режиме
-  const SPECIAL_SECTOR_IDS = ['layout-flex', 'layout-grid', 'layout-position'];
+  const SPECIAL_SECTOR_IDS = [
+    'flex-children',
+    'layout-grid',
+    'layout-position'
+  ];
 
   return (
     <Box
@@ -39,11 +43,9 @@ export default function CustomStyleManager({
       {sectors.map((sector) => {
         const sectorId = sector.getId();
 
-        // --- СТРОГАЯ ЛОГИКА ФИЛЬТРАЦИИ ---
-
         if (activeViewMode === 'Flex') {
           // В режиме Flex показываем ТОЛЬКО сектор Flex
-          if (sectorId !== 'layout-flex') return null;
+          if (sectorId !== 'flex-children') return null;
         } else if (activeViewMode === 'Grid') {
           // В режиме Grid показываем ТОЛЬКО сектор Grid
           if (sectorId !== 'layout-grid') return null;
