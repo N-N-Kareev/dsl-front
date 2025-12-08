@@ -24197,13 +24197,12 @@ export function registerComponents(editor: Editor) {
           'script-props': traits
             .map((trait) => trait.name || trait.id)
             .filter(Boolean),
-          resizable: config.content.resizable
+          resizable: config.content.resizable,
+          icon: config.icon
         },
 
         init() {
           const sm = editor.StyleManager;
-
-          // 1. Применяем дефолтные стили
           if (config.styleConfig) {
             applyDefaults(this, config);
           }
