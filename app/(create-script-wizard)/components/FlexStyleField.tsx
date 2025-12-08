@@ -84,7 +84,6 @@ export const FlexStyleField: React.FC<FlexStyleFieldProps> = ({
     );
   }
 
-  // 2. FLEX GROW / SHRINK / BASIS GROUP
   if (propId === 'flex-grow-shrink-group') {
     const compositeProp = prop as PropertyComposite;
     const subProps = compositeProp.getProperties();
