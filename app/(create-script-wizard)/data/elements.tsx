@@ -66,6 +66,7 @@ interface BaseTrait {
   label: string;
   changeProp?: boolean;
   placeholder?: string;
+  default?: string;
 }
 
 interface TextTrait extends BaseTrait {
@@ -23265,6 +23266,10 @@ model.on('style:property:change', () => {
         value: JSON.stringify([
           { id: 'tab1', label: 'Tab 1' },
           { id: 'tab2', label: 'Tab 2' }
+        ]),
+        default: JSON.stringify([
+          { id: 'tab1', label: 'Tab 1' },
+          { id: 'tab2', label: 'Tab 2' }
         ])
       },
 
@@ -23602,18 +23607,28 @@ function initTabsAdvanced(model) {
 
   function switchTab(tabId) {
     if (!tabId) return;
+    // Приводим к строке на всякий случай
+    tabId = String(tabId);
 
     const allButtons = wrapper.querySelectorAll('.tab-button');
     const allPanes = wrapper.querySelectorAll('.tab-pane');
 
-    allButtons.forEach(btn => btn.classList.remove('active'));
-    allPanes.forEach(pane => pane.classList.remove('active'));
-
-    const targetBtn = wrapper.querySelector('.tab-button[data-tab="' + tabId + '"]');
-    const targetPane = wrapper.querySelector('.tab-pane[data-tab="' + tabId + '"]');
-
-    if (targetBtn) targetBtn.classList.add('active');
-    if (targetPane) targetPane.classList.add('active');
+    allButtons.forEach(btn => {
+        // Управляем классами напрямую, минимизируя перерисовки
+        if(btn.getAttribute('data-tab') === tabId) {
+             btn.classList.add('active');
+        } else {
+             btn.classList.remove('active');
+        }
+    });
+    
+    allPanes.forEach(pane => {
+        if(pane.getAttribute('data-tab') === tabId) {
+             pane.classList.add('active');
+        } else {
+             pane.classList.remove('active');
+        }
+    });
   }
 
   function getTabsFromTrait() {
@@ -23631,7 +23646,6 @@ function initTabsAdvanced(model) {
       console.error('Error parsing tabs trait:', e);
     }
     
-    // Если пусто или ошибка - дефолтные значения
     if (!tabs || tabs.length === 0) {
         tabs = [
             { id: 'tab1', label: 'Tab 1' }, 
@@ -23639,14 +23653,14 @@ function initTabsAdvanced(model) {
         ];
     }
     
-    // НОРМАЛИЗАЦИЯ: Гарантируем, что у каждого элемента есть id
+    // ВАЖНО: Приводим ID к строке сразу здесь, чтобы везде сравнивать строки
     return tabs.map(t => ({
-        id: t.id || t.value || 'tab-' + Math.random().toString(36).substr(2, 9),
+        id: String(t.id || t.value || 'tab-' + Math.random().toString(36).substr(2, 9)),
         label: t.label || t.name || 'Tab'
     }));
   }
 
-  // --- Основная логика обновления (SYNC) ---
+  // --- Основная логика обновления (SMART DIFF) ---
   function updateTabs() {
     const tabsData = getTabsFromTrait();
     const navComponent = model.components().at(0);
@@ -23657,37 +23671,51 @@ function initTabsAdvanced(model) {
     const navColl = navComponent.components();
     const contentColl = contentComponent.components();
 
-    // 1. Создаем Set из новых ID
+    // 1. Создаем Set из новых ID (все строки)
     const newIds = new Set(tabsData.map(t => t.id));
 
-    // 2. УДАЛЕНИЕ (идем с конца)
+    // 2. УДАЛЕНИЕ (Remove)
+    // Удаляем только те, которых точно нет в новом списке
     for (let i = navColl.length - 1; i >= 0; i--) {
       const btn = navColl.at(i);
-      const btnId = btn.getAttributes()['data-tab'];
+      // Получаем атрибуты безопасно
+      const attrs = btn.get('attributes') || {};
+      const btnId = String(attrs['data-tab']); // Приводим к строке
       
       if (!newIds.has(btnId)) {
+        console.log('Removing old tab:', btnId);
         navColl.remove(btn);
-        // Удаляем соответствующий контент
-        const paneToRemove = contentColl.filter(p => p.getAttributes()['data-tab'] === btnId)[0];
+        
+        const paneToRemove = contentColl.filter(p => {
+             const pAttrs = p.get('attributes') || {};
+             return String(pAttrs['data-tab']) === btnId;
+        })[0];
+        
         if (paneToRemove) contentColl.remove(paneToRemove);
       }
     }
 
-    // 3. ОБНОВЛЕНИЕ и СОЗДАНИЕ
+    // 3. ОБНОВЛЕНИЕ или СОЗДАНИЕ (Update / Create)
     tabsData.forEach((tabItem, index) => {
-      // Ищем кнопку по ID
-      const existingBtn = navColl.filter(c => c.getAttributes()['data-tab'] === tabItem.id)[0];
+      // Ищем строго по строковому ID
+      const existingBtn = navColl.filter(c => {
+          const attrs = c.get('attributes') || {};
+          return String(attrs['data-tab']) === tabItem.id;
+      })[0];
 
       if (existingBtn) {
-        // UPDATE
-        if (existingBtn.get('content') !== tabItem.label) {
+        // UPDATE: Изменяем только если реально поменялось
+        const currentContent = existingBtn.get('content');
+        if (currentContent !== tabItem.label) {
+          console.log('Updating tab label:', tabItem.id);
           existingBtn.set('content', tabItem.label);
         }
-        // Опционально: переместить на правильную позицию, если порядок изменился
-        // const currentIndex = navColl.indexOf(existingBtn);
-        // if (currentIndex !== index) navColl.move(existingBtn, index);
+        
+        // Можно добавить синхронизацию порядка (move), но это дорого для DOM
       } else {
-        // CREATE
+        // CREATE: Создаем только если не нашли
+        console.log('Creating new tab:', tabItem.id);
+        
         navColl.add({
           tagName: 'button',
           attributes: { 
@@ -23712,19 +23740,18 @@ function initTabsAdvanced(model) {
           }],
           droppable: true,
           draggable: false
-        }); // Контент добавляем в конец, порядок в DOM pane не так критичен как в nav
+        });
       }
     });
 
     // 4. Восстановление активного состояния
+    // Делаем это с небольшой задержкой, чтобы DOM успел отреагировать на add/remove
     setTimeout(() => {
         const activeInDom = wrapper.querySelector('.tab-button.active');
-        // Если нет активной вкладки, но есть вкладки вообще - активируем первую
+        // Если вообще нет активной кнопки (даже после обновлений), активируем первую из списка
         if (!activeInDom && tabsData.length > 0) {
             switchTab(tabsData[0].id);
-        } 
-        // Если активная вкладка есть, но она "старая" (удалена), логика switchTab сама не сработает,
-        // но выше мы удалили DOM элементы, так что activeInDom будет null.
+        }
     }, 50);
   }
 
@@ -23734,21 +23761,31 @@ function initTabsAdvanced(model) {
     const tabBtn = e.target.closest('.tab-button');
     if (!tabBtn) return;
     e.stopPropagation(); 
+    e.preventDefault();
     switchTab(tabBtn.getAttribute('data-tab'));
   });
 
   model.on('change:tabs', updateTabs);
   
+  // Orientation
   model.on('change:orientation', () => {
     const orientation = model.get('orientation') || 'horizontal';
-    orientation === 'vertical' ? wrapper.classList.add('vertical') : wrapper.classList.remove('vertical');
+    const currentClass = wrapper.className;
+    if (orientation === 'vertical' && !currentClass.includes('vertical')) {
+        wrapper.classList.add('vertical');
+    } else if (orientation !== 'vertical' && currentClass.includes('vertical')) {
+        wrapper.classList.remove('vertical');
+    }
   });
 
-  // Инициализация
+  // Init
   setTimeout(() => {
-      const orientation = model.get('orientation') || 'horizontal';
-      if (orientation === 'vertical') wrapper.classList.add('vertical');
-      updateTabs();
+     // Проверяем класс ориентации
+     const orientation = model.get('orientation') || 'horizontal';
+     if (orientation === 'vertical') wrapper.classList.add('vertical');
+     
+     // Запускаем синхронизацию
+     updateTabs();
   }, 100);
 }
 

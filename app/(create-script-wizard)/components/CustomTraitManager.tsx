@@ -566,17 +566,17 @@ export default function CustomTraitManager({
           setRoadMapData(defaultRoadMap);
         }
       } else if (trait.getType() === 'list') {
-        // Попытка распарсить список при загрузке
-        try {
-          const rawValue = trait.getValue();
-          // Если пусто, берем дефолт или пустой массив
-          const val = rawValue || trait.getDefault() || '[]';
-          // Тут не нужно ничего сетить в стейт, если компонент рендерится напрямую из trait.getValue()
-          // Но если у вас есть локальный стейт для списка, его нужно обновить здесь.
-          // Если локального стейта нет (как в примере выше), то эта часть не критична для UI,
-          // но важна, чтобы убедиться, что данные валидны.
-        } catch (e) {
-          console.error('Invalid JSON list trait', e);
+        const rawValue = trait.getValue();
+        // Если значения нет, но есть дефолт - запишем его в модель явно!
+        if (!rawValue && trait.getDefault()) {
+          const defaultVal = trait.getDefault();
+          // Важно: trait.setValue триггерит обновление, нужно быть аккуратным
+          // Но для trait manager это обычно безопасно при маунте
+          trait.setValue(defaultVal);
+
+          // Если у вас есть setSomeState, обновите его тоже,
+          // но для list вы читаете напрямую из props value, так что setValue должно хватить,
+          // чтобы GrapesJS обновил компонент и перерендерил UI.
         }
       }
     });
@@ -2871,7 +2871,6 @@ export default function CustomTraitManager({
                     //       </div>
                     //     </div>
                     //   );
-
                     case 'list':
                       return (
                         <div
@@ -2900,24 +2899,38 @@ export default function CustomTraitManager({
                             {(() => {
                               let items = [];
                               try {
-                                // Если value пустое, пробуем взять дефолт из самого трейта (если доступен объект trait)
-                                const valToParse =
-                                  value || trait.getDefault() || '[]';
-                                items = JSON.parse(valToParse);
+                                // [FIX 1] Чтение данных: Пробуем props, потом trait, потом напрямую модель компонента
+                                let rawValue = value || trait.getValue();
+
+                                if (!rawValue) {
+                                  const component = trait.target;
+                                  // Если changeProp: true -> get('tabs'), иначе getAttributes()['tabs']
+                                  rawValue =
+                                    component.get(name) ||
+                                    component.getAttributes()[name];
+                                }
+
+                                // Парсинг
+                                if (typeof rawValue === 'string') {
+                                  items = JSON.parse(rawValue || '[]');
+                                } else if (Array.isArray(rawValue)) {
+                                  items = rawValue;
+                                }
                               } catch (e) {
-                                console.error('Invalid JSON in list trait:', e);
+                                console.error('Invalid JSON', e);
                               }
 
                               return items.map((item, index) => {
-                                // Определяем, какое поле редактировать: name (Tabs) или label (Select)
-                                // Приоритет: если есть name, используем name. Иначе label.
+                                // Проверка структуры: это Таб или Опция селекта?
                                 const isTabStruct =
                                   'name' in (item || {}) ||
                                   'id' in (item || {});
+
+                                // [FIX 2] Отображение: Если это Таб, ищем 'name'. Если 'name' нет, берем 'label' (для дефолтных данных)
                                 const displayValue =
                                   typeof item === 'object'
                                     ? isTabStruct
-                                      ? item.name
+                                      ? item.name || item.label
                                       : item.label
                                     : item;
 
@@ -2935,14 +2948,15 @@ export default function CustomTraitManager({
 
                                         if (typeof item === 'object') {
                                           if (isTabStruct) {
-                                            // Логика для TABS: обновляем name, сохраняем id
+                                            // Логика для TABS
                                             newItems[index] = {
                                               ...item,
-                                              name: newVal,
+                                              name: newVal, // Обновляем имя
+                                              label: newVal, // Синхронизируем label на всякий случай
                                               id: item.id || `tab${index + 1}`
                                             };
                                           } else {
-                                            // Логика для SELECT: обновляем label, сохраняем value
+                                            // Логика для SELECT
                                             newItems[index] = {
                                               ...item,
                                               label: newVal,
@@ -2962,7 +2976,6 @@ export default function CustomTraitManager({
                                         );
                                       }}
                                       sx={{
-                                        // Ваши стили TextField (без изменений)
                                         height: '34px',
                                         '& .MuiInputBase-root': {
                                           height: '34px',
@@ -3047,31 +3060,44 @@ export default function CustomTraitManager({
                               onClick={() => {
                                 let items = [];
                                 try {
-                                  // И тут тоже берем дефолт, чтобы при добавлении в "пустой" список он не был null
-                                  const valToParse =
-                                    value || trait.getDefault() || '[]';
-                                  items = JSON.parse(valToParse);
+                                  // [FIX 3] Чтение для кнопки Добавить (также через модель)
+                                  let rawValue = value || trait.getValue();
+
+                                  if (!rawValue) {
+                                    const component = trait.target;
+                                    rawValue =
+                                      component.get(name) ||
+                                      component.getAttributes()[name];
+                                  }
+
+                                  if (typeof rawValue === 'string') {
+                                    items = JSON.parse(rawValue || '[]');
+                                  } else if (Array.isArray(rawValue)) {
+                                    items = rawValue;
+                                  }
                                 } catch (e) {
                                   console.error('Invalid JSON', e);
                                 }
 
-                                // Интеллектуальное создание нового элемента
-                                // Если предыдущие элементы похожи на Tabs (есть id/name)
+                                // Проверка структуры
                                 const isTabStruct =
                                   items.length > 0 &&
                                   ('name' in items[0] || 'id' in items[0]);
 
-                                // Если список пуст, пытаемся угадать по имени трейта
-                                const isTabTrait = name === 'tabs-list';
+                                // [FIX 4] Явная проверка имени трейта 'tabs'
+                                const isTabTrait =
+                                  name === 'tabs-list' || name === 'tabs';
 
                                 let newItem;
+
                                 if (isTabStruct || isTabTrait) {
+                                  const nextId =
+                                    items.length > 0 ? items.length + 1 : 1;
                                   newItem = {
-                                    id: `tab${items.length + 1}`,
-                                    name: `Tab ${items.length + 1}`
+                                    id: `tab${nextId}`,
+                                    name: `Tab ${nextId}`
                                   };
                                 } else {
-                                  // Default fallback (Select option style)
                                   newItem = {
                                     value: `option${items.length + 1}`,
                                     label: `Option ${items.length + 1}`
