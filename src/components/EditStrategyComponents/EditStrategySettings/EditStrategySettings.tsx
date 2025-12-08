@@ -101,7 +101,11 @@ const EditStrategySettings = ({
         );
     } else {
       if (activeButton === "Blocks")
-        return <EditStrategyBlocks scriptBlockDraftId={scriptBlockDraftId} />;
+        return (
+          <EditStrategyBlocks
+            blockSections={instanceBlockDraft?.blockSections}
+          />
+        );
       if (activeButton === "Configuration")
         return <EditStrategyConfiguration />;
     }

@@ -83,22 +83,23 @@ const TypeOfFilterDashboardsModal = ({
   const [openModal, setOpenModal] = useState(false);
   const [activeType, setActiveType] = useState<string>("Slider");
 
-  const [headerColor, setHeaderColor] = useState("#1E1E1E");
-  const [backgroundColor, setBackgroundColor] = useState("#1D30E0");
-  const [sliderColor, setSliderColor] = useState("#FA1D45");
+  const [headerColor, setHeaderColor] = useState("#4170FF");
+  const [backgroundColor, setBackgroundColor] = useState("#10161C");
+  const [sliderColor, setSliderColor] = useState("#4170FF");
   const [fontStyle, setFontStyle] = useState("normal");
   const [fontItalic, setFontItalic] = useState(false);
   const [fontUnderline, setFontUnderline] = useState(false);
-  const [fontColor, setFontColor] = useState("#1E1E1E");
-  const [fontSize, setFontSize] = useState(12);
+  const [fontColor, setFontColor] = useState("#FFFFFF");
+  const [fontSize, setFontSize] = useState(20);
   const [showHeader, setShowHeader] = useState(false);
   const [showAll, setShowAll] = useState(false);
   const [multipleChoice, setMultipleChoice] = useState(false);
   const [searchByClickOnButton, setSearchByClickOnButton] = useState(false);
-  const [clickBlockColor, setClickBlockColor] = useState("#FA1D45");
-  const [checkboxColor, setCheckboxColor] = useState("#FA1D45");
+  const [clickBlockColor, setClickBlockColor] = useState("#4170FF");
+  const [checkboxColor, setCheckboxColor] = useState("#4170FF");
   const [icon, setIcon] = useState("");
-  const [activeSelect, setActiveSelect] = useState("#FA1D45");
+  const [activeSelect, setActiveSelect] = useState("#4170FF");
+  console.log("icon", icon);
 
   useEffect(() => {
     if (widgetGenerator) {
@@ -107,23 +108,26 @@ const TypeOfFilterDashboardsModal = ({
         widgetGenerator.type.charAt(0).toUpperCase() +
           widgetGenerator.type.slice(1).toLowerCase(),
       );
-      setHeaderColor(widgetGenerator.settings.headerColor ?? "#1E1E1E");
-      setBackgroundColor(widgetGenerator.settings.backgroundColor ?? "#1D30E0");
-      setSliderColor(widgetGenerator.settings.sliderColor ?? "#FA1D45");
+      setHeaderColor(widgetGenerator.settings.headerColor ?? "#4170FF");
+      setBackgroundColor(
+        widgetGenerator.settings.backgroundColor ?? "#10161C80)",
+      );
+      setSliderColor(widgetGenerator.settings.sliderColor ?? "#4170FF");
       setFontStyle(widgetGenerator.settings.fontStyle ?? "normal");
       setFontItalic(!!widgetGenerator.settings.fontItalic);
       setFontUnderline(!!widgetGenerator.settings.fontUnderline);
-      setFontColor(widgetGenerator.settings.fontColor ?? "#1E1E1E");
+      setFontColor(widgetGenerator.settings.fontColor ?? "#FFFFFF");
+      setFontSize(widgetGenerator.settings.fontSize ?? 20);
       setShowHeader(!!widgetGenerator.settings.showHeader);
       setShowAll(!!widgetGenerator.settings.showAll);
       setMultipleChoice(!!widgetGenerator.settings.multipleChoice);
       setSearchByClickOnButton(
         !!widgetGenerator.settings.searchByClickOnButton,
       );
-      setClickBlockColor(widgetGenerator.settings.clickBlockColor ?? "#FA1D45");
-      setCheckboxColor(widgetGenerator.settings.checkboxColor ?? "#FA1D45");
+      setClickBlockColor(widgetGenerator.settings.clickBlockColor ?? "#4170FF");
+      setCheckboxColor(widgetGenerator.settings.checkboxColor ?? "#4170FF");
       setIcon(widgetGenerator.settings.icon ?? "");
-      setActiveSelect(widgetGenerator.settings.activeSelect ?? "#FA1D45");
+      setActiveSelect(widgetGenerator.settings.activeSelect ?? "#4170FF");
     }
   }, [widgetGenerator]);
 
