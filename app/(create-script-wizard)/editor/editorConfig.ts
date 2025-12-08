@@ -12,9 +12,15 @@ export const customTemplates: any[] = [
     name: 'Home Page',
     styles: `
       body {
+        /* Используем Flow-root или Block, чтобы избежать проблем с dnd на пустой холст */
+        display: block; 
+        width: 100%;
+        min-height: 100vh;
+        margin: 0;
         background-color: #3D3AB81A;
         border: 1px solid #3D3AB899;
-      }`
+      }
+      `
   },
   {
     name: 'About Page',
@@ -24,171 +30,327 @@ export const customTemplates: any[] = [
     `,
     styles: `
       body {
+        /* Используем Flow-root или Block, чтобы избежать проблем с dnd на пустой холст */
+        display: block; 
+        width: 100%;
+        min-height: 100vh;
+        margin: 0;
         background-color: #3D3AB81A;
         border: 1px solid #3D3AB899;
       }
-    `
+      `
   }
 ];
 
 export const bodyStyleSectors = [
   {
-    id: 'general',
-    name: 'General',
+    id: 'flex-children',
+    name: 'Flex-Children',
     open: true,
     properties: [
       {
-        name: 'Background Color',
-        property: 'background-color',
-        type: 'color',
-        defaults: '#3D3AB81A'
-      },
-      {
-        name: 'Margin',
-        property: 'margin',
-        type: 'composite',
-        properties: [
+        id: 'flex-order-type',
+        name: 'Flex Order Type',
+        property: 'order-type',
+        type: 'radio',
+        default: '0',
+        options: [
           {
-            name: 'Top',
-            property: 'margin-top',
-            type: 'number',
-            units: ['px', '%', 'rem'],
-            defaults: '0'
+            id: 'type1',
+            label: 'Type 1',
+            value: '',
+            name: ''
           },
           {
-            name: 'Right',
-            property: 'margin-right',
-            type: 'number',
-            units: ['px', '%', 'rem'],
-            defaults: '0'
-          },
-          {
-            name: 'Bottom',
-            property: 'margin-bottom',
-            type: 'number',
-            units: ['px', '%', 'rem'],
-            defaults: '0'
-          },
-          {
-            name: 'Left',
-            property: 'margin-left',
-            type: 'number',
-            units: ['px', '%', 'rem'],
-            defaults: '0'
+            id: 'type2',
+            label: 'Type 2',
+            value: '',
+            name: ''
           }
         ]
       },
       {
-        name: 'Padding',
-        property: 'padding',
+        id: 'order',
+        name: 'Order',
+        property: '--order',
+        type: 'number',
+        default: '0'
+      },
+      {
+        id: 'flex-grow-shrink-group',
+        name: 'Flex Shrink/Grow',
         type: 'composite',
+        property: 'flex-group',
         properties: [
           {
-            name: 'Top',
-            property: 'padding-top',
+            id: 'flex-basis',
+            name: 'Basis',
+            property: '--flex-basis',
             type: 'number',
-            units: ['px', '%', 'rem'],
-            defaults: '0'
+            default: 'auto'
           },
           {
-            name: 'Right',
-            property: 'padding-right',
+            id: 'flex-shrink',
+            name: 'Shrink',
+            property: '--flex-shrink',
             type: 'number',
-            units: ['px', '%', 'rem'],
-            defaults: '0'
+            default: '1'
           },
           {
-            name: 'Bottom',
-            property: 'padding-bottom',
+            id: 'flex-grow',
+            name: 'Grow',
+            property: '--flex-grow',
             type: 'number',
-            units: ['px', '%', 'rem'],
-            defaults: '0'
+            default: '0'
+          }
+        ]
+      },
+      {
+        id: 'align-self',
+        name: 'Align Self',
+        property: '--align-self',
+        type: 'radio',
+        default: 'auto',
+        options: [
+          {
+            id: 'auto',
+            label: 'Auto',
+            value: 'auto',
+            name: ''
           },
           {
-            name: 'Left',
-            property: 'padding-left',
-            type: 'number',
-            units: ['px', '%', 'rem'],
-            defaults: '0'
+            id: 'flex-start',
+            label: 'Start',
+            value: 'flex-start',
+            name: ''
+          },
+          {
+            id: 'center',
+            label: 'Center',
+            value: 'center',
+            name: ''
+          },
+          {
+            id: 'stretch',
+            label: 'Stretch',
+            value: 'stretch',
+            name: ''
           }
         ]
       }
     ]
   },
   {
-    id: 'typography',
-    name: 'Typography',
+    id: 'layout-grid',
+    name: 'Grid-Children',
     open: false,
     properties: [
       {
-        name: 'Font Family',
-        property: 'font-family',
-        type: 'select',
-        defaults: 'Roboto, sans-serif',
+        id: 'grid-column-start',
+        name: 'Start Column',
+        property: '--grid-column-start',
+        type: 'number',
+        default: 'auto'
+      },
+      {
+        id: 'grid-column-end',
+        name: 'End Column',
+        property: '--grid-column-end',
+        type: 'number',
+        default: 'auto'
+      },
+      {
+        id: 'grid-row-start',
+        name: 'Start Row',
+        property: '--grid-row-start',
+        type: 'number',
+        default: 'auto'
+      },
+      {
+        id: 'grid-row-end',
+        name: 'End Row',
+        property: '--grid-row-end',
+        type: 'number',
+        default: 'auto'
+      },
+      {
+        id: 'justify-self',
+        name: 'Justify-Self',
+        property: '--justify-self',
+        type: 'radio',
+        default: 'start',
         options: [
-          { value: 'Roboto, sans-serif', label: 'Roboto' },
-          { value: 'Arial, sans-serif', label: 'Arial' },
-          { value: 'Helvetica, sans-serif', label: 'Helvetica' },
-          { value: 'Times New Roman, serif', label: 'Times New Roman' },
-          { value: 'Georgia, serif', label: 'Georgia' }
+          {
+            id: 'start',
+            label: 'Start',
+            value: 'start',
+            name: ''
+          },
+          {
+            id: 'end',
+            label: 'End',
+            value: 'end',
+            name: ''
+          },
+          {
+            id: 'stretch',
+            label: 'Stretch',
+            value: 'stretch',
+            name: ''
+          },
+          {
+            id: 'auto',
+            label: 'Auto',
+            value: 'auto',
+            name: ''
+          },
+          {
+            id: 'center',
+            label: 'Center',
+            value: 'center',
+            name: ''
+          }
         ]
       },
       {
-        name: 'Font Size',
-        property: 'font-size',
-        type: 'number',
-        units: ['px', 'rem', 'em'],
-        defaults: '16'
-      },
-      { name: 'Color', property: 'color', type: 'color', defaults: '#ffffff' }
+        id: 'align-self',
+        name: 'Align-Self',
+        property: '--align-self',
+        type: 'radio',
+        default: 'auto',
+        options: [
+          {
+            id: 'auto',
+            label: 'Auto',
+            value: 'auto',
+            name: ''
+          },
+          {
+            id: 'flex-start',
+            label: 'Start',
+            value: 'flex-start',
+            name: ''
+          },
+          {
+            id: 'center',
+            label: 'Center',
+            value: 'center',
+            name: ''
+          },
+          {
+            id: 'stretch',
+            label: 'Stretch',
+            value: 'stretch',
+            name: ''
+          }
+        ]
+      }
     ]
   },
   {
-    id: 'layout',
-    name: 'Layout',
-    open: false,
+    id: 'layout-position',
+    name: 'Position Settings',
+    open: true,
     properties: [
       {
-        name: 'Display',
-        property: 'display',
-        type: 'select',
-        defaults: 'block',
+        id: 'text-align',
+        name: 'Align',
+        property: '--text-align',
+        type: 'radio',
+        default: 'left',
+        full: true,
         options: [
-          { value: 'flex', label: 'Flex' },
-          { value: 'grid', label: 'Grid' }
+          {
+            id: 'left',
+            label: 'Left',
+            value: 'left',
+            name: ''
+          },
+          {
+            id: 'center',
+            label: 'Center',
+            value: 'center',
+            name: ''
+          },
+          {
+            id: 'right',
+            label: 'Right',
+            value: 'right',
+            name: ''
+          }
         ]
       },
       {
-        name: 'Main Axis Alignment',
-        property: 'justify-content',
+        id: 'position',
+        name: 'Position',
+        property: '--position',
         type: 'select',
-        defaults: 'flex-start',
+        default: 'relative',
+        full: true,
         options: [
-          { value: 'flex-start', label: 'Start' },
-          { value: 'center', label: 'Center' },
-          { value: 'flex-end', label: 'End' },
-          { value: 'space-between', label: 'Space Between' },
-          { value: 'space-around', label: 'Space Around' }
+          {
+            id: 'static',
+            label: 'Static',
+            value: 'static',
+            name: ''
+          },
+          {
+            id: 'relative',
+            label: 'Relative',
+            value: 'relative',
+            name: ''
+          },
+          {
+            id: 'absolute',
+            label: 'Absolute',
+            value: 'absolute',
+            name: ''
+          },
+          {
+            id: 'fixed',
+            label: 'Fixed',
+            value: 'fixed',
+            name: ''
+          },
+          {
+            id: 'sticky',
+            label: 'Sticky',
+            value: 'sticky',
+            name: ''
+          }
         ]
       },
       {
-        name: 'Cross Axis Alignment',
-        property: 'align-items',
-        type: 'select',
-        defaults: 'stretch',
-        options: [
-          { value: 'flex-start', label: 'Start' },
-          { value: 'center', label: 'Center' },
-          { value: 'flex-end', label: 'End' },
-          { value: 'stretch', label: 'Stretch' }
-        ]
-      },
-      {
-        name: 'Gap',
-        property: 'gap',
+        id: 'top',
+        name: 'Top',
+        property: '--top',
         type: 'number',
-        units: ['px'],
-        defaults: '0'
+        units: ['px', '%'],
+        default: 'auto'
+      },
+      {
+        id: 'right',
+        name: 'Right',
+        property: '--right',
+        type: 'number',
+        units: ['px', '%'],
+        default: 'auto'
+      },
+      {
+        id: 'left',
+        name: 'Left',
+        property: '--left',
+        type: 'number',
+        units: ['px', '%'],
+        default: 'auto'
+      },
+      {
+        id: 'bottom',
+        name: 'Bottom',
+        property: '--bottom',
+        type: 'number',
+        units: ['px', '%'],
+        default: 'auto'
       }
     ]
   }
@@ -196,9 +358,13 @@ export const bodyStyleSectors = [
 
 export const gjsOptions: EditorConfig = {
   height: '100vh',
-  showOffsets: true, // ИСПРАВЛЕНО: true вместо 1
+  showOffsets: true,
   undoManager: { trackSelection: true },
   selectorManager: { componentFirst: true },
+  styleManager: {
+    sectors: bodyStyleSectors,
+    clearProperties: true
+  },
   projectData: {
     assets: [],
     pages: customTemplates.map((template) => ({

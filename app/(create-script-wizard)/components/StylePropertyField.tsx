@@ -1,5 +1,10 @@
 import { useEditor } from '@grapesjs/react';
-import { mdiArrowDownDropCircle, mdiArrowUpDropCircle, mdiPlus } from '@mdi/js';
+import {
+  mdiArrowDownDropCircle,
+  mdiArrowUpDropCircle,
+  mdiPlus,
+  mdiClose
+} from '@mdi/js';
 import Icon from '@mdi/react';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import IconButton from '@mui/material/IconButton';
@@ -9,6 +14,7 @@ import Radio from '@mui/material/Radio';
 import RadioGroup from '@mui/material/RadioGroup';
 import Slider from '@mui/material/Slider';
 import TextField from '@mui/material/TextField';
+import { Box, Select } from '@mui/material';
 import type {
   Property,
   PropertyComposite,
@@ -17,12 +23,16 @@ import type {
   PropertySlider,
   PropertyStack
 } from 'grapesjs';
-import { MAIN_TXT_COLOR, ROUND_BORDER_COLOR, cx } from './common';
-import ColorElement from './ColorElement';
 import { useEffect, useState } from 'react';
-import { Box, Select } from '@mui/material';
+
+import { FlexStyleField } from './FlexStyleField';
+import { GridStyleField } from './GridStyleField';
+import { PositionStyleField } from './PositionStyleField';
+import ColorElement from './ColorElement';
 import { OptionType } from './types';
 import { CustomSelect } from './Select';
+
+import { MAIN_TXT_COLOR, ROUND_BORDER_COLOR, cx } from './common';
 
 interface StylePropertyFieldProps extends React.HTMLProps<HTMLDivElement> {
   prop: Property;
@@ -70,6 +80,7 @@ export default function StylePropertyField({
   const hasValue = prop.hasValue();
   const value = prop.getValue() as string;
   const valueString = hasValue ? value : '';
+  const propId = prop.getId();
 
   const units = prop.getUnits?.() || [];
   const extendedUnits = [...units, '-'];
@@ -78,27 +89,17 @@ export default function StylePropertyField({
   const extractValueAndUnit = (val: unknown) => {
     const str = String(val ?? '');
     if (str.toLowerCase() === 'auto' || str === '') {
-      return {
-        value: '',
-        unit: '-'
-      };
+      return { value: '', unit: '-' };
     }
     const match = str.match(/^(-?\d*\.?\d*)(\D+)?$/);
     if (match && match[1]) {
-      return {
-        value: match[1],
-        unit: match[2] || units[0] || '-'
-      };
+      return { value: match[1], unit: match[2] || units[0] || '-' };
     }
-    return {
-      value: '',
-      unit: '-'
-    };
+    return { value: '', unit: '-' };
   };
 
   const { value: extractedValue, unit: selectedUnit } =
     extractValueAndUnit(valueString);
-
   const [currentValue, setCurrentValue] = useState<string>(extractedValue);
   const [currentUnit, setCurrentUnit] = useState<string>(selectedUnit);
 
@@ -135,52 +136,86 @@ export default function StylePropertyField({
       handleChange('0' + newUnit);
     }
   };
+
   const handleUnitCycle = (direction: 'up' | 'down') => {
     const step = 1;
     let newValue = parseFloat(currentValue) || 0;
-
-    if (direction === 'up') {
-      newValue += step;
-    } else {
-      newValue -= step;
-    }
+    if (direction === 'up') newValue += step;
+    else newValue -= step;
 
     setCurrentValue(newValue.toString());
-    if (currentUnit === '-') {
-      handleChange('auto');
-    } else {
-      handleChange(newValue + currentUnit);
-    }
+    if (currentUnit === '-') handleChange('auto');
+    else handleChange(newValue + currentUnit);
   };
 
-  let inputToRender = (
-    <TextField
-      placeholder={defValue}
-      value={valueString}
-      onChange={(e) => onChange(e.target.value)}
-      size='small'
-      fullWidth
-      sx={{
-        border: 'none',
-        backgroundColor: 'rgba(255, 255, 255, 0.1)',
-        height: '34px',
-        '& .MuiOutlinedInput-root': {
-          border: 'none',
-          borderRadius: '6px',
-          height: '34px',
-          '& input': {
-            border: 'none',
-            height: '34px',
-            padding: '0 14px'
-          }
-        }
-      }}
-    />
-  );
+  let inputToRender: React.ReactNode = null;
 
-  switch (type) {
-    case 'radio':
-      {
+  const isCustomFlexField = [
+    'flex-order-type',
+    'align-self',
+    'flex-grow-shrink-group'
+  ].includes(propId);
+  const isGridField = ['justify-self'].includes(propId);
+  const isPositionField = ['text-align', 'align'].includes(propId);
+  if (isPositionField) {
+    inputToRender = (
+      <PositionStyleField
+        prop={prop}
+        onChange={onChange}
+        value={value}
+      />
+    );
+  } else if (isCustomFlexField) {
+    // Рендерим через отдельный компонент
+    inputToRender = (
+      <FlexStyleField
+        prop={prop}
+        onChange={onChange}
+        value={value}
+      />
+    );
+  } else if (isGridField) {
+    inputToRender = (
+      <GridStyleField
+        prop={prop}
+        onChange={onChange}
+        value={value}
+      />
+    );
+  } else {
+    // 2. Стандартный рендер (дефолтное текстовое поле, если тип не совпал в switch)
+    inputToRender = (
+      <TextField
+        placeholder={defValue}
+        value={valueString}
+        onChange={(e) => onChange(e.target.value)}
+        size='small'
+        fullWidth
+        sx={{
+          backgroundColor: 'rgba(255, 255, 255, 0.1)',
+          borderRadius: '6px',
+          '& .MuiOutlinedInput-root': {
+            // ! ВАЖНО: Убираем border у fieldset
+            '& fieldset': { border: 'none' },
+            '&:hover fieldset': { border: 'none' },
+            '&.Mui-focused fieldset': { border: 'none' },
+
+            height: '34px',
+            fontFamily: 'Montserrat',
+            '& input': {
+              border: 'none',
+              padding: '0 14px',
+              height: '34px',
+              fontFamily: 'Montserrat',
+              color: 'white'
+            }
+          }
+        }}
+      />
+    );
+
+    switch (type) {
+      case 'radio': {
         const radioProp = prop as PropertyRadio;
         inputToRender = (
           <RadioGroup
@@ -205,10 +240,9 @@ export default function StylePropertyField({
             ))}
           </RadioGroup>
         );
+        break;
       }
-      break;
-    case 'select':
-      {
+      case 'select': {
         const selectProp = prop as PropertySelect;
         const options = selectProp.getOptions().map((option) => ({
           value: selectProp.getOptionId(option),
@@ -243,10 +277,9 @@ export default function StylePropertyField({
             truncateLength={20}
           />
         );
+        break;
       }
-      break;
-    case 'color':
-      {
+      case 'color': {
         inputToRender = (
           <div>
             <ColorElement
@@ -255,10 +288,9 @@ export default function StylePropertyField({
             />
           </div>
         );
+        break;
       }
-      break;
-    case 'slider':
-      {
+      case 'slider': {
         const sliderProp = prop as PropertySlider;
         inputToRender = (
           <div
@@ -280,10 +312,9 @@ export default function StylePropertyField({
             />
           </div>
         );
+        break;
       }
-      break;
-    case 'file':
-      {
+      case 'file': {
         inputToRender = (
           <div
             className='w-full mb-2'
@@ -296,17 +327,13 @@ export default function StylePropertyField({
           >
             <label
               className={cx('block capitalize mb-1 text-sm', MAIN_TXT_COLOR)}
-              style={{
-                fontFamily: 'Montserrat'
-              }}
+              style={{ fontFamily: 'Montserrat' }}
             >
               {prop.getLabel()}
             </label>
             <div
               className='flex flex-col items-start gap-3'
-              style={{
-                fontFamily: 'Montserrat'
-              }}
+              style={{ fontFamily: 'Montserrat' }}
             >
               {value && value !== defValue && (
                 <div className='flex items-center gap-3 w-full'>
@@ -323,9 +350,7 @@ export default function StylePropertyField({
                     size='small'
                     sx={{
                       color: '#f44336',
-                      '&:hover': {
-                        backgroundColor: 'rgba(244, 67, 54, 0.1)'
-                      }
+                      '&:hover': { backgroundColor: 'rgba(244, 67, 54, 0.1)' }
                     }}
                   >
                     <Icon
@@ -348,6 +373,7 @@ export default function StylePropertyField({
                 }}
                 onClick={openAssets}
               >
+                {/* SVG Icon */}
                 <svg
                   width='18'
                   height='22'
@@ -366,10 +392,9 @@ export default function StylePropertyField({
             </div>
           </div>
         );
+        break;
       }
-      break;
-    case 'composite':
-      {
+      case 'composite': {
         const compositeProp = prop as PropertyComposite;
         inputToRender = (
           <div
@@ -388,10 +413,9 @@ export default function StylePropertyField({
             ))}
           </div>
         );
+        break;
       }
-      break;
-    case 'stack':
-      {
+      case 'stack': {
         const stackProp = prop as PropertyStack;
         const layers = stackProp.getLayers();
         const isTextShadow = stackProp.getName() === 'text-shadow';
@@ -456,12 +480,7 @@ export default function StylePropertyField({
                   <IconButton
                     size='small'
                     onClick={() => layer.remove()}
-                  >
-                    {/* <Icon
-                      size={0.7}
-                      path={mdiDelete}
-                    /> */}
-                  </IconButton>
+                  ></IconButton>
                 </div>
                 {layer.isSelected() && (
                   <div
@@ -483,11 +502,18 @@ export default function StylePropertyField({
             ))}
           </div>
         );
+        break;
       }
-      break;
+    }
   }
 
-  if (hasUnits) {
+  // --- ЛОГИКА ЮНИТОВ (Inputs with Units) ---
+  // Применяем, если это Number/Text/Integer И это НЕ кастомное поле (так как там своя верстка)
+  const isSimpleInput =
+    (type === 'number' || type === 'integer' || type === 'text') &&
+    !isCustomFlexField;
+
+  if (hasUnits && isSimpleInput) {
     inputToRender = (
       <TextField
         type={currentUnit === '-' ? 'text' : 'number'}
@@ -503,28 +529,21 @@ export default function StylePropertyField({
         fullWidth
         sx={{
           backgroundColor: 'rgba(255, 255, 255, 0.1)',
+          borderRadius: '6px',
           '& .MuiOutlinedInput-root': {
-            border: 'none',
-            borderRadius: '6px',
+            // ! ВАЖНО: Убираем border у fieldset
+            '& fieldset': { border: 'none' },
+            '&:hover fieldset': { border: 'none' },
+            '&.Mui-focused fieldset': { border: 'none' },
+
             height: '34px',
             fontFamily: 'Montserrat',
             '& input': {
               border: 'none',
               padding: '0 14px',
               height: '34px',
-              fontFamily: 'Montserrat'
-            },
-            '& fieldset': {
-              border: 'none',
-              fontFamily: 'Montserrat'
-            },
-            '&:hover fieldset': {
-              border: 'none',
-              fontFamily: 'Montserrat'
-            },
-            '&.Mui-focused fieldset': {
-              border: 'none',
-              fontFamily: 'Montserrat'
+              fontFamily: 'Montserrat',
+              color: 'white' // Убедимся, что текст белый
             }
           }
         }}
@@ -678,11 +697,22 @@ export default function StylePropertyField({
       />
     );
   }
+
+  // --- ФИНАЛЬНЫЙ ВЫВОД ---
+
+  const isFlexSubProp = ['flex-shrink', 'flex-grow', 'flex-basis'].includes(
+    propId
+  );
+
+  if (isFlexSubProp) {
+    return <>{inputToRender}</>;
+  }
+
   return (
     <div
       {...rest}
       className={cx('px-1 mb-6 last:mb-0', prop.isFull() ? 'w-full' : 'w-1/2')}
-      style={{ marginBottom: '24px' }}
+      style={{ marginBottom: '24px', ...rest.style }}
     >
       <div className={cx('flex mb-[14px] items-center')}>
         <Box

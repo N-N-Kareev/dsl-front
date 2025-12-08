@@ -524,327 +524,6 @@ export const components: ComponentConfig[] = [
   //   }
   // `
   // },
-
-  // {
-  //   id: 'container',
-  //   type: 'container',
-  //   label: 'Container',
-  //   category: 'Main',
-  //   content: {
-  //     tagName: 'div',
-  //     attributes: {
-  //       class: 'container-wrapper',
-  //       'data-container-width': '100%',
-  //       'data-container-height': '100%'
-  //     },
-  //     components: [],
-  //     droppable: true,
-  //     editable: true,
-  //     selectable: true,
-  //     resizable: {
-  //       tl: true,
-  //       tr: true,
-  //       bl: true,
-  //       br: true,
-  //       tc: true,
-  //       bc: true,
-  //       cr: true,
-  //       cl: true,
-  //       minDim: 50,
-  //       maxDim: 1500,
-  //       updateTarget: (el, rect) => {
-  //         const width = rect.width || rect.w;
-  //         const height = rect.height || rect.h;
-
-  //         console.log('Resizing container to:', width + 'px', height + 'px');
-
-  //         // Применяем стили к DOM
-  //         el.style.width = width + 'px';
-  //         el.style.height = height + 'px';
-  //         el.style.minWidth = '50px';
-  //         el.style.minHeight = '50px';
-  //         el.style.flex = '0 0 auto'; // Отключаем flex растяжение при ресайзе
-
-  //         // Получаем компонент через редактор
-  //         const editor = (window as any).editor;
-  //         if (editor) {
-  //           const component = editor.getSelected();
-  //           if (component && component.getEl() === el) {
-  //             // Сохраняем стили в модель GrapesJS
-  //             const styles = {
-  //               width: width + 'px',
-  //               height: height + 'px',
-  //               'min-width': '50px',
-  //               'min-height': '50px',
-  //               flex: '0 0 auto'
-  //             };
-
-  //             component.setStyle(styles);
-  //             component.trigger('change:style');
-
-  //             // Сохраняем размер в пользовательских атрибутах
-  //             component.addAttributes({
-  //               'data-custom-width': width + 'px',
-  //               'data-custom-height': height + 'px'
-  //             });
-
-  //             console.log('Container styles saved to model:', styles);
-  //           }
-  //         }
-  //       }
-  //     }
-  //   },
-  //   block: true,
-  //   icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-  //     <path d="M8 4H7.2C6.0799 4 5.51984 4 5.09202 4.21799C4.71569 4.40973 4.40973 4.71569 4.21799 5.09202C4 5.51984 4 6.07989 4 7.2V8M4 11V13M4 16V16.8C4 17.9201 4 18.4802 4.21799 18.908C4.40973 19.2843 4.71569 19.5903 5.09202 19.782C5.51984 20 6.07989 20 7.2 20H8M11 20H13M16 20H16.8C17.9201 20 18.4802 20 18.908 19.782C19.2843 19.5903 19.5903 19.2843 19.782 18.908C20 18.4802 20 17.9201 20 16.8V16M20 13V11M20 8V7.2C20 6.0799 20 5.51984 19.782 5.09202C19.5903 4.71569 19.2843 4.40973 18.908 4.21799C18.4802 4 17.9201 4 16.8 4H16M13 4H11" stroke="white" stroke-linecap="round" stroke-linejoin="round"/>
-  //   </svg>`,
-  //   traits: [],
-  //   styles: `
-  //     .container-wrapper {
-  //       width: var(--width, 100%);
-  //       height: var(--height, 100%);
-  //       min-width: var(--min-width, 50px);
-  //       min-height: var(--min-height, 50px);
-  //       max-width: var(--max-width, 100%);
-  //       max-height: var(--max-height, 100%);
-  //       padding: 16px;
-  //       display: flex;
-  //       flex: 1 1 auto;
-  //       flex-direction: column;
-  //       justify-content: var(--align, flex-start);
-  //       align-items: var(--align, stretch);
-  //       box-sizing: border-box;
-  //       border: 1px solid #3D3AB8;
-  //       position: relative;
-  //       overflow: auto;
-  //       background-color: var(--background-color, transparent);
-
-  //       /* Для автоматического заполнения пространства */
-  //       align-self: stretch;
-  //       flex-grow: 1;
-  //       flex-shrink: 1;
-  //       flex-basis: auto;
-  //     }
-
-  //     /* Стили для ресайзеров */
-  //     .container-wrapper .gjs-resizer {
-  //       background-color: #4170FF !important;
-  //       border: 2px solid #FFFFFF !important;
-  //       z-index: 10000 !important;
-  //       width: 10px !important;
-  //       height: 10px !important;
-  //       border-radius: 50% !important;
-  //       box-shadow: 0 2px 4px rgba(0,0,0,0.3) !important;
-  //     }
-
-  //     .container-wrapper .gjs-resizer-h {
-  //       cursor: col-resize !important;
-  //     }
-
-  //     .container-wrapper .gjs-resizer-v {
-  //       cursor: row-resize !important;
-  //     }
-
-  //     /* Угловые ресайзеры */
-  //     .container-wrapper .gjs-resizer-tl,
-  //     .container-wrapper .gjs-resizer-tr,
-  //     .container-wrapper .gjs-resizer-bl,
-  //     .container-wrapper .gjs-resizer-br {
-  //       cursor: nwse-resize !important;
-  //     }
-
-  //     /* Стиль для контейнера при ресайзе */
-  //     .container-wrapper.resizing {
-  //       flex: 0 0 auto !important;
-  //     }
-
-  //     @media (max-width: 600px) {
-  //       .container-wrapper {
-  //         width: 100% !important;
-  //         min-width: 100% !important;
-  //         max-width: 100% !important;
-  //       }
-  //     }
-  //   `,
-  //   script: `
-  //     function initializeContainer(model) {
-  //       console.log('initializeContainer called');
-  //       const wrapper = model.getEl();
-  //       if (!wrapper) {
-  //         console.warn('Container wrapper not found');
-  //         return;
-  //       }
-
-  //       // Устанавливаем начальные стили для заполнения пространства
-  //       const initialStyles = {
-  //         'width': '100%',
-  //         'height': '100%',
-  //         'min-width': '50px',
-  //         'min-height': '50px',
-  //         'max-width': '100%',
-  //         'max-height': '100%',
-  //         'flex': '1 1 auto',
-  //         'align-self': 'stretch'
-  //       };
-
-  //       // Применяем стили к модели
-  //       model.setStyle(initialStyles);
-
-  //       // Применяем стили к DOM
-  //       Object.keys(initialStyles).forEach(property => {
-  //         const value = initialStyles[property];
-  //         if (property === 'flex') {
-  //           wrapper.style.flex = value;
-  //         } else {
-  //           wrapper.style[property] = value;
-  //         }
-  //       });
-
-  //       console.log('Container initialized with full space styles');
-  //     }
-
-  //     function updateContainer(model) {
-  //       console.log('updateContainer called');
-  //       const wrapper = model.getEl();
-  //       if (!wrapper) {
-  //         console.warn('Container wrapper not found');
-  //         return;
-  //       }
-
-  //       const styles = model.getStyle() || {};
-
-  //       // Применяем стили из styleConfig с приоритетом на flex свойства
-  //       wrapper.style.setProperty('--width', styles.width || '100%');
-  //       wrapper.style.setProperty('--height', styles.height || '100%');
-  //       wrapper.style.setProperty('--min-width', styles['min-width'] || '50px');
-  //       wrapper.style.setProperty('--min-height', styles['min-height'] || '50px');
-  //       wrapper.style.setProperty('--max-width', styles['max-width'] || '100%');
-  //       wrapper.style.setProperty('--max-height', styles['max-height'] || '100%');
-  //       wrapper.style.setProperty('--background-color', styles['background-color'] || 'transparent');
-
-  //       // Устанавливаем flex свойства для заполнения пространства (если не в режиме ресайза)
-  //       if (!wrapper.classList.contains('resizing')) {
-  //         wrapper.style.flex = styles.flex || '1 1 auto';
-  //         wrapper.style.alignSelf = styles.alignSelf || 'stretch';
-  //       }
-
-  //       console.log('Container updated with styles:', {
-  //         width: styles.width,
-  //         height: styles.height,
-  //         flex: wrapper.style.flex
-  //       });
-  //     }
-
-  //     // Инициализация при загрузке
-  //     model.on('loaded', () => {
-  //       console.log('Container loaded');
-  //       setTimeout(() => {
-  //         initializeContainer(model);
-  //         updateContainer(model);
-  //       }, 10);
-  //     });
-
-  //     // Обновление при изменении стилей
-  //     model.on('change:style', () => {
-  //       console.log('Container style changed');
-  //       updateContainer(model);
-  //     });
-
-  //     // Обновление при рендере
-  //     model.on('render', () => {
-  //       console.log('Container rendered');
-  //       setTimeout(() => updateContainer(model), 10);
-  //     });
-
-  //     // Обработка начала ресайза
-  //     model.on('resize:start', () => {
-  //       const wrapper = model.getEl();
-  //       if (wrapper) {
-  //         wrapper.classList.add('resizing');
-  //         wrapper.style.flex = '0 0 auto';
-  //       }
-  //     });
-
-  //     // Обработка окончания ресайза
-  //     model.on('resize:end', () => {
-  //       const wrapper = model.getEl();
-  //       if (wrapper) {
-  //         wrapper.classList.remove('resizing');
-  //         // После ресайза возвращаем flex свойства, если не установлены фиксированные размеры
-  //         const styles = model.getStyle() || {};
-  //         if (!styles.width || styles.width === '100%') {
-  //           wrapper.style.flex = '1 1 auto';
-  //         }
-  //       }
-  //     });
-
-  //     // Обработка ресайза
-  //     model.on('resize', () => {
-  //       console.log('Container resized');
-  //       updateContainer(model);
-  //     });
-  //   `,
-  //   styleConfig: {
-  //     sectors: [
-  //       {
-  //         id: 'dimension',
-  //         name: 'Dimension',
-  //         open: true,
-  //         properties: [
-  //           {
-  //             id: 'width',
-  //             name: 'Width',
-  //             property: 'width',
-  //             type: 'number',
-  //             units: ['%', 'px', 'rem', 'vw', 'auto'],
-  //             default: '100%'
-  //           },
-  //           {
-  //             id: 'height',
-  //             name: 'Height',
-  //             property: 'height',
-  //             type: 'number',
-  //             units: ['%', 'px', 'rem', 'vh', 'auto'],
-  //             default: '100%'
-  //           },
-  //           {
-  //             id: 'min-width',
-  //             name: 'Min Width',
-  //             property: 'min-width',
-  //             type: 'number',
-  //             units: ['%', 'px', 'rem', 'vw'],
-  //             default: '50px'
-  //           },
-  //           {
-  //             id: 'min-height',
-  //             name: 'Min Height',
-  //             property: 'min-height',
-  //             type: 'number',
-  //             units: ['%', 'px', 'rem', 'vh'],
-  //             default: '50px'
-  //           },
-  //           {
-  //             id: 'max-width',
-  //             name: 'Max Width',
-  //             property: 'max-width',
-  //             type: 'number',
-  //             units: ['%', 'px', 'rem', 'vw'],
-  //             default: '100%'
-  //           },
-  //           {
-  //             id: 'max-height',
-  //             name: 'Max Height',
-  //             property: 'max-height',
-  //             type: 'number',
-  //             units: ['%', 'px', 'rem', 'vh'],
-  //             default: '100%'
-  //           }
-  //         ]
-  //       }
-  //     ]
-  //   }
-  // },
-
   {
     id: 'container',
     type: 'container',
@@ -913,119 +592,121 @@ export const components: ComponentConfig[] = [
     </svg>`,
     traits: [],
     styles: `
-      /* Критически важно: устанавливаем высоту для всех родительских элементов */
-      // html, body {
-      //   height: 100% !important;
-      //   margin: 0 !important;
-      //   padding: 0 !important;
-      // }
-      
-      /* Стиль для родительского элемента контейнера в GrapesJS */
+      /* ... глобальные стили редактора ... */
       .gjs-frame, .gjs-editor, .gjs-cv-canvas {
         height: 100% !important;
       }
       
       .container-wrapper {
-        /* Используем 100vh для гарантированного заполнения высоты viewport */
+        /* --- CSS VARIABLES (Привязка) --- */
+        
+        /* Flex Children Vars */
+        --order: 0;
+        --flex-grow: 1; /* Дефолт из вашего скрипта */
+        --flex-shrink: 1;
+        --flex-basis: auto;
+        --align-self: stretch;
+
+        /* Grid Children Vars */
+        --grid-column-start: auto;
+        --grid-column-end: auto;
+        --grid-row-start: auto;
+        --grid-row-end: auto;
+        --justify-self: start;
+
+        /* Position Vars */
+        --text-align: left;
+        --position: relative; 
+        --top: auto;
+        --right: auto;
+        --bottom: auto;
+        --left: auto;
+        --z-index: auto;
+
+        /* --- ПРИМЕНЕНИЕ ПЕРЕМЕННЫХ --- */
+        
+        /* Flex & Grid Item Props */
+        order: var(--order);
+        flex-grow: var(--flex-grow);
+        flex-shrink: var(--flex-shrink);
+        flex-basis: var(--flex-basis);
+        align-self: var(--align-self);
+        
+        grid-column-start: var(--grid-column-start);
+        grid-column-end: var(--grid-column-end);
+        grid-row-start: var(--grid-row-start);
+        grid-row-end: var(--grid-row-end);
+        justify-self: var(--justify-self);
+
+        /* Positioning */
+        text-align: var(--text-align);
+        position: var(--position);
+        top: var(--top);
+        right: var(--right);
+        bottom: var(--bottom);
+        left: var(--left);
+        z-index: var(--z-index);
+
+        /* --- БАЗОВЫЕ СТИЛИ --- */
         width: 100%;
-        height: 100%; /* Критическое изменение! */
+        height: 100%;
         min-width: 50px;
         min-height: 50px;
         max-width: 100%;
         max-height: 100%;
         padding: 16px;
+        
         display: flex;
-        flex: 1 1 auto;
-        flex-direction: column;
+        flex-direction: column; /* Для контейнера */
+        
+        /* justify/align items для самого контейнера (родительские св-ва) */
         justify-content: flex-start;
-        align-items: stretch;
+        align-items: stretch; 
+        
         box-sizing: border-box;
-        border: 1px solid #3D3AB8;
-        position: relative;
+        border: 1px dashed #3D3AB8; /* dashed чтобы отличался в редакторе */
         overflow: auto;
         background-color: transparent;
-        
-        /* Улучшенные свойства для заполнения пространства */
-        align-self: stretch;
-        flex-grow: 1;
-        flex-shrink: 1;
-        flex-basis: auto;
         margin: 0;
-        
-        /* Гарантируем, что контейнер растягивается */
         transition: none;
       }
       
-      /* Альтернативный вариант: использовать min-height вместо height */
-      .container-wrapper.alternative {
-        width: 100%;
-        min-height: 100vh; /* Заполняем минимум всю высоту viewport */
-        height: auto; /* Позволяем расти при необходимости */
-      }
-      
-      /* Состояние при ресайзе */
-      .container-wrapper.resizing {
-        flex: 0 0 auto !important;
-        transition: none !important;
-      }
-      
-      /* Стили для ресайзеров */
+      /* ... стили ресайзеров ... */
       .container-wrapper .gjs-resizer {
-        background-color: #4170FF !important;
         border: 2px solid #FFFFFF !important;
-        z-index: 10000 !important;
-        width: 10px !important;
-        height: 10px !important;
-        border-radius: 50% !important;
-        box-shadow: 0 2px 4px rgba(0,0,0,0.3) !important;
-        transition: none !important;
-      }
-      
-      @media (max-width: 600px) {
-        .container-wrapper {
-          width: 100% !important;
-          min-width: 100% !important;
-          max-width: 100% !important;
-        }
+        background-color: #4170FF !important;
       }
     `,
     script: `
       function initializeContainer(model) {
-        console.log('initializeContainer called');
         const wrapper = model.getEl();
-        if (!wrapper) {
-          console.warn('Container wrapper not found');
-          return;
-        }
+        if (!wrapper) return;
 
-        // Устанавливаем стили, которые гарантированно заполняют пространство
+        // Устанавливаем стили через CSS переменные там, где это необходимо
+        // Остальные свойства (width/height) оставляем стандартными, так как они меняются ресайзером
         const initialStyles = {
           'width': '100%',
-          'height': '100%', // Используем viewport height
+          'height': '100%',
           'min-width': '50px',
           'min-height': '50px',
-          'max-width': '100%',
-          'max-height': '100%',
-          'flex': '1 1 auto',
-          'align-self': 'stretch',
-          'flex-grow': '1',
-          'flex-shrink': '1',
-          'flex-basis': 'auto'
+          
+          // Flex Item defaults (через переменные)
+          '--align-self': 'stretch',
+          '--flex-grow': '1',
+          '--flex-shrink': '1',
+          '--flex-basis': 'auto',
+          
+          // Position defaults
+          '--position': 'relative'
         };
 
-        // Применяем стили к модели
         model.setStyle(initialStyles);
         
-        // Применяем стили к DOM напрямую
         Object.keys(initialStyles).forEach(property => {
-          const value = initialStyles[property];
-          wrapper.style[property] = value;
+          wrapper.style.setProperty(property, initialStyles[property]);
         });
 
-        // Гарантируем, что родительские элементы имеют высоту
         ensureParentHeight(wrapper);
-
-        console.log('Container initialized with full viewport height');
       }
 
       function ensureParentHeight(element) {
@@ -1033,7 +714,6 @@ export const components: ComponentConfig[] = [
         while (current && current !== document.body) {
           if (current.parentElement) {
             const parent = current.parentElement;
-            // Устанавливаем высоту родительским элементам если её нет
             if (!parent.style.height || parent.style.height === '0px') {
               parent.style.height = '100%';
               parent.style.display = 'flex';
@@ -1044,107 +724,50 @@ export const components: ComponentConfig[] = [
             break;
           }
         }
-        
-        // Гарантируем, что body и html имеют высоту 100%
         document.body.style.height = '100%';
         document.documentElement.style.height = '100%';
       }
 
       function updateContainer(model) {
-        console.log('updateContainer called');
         const wrapper = model.getEl();
-        if (!wrapper) {
-          console.warn('Container wrapper not found');
-          return;
-        }
+        if (!wrapper) return;
 
         const styles = model.getStyle() || {};
         
-        // Применяем стили с приоритетом на заполнение высоты
+        // Применяем стили
         Object.keys(styles).forEach(property => {
-          wrapper.style[property] = styles[property];
+           // Если это CSS переменная, используем setProperty
+           if (property.startsWith('--')) {
+             wrapper.style.setProperty(property, styles[property]);
+           } else {
+             wrapper.style[property] = styles[property];
+           }
         });
 
-        // Если высота не задана явно, используем 100vh
         if (!styles.height || styles.height === '100%') {
           wrapper.style.height = '100vh';
         }
 
-        // Если не в режиме ресайза, обеспечиваем заполнение пространства
         if (!wrapper.classList.contains('resizing')) {
           const currentWidth = styles.width || wrapper.style.width;
-          const currentHeight = styles.height || wrapper.style.height;
-          
           if (!currentWidth || currentWidth === '100%' || currentWidth.includes('%')) {
-            wrapper.style.flex = '1 1 auto';
             wrapper.style.width = '100%';
-          }
-          
-          if (!currentHeight || currentHeight === '100%' || currentHeight.includes('%')) {
-            wrapper.style.height = '100vh';
-            wrapper.style.alignSelf = 'stretch';
           }
         }
       }
 
-      // Инициализация при загрузке
       model.on('loaded', () => {
-        console.log('Container loaded');
         setTimeout(() => {
           initializeContainer(model);
           updateContainer(model);
         }, 100);
       });
 
-      // Обновление при изменении стилей
       model.on('change:style', () => {
-        console.log('Container style changed');
         setTimeout(() => updateContainer(model), 10);
       });
-
-      // Обновление при рендере
-      model.on('render', () => {
-        console.log('Container rendered');
-        setTimeout(() => {
-          updateContainer(model);
-          ensureParentHeight(model.getEl());
-        }, 100);
-      });
-
-      // Обработка начала ресайза
-      model.on('resize:start', () => {
-        const wrapper = model.getEl();
-        if (wrapper) {
-          wrapper.classList.add('resizing');
-          wrapper.style.flex = '0 0 auto';
-        }
-      });
-
-      // Обработка окончания ресайза
-      model.on('resize:end', () => {
-        const wrapper = model.getEl();
-        if (wrapper) {
-          setTimeout(() => {
-            wrapper.classList.remove('resizing');
-            const styles = model.getStyle() || {};
-            const width = styles.width || wrapper.style.width;
-            
-            if (!width || width === '100%' || width.includes('%')) {
-              wrapper.style.flex = '1 1 auto';
-              wrapper.style.width = '100%';
-            }
-            
-            // После ресайза возвращаем 100vh если не задана явная высота
-            if (!styles.height || styles.height === '100%') {
-              wrapper.style.height = '100vh';
-            }
-          }, 50);
-        }
-      });
-
-      // Дополнительная инициализация при добавлении на холст
+      
       model.on('component:mount', () => {
-        console.log('Container mounted');
         setTimeout(() => {
           initializeContainer(model);
           updateContainer(model);
@@ -1153,6 +776,283 @@ export const components: ComponentConfig[] = [
     `,
     styleConfig: {
       sectors: [
+        {
+          id: 'flex-children',
+          name: 'Flex-Children',
+          open: true,
+          properties: [
+            {
+              id: 'flex-order-type',
+              name: 'Flex Order Type',
+              property: 'order-type', // UI Only
+              type: 'radio',
+              default: '0',
+              options: [
+                { id: 'type1', label: 'Type 1', name: '', value: '' },
+                { id: 'type2', label: 'Type 2', name: '', value: '' }
+              ]
+            },
+            {
+              id: 'order',
+              name: 'Order',
+              // 3. ИЗМЕНЕНИЕ: Привязка к переменной
+              property: '--order',
+              type: 'number',
+              default: '0'
+            },
+            {
+              id: 'flex-grow-shrink-group',
+              name: 'Flex Shrink/Grow',
+              type: 'composite',
+              property: 'flex-group',
+              properties: [
+                {
+                  id: 'flex-basis',
+                  name: 'Basis',
+                  // 3. ИЗМЕНЕНИЕ: Привязка к переменной
+                  property: '--flex-basis',
+                  type: 'number',
+                  // 2. ИЗМЕНЕНИЕ: Убраны units: ['px', '%', 'auto']
+                  default: 'auto'
+                },
+                {
+                  id: 'flex-shrink',
+                  name: 'Shrink',
+                  // 3. ИЗМЕНЕНИЕ: Привязка к переменной
+                  property: '--flex-shrink',
+                  type: 'number',
+                  default: '1'
+                },
+                {
+                  id: 'flex-grow',
+                  name: 'Grow',
+                  property: '--flex-grow',
+                  type: 'number',
+                  default: '0'
+                }
+              ]
+            },
+            {
+              id: 'align-self',
+              name: 'Align Self',
+              // 3. ИЗМЕНЕНИЕ: Привязка к переменной
+              property: '--align-self',
+              type: 'radio',
+              default: 'auto',
+              options: [
+                { id: 'auto', label: 'Auto', name: '', value: 'auto' },
+                {
+                  id: 'flex-start',
+                  label: 'Start',
+                  name: '',
+                  value: 'flex-start'
+                },
+                { id: 'center', label: 'Center', name: '', value: 'center' },
+                { id: 'stretch', label: 'Stretch', name: '', value: 'stretch' }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'layout-grid',
+          name: 'Grid-Children', // Обновленное имя
+          open: false,
+          properties: [
+            {
+              id: 'grid-column-start',
+              name: 'Start Column',
+              property: '--grid-column-start', // ПЕРЕМЕННАЯ
+              type: 'number', // Или 'text' если нужны значения типа 'span 2'
+              default: 'auto'
+            },
+            {
+              id: 'grid-column-end',
+              name: 'End Column',
+              property: '--grid-column-end', // ПЕРЕМЕННАЯ
+              type: 'number',
+              default: 'auto'
+            },
+            {
+              id: 'grid-row-start',
+              name: 'Start Row',
+              property: '--grid-row-start', // ПЕРЕМЕННАЯ
+              type: 'number',
+              default: 'auto'
+            },
+            {
+              id: 'grid-row-end',
+              name: 'End Row',
+              property: '--grid-row-end', // ПЕРЕМЕННАЯ
+              type: 'number',
+              default: 'auto'
+            },
+            {
+              id: 'justify-self',
+              name: 'Justify-Self',
+              property: '--justify-self', // ПЕРЕМЕННАЯ
+              type: 'radio',
+              default: 'start',
+              options: [
+                {
+                  id: 'start',
+                  label: 'Start',
+                  name: '',
+                  value: 'start'
+                }, // Иконка 1
+                {
+                  id: 'end',
+                  label: 'End',
+                  name: '',
+                  value: 'end'
+                }, // Иконка 2
+                {
+                  id: 'stretch',
+                  label: 'Stretch',
+                  name: '',
+                  value: 'stretch'
+                }, // Иконка 3
+                {
+                  id: 'auto',
+                  label: 'Auto',
+                  name: '',
+                  value: 'auto'
+                }, // Иконка 4 (проверьте значение, подходит ли 'auto' под вашу логику)
+                {
+                  id: 'center',
+                  label: 'Center',
+                  name: '',
+                  value: 'center'
+                } // Иконка 5
+              ]
+            },
+            {
+              id: 'align-self',
+              name: 'Align-Self',
+              property: '--align-self', // Та же ПЕРЕМЕННАЯ, что и во Flex
+              type: 'radio',
+              default: 'auto',
+              options: [
+                { id: 'auto', label: 'Auto', name: '', value: 'auto' },
+                {
+                  id: 'flex-start',
+                  label: 'Start',
+                  name: '',
+                  value: 'flex-start'
+                },
+                { id: 'center', label: 'Center', name: '', value: 'center' },
+                { id: 'stretch', label: 'Stretch', name: '', value: 'stretch' }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'layout-position',
+          name: 'Position Settings', // Имя не будет отображаться в UI
+          open: true,
+          properties: [
+            {
+              id: 'text-align', // Или 'align'
+              name: 'Align',
+              property: '--text-align', // ПЕРЕМЕННАЯ
+              type: 'radio',
+              default: 'left',
+              full: true, // Чтобы заняло всю ширину
+              options: [
+                {
+                  id: 'left',
+                  label: 'Left',
+                  name: '',
+                  value: 'left'
+                },
+                {
+                  id: 'center',
+                  label: 'Center',
+                  name: '',
+                  value: 'center'
+                },
+                {
+                  id: 'right',
+                  label: 'Right',
+                  name: '',
+                  value: 'right'
+                }
+              ]
+            },
+            {
+              id: 'position',
+              name: 'Position',
+              property: '--position', // ПЕРЕМЕННАЯ
+              type: 'select',
+              default: 'static',
+              full: true, // Обычно Position занимает всю ширину
+              options: [
+                {
+                  id: 'static',
+                  label: 'Static',
+                  name: '',
+                  value: 'static'
+                },
+                {
+                  id: 'relative',
+                  label: 'Relative',
+                  name: '',
+                  value: 'relative'
+                },
+                {
+                  id: 'absolute',
+                  label: 'Absolute',
+                  name: '',
+                  value: 'absolute'
+                },
+                {
+                  id: 'fixed',
+                  label: 'Fixed',
+                  name: '',
+                  value: 'fixed'
+                },
+                {
+                  id: 'sticky',
+                  label: 'Sticky',
+                  name: '',
+                  value: 'sticky'
+                }
+              ]
+            },
+
+            {
+              id: 'top',
+              name: 'Top',
+              property: '--top', // ПЕРЕМЕННАЯ
+              type: 'number',
+              units: ['px', '%'],
+              default: 'auto'
+            },
+            {
+              id: 'right',
+              name: 'Right',
+              property: '--right', // ПЕРЕМЕННАЯ
+              type: 'number',
+              units: ['px', '%'],
+              default: 'auto'
+            },
+            {
+              id: 'left',
+              name: 'Left',
+              property: '--left', // ПЕРЕМЕННАЯ
+              type: 'number',
+              units: ['px', '%'],
+              default: 'auto'
+            },
+            {
+              id: 'bottom',
+              name: 'Bottom',
+              property: '--bottom', // ПЕРЕМЕННАЯ
+              type: 'number',
+              units: ['px', '%'],
+              default: 'auto'
+            }
+          ]
+        },
         {
           id: 'dimension',
           name: 'Dimension',
@@ -1830,7 +1730,6 @@ model.on('change:attributes', () => {
     }
   },
 
-  //Row
   {
     id: 'row',
     type: 'row',
@@ -2233,486 +2132,601 @@ model.on('change:attributes', () => {
     ],
 
     styles: `
-.mui-row-wrapper {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: nowrap;
-  padding: 16px;
-  background-color: #3D3AB84D;
-  border: 2px solid #3D3AB8;
-  border-radius: 8px;
-  height: auto;
-  max-height: 100%;
-  overflow-y: auto !important; 
-  min-height: 120px;
-  box-sizing: border-box;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-  font-family: 'Roboto', sans-serif;
-  position: relative;
-  -webkit-overflow-scrolling: touch;
-  width: 100%;
-  overflow-x: hidden; 
-}
+    .mui-row-wrapper {
+      /* --- CSS VARIABLES (ПРИВЯЗКА) --- */
 
-.scrollable-row { 
-  overflow-x: auto !important; 
-  flex-wrap: nowrap !important; 
-  width: 100% !important; 
-}
-.non-scrollable-row { 
-  overflow-x: hidden !important; 
-  flex-wrap: wrap !important; 
-  width: 100% !important; 
-}
+      /* Flex Children Vars */
+      --order: 0;
+      --flex-grow: 0;
+      --flex-shrink: 1;
+      --flex-basis: auto;
+      --align-self: auto;
 
-.scrollable-row::-webkit-scrollbar, .mui-row-wrapper::-webkit-scrollbar { display: none !important; }
-.scrollable-row, .mui-row-wrapper { -ms-overflow-style: none !important; scrollbar-width: none !important; }
+      /* Grid Children Vars */
+      --grid-column-start: auto;
+      --grid-column-end: auto;
+      --grid-row-start: auto;
+      --grid-row-end: auto;
+      --justify-self: start;
 
-.mui-column-subcolumn {
-  background-color: #3D3AB84D;
-  border: 2px solid #3D3AB8;
-  color: #ffffff;
-  padding: 16px;
-  border-radius: 4px;
-  box-sizing: border-box;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
-  transition: transform 0.2s, box-shadow 0.2s;
-  
-  flex: 1 1 0;
-  min-width: 135px;
-  min-height: 135px;
-  width: auto;
-  height: auto;
-  max-width: 100%; 
-  
-  aspect-ratio: 1/1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1;
-}
+      /* Position Vars */
+      --text-align: left;
+      --position: relative; 
+      --top: auto;
+      --right: auto;
+      --bottom: auto;
+      --left: auto;
+      --z-index: auto;
 
-.mui-column-subcolumn > :not(.gjs-comp-selected):not(.gjs-resizer) {
-  aspect-ratio: unset !important;
-}
+      /* --- ПРИМЕНЕНИЕ ПЕРЕМЕННЫХ --- */
+      
+      /* Flex & Grid Item Props */
+      order: var(--order);
+      flex-grow: var(--flex-grow);
+      flex-shrink: var(--flex-shrink);
+      flex-basis: var(--flex-basis);
+      align-self: var(--align-self);
+      
+      grid-column-start: var(--grid-column-start);
+      grid-column-end: var(--grid-column-end);
+      grid-row-start: var(--grid-row-start);
+      grid-row-end: var(--grid-row-end);
+      justify-self: var(--justify-self);
 
-.mui-column-subcolumn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
-}
+      /* Positioning */
+      text-align: var(--text-align);
+      position: var(--position);
+      top: var(--top);
+      right: var(--right);
+      bottom: var(--bottom);
+      left: var(--left);
+      z-index: var(--z-index);
 
-.gjs-resizer {
-  background-color: red !important;
-  border: 2px solid yellow !important;
-  z-index: 10000 !important;
-  width: 12px !important;
-  height: 12px !important;
-}
-`,
+      /* --- ОРИГИНАЛЬНЫЕ СТИЛИ --- */
+      display: flex;
+      flex-direction: row;
+      flex-wrap: nowrap;
+      padding: 16px;
+      background-color: #3D3AB84D;
+      border: 2px solid #3D3AB8;
+      border-radius: 8px;
+      height: auto;
+      max-height: 100%;
+      overflow-y: auto !important; 
+      min-height: 120px;
+      box-sizing: border-box;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+      font-family: 'Roboto', sans-serif;
+      /* position: relative;  <-- Удалено, так как теперь управляется переменной --position */
+      -webkit-overflow-scrolling: touch;
+      width: 100%;
+      overflow-x: hidden; 
+    }
 
-    //     script: `
-    // let subcolumnCounter = 4;
-    // let isResizing = false;
+    .scrollable-row { 
+      overflow-x: auto !important; 
+      flex-wrap: nowrap !important; 
+      width: 100% !important; 
+    }
+    .non-scrollable-row { 
+      overflow-x: hidden !important; 
+      flex-wrap: wrap !important; 
+      width: 100% !important; 
+    }
 
-    // function syncAllCellsToSize(model, newSize) {
-    //   const allCells = model.find('.mui-column-subcolumn');
-    //   const wrapperEl = model.getEl();
-    //   let maxAllowedSize = 1200;
+    .scrollable-row::-webkit-scrollbar, .mui-row-wrapper::-webkit-scrollbar { display: none !important; }
+    .scrollable-row, .mui-row-wrapper { -ms-overflow-style: none !important; scrollbar-width: none !important; }
 
-    //   if (wrapperEl) {
-    //      const style = window.getComputedStyle(wrapperEl);
-    //      const paddingX = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
-    //      maxAllowedSize = wrapperEl.clientWidth - paddingX;
-    //   }
+    .mui-column-subcolumn {
+      background-color: #3D3AB84D;
+      border: 2px solid #3D3AB8;
+      color: #ffffff;
+      padding: 16px;
+      border-radius: 4px;
+      box-sizing: border-box;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+      transition: transform 0.2s, box-shadow 0.2s;
+      
+      flex: 1 1 0;
+      min-width: 135px;
+      min-height: 135px;
+      width: auto;
+      height: auto;
+      max-width: 100%; 
+      
+      aspect-ratio: 1/1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1;
+    }
 
-    //   let paddedSize = newSize + 32;
-    //   if (paddedSize > maxAllowedSize) {
-    //       paddedSize = maxAllowedSize;
-    //   }
+    .mui-column-subcolumn > :not(.gjs-comp-selected):not(.gjs-resizer) {
+      aspect-ratio: unset !important;
+    }
 
-    //   allCells.forEach(cell => {
-    //     const el = cell.getEl();
-    //     el.style.minWidth = paddedSize + 'px';
-    //     el.style.minHeight = paddedSize + 'px';
-    //     el.style.maxWidth = '100%';
+    .mui-column-subcolumn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+    }
 
-    //     cell.addAttributes({ 'data-custom-min-size': paddedSize + 'px' });
-    //     cell.setStyle({
-    //       'min-width': paddedSize + 'px',
-    //       'min-height': paddedSize + 'px',
-    //       'max-width': '100%',
-    //       'width': 'auto',
-    //       'height': 'auto'
-    //     });
-    //   });
-    //   setTimeout(() => updateRow(model), 50);
-    // }
-
-    // model.on('component:add', (child) => {
-    //   const parent = child.parent();
-    //   if (!parent) return;
-    //   if (parent.getEl()?.classList.contains('mui-column-subcolumn')) {
-    //     setTimeout(() => {
-    //       const cellEl = parent.getEl();
-    //       const inner = cellEl.children[0];
-    //       if (!inner) return;
-    //       const rect = inner.getBoundingClientRect();
-    //       const needed = Math.max(rect.width, rect.height, 135);
-    //       syncAllCellsToSize(model, needed);
-    //     }, 150);
-    //   }
-    // });
-
-    // function updateRow(model) {
-    //   if (isResizing) return;
-    //   const wrapper = model.getEl();
-    //   if (!wrapper) return;
-
-    //   const subcolumns = parseInt(model.getTrait('subcolumns')?.getValue() || '4', 10);
-    //   const spacing = parseInt(model.getTrait('spacing')?.getValue() || '16', 10);
-    //   const scrollable = model.getTrait('scrollable')?.getValue() || false;
-    //   const mainAxisAlignment = model.getTrait('main-axis-alignment')?.getValue() || 'flex-start';
-    //   const crossAxisAlignment = model.getTrait('cross-axis-alignment')?.getValue() || 'stretch';
-    //   const minMax = model.getTrait('minMax')?.getValue() || 'min';
-    //   const baseCellSize = minMax === 'min' ? 135 : 270;
-
-    //   let overflowX = scrollable ? 'auto' : 'hidden';
-    //   let widthStyle = '100%';
-
-    //   wrapper.classList.toggle('scrollable-row', scrollable);
-    //   wrapper.classList.toggle('non-scrollable-row', !scrollable);
-
-    //   const wrapperStyles = {
-    //     'gap': spacing + 'px',
-    //     'overflow-x': overflowX,
-    //     'max-height': '100%',
-    //     'overflow-y': 'auto',
-    //     'justify-content': mainAxisAlignment,
-    //     'align-items': crossAxisAlignment,
-    //     'width': widthStyle,
-    //     'height': 'auto',
-    //     'min-height': (baseCellSize + 32) + 'px',
-    //     'flex-wrap': scrollable ? 'nowrap' : 'wrap'
-    //   };
-
-    //   Object.entries(wrapperStyles).forEach(([k, v]) => wrapper.style[k] = v);
-    //   model.setStyle(wrapperStyles);
-
-    //   updateSubcolumns(model, subcolumns, baseCellSize);
-    // }
-
-    // function updateSubcolumns(model, targetCount, baseSize) {
-    //   const current = model.find('.mui-column-subcolumn');
-    //   const diff = targetCount - current.length;
-    //   if (diff > 0) addSubcolumns(model, diff, baseSize);
-    //   else if (diff < 0) removeSubcolumns(model, -diff);
-
-    //   const wrapperEl = model.getEl();
-    //   let maxW = 1200;
-    //   if (wrapperEl) {
-    //       const style = window.getComputedStyle(wrapperEl);
-    //       maxW = wrapperEl.clientWidth - (parseFloat(style.paddingLeft) + parseFloat(style.paddingRight));
-    //   }
-
-    //   const cells = model.find('.mui-column-subcolumn');
-    //   cells.forEach(cell => {
-    //     const custom = cell.getAttributes()['data-custom-min-size'];
-    //     let size = custom ? parseInt(custom) - 32 : baseSize;
-
-    //     if ((size + 32) > maxW) size = maxW - 32;
-
-    //     const el = cell.getEl();
-    //     el.style.minWidth = (size + 32) + 'px';
-    //     el.style.minHeight = (size + 32) + 'px';
-    //     el.style.maxWidth = '100%';
-    //   });
-    // }
-
-    // function addSubcolumns(model, count, baseSize) {
-    //   for (let i = 0; i < count; i++) {
-    //     subcolumnCounter++;
-    //     model.append({
-    //       type: 'column-subcolumn',
-    //       tagName: 'div',
-    //       attributes: { class: 'mui-column-subcolumn', 'data-subcolumn-id': 'subcolumn-' + subcolumnCounter },
-    //       draggable: false, droppable: true, editable: true, selectable: true,
-    //       resizable: {
-    //         cr: true, bc: true, minDim: 50,
-    //         maxDim: 2000,
-    //         updateTarget: (el, rect) => {
-    //           const parent = el.parentElement;
-    //           let maxWidth = 1200;
-
-    //           if (parent) {
-    //              const pStyle = window.getComputedStyle(parent);
-    //              maxWidth = parent.clientWidth - (parseFloat(pStyle.paddingLeft) || 0) - (parseFloat(pStyle.paddingRight) || 0);
-    //           }
-
-    //           const size = Math.max(rect.w || rect.width, rect.h || rect.height, 50);
-    //           const clamped = Math.min(size, maxWidth);
-    //           let finalSize = clamped;
-    //           const contentSize = Math.max(0, finalSize - 32);
-
-    //           el.style.minWidth = finalSize + 'px';
-    //           el.style.minHeight = finalSize + 'px';
-    //           el.style.maxWidth = '100%';
-
-    //           const editor = (window).editor;
-    //           if (editor?.getSelected()?.getEl() === el) {
-    //             syncAllCellsToSize(model, contentSize);
-    //           }
-    //         }
-    //       }
-    //     });
-    //   }
-    // }
-
-    // function removeSubcolumns(model, count) {
-    //   const cells = model.find('.mui-column-subcolumn');
-    //   cells.slice(-count).forEach(c => c.remove());
-    // }
-
-    // if (model?.getEl()) updateRow(model);
-    // ['subcolumns','spacing','scrollable','main-axis-alignment','cross-axis-alignment','minMax'].forEach(trait => {
-    //   const t = model.getTrait(trait);
-    //   t?.on('change', () => setTimeout(() => updateRow(model), 10));
-    // });
-
-    // model.on('component:resize:start', () => isResizing = true);
-    // model.on('component:resize:end', () => { isResizing = false; updateRow(model); });
-    // `,
+    .gjs-resizer {
+      background-color: red !important;
+      border: 2px solid yellow !important;
+      z-index: 10000 !important;
+      width: 12px !important;
+      height: 12px !important;
+    }
+    `,
     script: `
-let subcolumnCounter = 4;
-let isResizing = false;
+      let subcolumnCounter = 4;
+      let isResizing = false;
 
-// Синхронизация всех ячеек под НУЖНЫЙ размер (newSize - это размер КОНТЕНТА)
-function syncAllCellsToSize(model, contentSize) {
-  const allCells = model.find('.mui-column-subcolumn');
-  const wrapperEl = model.getEl();
-  
-  // Вычисляем макс. доступную ширину родителя
-  let maxAllowedWidth = 2000;
-  if (wrapperEl) {
-     const style = window.getComputedStyle(wrapperEl);
-     maxAllowedWidth = wrapperEl.clientWidth - (parseFloat(style.paddingLeft) || 0) - (parseFloat(style.paddingRight) || 0);
-  }
+      // ... (Функции syncAllCellsToSize, checkChildrenSize без изменений) ...
+      function syncAllCellsToSize(model, contentSize) {
+        // ... (код из вашего примера)
+        const allCells = model.find('.mui-column-subcolumn');
+        const wrapperEl = model.getEl();
+        let maxAllowedWidth = 2000;
+        if (wrapperEl) {
+            const style = window.getComputedStyle(wrapperEl);
+            maxAllowedWidth = wrapperEl.clientWidth - (parseFloat(style.paddingLeft) || 0) - (parseFloat(style.paddingRight) || 0);
+        }
+        let targetCellSize = contentSize + 32; 
+        if (targetCellSize > maxAllowedWidth) targetCellSize = maxAllowedWidth;
 
-  // Размер ячейки = размер контента + 32px (padding)
-  let targetCellSize = contentSize + 32; 
-  
-  // Ограничиваем ширину ячейки шириной родителя
-  if (targetCellSize > maxAllowedWidth) targetCellSize = maxAllowedWidth;
+        allCells.forEach(cell => {
+            const el = cell.getEl();
+            if (!el) return;
+            el.style.minWidth = targetCellSize + 'px';
+            el.style.minHeight = targetCellSize + 'px';
+            el.style.maxWidth = '100%';
+            cell.addAttributes({ 'data-custom-min-size': targetCellSize + 'px' });
+            cell.setStyle({ 'min-width': targetCellSize + 'px', 'min-height': targetCellSize + 'px', 'width': 'auto', 'height': 'auto', 'max-width': '100%' });
+        });
+        setTimeout(() => updateRow(model), 50);
+      }
 
-  // Применяем ко всем ячейкам
-  allCells.forEach(cell => {
-    const el = cell.getEl();
-    if (!el) return;
-
-    // Ставим min-размеры, чтобы ячейка не схлопывалась
-    el.style.minWidth = targetCellSize + 'px';
-    el.style.minHeight = targetCellSize + 'px';
-    el.style.maxWidth = '100%'; // Не даем вылезти за родителя
-
-    // Сохраняем в модель
-    cell.addAttributes({ 'data-custom-min-size': targetCellSize + 'px' });
-    cell.setStyle({
-      'min-width': targetCellSize + 'px',
-      'min-height': targetCellSize + 'px',
-      'width': 'auto',
-      'height': 'auto',
-      'max-width': '100%'
-    });
-  });
-
-  // Обновляем Row (скроллы и т.д.)
-  setTimeout(() => updateRow(model), 50);
-}
-
-// --- ГЛАВНАЯ ФУНКЦИЯ ПРОВЕРКИ РАЗМЕРОВ ДЕТЕЙ ---
-function checkChildrenSize(model) {
-  if (isResizing) return;
-  
-  const cells = model.find('.mui-column-subcolumn');
-  let maxContentSize = 0;
-  const minBaseSize = 135; // Базовый минимум
-
-  cells.forEach(cell => {
-     const el = cell.getEl();
-     if (!el) return;
-     
-     // Проходим по всем непосредственным детям ячейки
-     Array.from(el.children).forEach(child => {
-        if (child.classList.contains('gjs-resizer') || child.classList.contains('gjs-comp-selected')) return;
-        
-        // Получаем реальный размер контента
-        const rect = child.getBoundingClientRect();
-        const size = Math.max(rect.width, rect.height);
-        if (size > maxContentSize) maxContentSize = size;
-     });
-  });
-
-  // Если контент больше текущего минимума - расширяем
-  // Но не меньше 135px
-  const target = Math.max(maxContentSize, minBaseSize);
-  
-  // Считываем текущий установленный размер первой ячейки, чтобы не вызывать лишних перерисовок
-  const firstCell = cells[0];
-  const currentSizeAttr = firstCell?.getAttributes()['data-custom-min-size'];
-  const currentSize = currentSizeAttr ? parseInt(currentSizeAttr) - 32 : 0;
-
-  // Если разница существенна (> 2px), синхронизируем
-  if (Math.abs(target - currentSize) > 2) {
-      syncAllCellsToSize(model, target);
-  }
-}
-
-
-// 1. При добавлении компонента
-model.on('component:add', (child) => {
-   // Ждем рендера
-   setTimeout(() => checkChildrenSize(model), 100);
-   
-   // Подписываемся на изменения стиля добавленного ребенка (например, если его ресайзят)
-   child.on('change:style', () => {
-       // Используем debounce (отложенный вызов), чтобы не спамить при драге
-       if (child._debounce) clearTimeout(child._debounce);
-       child._debounce = setTimeout(() => checkChildrenSize(model), 50);
-   });
-});
-
-// 2. При изменении любого стиля внутри Row (ловит ресайз детей)
-// Это глобальный слушатель на модель Row, он может ловить события от детей
-model.listenTo(model.components(), 'change:style', (comp) => {
-    if (isResizing) return;
-    setTimeout(() => checkChildrenSize(model), 50);
-});
-
-
-// --- ОСТАЛЬНОЙ КОД (updateRow, updateSubcolumns и т.д.) БЕЗ ИЗМЕНЕНИЙ ---
-
-function updateRow(model) {
-  if (isResizing) return;
-  const wrapper = model.getEl();
-  if (!wrapper) return;
-
-  const subcolumns = parseInt(model.getTrait('subcolumns')?.getValue() || '4', 10);
-  const spacing = parseInt(model.getTrait('spacing')?.getValue() || '16', 10);
-  const scrollable = model.getTrait('scrollable')?.getValue() || false;
-  const mainAxisAlignment = model.getTrait('main-axis-alignment')?.getValue() || 'flex-start';
-  const crossAxisAlignment = model.getTrait('cross-axis-alignment')?.getValue() || 'stretch';
-  // minMax больше не является жестким ограничителем, скорее "стартовым" значением
-  const minMax = model.getTrait('minMax')?.getValue() || 'min';
-  const baseCellSize = minMax === 'min' ? 135 : 270;
-
-  let overflowX = scrollable ? 'auto' : 'hidden';
-  let widthStyle = '100%';
-
-  wrapper.classList.toggle('scrollable-row', scrollable);
-  wrapper.classList.toggle('non-scrollable-row', !scrollable);
-
-  const wrapperStyles = {
-    'gap': spacing + 'px',
-    'overflow-x': overflowX,
-    'max-height': '100%', 
-    'overflow-y': 'auto',
-    'justify-content': mainAxisAlignment,
-    'align-items': crossAxisAlignment,
-    'width': widthStyle,
-    'height': 'auto',
-    'min-height': (baseCellSize + 32) + 'px',
-    'flex-wrap': scrollable ? 'nowrap' : 'wrap'
-  };
-
-  Object.entries(wrapperStyles).forEach(([k, v]) => wrapper.style[k] = v);
-  model.setStyle(wrapperStyles);
-
-  updateSubcolumns(model, subcolumns, baseCellSize);
-  
-  // После обновления структуры - проверяем контент еще раз
-  setTimeout(() => checkChildrenSize(model), 50);
-}
-
-function updateSubcolumns(model, targetCount, baseSize) {
-  const current = model.find('.mui-column-subcolumn');
-  const diff = targetCount - current.length;
-  if (diff > 0) addSubcolumns(model, diff, baseSize);
-  else if (diff < 0) removeSubcolumns(model, -diff);
-
-  const wrapperEl = model.getEl();
-  let maxW = 2000;
-  if (wrapperEl) {
-      const style = window.getComputedStyle(wrapperEl);
-      maxW = wrapperEl.clientWidth - (parseFloat(style.paddingLeft) + parseFloat(style.paddingRight));
-  }
-
-  const cells = model.find('.mui-column-subcolumn');
-  cells.forEach(cell => {
-    const custom = cell.getAttributes()['data-custom-min-size'];
-    let size = custom ? parseInt(custom) - 32 : baseSize;
-    
-    if ((size + 32) > maxW) size = maxW - 32;
-
-    const el = cell.getEl();
-    el.style.minWidth = (size + 32) + 'px';
-    el.style.minHeight = (size + 32) + 'px';
-    el.style.maxWidth = '100%';
-  });
-}
-
-function addSubcolumns(model, count, baseSize) {
-  for (let i = 0; i < count; i++) {
-    subcolumnCounter++;
-    model.append({
-      type: 'column-subcolumn',
-      tagName: 'div',
-      attributes: { class: 'mui-column-subcolumn', 'data-subcolumn-id': 'subcolumn-' + subcolumnCounter },
-      draggable: false, droppable: true, editable: true, selectable: true,
-      resizable: {
-        cr: true, bc: true, minDim: 50, 
-        maxDim: 2000, 
-        updateTarget: (el, rect) => {
-          const parent = el.parentElement;
-          let maxWidth = 1200;
-          if (parent) {
-             const pStyle = window.getComputedStyle(parent);
-             maxWidth = parent.clientWidth - (parseFloat(pStyle.paddingLeft) || 0) - (parseFloat(pStyle.paddingRight) || 0);
-          }
-
-          const size = Math.max(rect.w || rect.width, rect.h || rect.height, 50);
-          const clamped = Math.min(size, maxWidth); 
-          let finalSize = clamped;
-          const contentSize = Math.max(0, finalSize - 32);
-
-          el.style.minWidth = finalSize + 'px';
-          el.style.minHeight = finalSize + 'px';
-          el.style.maxWidth = '100%';
-
-          const editor = (window).editor;
-          if (editor?.getSelected()?.getEl() === el) {
-            syncAllCellsToSize(model, contentSize);
-          }
+      function checkChildrenSize(model) {
+        if (isResizing) return;
+        const cells = model.find('.mui-column-subcolumn');
+        let maxContentSize = 0;
+        const minBaseSize = 135;
+        cells.forEach(cell => {
+            const el = cell.getEl();
+            if (!el) return;
+            Array.from(el.children).forEach(child => {
+                if (child.classList.contains('gjs-resizer') || child.classList.contains('gjs-comp-selected')) return;
+                const rect = child.getBoundingClientRect();
+                const size = Math.max(rect.width, rect.height);
+                if (size > maxContentSize) maxContentSize = size;
+            });
+        });
+        const target = Math.max(maxContentSize, minBaseSize);
+        const firstCell = cells[0];
+        const currentSizeAttr = firstCell?.getAttributes()['data-custom-min-size'];
+        const currentSize = currentSizeAttr ? parseInt(currentSizeAttr) - 32 : 0;
+        if (Math.abs(target - currentSize) > 2) {
+            syncAllCellsToSize(model, target);
         }
       }
-    });
-  }
-}
 
-function removeSubcolumns(model, count) {
-  const cells = model.find('.mui-column-subcolumn');
-  cells.slice(-count).forEach(c => c.remove());
-}
+      model.on('component:add', (child) => {
+        setTimeout(() => checkChildrenSize(model), 100);
+        child.on('change:style', () => {
+            if (child._debounce) clearTimeout(child._debounce);
+            child._debounce = setTimeout(() => checkChildrenSize(model), 50);
+        });
+      });
 
-if (model?.getEl()) updateRow(model);
-['subcolumns','spacing','scrollable','main-axis-alignment','cross-axis-alignment','minMax'].forEach(trait => {
-  const t = model.getTrait(trait);
-  t?.on('change', () => setTimeout(() => updateRow(model), 10));
-});
+      model.listenTo(model.components(), 'change:style', (comp) => {
+          if (isResizing) return;
+          setTimeout(() => checkChildrenSize(model), 50);
+      });
 
-model.on('component:resize:start', () => isResizing = true);
-model.on('component:resize:end', () => { isResizing = false; updateRow(model); });
-`,
+      function updateRow(model) {
+        if (isResizing) return;
+        const wrapper = model.getEl();
+        if (!wrapper) return;
+
+        const subcolumns = parseInt(model.getTrait('subcolumns')?.getValue() || '4', 10);
+        const spacing = parseInt(model.getTrait('spacing')?.getValue() || '16', 10);
+        const scrollable = model.getTrait('scrollable')?.getValue() || false;
+        const mainAxisAlignment = model.getTrait('main-axis-alignment')?.getValue() || 'flex-start';
+        const crossAxisAlignment = model.getTrait('cross-axis-alignment')?.getValue() || 'stretch';
+        const minMax = model.getTrait('minMax')?.getValue() || 'min';
+        const baseCellSize = minMax === 'min' ? 135 : 270;
+
+        let overflowX = scrollable ? 'auto' : 'hidden';
+        let widthStyle = '100%';
+
+        wrapper.classList.toggle('scrollable-row', scrollable);
+        wrapper.classList.toggle('non-scrollable-row', !scrollable);
+
+        // ВАЖНО: Мы сохраняем логику внутренних стилей, но не трогаем внешние (position, margin, flex-grow самого Row)
+        const wrapperStyles = {
+          'gap': spacing + 'px',
+          'overflow-x': overflowX,
+          'max-height': '100%', 
+          'overflow-y': 'auto',
+          'justify-content': mainAxisAlignment,
+          'align-items': crossAxisAlignment,
+          'width': widthStyle,
+          'height': 'auto',
+          'min-height': (baseCellSize + 32) + 'px',
+          'flex-wrap': scrollable ? 'nowrap' : 'wrap'
+        };
+
+        Object.entries(wrapperStyles).forEach(([k, v]) => wrapper.style[k] = v);
+        model.setStyle(wrapperStyles);
+
+        updateSubcolumns(model, subcolumns, baseCellSize);
+        setTimeout(() => checkChildrenSize(model), 50);
+      }
+      
+      // ... (updateSubcolumns, addSubcolumns, removeSubcolumns без изменений) ...
+      function updateSubcolumns(model, targetCount, baseSize) {
+          const current = model.find('.mui-column-subcolumn');
+          const diff = targetCount - current.length;
+          if (diff > 0) addSubcolumns(model, diff, baseSize);
+          else if (diff < 0) removeSubcolumns(model, -diff);
+          
+          const wrapperEl = model.getEl();
+          let maxW = 2000;
+          if (wrapperEl) {
+              const style = window.getComputedStyle(wrapperEl);
+              maxW = wrapperEl.clientWidth - (parseFloat(style.paddingLeft) + parseFloat(style.paddingRight));
+          }
+
+          const cells = model.find('.mui-column-subcolumn');
+          cells.forEach(cell => {
+            const custom = cell.getAttributes()['data-custom-min-size'];
+            let size = custom ? parseInt(custom) - 32 : baseSize;
+            if ((size + 32) > maxW) size = maxW - 32;
+            const el = cell.getEl();
+            el.style.minWidth = (size + 32) + 'px';
+            el.style.minHeight = (size + 32) + 'px';
+            el.style.maxWidth = '100%';
+          });
+      }
+
+      function addSubcolumns(model, count, baseSize) {
+          for (let i = 0; i < count; i++) {
+            subcolumnCounter++;
+            model.append({
+              type: 'column-subcolumn',
+              tagName: 'div',
+              attributes: { class: 'mui-column-subcolumn', 'data-subcolumn-id': 'subcolumn-' + subcolumnCounter },
+              draggable: false, droppable: true, editable: true, selectable: true,
+              resizable: {
+                cr: true, bc: true, minDim: 50, maxDim: 2000, 
+                updateTarget: (el, rect) => {
+                  const parent = el.parentElement;
+                  let maxWidth = 1200;
+                  if (parent) {
+                     const pStyle = window.getComputedStyle(parent);
+                     maxWidth = parent.clientWidth - (parseFloat(pStyle.paddingLeft) || 0) - (parseFloat(pStyle.paddingRight) || 0);
+                  }
+                  const size = Math.max(rect.w || rect.width, rect.h || rect.height, 50);
+                  const clamped = Math.min(size, maxWidth); 
+                  let finalSize = clamped;
+                  const contentSize = Math.max(0, finalSize - 32);
+                  el.style.minWidth = finalSize + 'px';
+                  el.style.minHeight = finalSize + 'px';
+                  el.style.maxWidth = '100%';
+                  const editor = (window).editor;
+                  if (editor?.getSelected()?.getEl() === el) {
+                    syncAllCellsToSize(model, contentSize);
+                  }
+                }
+              }
+            });
+          }
+      }
+
+      function removeSubcolumns(model, count) {
+          const cells = model.find('.mui-column-subcolumn');
+          cells.slice(-count).forEach(c => c.remove());
+      }
+
+      if (model?.getEl()) updateRow(model);
+      ['subcolumns','spacing','scrollable','main-axis-alignment','cross-axis-alignment','minMax'].forEach(trait => {
+        const t = model.getTrait(trait);
+        t?.on('change', () => setTimeout(() => updateRow(model), 10));
+      });
+
+      model.on('component:resize:start', () => isResizing = true);
+      model.on('component:resize:end', () => { isResizing = false; updateRow(model); });
+    `,
     styleConfig: {
-      sectors: []
+      sectors: [
+        {
+          id: 'flex-children',
+          name: 'Flex-Children',
+          open: true,
+          properties: [
+            {
+              id: 'flex-order-type',
+              name: 'Flex Order Type',
+              property: 'order-type', // UI Only
+              type: 'radio',
+              default: '0',
+              options: [
+                { id: 'type1', label: 'Type 1', name: '', value: '' },
+                { id: 'type2', label: 'Type 2', name: '', value: '' }
+              ]
+            },
+            {
+              id: 'order',
+              name: 'Order',
+              property: '--order', // ПЕРЕМЕННАЯ
+              type: 'number',
+              default: '0'
+            },
+            {
+              id: 'flex-grow-shrink-group',
+              name: 'Flex Shrink/Grow',
+              type: 'composite',
+              property: 'flex-group',
+              properties: [
+                {
+                  id: 'flex-basis',
+                  name: 'Basis',
+                  property: '--flex-basis', // ПЕРЕМЕННАЯ
+                  type: 'number',
+                  default: 'auto'
+                },
+                {
+                  id: 'flex-shrink',
+                  name: 'Shrink',
+                  property: '--flex-shrink', // ПЕРЕМЕННАЯ
+                  type: 'number',
+                  default: '1'
+                },
+                {
+                  id: 'flex-grow',
+                  name: 'Grow',
+                  property: '--flex-grow', // ПЕРЕМЕННАЯ
+                  type: 'number',
+                  default: '0'
+                }
+              ]
+            },
+            {
+              id: 'align-self',
+              name: 'Align Self',
+              property: '--align-self', // ПЕРЕМЕННАЯ
+              type: 'radio',
+              default: 'auto',
+              options: [
+                { id: 'auto', label: 'Auto', name: '', value: 'auto' },
+                {
+                  id: 'flex-start',
+                  label: 'Start',
+                  name: '',
+                  value: 'flex-start'
+                },
+                { id: 'center', label: 'Center', name: '', value: 'center' },
+                { id: 'stretch', label: 'Stretch', name: '', value: 'stretch' }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'layout-grid',
+          name: 'Grid-Children',
+          open: false,
+          properties: [
+            {
+              id: 'grid-column-start',
+              name: 'Start Column',
+              property: '--grid-column-start', // ПЕРЕМЕННАЯ
+              type: 'number',
+              default: 'auto'
+            },
+            {
+              id: 'grid-column-end',
+              name: 'End Column',
+              property: '--grid-column-end', // ПЕРЕМЕННАЯ
+              type: 'number',
+              default: 'auto'
+            },
+            {
+              id: 'grid-row-start',
+              name: 'Start Row',
+              property: '--grid-row-start', // ПЕРЕМЕННАЯ
+              type: 'number',
+              default: 'auto'
+            },
+            {
+              id: 'grid-row-end',
+              name: 'End Row',
+              property: '--grid-row-end', // ПЕРЕМЕННАЯ
+              type: 'number',
+              default: 'auto'
+            },
+            {
+              id: 'justify-self',
+              name: 'Justify-Self',
+              property: '--justify-self', // ПЕРЕМЕННАЯ
+              type: 'radio',
+              default: 'start',
+              options: [
+                {
+                  id: 'start',
+                  label: 'Start',
+                  value: 'start',
+                  name: ''
+                },
+                {
+                  id: 'end',
+                  label: 'End',
+                  value: 'end',
+                  name: ''
+                },
+                {
+                  id: 'stretch',
+                  label: 'Stretch',
+                  value: 'stretch',
+                  name: ''
+                },
+                {
+                  id: 'auto',
+                  label: 'Auto',
+                  value: 'auto',
+                  name: ''
+                },
+                {
+                  id: 'center',
+                  label: 'Center',
+                  value: 'center',
+                  name: ''
+                }
+              ]
+            },
+            {
+              id: 'align-self',
+              name: 'Align-Self',
+              property: '--align-self', // ТА ЖЕ ПЕРЕМЕННАЯ
+              type: 'radio',
+              default: 'auto',
+              options: [
+                {
+                  id: 'auto',
+                  label: 'Auto',
+                  value: 'auto',
+                  name: ''
+                },
+                {
+                  id: 'flex-start',
+                  label: 'Start',
+                  value: 'flex-start',
+                  name: ''
+                },
+                {
+                  id: 'center',
+                  label: 'Center',
+                  value: 'center',
+                  name: ''
+                },
+                {
+                  id: 'stretch',
+                  label: 'Stretch',
+                  value: 'stretch',
+                  name: ''
+                }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'layout-position',
+          name: 'Position Settings',
+          open: true,
+          properties: [
+            {
+              id: 'text-align',
+              name: 'Align',
+              property: '--text-align', // ПЕРЕМЕННАЯ
+              type: 'radio',
+              default: 'left',
+              full: true,
+              options: [
+                {
+                  id: 'left',
+                  label: 'Left',
+                  value: 'left',
+                  name: ''
+                },
+                {
+                  id: 'center',
+                  label: 'Center',
+                  value: 'center',
+                  name: ''
+                },
+                {
+                  id: 'right',
+                  label: 'Right',
+                  value: 'right',
+                  name: ''
+                }
+              ]
+            },
+            {
+              id: 'position',
+              name: 'Position',
+              property: '--position', // ПЕРЕМЕННАЯ
+              type: 'select',
+              default: 'relative', // Дефолт в CSS
+              full: true,
+              options: [
+                {
+                  id: 'static',
+                  label: 'Static',
+                  value: 'static',
+                  name: ''
+                },
+                {
+                  id: 'relative',
+                  label: 'Relative',
+                  value: 'relative',
+                  name: ''
+                },
+                {
+                  id: 'absolute',
+                  label: 'Absolute',
+                  value: 'absolute',
+                  name: ''
+                },
+                {
+                  id: 'fixed',
+                  label: 'Fixed',
+                  value: 'fixed',
+                  name: ''
+                },
+                {
+                  id: 'sticky',
+                  label: 'Sticky',
+                  value: 'sticky',
+                  name: ''
+                }
+              ]
+            },
+            {
+              id: 'top',
+              name: 'Top',
+              property: '--top', // ПЕРЕМЕННАЯ
+              type: 'number',
+              units: ['px', '%'],
+              default: 'auto'
+            },
+            {
+              id: 'right',
+              name: 'Right',
+              property: '--right', // ПЕРЕМЕННАЯ
+              type: 'number',
+              units: ['px', '%'],
+              default: 'auto'
+            },
+            {
+              id: 'left',
+              name: 'Left',
+              property: '--left', // ПЕРЕМЕННАЯ
+              type: 'number',
+              units: ['px', '%'],
+              default: 'auto'
+            },
+            {
+              id: 'bottom',
+              name: 'Bottom',
+              property: '--bottom', // ПЕРЕМЕННАЯ
+              type: 'number',
+              units: ['px', '%'],
+              default: 'auto'
+            }
+          ]
+        }
+      ]
     }
   },
 
@@ -3105,1114 +3119,440 @@ model.on('component:resize:end', () => { isResizing = false; updateRow(model); }
         changeProp: true
       }
     ],
-    //     //     styles: `
-    //     // /* КОНТЕЙНЕР КОЛОНКИ */
-    //     // .mui-column-wrapper {
-    //     //   display: flex;
-    //     //   flex-direction: column;
-    //     //   flex-wrap: nowrap;
-    //     //   padding: 16px;
-    //     //   background-color: #3D3AB84D;
-    //     //   border: 2px solid #3D3AB8;
-    //     //   border-radius: 8px;
-
-    //     //   /* Ширина: 100% доступной области или авто */
-    //     //   width: 100%;
-    //     //   /* Высота: по контенту */
-    //     //   height: auto;
-    //     //   min-height: 300px;
-
-    //     //   box-sizing: border-box;
-    //     //   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-    //     //   font-family: 'Roboto', sans-serif;
-    //     //   position: relative;
-    //     //   -webkit-overflow-scrolling: touch;
-    //     //   gap: 16px; /* Отступы между строками */
-    //     // }
-
-    //     // /* Скролл только по вертикали, если включен */
-    //     // .scrollable-column {
-    //     //   overflow-y: auto !important;
-    //     //   overflow-x: hidden !important;
-    //     //   /* Ограничиваем высоту, чтобы скролл заработал */
-    //     //   max-height: 100% !important;
-    //     // }
-
-    //     // .non-scrollable-column {
-    //     //   overflow: visible !important;
-    //     //   height: auto !important;
-    //     // }
-
-    //     // .scrollable-column::-webkit-scrollbar { display: none !important; }
-    //     // .scrollable-column { -ms-overflow-style: none !important; scrollbar-width: none !important; }
-
-    //     // /* ЯЧЕЙКИ (ЭЛЕМЕНТЫ ВНУТРИ КОЛОНКИ) */
-    //     // .mui-row-column {
-    //     //   background-color: #3D3AB84D;
-    //     //   border: 2px solid #3D3AB8;
-    //     //   color: #ffffff;
-    //     //   padding: 16px;
-    //     //   border-radius: 4px;
-    //     //   box-sizing: border-box;
-    //     //   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
-    //     //   transition: transform 0.2s, box-shadow 0.2s;
-
-    //     //   /* Flex */
-    //     //   flex: 0 0 auto; /* Не сжиматься, не расти (размер задаем явно через min-height) */
-
-    //     //   /* Размеры */
-    //     //   width: 100%; /* Занимает всю ширину колонки */
-    //     //   min-height: 135px; /* Базовая высота */
-    //     //   height: auto; /* Растет, если контента много */
-
-    //     //   display: flex;
-    //     //   align-items: center;
-    //     //   justify-content: center;
-    //     //   z-index: 1;
-    //     // }
-
-    //     // .mui-row-column:hover {
-    //     //   transform: translateY(-2px);
-    //     //   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
-    //     // }
-
-    //     // /* Если хотим ресайзеры */
-    //     // .gjs-resizer {
-    //     //   z-index: 10000 !important;
-    //     // }
-    //     // `,
-
-    //     //     script: `
-    //     //     let columnCounter = 4;
-    //     // let isResizing = false;
-
-    //     // function updateColumn(model) {
-    //     //   if (isResizing) return;
-
-    //     //   const wrapper = model.getEl();
-    //     //   if (!wrapper) return;
-
-    //     //   // Получаем значения трейтов
-    //     //   const columns = parseInt(model.getTrait('columns')?.getValue() || '4', 10);
-    //     //   const spacing = parseInt(model.getTrait('spacing')?.getValue() || '16', 10);
-    //     //   const scrollable = model.getTrait('scrollable')?.getValue() || false;
-    //     //   const mainAxisAlignment = model.getTrait('main-axis-alignment')?.getValue() || 'flex-start';
-    //     //   const crossAxisAlignment = model.getTrait('cross-axis-alignment')?.getValue() || 'stretch';
-    //     //   const minMax = model.getTrait('minMax')?.getValue() || 'min';
-    //     //   const cellSize = minMax === 'min' ? 135 : 270;
-
-    //     //   // Сохраняем режим в атрибуты компонента
-    //     //   model.addAttributes({
-    //     //     'data-column-mode': minMax,
-    //     //     'data-cell-size': cellSize
-    //     //   });
-
-    //     //   // Управление классами min/max
-    //     //   wrapper.classList.remove('column-min-mode', 'column-max-mode');
-    //     //   wrapper.classList.add(minMax === 'min' ? 'column-min-mode' : 'column-max-mode');
-
-    //     //   // Рассчитываем ширину контейнера на основе размера ячеек
-    //     //   const containerWidth = cellSize + 32; // cellSize + padding
-
-    //     //   // Управление overflow и размерами
-    //     //   let overflowY = 'visible';
-    //     //   let heightStyle = 'fit-content';
-    //     //   let widthStyle = containerWidth + 'px';
-
-    //     //   if (scrollable) {
-    //     //     overflowY = 'auto';
-    //     //     heightStyle = '100vh';
-    //     //     wrapper.classList.add('scrollable-column');
-    //     //     wrapper.classList.remove('non-scrollable-column');
-    //     //   } else {
-    //     //     overflowY = 'hidden';
-    //     //     heightStyle = 'fit-content';
-    //     //     wrapper.classList.add('non-scrollable-column');
-    //     //     wrapper.classList.remove('scrollable-column');
-    //     //   }
-
-    //     //   // Сохраняем стили wrapper в модель
-    //     //   const wrapperStyles = {
-    //     //     'gap': spacing + 'px',
-    //     //     'overflow-y': overflowY,
-    //     //     'overflow-x': 'hidden',
-    //     //     'justify-content': mainAxisAlignment,
-    //     //     'align-items': crossAxisAlignment,
-    //     //     'width': widthStyle,
-    //     //     'height': heightStyle,
-    //     //     'min-height': '200px',
-    //     //     'min-width': containerWidth + 'px',
-    //     //     'flex-wrap': 'nowrap'
-    //     //   };
-
-    //     //   // Применяем и сохраняем стили
-    //     //   Object.entries(wrapperStyles).forEach(([prop, value]) => {
-    //     //     wrapper.style[prop] = value;
-    //     //   });
-    //     //   model.setStyle(wrapperStyles);
-
-    //     //   // Обновляем row-columns
-    //     //   updateRowColumns(model, columns, cellSize);
-    //     // }
-
-    //     // function updateRowColumns(model, targetCount, cellSize) {
-    //     //   const currentRowColumns = model.find('.mui-row-column');
-    //     //   const currentCount = currentRowColumns.length;
-
-    //     //   if (targetCount > currentCount) {
-    //     //     addRowColumns(model, targetCount - currentCount, cellSize);
-    //     //   } else if (targetCount < currentCount) {
-    //     //     removeRowColumns(model, currentCount - targetCount);
-    //     //   }
-
-    //     //   // Обновляем размеры существующих row-columns
-    //     //   currentRowColumns.forEach(rowCol => {
-    //     //     const customWidth = rowCol.getAttributes()['data-custom-width'];
-    //     //     const customHeight = rowCol.getAttributes()['data-custom-height'];
-
-    //     //     // Если есть кастомные размеры - используем их, иначе используем размер из трейта
-    //     //     if (customWidth && customHeight) {
-    //     //       updateRowColumnSize(rowCol, parseInt(customWidth), false);
-    //     //     } else {
-    //     //       // Принудительно устанавливаем размер из текущего режима min/max
-    //     //       updateRowColumnSize(rowCol, cellSize, true); // forceSave = true чтобы сохранить в модель
-    //     //     }
-    //     //   });
-    //     // }
-
-    //     // function addRowColumns(model, count, cellSize) {
-    //     //   for (let i = 0; i < count; i++) {
-    //     //     columnCounter++;
-    //     //     const newRowColumn = model.append({
-    //     //       type: 'row-column',
-    //     //       tagName: 'div',
-    //     //       attributes: {
-    //     //         class: 'mui-row-column',
-    //     //         'data-column-id': 'column-' + columnCounter
-    //     //       },
-    //     //       draggable: false,
-    //     //       droppable: true,
-    //     //       editable: true,
-    //     //       selectable: true,
-    //     //       resizable: {
-    //     //         cr: true,
-    //     //         bc: true,
-    //     //         minDim: 50,
-    //     //         maxDim: 1200,
-    //     //         updateTarget: (el, rect) => {
-    //     //           const width = rect.width || rect.w;
-    //     //           const height = rect.height || rect.h;
-    //     //           const size = Math.max(width, height);
-    //     //           const clampedSize = Math.max(50, Math.min(1200, size));
-
-    //     //           console.log('Resizing new row-column to:', clampedSize + 'px');
-
-    //     //           // Применяем стили к DOM
-    //     //           el.style.width = clampedSize + 'px';
-    //     //           el.style.height = clampedSize + 'px';
-    //     //           el.style.minWidth = clampedSize + 'px';
-    //     //           el.style.minHeight = clampedSize + 'px';
-    //     //           el.style.aspectRatio = '1/1';
-
-    //     //           // Получаем компонент через редактор
-    //     //           const editor = (window).editor;
-    //     //           if (editor) {
-    //     //             const component = editor.getSelected();
-    //     //             if (component && component.getEl() === el) {
-    //     //               // Сохраняем стили в модель GrapesJS
-    //     //               const styles = {
-    //     //                 width: clampedSize + 'px',
-    //     //                 height: clampedSize + 'px',
-    //     //                 'min-width': clampedSize + 'px',
-    //     //                 'min-height': clampedSize + 'px',
-    //     //                 'aspect-ratio': '1/1'
-    //     //               };
-
-    //     //               component.setStyle(styles);
-    //     //               component.trigger('change:style');
-
-    //     //               // Сохраняем размер в пользовательских атрибутах
-    //     //               component.addAttributes({
-    //     //                 'data-custom-width': clampedSize + 'px',
-    //     //                 'data-custom-height': clampedSize + 'px'
-    //     //               });
-
-    //     //               console.log('Styles saved to model:', styles);
-    //     //             }
-    //     //           }
-    //     //         }
-    //     //       }
-    //     //     });
-
-    //     //     setTimeout(() => {
-    //     //       // При создании новой ячейки принудительно сохраняем размер из текущего режима
-    //     //       updateRowColumnSize(newRowColumn, cellSize, true);
-    //     //     }, 50);
-    //     //   }
-    //     // }
-
-    //     // function removeRowColumns(model, count) {
-    //     //   const rowColumns = model.find('.mui-row-column');
-    //     //   const toRemove = rowColumns.slice(-count);
-    //     //   toRemove.forEach(rowCol => rowCol.remove());
-    //     // }
-
-    //     // function updateRowColumnSize(rowCol, cellSize, forceSave = true) {
-    //     //   const el = rowCol.getEl();
-    //     //   if (!el) return;
-
-    //     //   const styles = {
-    //     //     'width': cellSize + 'px',
-    //     //     'height': cellSize + 'px',
-    //     //     'min-width': cellSize + 'px',
-    //     //     'min-height': cellSize + 'px',
-    //     //     'aspect-ratio': '1/1'
-    //     //   };
-
-    //     //   // Применяем к DOM
-    //     //   Object.entries(styles).forEach(([prop, value]) => {
-    //     //     el.style[prop] = value;
-    //     //   });
-
-    //     //   // Сохраняем в модель только если forceSave = true
-    //     //   if (forceSave) {
-    //     //     rowCol.setStyle(styles);
-    //     //   }
-    //     // }
-
-    //     // // Функция для принудительного сохранения размеров при ресайзе
-    //     // function forceSaveRowColumnSize(rowCol) {
-    //     //   const el = rowCol.getEl();
-    //     //   if (!el) return;
-
-    //     //   const computedStyle = window.getComputedStyle(el);
-    //     //   const width = computedStyle.width;
-    //     //   const height = computedStyle.height;
-
-    //     //   if (width && height) {
-    //     //     const styles = {
-    //     //       'width': width,
-    //     //       'height': height,
-    //     //       'min-width': width,
-    //     //       'min-height': height,
-    //     //       'aspect-ratio': '1/1'
-    //     //     };
-
-    //     //     // Сохраняем в модель
-    //     //     rowCol.setStyle(styles);
-
-    //     //     // Сохраняем в атрибуты для надежности
-    //     //     rowCol.addAttributes({
-    //     //       'data-custom-width': width,
-    //     //       'data-custom-height': height
-    //     //     });
-
-    //     //     console.log('Force saved row-column size:', width, height);
-    //     //   }
-    //     // }
-
-    //     // // Инициализация
-    //     // if (model && model.getEl()) {
-    //     //   updateColumn(model);
-    //     // }
-
-    //     // // Слушатели изменений трейтов
-    //     // const traitsToWatch = [
-    //     //   'columns', 'spacing', 'scrollable',
-    //     //   'main-axis-alignment', 'cross-axis-alignment', 'minMax'
-    //     // ];
-
-    //     // // В массиве traitsToWatch обновите обработчик для minMax
-    //     // traitsToWatch.forEach(traitName => {
-    //     //   const trait = model.getTrait(traitName);
-    //     //   if (trait) {
-    //     //     trait.on('change', () => {
-    //     //       console.log('Trait changed:', traitName, trait.getValue());
-
-    //     //       // Для minMax принудительно обновляем все ячейки
-    //     //       if (traitName === 'minMax') {
-    //     //         const minMax = trait.getValue();
-    //     //         const cellSize = minMax === 'min' ? 135 : 270;
-    //     //         const columns = parseInt(model.getTrait('columns')?.getValue() || '4', 10);
-
-    //     //         // Сбрасываем кастомные размеры при изменении режима
-    //     //         const currentRowColumns = model.find('.mui-row-column');
-    //     //         currentRowColumns.forEach(rowCol => {
-    //     //           rowCol.addAttributes({
-    //     //             'data-custom-width': '',
-    //     //             'data-custom-height': ''
-    //     //           });
-    //     //         });
-
-    //     //         updateRowColumns(model, columns, cellSize);
-    //     //       }
-
-    //     //       setTimeout(() => updateColumn(model), 10);
-    //     //     });
-    //     //   }
-    //     // });
-
-    //     // // Слушатель для начала ресайза
-    //     // model.on('component:resize:start', (resizedComponent) => {
-    //     //   isResizing = true;
-    //     //   console.log('Resize started');
-    //     // });
-
-    //     // // Слушатель для завершения ресайза
-    //     // model.on('component:resize:end', (resizedComponent) => {
-    //     //   isResizing = false;
-
-    //     //   if (resizedComponent && resizedComponent.getEl && resizedComponent.getEl().classList.contains('mui-row-column')) {
-    //     //     console.log('Resize ended, forcing save...');
-    //     //     setTimeout(() => {
-    //     //       forceSaveRowColumnSize(resizedComponent);
-    //     //     }, 100);
-    //     //   }
-    //     // });
-
-    //     // // Слушатель для любых изменений row-columns
-    //     // model.on('component:update', (updatedComponent) => {
-    //     //   if (isResizing) return;
-
-    //     //   if (updatedComponent && updatedComponent.getEl && updatedComponent.getEl().classList.contains('mui-row-column')) {
-    //     //     console.log('Row-column updated, checking styles...');
-    //     //     setTimeout(() => {
-    //     //       forceSaveRowColumnSize(updatedComponent);
-    //     //     }, 50);
-    //     //   }
-    //     // });
-
-    //     // // Слушатель изменения самого компонента column
-    //     // model.on('change:attributes', () => {
-    //     //   if (isResizing) return;
-    //     //   setTimeout(() => updateColumn(model), 10);
-    //     // });
-    //     //     `,
-
-    //     styles: `
-    // /* КОНТЕЙНЕР КОЛОНКИ */
-    // .mui-column-wrapper {
-    //   display: flex;
-    //   flex-direction: column;
-    //   flex-wrap: nowrap;
-    //   padding: 16px;
-
-    //   /* Визуальное оформление */
-    //   background-color: #3D3AB84D;
-    //   border: 2px solid #3D3AB8;
-    //   border-radius: 8px;
-    //   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-
-    //   /* Размеры */
-    //   box-sizing: border-box;
-    //   min-height: 300px;
-    //   height: 100%; /* Занимаем высоту родителя */
-    //   max-height:100%;
-    //   /* Ширина управляется JS, но база auto */
-    //   width: fit-content;
-
-    //   font-family: 'Roboto', sans-serif;
-    //   position: relative;
-    //   -webkit-overflow-scrolling: touch;
-    //   gap: 16px;
-    // }
-
-    // /* Скролл-модификаторы */
-    // .scrollable-column {
-    //   overflow-y: auto !important;
-    //   overflow-x: hidden !important;
-    // }
-
-    // .non-scrollable-column {
-    //   overflow: visible !important;
-    //   /* Если скролла нет, высота может быть авто, чтобы расти */
-    //   /* Но JS может перезаписать это на 100% */
-    // }
-
-    // /* Скрываем полосу прокрутки */
-    // .scrollable-column::-webkit-scrollbar { display: none !important; }
-    // .scrollable-column { -ms-overflow-style: none !important; scrollbar-width: none !important; }
-
-    // /* ЯЧЕЙКИ */
-    // .mui-row-column {
-    //   background-color: #3D3AB84D;
-    //   border: 2px solid #3D3AB8;
-    //   color: #ffffff;
-    //   padding: 16px;
-    //   border-radius: 4px;
-    //   box-sizing: border-box;
-    //   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
-    //   transition: transform 0.2s, box-shadow 0.2s;
-
-    //   /* Flex свойства */
-    //   flex: 0 0 auto; /* Не сжиматься, не расти автоматически */
-
-    //   /* Размеры по умолчанию */
-    //   min-width: 50px;
-    //   min-height: 50px;
-
-    //   display: flex;
-    //   align-items: center;
-    //   justify-content: center;
-    //   z-index: 1;
-    // }
-
-    // .mui-row-column:hover {
-    //   transform: translateY(-2px);
-    //   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
-    // }
-
-    // .gjs-resizer {
-    //   z-index: 10000 !important;
-    // }
-    // `,
-
-    //     //     script: `
-    //     // let columnCounter = 4;
-    //     // let isResizing = false;
-
-    //     // // --- 1. ФУНКЦИЯ ОБНОВЛЕНИЯ КОНТЕЙНЕРА ---
-    //     // function updateColumn(model) {
-    //     //   if (isResizing) return;
-
-    //     //   const wrapper = model.getEl();
-    //     //   if (!wrapper) return;
-
-    //     //   // Получаем значения трейтов
-    //     //   const columns = parseInt(model.getTrait('columns')?.getValue() || '4', 10);
-    //     //   const spacing = parseInt(model.getTrait('spacing')?.getValue() || '16', 10);
-    //     //   const scrollable = model.getTrait('scrollable')?.getValue() || false;
-    //     //   const mainAxisAlignment = model.getTrait('main-axis-alignment')?.getValue() || 'flex-start';
-    //     //   const crossAxisAlignment = model.getTrait('cross-axis-alignment')?.getValue() || 'stretch';
-    //     //   const minMax = model.getTrait('minMax')?.getValue() || 'min';
-    //     //   const cellSize = minMax === 'min' ? 135 : 270;
-
-    //     //   // Сохраняем атрибуты для отладки и CSS
-    //     //   model.addAttributes({
-    //     //     'data-column-mode': minMax,
-    //     //     'data-cell-size': cellSize
-    //     //   });
-
-    //     //   // --- ВЫЧИСЛЕНИЕ ШИРИНЫ КОНТЕЙНЕРА ---
-    //     //   // Проходим по всем ячейкам и ищем самую широкую.
-    //     //   // Контейнер должен быть равен: МаксимальнаяШиринаЯчейки + ПаддингиКонтейнера (32px).
-
-    //     //   let maxCellWidth = cellSize; // Стартовое значение (минимум)
-
-    //     //   const currentRowColumns = model.find('.mui-row-column');
-    //     //   currentRowColumns.forEach(rowCol => {
-    //     //       const customW = rowCol.getAttributes()['data-custom-width'];
-    //     //       let w = 0;
-
-    //     //       if (customW) {
-    //     //          w = parseInt(customW);
-    //     //       } else {
-    //     //          // Если нет кастомного размера, берем текущий cellSize (из режима min/max)
-    //     //          // Или если элемент уже отрисован - берем его offsetWidth
-    //     //          const el = rowCol.getEl();
-    //     //          w = el ? el.offsetWidth : cellSize;
-    //     //       }
-
-    //     //       if (!w) w = cellSize;
-    //     //       if (w > maxCellWidth) maxCellWidth = w;
-    //     //   });
-
-    //     //   const containerWidth = maxCellWidth + 32; // 16px padding left + 16px padding right
-
-    //     //   // --- УПРАВЛЕНИЕ ВЫСОТОЙ И СКРОЛЛОМ ---
-    //     //   let heightStyle = '100%';
-    //     //   let overflowY = 'visible';
-
-    //     //   if (scrollable) {
-    //     //     overflowY = 'auto';
-    //     //     wrapper.classList.add('scrollable-column');
-    //     //     wrapper.classList.remove('non-scrollable-column');
-    //     //   } else {
-    //     //     wrapper.classList.add('non-scrollable-column');
-    //     //     wrapper.classList.remove('scrollable-column');
-    //     //     // Если не скроллабл, можно поставить auto, чтобы колонка росла вниз
-    //     //     // Но по требованию "на всю высоту" лучше оставить 100% или min-height
-    //     //     heightStyle = 'auto';
-    //     //   }
-
-    //     //   const wrapperStyles = {
-    //     //     'display': 'flex',
-    //     //     'width': 'fit-content',
-    //     //     'flex-direction': 'column',
-    //     //     'gap': spacing + 'px',
-    //     //     'overflow-y': overflowY,
-    //     //     'overflow-x': 'hidden',
-    //     //     'justify-content': mainAxisAlignment,
-    //     //     'align-items': crossAxisAlignment,
-
-    //     //     // ДИНАМИЧЕСКАЯ ШИРИНА
-    //     //     'width': containerWidth + 'px',
-    //     //     'min-width': 'fit-content',
-    //     //     'max-width': '100%',
-    //     //     'max-height': '100vh',
-
-    //     //     'height': heightStyle,
-    //     //     'min-height': '300px', // Базовая высота, чтобы не схлопнулся пустой
-    //     //     'flex-wrap': 'nowrap'
-    //     //   };
-
-    //     //   Object.entries(wrapperStyles).forEach(([prop, value]) => {
-    //     //     wrapper.style[prop] = value;
-    //     //   });
-    //     //   model.setStyle(wrapperStyles);
-
-    //     //   // Обновляем сами ячейки (количество и дефолтные размеры)
-    //     //   updateRowColumns(model, columns, cellSize);
-    //     // }
-
-    //     // // --- 2. УПРАВЛЕНИЕ ДОЧЕРНИМИ ЭЛЕМЕНТАМИ ---
-    //     // function updateRowColumns(model, targetCount, cellSize) {
-    //     //   const currentRowColumns = model.find('.mui-row-column');
-    //     //   const currentCount = currentRowColumns.length;
-
-    //     //   if (targetCount > currentCount) {
-    //     //     addRowColumns(model, targetCount - currentCount, cellSize);
-    //     //   } else if (targetCount < currentCount) {
-    //     //     removeRowColumns(model, currentCount - targetCount);
-    //     //   }
-
-    //     //   // Применяем размеры к существующим, если они не имеют кастомных
-    //     //   currentRowColumns.forEach(rowCol => {
-    //     //     const customWidth = rowCol.getAttributes()['data-custom-width'];
-    //     //     const customHeight = rowCol.getAttributes()['data-custom-height'];
-
-    //     //     if (customWidth && customHeight) {
-    //     //       updateRowColumnSize(rowCol, parseInt(customWidth), false);
-    //     //     } else {
-    //     //       updateRowColumnSize(rowCol, cellSize, true);
-    //     //     }
-    //     //   });
-    //     // }
-
-    //     // function addRowColumns(model, count, cellSize) {
-    //     //   for (let i = 0; i < count; i++) {
-    //     //     columnCounter++;
-    //     //     const newRowColumn = model.append({
-    //     //       type: 'row-column',
-    //     //       tagName: 'div',
-    //     //       attributes: {
-    //     //         class: 'mui-row-column',
-    //     //         'data-column-id': 'column-' + columnCounter
-    //     //       },
-    //     //       draggable: false,
-    //     //       droppable: true,
-    //     //       editable: true,
-    //     //       selectable: true,
-    //     //       resizable: {
-    //     //         cr: true, bc: true, minDim: 50, maxDim: 1200,
-
-    //     //         // --- ЛОГИКА РЕСАЙЗА ЯЧЕЙКИ ---
-    //     //         updateTarget: (el, rect) => {
-    //     //           const width = rect.width || rect.w;
-    //     //           const height = rect.height || rect.h;
-
-    //     //           // Сохраняем пропорции 1:1 (как в Row)
-    //     //           const size = Math.max(width, height);
-    //     //           const clampedSize = Math.max(50, Math.min(1200, size));
-
-    //     //           // Применяем к элементу
-    //     //           el.style.width = clampedSize + 'px';
-    //     //           el.style.height = clampedSize + 'px';
-    //     //           el.style.minWidth = clampedSize + 'px';
-    //     //           el.style.minHeight = clampedSize + 'px';
-    //     //           el.style.aspectRatio = '1/1';
-
-    //     //           const editor = (window).editor;
-    //     //           if (editor) {
-    //     //             const component = editor.getSelected();
-    //     //             if (component && component.getEl() === el) {
-    //     //               const styles = {
-    //     //                 width: clampedSize + 'px',
-    //     //                 height: clampedSize + 'px',
-    //     //                 'min-width': clampedSize + 'px',
-    //     //                 'min-height': clampedSize + 'px',
-    //     //                 'aspect-ratio': '1/1'
-    //     //               };
-
-    //     //               component.setStyle(styles);
-    //     //               component.trigger('change:style');
-    //     //               component.addAttributes({
-    //     //                 'data-custom-width': clampedSize + 'px',
-    //     //                 'data-custom-height': clampedSize + 'px'
-    //     //               });
-
-    //     //               // ВАЖНО: Вызываем обновление колонки, чтобы она расширилась
-    //     //               // Используем debounce чтобы не тормозить
-    //     //               if (model.resizeDebounce) clearTimeout(model.resizeDebounce);
-    //     //               model.resizeDebounce = setTimeout(() => updateColumn(model), 10);
-    //     //             }
-    //     //           }
-    //     //         }
-    //     //       }
-    //     //     });
-
-    //     //     setTimeout(() => {
-    //     //       updateRowColumnSize(newRowColumn, cellSize, true);
-    //     //     }, 50);
-    //     //   }
-    //     // }
-
-    //     // function removeRowColumns(model, count) {
-    //     //   const rowColumns = model.find('.mui-row-column');
-    //     //   const toRemove = rowColumns.slice(-count);
-    //     //   toRemove.forEach(rowCol => rowCol.remove());
-    //     // }
-
-    //     // function updateRowColumnSize(rowCol, cellSize, forceSave = true) {
-    //     //   const el = rowCol.getEl();
-    //     //   if (!el) return;
-
-    //     //   const styles = {
-    //     //     'width': cellSize + 'px',
-    //     //     'height': cellSize + 'px',
-    //     //     'min-width': cellSize + 'px',
-    //     //     'min-height': cellSize + 'px',
-    //     //     'aspect-ratio': '1/1',
-    //     //     'flex-shrink': '0'
-    //     //   };
-
-    //     //   Object.entries(styles).forEach(([prop, value]) => {
-    //     //     el.style[prop] = value;
-    //     //   });
-
-    //     //   if (forceSave) {
-    //     //     rowCol.setStyle(styles);
-    //     //   }
-    //     // }
-
-    //     // function forceSaveRowColumnSize(rowCol) {
-    //     //   const el = rowCol.getEl();
-    //     //   if (!el) return;
-
-    //     //   const computedStyle = window.getComputedStyle(el);
-    //     //   const width = parseFloat(computedStyle.width);
-    //     //   const height = parseFloat(computedStyle.height);
-
-    //     //   if (width && height) {
-    //     //     const styles = {
-    //     //       'width': width + 'px',
-    //     //       'height': height + 'px',
-    //     //       'min-width': width + 'px',
-    //     //       'min-height': height + 'px',
-    //     //       'aspect-ratio': '1/1'
-    //     //     };
-    //     //     rowCol.setStyle(styles);
-    //     //     rowCol.addAttributes({
-    //     //       'data-custom-width': width + 'px',
-    //     //       'data-custom-height': height + 'px'
-    //     //     });
-    //     //   }
-    //     // }
-
-    //     // // --- ИНИЦИАЛИЗАЦИЯ ---
-    //     // if (model && model.getEl()) {
-    //     //   updateColumn(model);
-    //     // }
-
-    //     // // Слушатели изменений
-    //     // const traitsToWatch = ['columns', 'spacing', 'scrollable', 'main-axis-alignment', 'cross-axis-alignment', 'minMax'];
-    //     // traitsToWatch.forEach(traitName => {
-    //     //   const trait = model.getTrait(traitName);
-    //     //   if (trait) {
-    //     //     trait.on('change', () => {
-    //     //       if (traitName === 'minMax') {
-    //     //         // Сброс кастомных размеров
-    //     //         const currentRowColumns = model.find('.mui-row-column');
-    //     //         currentRowColumns.forEach(rowCol => {
-    //     //           rowCol.addAttributes({ 'data-custom-width': '', 'data-custom-height': '' });
-    //     //         });
-    //     //         updateColumn(model);
-    //     //       } else {
-    //     //         setTimeout(() => updateColumn(model), 10);
-    //     //       }
-    //     //     });
-    //     //   }
-    //     // });
-
-    //     // model.on('component:resize:start', () => {
-    //     //   isResizing = true;
-    //     // });
-
-    //     // model.on('component:resize:end', (resizedComponent) => {
-    //     //   isResizing = false;
-    //     //   if (resizedComponent && resizedComponent.getEl && resizedComponent.getEl().classList.contains('mui-row-column')) {
-    //     //     // Сохраняем размер ячейки
-    //     //     forceSaveRowColumnSize(resizedComponent);
-    //     //     // Обновляем ширину контейнера
-    //     //     setTimeout(() => updateColumn(model), 50);
-    //     //   }
-    //     // });
-
-    //     // // Ловим внешние изменения стилей ячеек (например, через Style Manager)
-    //     // model.on('component:styleUpdate', (comp) => {
-    //     //    if (isResizing) return;
-    //     //    if (comp && comp.getEl && comp.getEl().classList.contains('mui-row-column')) {
-    //     //        // Если изменилась ячейка - пересчитываем контейнер
-    //     //        if (model.styleDebounce) clearTimeout(model.styleDebounce);
-    //     //        model.styleDebounce = setTimeout(() => updateColumn(model), 100);
-    //     //    }
-    //     // });
-    //     // `,
-    //     script: `
-    // let columnCounter = 4;
-    // let isResizing = false;
-
-    // // --- 1. ФУНКЦИЯ ОБНОВЛЕНИЯ КОНТЕЙНЕРА ---
-    // function updateColumn(model) {
-    //   if (isResizing) return;
-
-    //   const wrapper = model.getEl();
-    //   if (!wrapper) return;
-
-    //   const columns = parseInt(model.getTrait('columns')?.getValue() || '4', 10);
-    //   const spacing = parseInt(model.getTrait('spacing')?.getValue() || '16', 10);
-    //   const scrollable = model.getTrait('scrollable')?.getValue() || false;
-    //   const mainAxisAlignment = model.getTrait('main-axis-alignment')?.getValue() || 'flex-start';
-    //   const crossAxisAlignment = model.getTrait('cross-axis-alignment')?.getValue() || 'stretch';
-    //   const minMax = model.getTrait('minMax')?.getValue() || 'min';
-    //   const cellSize = minMax === 'min' ? 135 : 270;
-
-    //   model.addAttributes({ 'data-column-mode': minMax, 'data-cell-size': cellSize });
-
-    //   // Вычисляем ширину контейнера по самой широкой ячейке
-    //   let maxCellWidth = cellSize;
-    //   const currentRowColumns = model.find('.mui-row-column');
-    //   currentRowColumns.forEach(rowCol => {
-    //       const customW = rowCol.getAttributes()['data-custom-width'];
-    //       const el = rowCol.getEl();
-    //       let w = customW ? parseInt(customW) : (el ? el.offsetWidth : cellSize);
-    //       if (!w) w = cellSize;
-    //       if (w > maxCellWidth) maxCellWidth = w;
-    //   });
-
-    //   const containerWidth = maxCellWidth + 32; // Padding 16px * 2
-
-    //   let heightStyle = '100%';
-    //   let overflowY = 'visible';
-
-    //   if (scrollable) {
-    //     overflowY = 'auto';
-    //     wrapper.classList.add('scrollable-column');
-    //     wrapper.classList.remove('non-scrollable-column');
-    //   } else {
-    //     wrapper.classList.add('non-scrollable-column');
-    //     wrapper.classList.remove('scrollable-column');
-    //     // Если не скроллабл, высота должна быть ограничена, чтобы не вылезать?
-    //     // Вы написали "контейнер не превышал доступную высоту родителя".
-    //     // Значит max-height: 100% уже есть в CSS.
-    //     heightStyle = 'auto'; // Пусть растет, но CSS его ограничит
-    //   }
-
-    //   const wrapperStyles = {
-    //     'display': 'flex',
-    //     'flex-direction': 'column',
-    //     'gap': spacing + 'px',
-    //     'overflow-y': overflowY,
-    //     'overflow-x': 'hidden',
-    //     'justify-content': mainAxisAlignment,
-    //     'align-items': crossAxisAlignment,
-    //     'width': containerWidth + 'px',
-    //     'min-width': 'fit-content',
-    //     'max-width': '100%',
-
-    //     // ВАЖНО: Ограничиваем высоту
-    //     'height': heightStyle,
-    //     'max-height': '100%',
-
-    //     'min-height': '300px',
-    //     'flex-wrap': 'nowrap'
-    //   };
-
-    //   Object.entries(wrapperStyles).forEach(([prop, value]) => {
-    //     wrapper.style[prop] = value;
-    //   });
-    //   model.setStyle(wrapperStyles);
-
-    //   updateRowColumns(model, columns, cellSize);
-    // }
-
-    // function updateRowColumns(model, targetCount, cellSize) {
-    //   const currentRowColumns = model.find('.mui-row-column');
-    //   const currentCount = currentRowColumns.length;
-
-    //   if (targetCount > currentCount) {
-    //     addRowColumns(model, targetCount - currentCount, cellSize);
-    //   } else if (targetCount < currentCount) {
-    //     removeRowColumns(model, currentCount - targetCount);
-    //   }
-
-    //   currentRowColumns.forEach(rowCol => {
-    //     const customWidth = rowCol.getAttributes()['data-custom-width'];
-    //     const customHeight = rowCol.getAttributes()['data-custom-height'];
-    //     if (customWidth && customHeight) {
-    //       updateRowColumnSize(rowCol, parseInt(customWidth), false);
-    //     } else {
-    //       updateRowColumnSize(rowCol, cellSize, true);
-    //     }
-    //   });
-    // }
-
-    // function addRowColumns(model, count, cellSize) {
-    //   for (let i = 0; i < count; i++) {
-    //     columnCounter++;
-    //     const newRowColumn = model.append({
-    //       type: 'row-column',
-    //       tagName: 'div',
-    //       attributes: {
-    //         class: 'mui-row-column',
-    //         'data-column-id': 'column-' + columnCounter
-    //       },
-    //       draggable: false, droppable: true, editable: true, selectable: true,
-    //       resizable: {
-    //         cr: true, bc: true, minDim: 50, maxDim: 1200,
-
-    //         // --- ГЛАВНАЯ ЛОГИКА ОГРАНИЧЕНИЯ РЕСАЙЗА ---
-    //         updateTarget: (el, rect) => {
-    //           const width = rect.width || rect.w;
-    //           const height = rect.height || rect.h;
-
-    //           // 1. Находим контейнер (wrapper)
-    //           const wrapper = el.parentElement;
-    //           let maxWidth = 1200;
-    //           let maxHeight = 2000;
-
-    //           if (wrapper) {
-    //              // Вычисляем доступное место в контейнере
-    //              const wStyle = window.getComputedStyle(wrapper);
-
-    //              // Максимальная ширина ячейки = Ширина контейнера - Паддинги
-    //              // Но контейнер у нас "резиновый" в ширину (fit-content).
-    //              // Однако он ограничен max-width: 100% (шириной родителя самого контейнера).
-    //              // Поэтому берем offsetParent (родитель контейнера) как лимит.
-
-    //              const grandParent = wrapper.offsetParent || document.body;
-    //              const gpStyle = window.getComputedStyle(grandParent);
-    //              const availableW = grandParent.clientWidth - (parseFloat(gpStyle.paddingLeft)||0) - (parseFloat(gpStyle.paddingRight)||0);
-
-    //              // Лимит ширины:
-    //              maxWidth = availableW - (parseFloat(wStyle.paddingLeft)||0) - (parseFloat(wStyle.paddingRight)||0);
-
-    //              // Лимит высоты:
-    //              // Если скролл выключен, мы не можем превышать высоту контейнера.
-    //              // Высота контейнера ограничена max-height: 100%.
-    //              const availableH = wrapper.clientHeight - (parseFloat(wStyle.paddingTop)||0) - (parseFloat(wStyle.paddingBottom)||0);
-
-    //              // Учитываем, что в колонке есть другие ячейки. Мы не можем занять ВЕСЬ контейнер одной ячейкой,
-    //              // если там есть другие. Но это сложный расчет (flex).
-    //              // Простейшее ограничение: не больше ВСЕЙ высоты контейнера.
-    //              maxHeight = availableH;
-    //           }
-
-    //           // Вычисляем размер с учетом лимитов
-    //           const size = Math.max(width, height);
-
-    //           // Ограничиваем
-    //           // min(запрошенный размер, лимит контейнера)
-    //           let clampedSize = Math.min(size, maxWidth);
-
-    //           // Проверка по высоте (если скролл выключен)
-    //           // (можно добавить проверку scrollable через атрибут, но пока жестко ограничим)
-    //           if (maxHeight > 100) { // Защита от нулевой высоты
-    //              clampedSize = Math.min(clampedSize, maxHeight);
-    //           }
-
-    //           // Не меньше 50px
-    //           clampedSize = Math.max(50, clampedSize);
-
-    //           // Применяем
-    //           el.style.width = clampedSize + 'px';
-    //           el.style.height = clampedSize + 'px';
-    //           el.style.minWidth = clampedSize + 'px';
-    //           el.style.minHeight = clampedSize + 'px';
-    //           el.style.aspectRatio = '1/1';
-
-    //           const editor = (window).editor;
-    //           if (editor) {
-    //             const component = editor.getSelected();
-    //             if (component && component.getEl() === el) {
-    //               const styles = {
-    //                 width: clampedSize + 'px',
-    //                 height: clampedSize + 'px',
-    //                 'min-width': clampedSize + 'px',
-    //                 'min-height': clampedSize + 'px',
-    //                 'aspect-ratio': '1/1'
-    //               };
-
-    //               component.setStyle(styles);
-    //               component.trigger('change:style');
-    //               component.addAttributes({
-    //                 'data-custom-width': clampedSize + 'px',
-    //                 'data-custom-height': clampedSize + 'px'
-    //               });
-
-    //               if (model.resizeDebounce) clearTimeout(model.resizeDebounce);
-    //               model.resizeDebounce = setTimeout(() => updateColumn(model), 10);
-    //             }
-    //           }
-    //         }
-    //       }
-    //     });
-
-    //     setTimeout(() => {
-    //       updateRowColumnSize(newRowColumn, cellSize, true);
-    //     }, 50);
-    //   }
-    // }
-
-    // function removeRowColumns(model, count) {
-    //   const rowColumns = model.find('.mui-row-column');
-    //   const toRemove = rowColumns.slice(-count);
-    //   toRemove.forEach(rowCol => rowCol.remove());
-    // }
-
-    // function updateRowColumnSize(rowCol, cellSize, forceSave = true) {
-    //   const el = rowCol.getEl();
-    //   if (!el) return;
-    //   const styles = {
-    //     'width': cellSize + 'px', 'height': cellSize + 'px',
-    //     'min-width': cellSize + 'px', 'min-height': cellSize + 'px',
-    //     'aspect-ratio': '1/1', 'flex-shrink': '0'
-    //   };
-    //   Object.entries(styles).forEach(([prop, value]) => el.style[prop] = value);
-    //   if (forceSave) rowCol.setStyle(styles);
-    // }
-
-    // function forceSaveRowColumnSize(rowCol) {
-    //   const el = rowCol.getEl();
-    //   if (!el) return;
-    //   const computedStyle = window.getComputedStyle(el);
-    //   const width = parseFloat(computedStyle.width);
-    //   const height = parseFloat(computedStyle.height);
-    //   if (width && height) {
-    //     const styles = {
-    //       'width': width + 'px', 'height': height + 'px',
-    //       'min-width': width + 'px', 'min-height': height + 'px',
-    //       'aspect-ratio': '1/1'
-    //     };
-    //     rowCol.setStyle(styles);
-    //     rowCol.addAttributes({ 'data-custom-width': width + 'px', 'data-custom-height': height + 'px' });
-    //   }
-    // }
-
-    // if (model && model.getEl()) updateColumn(model);
-
-    // const traitsToWatch = ['columns', 'spacing', 'scrollable', 'main-axis-alignment', 'cross-axis-alignment', 'minMax'];
-    // traitsToWatch.forEach(traitName => {
-    //   const trait = model.getTrait(traitName);
-    //   if (trait) {
-    //     trait.on('change', () => {
-    //       if (traitName === 'minMax') {
-    //         const currentRowColumns = model.find('.mui-row-column');
-    //         currentRowColumns.forEach(rowCol => {
-    //           rowCol.addAttributes({ 'data-custom-width': '', 'data-custom-height': '' });
-    //         });
-    //         updateColumn(model);
-    //       } else {
-    //         setTimeout(() => updateColumn(model), 10);
-    //       }
-    //     });
-    //   }
-    // });
-
-    // model.on('component:resize:start', () => { isResizing = true; });
-    // model.on('component:resize:end', (resizedComponent) => {
-    //   isResizing = false;
-    //   if (resizedComponent && resizedComponent.getEl && resizedComponent.getEl().classList.contains('mui-row-column')) {
-    //     forceSaveRowColumnSize(resizedComponent);
-    //     setTimeout(() => updateColumn(model), 50);
-    //   }
-    // });
-    // model.on('component:styleUpdate', (comp) => {
-    //    if (isResizing) return;
-    //    if (comp && comp.getEl && comp.getEl().classList.contains('mui-row-column')) {
-    //        if (model.styleDebounce) clearTimeout(model.styleDebounce);
-    //        model.styleDebounce = setTimeout(() => updateColumn(model), 100);
-    //    }
-    // });
-    // `,
     styleConfig: {
-      sectors: []
+      sectors: [
+        {
+          id: 'flex-children',
+          name: 'Flex-Children',
+          open: true,
+          properties: [
+            {
+              id: 'flex-order-type',
+              name: 'Flex Order Type',
+              property: 'order-type',
+              type: 'radio',
+              default: '0',
+              options: [
+                {
+                  id: 'type1',
+                  label: 'Type 1',
+                  value: '',
+                  name: ''
+                },
+                {
+                  id: 'type2',
+                  label: 'Type 2',
+                  value: '',
+                  name: ''
+                }
+              ]
+            },
+            {
+              id: 'order',
+              name: 'Order',
+              property: '--order',
+              type: 'number',
+              default: '0'
+            },
+            {
+              id: 'flex-grow-shrink-group',
+              name: 'Flex Shrink/Grow',
+              type: 'composite',
+              property: 'flex-group',
+              properties: [
+                {
+                  id: 'flex-basis',
+                  name: 'Basis',
+                  property: '--flex-basis',
+                  type: 'number',
+                  default: 'auto'
+                },
+                {
+                  id: 'flex-shrink',
+                  name: 'Shrink',
+                  property: '--flex-shrink',
+                  type: 'number',
+                  default: '1'
+                },
+                {
+                  id: 'flex-grow',
+                  name: 'Grow',
+                  property: '--flex-grow',
+                  type: 'number',
+                  default: '0'
+                }
+              ]
+            },
+            {
+              id: 'align-self',
+              name: 'Align Self',
+              property: '--align-self',
+              type: 'radio',
+              default: 'auto',
+              options: [
+                {
+                  id: 'auto',
+                  label: 'Auto',
+                  value: 'auto',
+                  name: ''
+                },
+                {
+                  id: 'flex-start',
+                  label: 'Start',
+                  value: 'flex-start',
+                  name: ''
+                },
+                {
+                  id: 'center',
+                  label: 'Center',
+                  value: 'center',
+                  name: ''
+                },
+                {
+                  id: 'stretch',
+                  label: 'Stretch',
+                  value: 'stretch',
+                  name: ''
+                }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'layout-grid',
+          name: 'Grid-Children',
+          open: false,
+          properties: [
+            {
+              id: 'grid-column-start',
+              name: 'Start Column',
+              property: '--grid-column-start',
+              type: 'number',
+              default: 'auto'
+            },
+            {
+              id: 'grid-column-end',
+              name: 'End Column',
+              property: '--grid-column-end',
+              type: 'number',
+              default: 'auto'
+            },
+            {
+              id: 'grid-row-start',
+              name: 'Start Row',
+              property: '--grid-row-start',
+              type: 'number',
+              default: 'auto'
+            },
+            {
+              id: 'grid-row-end',
+              name: 'End Row',
+              property: '--grid-row-end',
+              type: 'number',
+              default: 'auto'
+            },
+            {
+              id: 'justify-self',
+              name: 'Justify-Self',
+              property: '--justify-self',
+              type: 'radio',
+              default: 'start',
+              options: [
+                {
+                  id: 'start',
+                  label: 'Start',
+                  value: 'start',
+                  name: ''
+                },
+                {
+                  id: 'end',
+                  label: 'End',
+                  value: 'end',
+                  name: ''
+                },
+                {
+                  id: 'stretch',
+                  label: 'Stretch',
+                  value: 'stretch',
+                  name: ''
+                },
+                {
+                  id: 'auto',
+                  label: 'Auto',
+                  value: 'auto',
+                  name: ''
+                },
+                {
+                  id: 'center',
+                  label: 'Center',
+                  value: 'center',
+                  name: ''
+                }
+              ]
+            },
+            {
+              id: 'align-self',
+              name: 'Align-Self',
+              property: '--align-self',
+              type: 'radio',
+              default: 'auto',
+              options: [
+                {
+                  id: 'auto',
+                  label: 'Auto',
+                  value: 'auto',
+                  name: ''
+                },
+                {
+                  id: 'flex-start',
+                  label: 'Start',
+                  value: 'flex-start',
+                  name: ''
+                },
+                {
+                  id: 'center',
+                  label: 'Center',
+                  value: 'center',
+                  name: ''
+                },
+                {
+                  id: 'stretch',
+                  label: 'Stretch',
+                  value: 'stretch',
+                  name: ''
+                }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'layout-position',
+          name: 'Position Settings',
+          open: true,
+          properties: [
+            {
+              id: 'text-align',
+              name: 'Align',
+              property: '--text-align',
+              type: 'radio',
+              default: 'left',
+              full: true,
+              options: [
+                {
+                  id: 'left',
+                  label: 'Left',
+                  value: 'left',
+                  name: ''
+                },
+                {
+                  id: 'center',
+                  label: 'Center',
+                  value: 'center',
+                  name: ''
+                },
+                {
+                  id: 'right',
+                  label: 'Right',
+                  value: 'right',
+                  name: ''
+                }
+              ]
+            },
+            {
+              id: 'position',
+              name: 'Position',
+              property: '--position',
+              type: 'select',
+              default: 'relative',
+              full: true,
+              options: [
+                {
+                  id: 'static',
+                  label: 'Static',
+                  value: 'static',
+                  name: ''
+                },
+                {
+                  id: 'relative',
+                  label: 'Relative',
+                  value: 'relative',
+                  name: ''
+                },
+                {
+                  id: 'absolute',
+                  label: 'Absolute',
+                  value: 'absolute',
+                  name: ''
+                },
+                {
+                  id: 'fixed',
+                  label: 'Fixed',
+                  value: 'fixed',
+                  name: ''
+                },
+                {
+                  id: 'sticky',
+                  label: 'Sticky',
+                  value: 'sticky',
+                  name: ''
+                }
+              ]
+            },
+            {
+              id: 'top',
+              name: 'Top',
+              property: '--top',
+              type: 'number',
+              units: ['px', '%'],
+              default: 'auto'
+            },
+            {
+              id: 'right',
+              name: 'Right',
+              property: '--right',
+              type: 'number',
+              units: ['px', '%'],
+              default: 'auto'
+            },
+            {
+              id: 'left',
+              name: 'Left',
+              property: '--left',
+              type: 'number',
+              units: ['px', '%'],
+              default: 'auto'
+            },
+            {
+              id: 'bottom',
+              name: 'Bottom',
+              property: '--bottom',
+              type: 'number',
+              units: ['px', '%'],
+              default: 'auto'
+            }
+          ]
+        }
+      ]
     },
     styles: `
-/* КОНТЕЙНЕР КОЛОНКИ */
-.mui-column-wrapper {
-  display: flex;
-  flex-direction: column;
-  flex-wrap: nowrap;
-  padding: 16px;
-  
-  background-color: #3D3AB84D;
-  border: 2px solid #3D3AB8;
-  border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-  
-  /* ГЛАВНОЕ: Занимаем всю высоту, ширина по контенту */
-  height: 100%;
-  width: fit-content;
-  
-  box-sizing: border-box;
-  font-family: 'Roboto', sans-serif;
-  position: relative;
-  -webkit-overflow-scrolling: touch;
-  gap: 16px;
-  
-  /* Скрываем горизонтальный скролл, вертикальный управляется JS */
-  overflow-x: hidden;
-}
+    .mui-column-wrapper {
+      /* --- CSS VARIABLES (ПРИВЯЗКА) --- */
+      
+      /* Flex Children Vars */
+      --order: 0;
+      --flex-grow: 0;
+      --flex-shrink: 1;
+      --flex-basis: auto;
+      --align-self: auto;
 
-/* Модификаторы скролла */
-.scrollable-column {
-  overflow-y: auto !important;
-}
+      /* Grid Children Vars */
+      --grid-column-start: auto;
+      --grid-column-end: auto;
+      --grid-row-start: auto;
+      --grid-row-end: auto;
+      --justify-self: start;
 
-.non-scrollable-column {
-  overflow-y: visible !important;
-  /* Если контент вылезает вниз, он будет виден, но сама колонка останется 100% высоты */
-}
+      /* Position Vars */
+      --text-align: left;
+      --position: relative;
+      --top: auto;
+      --right: auto;
+      --bottom: auto;
+      --left: auto;
+      --z-index: auto;
 
-/* Скрываем скроллбар */
-.scrollable-column::-webkit-scrollbar { display: none !important; }
-.scrollable-column { -ms-overflow-style: none !important; scrollbar-width: none !important; }
+      /* --- ПРИМЕНЕНИЕ ПЕРЕМЕННЫХ --- */
+      order: var(--order);
+      flex-grow: var(--flex-grow);
+      flex-shrink: var(--flex-shrink);
+      flex-basis: var(--flex-basis);
+      align-self: var(--align-self);
 
-/* ЯЧЕЙКИ */
-.mui-row-column {
-  background-color: #3D3AB84D;
-  border: 2px solid #3D3AB8;
-  color: #ffffff;
-  padding: 16px;
-  border-radius: 4px;
-  box-sizing: border-box;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
-  transition: transform 0.2s, box-shadow 0.2s;
-  
-  /* Flex: не сжиматься */
-  flex: 0 0 auto; 
-  
-  /* Размеры */
-  width: 100%; /* Занимает 100% ширины КОНТЕЙНЕРА (который подстроится) */
-  min-width: 50px;
-  min-height: 50px;
-  
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1;
-}
+      grid-column-start: var(--grid-column-start);
+      grid-column-end: var(--grid-column-end);
+      grid-row-start: var(--grid-row-start);
+      grid-row-end: var(--grid-row-end);
+      justify-self: var(--justify-self);
 
-.mui-row-column:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
-}
+      text-align: var(--text-align);
+      position: var(--position);
+      top: var(--top);
+      right: var(--right);
+      bottom: var(--bottom);
+      left: var(--left);
+      z-index: var(--z-index);
 
-.gjs-resizer {
-  z-index: 10000 !important;
-}
-`,
+      /* --- ОРИГИНАЛЬНЫЕ СТИЛИ (Column Specific) --- */
+      display: flex;
+      flex-direction: column; /* Вертикальная ориентация */
+      flex-wrap: nowrap;
+      padding: 16px;
+      background-color: #3D3AB84D;
+      border: 2px solid #3D3AB8;
+      border-radius: 8px;
+      width: auto;
+      height: 100%; /* Занимает высоту родителя */
+      max-width: 100%;
+      overflow-x: auto !important; /* Скролл по горизонтали реже нужен, но оставим для консистенции */
+      min-width: 120px;
+      box-sizing: border-box;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+      font-family: 'Roboto', sans-serif;
+      -webkit-overflow-scrolling: touch;
+      overflow-y: hidden; 
+    }
+
+    .scrollable-column { 
+      overflow-y: auto !important; 
+      flex-wrap: nowrap !important; 
+      height: 100% !important; 
+    }
+    .non-scrollable-column { 
+      overflow-y: hidden !important; 
+      flex-wrap: wrap !important; /* Если нужно переносить на новую колонку, хотя в column wrap работает хитро */
+      height: 100% !important; 
+    }
+
+    /* Скроллбары */
+    .scrollable-column::-webkit-scrollbar, .mui-column-wrapper::-webkit-scrollbar { display: none !important; }
+    .scrollable-column, .mui-column-wrapper { -ms-overflow-style: none !important; scrollbar-width: none !important; }
+
+    .mui-row-column {
+      background-color: #3D3AB84D;
+      border: 2px solid #3D3AB8;
+      color: #ffffff;
+      padding: 16px;
+      border-radius: 4px;
+      box-sizing: border-box;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+      transition: transform 0.2s, box-shadow 0.2s;
+      
+      flex: 1 1 0;
+      min-width: 135px;
+      min-height: 135px;
+      width: auto;
+      height: auto;
+      
+      aspect-ratio: 1/1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1;
+    }
+
+    .mui-row-column:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+    }
+
+    .gjs-resizer {
+      background-color: red !important;
+      border: 2px solid yellow !important;
+      z-index: 10000 !important;
+      width: 12px !important;
+      height: 12px !important;
+    }
+    `,
 
     script: `
 let columnCounter = 4;
@@ -5325,7 +4665,7 @@ model.on('component:styleUpdate', (comp) => {
           draggable: false
         }
       ],
-      droppable: false,
+      droppable: true,
       editable: true,
       selectable: true
     },
@@ -5345,7 +4685,8 @@ model.on('component:styleUpdate', (comp) => {
           if (labelEl && textTrait) {
             const text = textTrait.getValue() || 'Enter text';
             labelEl.textContent = text;
-            // Синхронизация для экспорта
+            
+            // Синхронизация
             const labelComp = model.find('.button-label')?.[0];
             if (labelComp) {
                  if (labelComp.get('type') === 'text') labelComp.set('content', text);
@@ -5358,8 +4699,8 @@ model.on('component:styleUpdate', (comp) => {
           const iconTrait = traits.find(t => t.getName() === 'selectIcon');
           if (iconEl && iconTrait) {
             let src = iconTrait.getValue();
-            const defaultIcon = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTgiIGhlaWdodD0iMTgiIHZpZXdCb3g9IjAgMCAxOCAxOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNOSAwQzQuMDI5NDcgMCAwIDQuMDI5NDcgMCA5QzAgMTMuOTcwOCA0LjAyOTQ3IDE4IDkgMThDMTMuOTcwOCAxOCAxOCAxMy45NzA4IDE4IDlDMTggNC4wMjk0NyAxMy45NzA4IDAgOSAwWk05IDE2Ljg5MjdDNC42NTc3OCAxNi44OTI3IDEuMTI1IDEzLjM0MjIgMS4xMjUgOC45OTk5NkMxLjEyNSA0LjY1Nzc1IDQuNjU3NzggMS4xMjQ5NiA5IDEuMTI0OTZDMTMuMzQyMiAxLjEyNDk2IDE2Ljg3NSA0LjY1Nzc2IDE2Ljg3NSA4Ljk5OTk2QzE2Ljg3NSAxMy4zNDIyIDEzLjM0MjIgMTYuODkyNyA5IDE2Ljg5MjdaTTEyLjU5MTggNS43MDY4NEw3LjMxMTM2IDExLjAyMDVMNC45MzMzOSA4LjY0MjUzQzQuNzEzNzMgOC40MjI4OCA0LjM1NzY3IDguNDIyODggNC4xMzc3MyA4LjY0MjUzQzMuOTE4MDggOC44NjIxOSAzLjkxODA4IDkuMjE4MjUgNC4xMzc3MyA5LjQzNzkxTDYuOTIxODMgMTIuMjIyM0M3LjE0MTQ4IDEyLjQ0MTcgNy40OTc1NCAxMi40NDE3IDcuNzE3NDggMTIuMjIyM0M3Ljc0Mjc5IDEyLjE9NyA3Ljc2NDQ3IDEyLjE2OTQgNy43ODQxNiAxMi4xNjk0TDEzLjM4NzggNi41MDI0OEMxMy42MDcyIDYuMjgyODMgMTMuNjA3MiA1LjkyNjc2IDEzLjM4NzggNS43MDY4NEMxMy4xNjc4IDUuNDg3MTkgMTIuODExOCA1LjQ4NzE5IDEyLjU5MTggNS43MDY4NFoiIGZpbGw9IndoaXRlIi8+PC9zdmc+';
-            if (!src) src = defaultIcon;
+            const defaultIcon =  'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTgiIGhlaWdodD0iMTgiIHZpZXdCb3g9IjAgMCAxOCAxOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTkgMEM0LjAyOTQ3IDAgMCA0LjAyOTQ3IDAgOUMwIDEzLjk3MDggNC4wMjk0NyAxOCA5IDE4QzEzLjk3MDggMTggMTggMTMuOTcwOCAxOCA5QzE4IDQuMDI5NDcgMTMuOTcwOCAwIDkgMFpNOSAxNi44OTI3QzQuNjU3NzggMTYuODkyNyAxLjEyNSAxMy4zNDIyIDEuMTI1IDguOTk5OTZDMS4xMjUgNC42NTc3NSA0LjY1Nzc4IDEuMTI0OTYgOSAxLjEyNDk2QzEzLjM0MjIgMS4xMjQ5NiAxNi44NzUgNC42NTc3NiAxNi44NzUgOC45OTk5NkMxNi44NzUgMTMuMzQyMiAxMy4zNDIyIDE2Ljg5MjcgOSAxNi44OTI3Wk0xMi41OTE4IDUuNzA2ODRMNy4zMTEzNiAxMS4wMjA1TDQuOTMzMzkgOC42NDI1M0M0LjcxMzczIDguNDIyODggNC4zNTc2NyA4LjQyMjg4IDQuMTM3NzMgOC42NDI1M0MzLjkxODA4IDguODYyMTkgMy45MTgwOCA5LjIxODI1IDQuMTM3NzMgOS40Mzc5MUw2LjkyMTgzIDEyLjIyMjNDNy4xNDE0OCAxMi40NDE3IDcuNDk3NTQgMTIuNDQxNyA3LjcxNzQ4IDEyLjIyMjNDNy43NDI3OSAxMi4xOTcgNy43NjQ0NyAxIiBmaWxsPSJ3aGl0ZSIvPgo8L3N2Zz4K'
+             if (!src) src = defaultIcon;
 
             if (src.startsWith('data:image') || src.startsWith('http')) {
               iconEl.src = src;
@@ -5368,7 +4709,7 @@ model.on('component:styleUpdate', (comp) => {
             }
           }
 
-          // 3. FLEX DIRECTION (Ориентация)
+          // 3. FLEX DIRECTION
           const isColumn = traits.find(t => t.getName() === 'axis')?.getValue() === 'column';
           const buttonPosition = traits.find(t => t.getName() === 'buttonPosition')?.getValue() || 'left';
 
@@ -5379,16 +4720,16 @@ model.on('component:styleUpdate', (comp) => {
               dir = buttonPosition === 'left' ? 'row' : 'row-reverse';
           }
 
-         const styles = model.getStyle();
-        const gapX = styles['--gap-x'] || '10px';
-        const gapY = styles['--gap-y'] || '10px';
+          const styles = model.getStyle();
+          const gapX = styles['--gap-x'] || '10px';
+          const gapY = styles['--gap-y'] || '10px';
 
-        model.addStyle({
-          'display': 'flex',
-          'flex-direction': dir,
-          '--gap-x': gapX,
-          '--gap-y': gapY
-        });
+          model.addStyle({
+            'display': 'flex',
+            'flex-direction': dir,
+            '--gap-x': gapX,
+            '--gap-y': gapY
+          });
 
         } catch (e) {
           console.error('Button update error:', e);
@@ -5408,7 +4749,9 @@ model.on('component:styleUpdate', (comp) => {
       @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap');
 
       .component-button {
-        /* Дефолтные значения переменных */
+        /* --- CSS VARIABLES --- */
+        
+        /* Basic Styles */
         --bg: #4170FF;
         --bc: #2563eb;
         --bw: 1px;
@@ -5422,37 +4765,78 @@ model.on('component:styleUpdate', (comp) => {
         --min-width: 131px;
         --min-height: 40px;
 
-        /* Применение размеров */
+        /* Flex Children Vars */
+        --order: 0;
+        --flex-grow: 0;
+        --flex-shrink: 1;
+        --flex-basis: auto;
+        --align-self: auto;
+
+        /* Grid Children Vars */
+        --grid-column-start: auto;
+        --grid-column-end: auto;
+        --grid-row-start: auto;
+        --grid-row-end: auto;
+        --justify-self: start;
+
+        /* Position Vars */
+        --text-align: center;
+        --position: relative; /* Default for buttons usually relative or static */
+        --top: auto;
+        --right: auto;
+        --bottom: auto;
+        --left: auto;
+        --z-index: auto;
+
+        /* --- APPLY VARIABLES --- */
+
+        /* Flex Item Props */
+        order: var(--order);
+        flex-grow: var(--flex-grow);
+        flex-shrink: var(--flex-shrink);
+        flex-basis: var(--flex-basis);
+        align-self: var(--align-self);
+
+        /* Grid Item Props */
+        grid-column-start: var(--grid-column-start);
+        grid-column-end: var(--grid-column-end);
+        grid-row-start: var(--grid-row-start);
+        grid-row-end: var(--grid-row-end);
+        justify-self: var(--justify-self);
+
+        /* Positioning Props */
+        text-align: var(--text-align);
+        position: var(--position);
+        top: var(--top);
+        right: var(--right);
+        bottom: var(--bottom);
+        left: var(--left);
+        z-index: var(--z-index);
+
+        /* Dimensions & Box Model */
         width: var(--width);
         height: var(--height);
         min-width: var(--min-width);
         min-height: var(--min-height);
-
         padding: 8px 16px;
-
+        
+        /* Layout */
         display: flex;
         align-items: center;
         justify-content: center;
-        text-align: center;
         column-gap: var(--gap-x, 10px);
         row-gap: var(--gap-y, 10px);
 
+        /* Visuals */
         background-color: var(--bg);
         color: var(--color);
         font-size: var(--fs);
-
+        
         border-style: solid;
-        border-top-width: var(--bw);
-        border-right-width: var(--bw);
-        border-bottom-width: var(--bw);
-        border-left-width: var(--bw);
-
-        border-top-color: var(--bc);
-        border-right-color: var(--bc);
-        border-bottom-color: var(--bc);
-        border-left-color: var(--bc);
-
+        border-width: var(--bw);
+        border-color: var(--bc);
         border-radius: 6px;
+        
         cursor: pointer;
         box-sizing: border-box;
         font-family: 'Montserrat', sans-serif;
@@ -5480,6 +4864,317 @@ model.on('component:styleUpdate', (comp) => {
       target: '.component-button',
       sectors: [
         {
+          id: 'flex-children',
+          name: 'Flex-Children',
+          open: true,
+          properties: [
+            {
+              id: 'flex-order-type',
+              name: 'Flex Order Type',
+              property: 'order-type',
+              type: 'radio',
+              default: '0',
+              options: [
+                {
+                  id: 'type1',
+                  label: 'Type 1',
+                  value: '',
+                  name: ''
+                },
+                {
+                  id: 'type2',
+                  label: 'Type 2',
+                  value: '',
+                  name: ''
+                }
+              ]
+            },
+            {
+              id: 'order',
+              name: 'Order',
+              property: '--order',
+              type: 'number',
+              default: '0'
+            },
+            {
+              id: 'flex-grow-shrink-group',
+              name: 'Flex Shrink/Grow',
+              type: 'composite',
+              property: 'flex-group',
+              properties: [
+                {
+                  id: 'flex-basis',
+                  name: 'Basis',
+                  property: '--flex-basis',
+                  type: 'number',
+                  default: 'auto'
+                },
+                {
+                  id: 'flex-shrink',
+                  name: 'Shrink',
+                  property: '--flex-shrink',
+                  type: 'number',
+                  default: '1'
+                },
+                {
+                  id: 'flex-grow',
+                  name: 'Grow',
+                  property: '--flex-grow',
+                  type: 'number',
+                  default: '0'
+                }
+              ]
+            },
+            {
+              id: 'align-self',
+              name: 'Align Self',
+              property: '--align-self',
+              type: 'radio',
+              default: 'auto',
+              options: [
+                {
+                  id: 'auto',
+                  label: 'Auto',
+                  value: 'auto',
+                  name: ''
+                },
+                {
+                  id: 'flex-start',
+                  label: 'Start',
+                  value: 'flex-start',
+                  name: ''
+                },
+                {
+                  id: 'center',
+                  label: 'Center',
+                  value: 'center',
+                  name: ''
+                },
+                {
+                  id: 'stretch',
+                  label: 'Stretch',
+                  value: 'stretch',
+                  name: ''
+                }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'layout-grid',
+          name: 'Grid-Children',
+          open: false,
+          properties: [
+            {
+              id: 'grid-column-start',
+              name: 'Start Column',
+              property: '--grid-column-start',
+              type: 'number',
+              default: 'auto'
+            }, // ПЕРЕМЕННАЯ
+            {
+              id: 'grid-column-end',
+              name: 'End Column',
+              property: '--grid-column-end',
+              type: 'number',
+              default: 'auto'
+            }, // ПЕРЕМЕННАЯ
+            {
+              id: 'grid-row-start',
+              name: 'Start Row',
+              property: '--grid-row-start',
+              type: 'number',
+              default: 'auto'
+            }, // ПЕРЕМЕННАЯ
+            {
+              id: 'grid-row-end',
+              name: 'End Row',
+              property: '--grid-row-end',
+              type: 'number',
+              default: 'auto'
+            }, // ПЕРЕМЕННАЯ
+            {
+              id: 'justify-self',
+              name: 'Justify-Self',
+              property: '--justify-self', // ПЕРЕМЕННАЯ
+              type: 'radio',
+              default: 'start',
+              options: [
+                {
+                  id: 'start',
+                  label: 'Start',
+                  value: 'start',
+                  name: ''
+                },
+                {
+                  id: 'end',
+                  label: 'End',
+                  value: 'end',
+                  name: ''
+                },
+                {
+                  id: 'stretch',
+                  label: 'Stretch',
+                  value: 'stretch',
+                  name: ''
+                },
+                {
+                  id: 'auto',
+                  label: 'Auto',
+                  value: 'auto',
+                  name: ''
+                },
+                {
+                  id: 'center',
+                  label: 'Center',
+                  value: 'center',
+                  name: ''
+                }
+              ]
+            },
+            {
+              id: 'align-self',
+              name: 'Align-Self',
+              property: '--align-self', // ТА ЖЕ ПЕРЕМЕННАЯ
+              type: 'radio',
+              default: 'auto',
+              options: [
+                {
+                  id: 'auto',
+                  label: 'Auto',
+                  value: 'auto',
+                  name: ''
+                },
+                {
+                  id: 'flex-start',
+                  label: 'Start',
+                  value: 'flex-start',
+                  name: ''
+                },
+                {
+                  id: 'center',
+                  label: 'Center',
+                  value: 'center',
+                  name: ''
+                },
+                {
+                  id: 'stretch',
+                  label: 'Stretch',
+                  value: 'stretch',
+                  name: ''
+                }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'layout-position',
+          name: 'Position Settings',
+          open: true,
+          properties: [
+            {
+              id: 'text-align',
+              name: 'Align',
+              property: '--text-align', // ПЕРЕМЕННАЯ
+              type: 'radio',
+              default: 'center',
+              full: true,
+              options: [
+                {
+                  id: 'left',
+                  label: 'Left',
+                  value: 'left',
+                  name: ''
+                },
+                {
+                  id: 'center',
+                  label: 'Center',
+                  value: 'center',
+                  name: ''
+                },
+                {
+                  id: 'right',
+                  label: 'Right',
+                  value: 'right',
+                  name: ''
+                }
+              ]
+            },
+            {
+              id: 'position',
+              name: 'Position',
+              property: '--position', // ПЕРЕМЕННАЯ
+              type: 'select',
+              default: 'relative',
+              full: true,
+              options: [
+                {
+                  id: 'static',
+                  label: 'Static',
+                  value: 'static',
+                  name: ''
+                },
+                {
+                  id: 'relative',
+                  label: 'Relative',
+                  value: 'relative',
+                  name: ''
+                },
+                {
+                  id: 'absolute',
+                  label: 'Absolute',
+                  value: 'absolute',
+                  name: ''
+                },
+                {
+                  id: 'fixed',
+                  label: 'Fixed',
+                  value: 'fixed',
+                  name: ''
+                },
+                {
+                  id: 'sticky',
+                  label: 'Sticky',
+                  value: 'sticky',
+                  name: ''
+                }
+              ]
+            },
+            {
+              id: 'top',
+              name: 'Top',
+              property: '--top',
+              type: 'number',
+              units: ['px', '%'],
+              default: 'auto'
+            }, // ПЕРЕМЕННАЯ
+            {
+              id: 'right',
+              name: 'Right',
+              property: '--right',
+              type: 'number',
+              units: ['px', '%'],
+              default: 'auto'
+            }, // ПЕРЕМЕННАЯ
+            {
+              id: 'left',
+              name: 'Left',
+              property: '--left',
+              type: 'number',
+              units: ['px', '%'],
+              default: 'auto'
+            }, // ПЕРЕМЕННАЯ
+            {
+              id: 'bottom',
+              name: 'Bottom',
+              property: '--bottom',
+              type: 'number',
+              units: ['px', '%'],
+              default: 'auto'
+            } // ПЕРЕМЕННАЯ
+          ]
+        },
+        {
           id: 'style',
           name: 'Style',
           open: true,
@@ -5498,7 +5193,6 @@ model.on('component:styleUpdate', (comp) => {
               type: 'color',
               default: '#2563eb'
             },
-            // ПЕРЕМЕННЫЕ ДЛЯ GAP
             {
               id: 'gap-x',
               name: 'Gap X',
@@ -5588,11 +5282,486 @@ model.on('component:styleUpdate', (comp) => {
         }
       ]
     },
+    // styles: `
+    //   @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap');
+
+    //   .component-button {
+    //     /* CSS Переменные для базовых стилей */
+    //     --bg: #4170FF;
+    //     --bc: #2563eb;
+    //     --bw: 1px;
+    //     --color: #FFFFFF;
+    //     --fs: 16px;
+    //     --gap-x: 10px;
+    //     --gap-y: 10px;
+
+    //     --width: auto;
+    //     --height: 44px;
+    //     --min-width: 131px;
+    //     --min-height: 40px;
+
+    //     /* 3. ИЗМЕНЕНИЕ: CSS Переменные для Flex-Children */
+    //     --order: 0;
+    //     --flex-grow: 0;
+    //     --flex-shrink: 1;
+    //     --flex-basis: auto;
+    //     --align-self: auto;
+
+    //     /* Применение переменных Flex */
+    //     order: var(--order);
+    //     flex-grow: var(--flex-grow);
+    //     flex-shrink: var(--flex-shrink);
+    //     flex-basis: var(--flex-basis);
+    //     align-self: var(--align-self);
+
+    //     /* Применение размеров */
+    //     width: var(--width);
+    //     height: var(--height);
+    //     min-width: var(--min-width);
+    //     min-height: var(--min-height);
+
+    //     padding: 8px 16px;
+
+    //     display: flex;
+    //     align-items: center;
+    //     justify-content: center;
+    //     text-align: center;
+    //     column-gap: var(--gap-x, 10px);
+    //     row-gap: var(--gap-y, 10px);
+
+    //     background-color: var(--bg);
+    //     color: var(--color);
+    //     font-size: var(--fs);
+
+    //     border-style: solid;
+    //     border-top-width: var(--bw);
+    //     border-right-width: var(--bw);
+    //     border-bottom-width: var(--bw);
+    //     border-left-width: var(--bw);
+
+    //     border-top-color: var(--bc);
+    //     border-right-color: var(--bc);
+    //     border-bottom-color: var(--bc);
+    //     border-left-color: var(--bc);
+
+    //     border-radius: 6px;
+    //     cursor: pointer;
+    //     box-sizing: border-box;
+    //     font-family: 'Montserrat', sans-serif;
+    //     transition: background-color 0.2s;
+    //   }
+
+    //   .component-button:hover {
+    //     filter: brightness(0.9);
+    //   }
+
+    //   .button-icon {
+    //     object-fit: contain;
+    //     display: inline-block;
+    //     width: 20px;
+    //     height: 20px;
+    //   }
+
+    //   .button-label {
+    //     margin: 0;
+    //     padding: 0;
+    //     pointer-events: none;
+    //   }
+    // `,
+    // styleConfig: {
+    //   target: '.component-button',
+    //   sectors: [
+    //     {
+    //       id: 'flex-children',
+    //       name: 'Flex-Children',
+    //       open: true,
+    //       properties: [
+    //         {
+    //           id: 'flex-order-type',
+    //           name: 'Flex Order Type',
+    //           property: 'order-type', // UI Only
+    //           type: 'radio',
+    //           default: '0',
+    //           options: [
+    //             { id: 'type1', label: 'Type 1', name: '', value: '' },
+    //             { id: 'type2', label: 'Type 2', name: '', value: '' }
+    //           ]
+    //         },
+    //         {
+    //           id: 'order',
+    //           name: 'Order',
+    //           // 3. ИЗМЕНЕНИЕ: Привязка к переменной
+    //           property: '--order',
+    //           type: 'number',
+    //           default: '0'
+    //         },
+    //         {
+    //           id: 'flex-grow-shrink-group',
+    //           name: 'Flex Shrink/Grow',
+    //           type: 'composite',
+    //           property: 'flex-group',
+    //           properties: [
+    //             {
+    //               id: 'flex-basis',
+    //               name: 'Basis',
+    //               // 3. ИЗМЕНЕНИЕ: Привязка к переменной
+    //               property: '--flex-basis',
+    //               type: 'number',
+    //               // 2. ИЗМЕНЕНИЕ: Убраны units: ['px', '%', 'auto']
+    //               default: 'auto'
+    //             },
+    //             {
+    //               id: 'flex-shrink',
+    //               name: 'Shrink',
+    //               // 3. ИЗМЕНЕНИЕ: Привязка к переменной
+    //               property: '--flex-shrink',
+    //               type: 'number',
+    //               default: '1'
+    //             },
+    //             {
+    //               id: 'flex-grow',
+    //               name: 'Grow',
+    //               property: '--flex-grow',
+    //               type: 'number',
+    //               default: '0'
+    //             }
+    //           ]
+    //         },
+    //         {
+    //           id: 'align-self',
+    //           name: 'Align Self',
+    //           // 3. ИЗМЕНЕНИЕ: Привязка к переменной
+    //           property: '--align-self',
+    //           type: 'radio',
+    //           default: 'auto',
+    //           options: [
+    //             { id: 'auto', label: 'Auto', name: '', value: 'auto' },
+    //             {
+    //               id: 'flex-start',
+    //               label: 'Start',
+    //               name: '',
+    //               value: 'flex-start'
+    //             },
+    //             { id: 'center', label: 'Center', name: '', value: 'center' },
+    //             { id: 'stretch', label: 'Stretch', name: '', value: 'stretch' }
+    //           ]
+    //         }
+    //       ]
+    //     },
+    //     {
+    //       id: 'layout-grid',
+    //       name: 'Grid-Children', // Обновленное имя
+    //       open: false,
+    //       properties: [
+    //         {
+    //           id: 'grid-column-start',
+    //           name: 'Start Column',
+    //           property: 'grid-column-start',
+    //           type: 'number', // Или 'text' если нужны значения типа 'span 2'
+    //           default: 'auto'
+    //         },
+    //         {
+    //           id: 'grid-column-end',
+    //           name: 'End Column',
+    //           property: 'grid-column-end',
+    //           type: 'number',
+    //           default: 'auto'
+    //         },
+    //         {
+    //           id: 'grid-row-start',
+    //           name: 'Start Row',
+    //           property: 'grid-row-start',
+    //           type: 'number',
+    //           default: 'auto'
+    //         },
+    //         {
+    //           id: 'grid-row-end',
+    //           name: 'End Row',
+    //           property: 'grid-row-end',
+    //           type: 'number',
+    //           default: 'auto'
+    //         },
+    //         {
+    //           id: 'justify-self',
+    //           name: 'Justify-Self',
+    //           property: 'justify-self',
+    //           type: 'radio',
+    //           default: 'start',
+    //           options: [
+    //             {
+    //               id: 'start',
+    //               label: 'Start',
+    //               name: '',
+    //               value: ''
+    //             }, // Иконка 1
+    //             {
+    //               id: 'end',
+    //               label: 'End',
+    //               name: '',
+    //               value: ''
+    //             }, // Иконка 2
+    //             {
+    //               id: 'stretch',
+    //               label: 'Stretch',
+    //               name: '',
+    //               value: ''
+    //             }, // Иконка 3
+    //             {
+    //               id: 'auto',
+    //               label: 'Auto',
+    //               name: '',
+    //               value: ''
+    //             }, // Иконка 4 (проверьте значение, подходит ли 'auto' под вашу логику)
+    //             {
+    //               id: 'center',
+    //               label: 'Center',
+    //               name: '',
+    //               value: ''
+    //             } // Иконка 5
+    //           ]
+    //         },
+    //         {
+    //           id: 'align-self',
+    //           name: 'Align-Self',
+    //           property: 'align-self',
+    //           type: 'radio',
+    //           default: 'auto',
+    //           options: [
+    //             { id: 'auto', label: 'Auto', name: '', value: 'auto' },
+    //             {
+    //               id: 'flex-start',
+    //               label: 'Start',
+    //               name: '',
+    //               value: 'flex-start'
+    //             },
+    //             { id: 'center', label: 'Center', name: '', value: 'center' },
+    //             { id: 'stretch', label: 'Stretch', name: '', value: 'stretch' }
+    //           ]
+    //         }
+    //       ]
+    //     },
+    //     {
+    //       id: 'layout-position',
+    //       name: 'Position Settings', // Имя не будет отображаться в UI
+    //       open: true,
+    //       properties: [
+    //         {
+    //           id: 'text-align', // Или 'align'
+    //           name: 'Align',
+    //           property: 'text-align', // Обычно это text-align, но может быть другое
+    //           type: 'radio',
+    //           default: 'left',
+    //           full: true, // Чтобы заняло всю ширину
+    //           options: [
+    //             {
+    //               id: 'left',
+    //               label: 'Left',
+    //               name: '',
+    //               value: ''
+    //             },
+    //             {
+    //               id: 'center',
+    //               label: 'Center',
+    //               name: '',
+    //               value: ''
+    //             },
+    //             {
+    //               id: 'right',
+    //               label: 'Right',
+    //               name: '',
+    //               value: ''
+    //             }
+    //           ]
+    //         },
+    //         {
+    //           id: 'position',
+    //           name: 'Position',
+    //           property: 'position',
+    //           type: 'select',
+    //           default: 'static',
+    //           full: true, // Обычно Position занимает всю ширину
+    //           options: [
+    //             {
+    //               id: 'static',
+    //               label: 'Static',
+    //               name: '',
+    //               value: ''
+    //             },
+    //             {
+    //               id: 'relative',
+    //               label: 'Relative',
+    //               name: '',
+    //               value: ''
+    //             },
+    //             {
+    //               id: 'absolute',
+    //               label: 'Absolute',
+    //               name: '',
+    //               value: ''
+    //             },
+    //             {
+    //               id: 'fixed',
+    //               label: 'Fixed',
+    //               name: '',
+    //               value: ''
+    //             },
+    //             {
+    //               id: 'sticky',
+    //               label: 'Sticky',
+    //               name: '',
+    //               value: ''
+    //             }
+    //           ]
+    //         },
+
+    //         {
+    //           id: 'top',
+    //           name: 'Top',
+    //           property: 'top',
+    //           type: 'number',
+    //           units: ['px', '%'],
+    //           default: 'auto'
+    //         },
+    //         {
+    //           id: 'right',
+    //           name: 'Right',
+    //           property: 'right',
+    //           type: 'number',
+    //           units: ['px', '%'],
+    //           default: 'auto'
+    //         },
+    //         {
+    //           id: 'left',
+    //           name: 'Left',
+    //           property: 'left',
+    //           type: 'number',
+    //           units: ['px', '%'],
+    //           default: 'auto'
+    //         },
+    //         {
+    //           id: 'bottom',
+    //           name: 'Bottom',
+    //           property: 'bottom',
+    //           type: 'number',
+    //           units: ['px', '%'],
+    //           default: 'auto'
+    //         }
+    //       ]
+    //     },
+    //     {
+    //       id: 'style',
+    //       name: 'Style',
+    //       open: true,
+    //       properties: [
+    //         {
+    //           id: 'background-color',
+    //           name: 'Color',
+    //           property: '--bg',
+    //           type: 'color',
+    //           default: '#4170FF'
+    //         },
+    //         {
+    //           id: 'border-color',
+    //           name: 'Border Color',
+    //           property: '--bc',
+    //           type: 'color',
+    //           default: '#2563eb'
+    //         },
+    //         {
+    //           id: 'gap-x',
+    //           name: 'Gap X',
+    //           property: '--gap-x',
+    //           type: 'number',
+    //           default: 10,
+    //           units: ['px', '%', 'vw']
+    //         },
+    //         {
+    //           id: 'gap-y',
+    //           name: 'Gap Y',
+    //           property: '--gap-y',
+    //           type: 'number',
+    //           default: 10,
+    //           units: ['px', '%', 'vh']
+    //         },
+    //         {
+    //           id: 'border-width',
+    //           name: 'Border Width',
+    //           property: '--bw',
+    //           type: 'number',
+    //           default: 1,
+    //           units: ['px']
+    //         }
+    //       ]
+    //     },
+    //     {
+    //       id: 'size',
+    //       name: 'Size',
+    //       open: true,
+    //       properties: [
+    //         {
+    //           id: 'width',
+    //           name: 'Width',
+    //           property: '--width',
+    //           type: 'number',
+    //           default: 'auto',
+    //           units: ['px', '%', 'auto', 'vw']
+    //         },
+    //         {
+    //           id: 'height',
+    //           name: 'Height',
+    //           property: '--height',
+    //           type: 'number',
+    //           default: 44,
+    //           units: ['px', '%', 'auto', 'vh']
+    //         },
+    //         {
+    //           id: 'min-width',
+    //           name: 'Min-Width',
+    //           property: '--min-width',
+    //           type: 'number',
+    //           default: 131,
+    //           units: ['px', '%', 'vw']
+    //         },
+    //         {
+    //           id: 'min-height',
+    //           name: 'Min-Height',
+    //           property: '--min-height',
+    //           type: 'number',
+    //           default: 40,
+    //           units: ['px', '%', 'vh']
+    //         }
+    //       ]
+    //     },
+    //     {
+    //       id: 'header-text',
+    //       name: 'Text',
+    //       open: true,
+    //       properties: [
+    //         {
+    //           id: 'font-size',
+    //           name: 'Font Size',
+    //           property: '--fs',
+    //           type: 'number',
+    //           default: 16,
+    //           units: ['px']
+    //         },
+    //         {
+    //           id: 'color',
+    //           name: 'Color',
+    //           property: '--color',
+    //           type: 'color',
+    //           default: '#FFFFFF'
+    //         }
+    //       ]
+    //     }
+    //   ]
+    // },
     block: true,
     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
     <path fill-rule="evenodd" clip-rule="evenodd" d="M0 5.33334C0 2.38781 2.38781 0 5.33334 0C8.27885 0 10.6667 2.38781 10.6667 5.33334C10.6667 8.27885 8.27885 10.6667 5.33334 10.6667C2.38781 10.6667 0 8.27885 0 5.33334ZM5.33334 9.33334C3.1242 9.33334 1.33334 7.54248 1.33334 5.33334C1.33334 3.1242 3.1242 1.33334 5.33334 1.33334C7.54248 1.33334 9.33334 3.1242 9.33334 5.33334C9.33334 7.54248 7.54248 9.33334 5.33334 9.33334ZM0 24V13.3334H10.6667V24H0ZM1.33334 22.6666V14.6666H9.33334V22.6666H1.33334ZM24 10.6667L18 0L12 10.6667H24ZM21.7203 9.33334L18 2.71964L14.2797 9.33334H21.7203ZM17.3334 24V19.3334H12.6666V18H17.3334V13.3334H18.6666V18H23.3334V19.3334H18.6666V24H17.3334Z" fill="white"/>
     </svg>`,
     traits: [
+      // ... (ваши трейты)
       {
         id: 'text',
         name: 'text',
@@ -5631,8 +5800,7 @@ model.on('component:styleUpdate', (comp) => {
         label: 'Select Icon',
         type: 'select-icon',
         changeProp: true,
-        value:
-          'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTgiIGhlaWdodD0iMTgiIHZpZXdCb3g9IjAgMCAxOCAxOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNOSAwQzQuMDI5NDcgMCAwIDQuMDI5NDcgMCA5QzAgMTMuOTcwOCA0LjAyOTQ3IDE4IDkgMThDMTMuOTcwOCAxOCAxOCAxMy45NzA4IDE4IDlDMTggNC4wMjk0NyAxMy45NzA4IDAgOSAwWk05IDE2Ljg5MjdDNC42NTc3OCAxNi44OTI3IDEuMTI1IDEzLjM0MjIgMS4xMjUgOC45OTk5NkMxLjEyNSA0LjY1Nzc1IDQuNjU3NzggMS4xMjQ5NiA5IDEuMTI0OTZDMTMuMzQyMiAxLjEyNDk2IDE2Ljg3NSA0LjY1Nzc2IDE2Ljg3NSA4Ljk5OTk2QzE2Ljg3NSAxMy4zNDIyIDEzLjM0MjIgMTYuODkyNyA5IDE2Ljg5MjdaTTEyLjU5MTggNS43MDY4NEw3LjMxMTM2IDExLjAyMDVMNC45MzMzOSA4LjY0MjUzQzQuNzEzNzMgOC40MjI4OCA0LjM1NzY3IDguNDIyODggNC4xMzc3MyA4LjY0MjUzQzMuOTE4MDggOC44NjIxOSAzLjkxODA4IDkuMjE4MjUgNC4xMzc3MyA5LjQzNzkxTDYuOTIxODMgMTIuMjIyM0M3LjE0MTQ4IDEyLjQ0MTcgNy40OTc1NCAxMi40NDE3IDcuNzE3NDggMTIuMjIyM0M3Ljc0Mjc5IDEyLjE9NyA3Ljc2NDQ3IDEyLjE2OTQgNy43ODQxNiAxMi4xNjk0TDEzLjM4NzggNi41MDI0OEMxMy42MDcyIDYuMjgyODMgMTMuNjA3MiA1LjkyNjc2IDEzLjM4NzggNS43MDY4NEMxMy4xNjc4IDUuNDg3MTkgMTIuODExOCA1LjQ4NzE5IDEyLjU5MTggNS43MDY4NFoiIGZpbGw9IndoaXRlIi8+PC9zdmc+'
+        value: '...'
       }
     ]
   },
@@ -24008,7 +24176,9 @@ export function registerComponents(editor: Editor) {
           tagName: isComponentContent(config.content)
             ? config.content.tagName
             : 'div',
-          draggable: config.content.draggable || '.container-wrapper, div',
+          draggable:
+            config.content.draggable ||
+            '.container-wrapper, div, button, .component-button',
           droppable: config.content.droppable || false,
           attributes: isComponentContent(config.content)
             ? config.content.attributes || { class: config.type }
@@ -24016,7 +24186,6 @@ export function registerComponents(editor: Editor) {
           components: isComponentContent(config.content)
             ? config.content.components
             : undefined,
-          // Определяем, какие свойства можно стилизовать (для стандартного SM, если не переопределен)
           stylable: config.styleConfig
             ? config.styleConfig.sectors.flatMap((s) =>
                 s.properties.map((p) => p.property)
@@ -24039,58 +24208,6 @@ export function registerComponents(editor: Editor) {
             applyDefaults(this, config);
           }
 
-          // 2. Настройка StyleManager при выборе компонента
-          // this.on('active', () => {
-          //   if (!config.styleConfig || !sm) return;
-
-          //   const currentId = this.getId();
-
-          //   // Очищаем стандартные сектора GrapesJS, чтобы показать только наши настройки
-          //   sm.getSectors().reset();
-
-          //   // Добавляем сектора из конфигурации
-          //   config.styleConfig.sectors.forEach((sector) => {
-          //     sm.addSector(
-          //       sector.id,
-          //       {
-          //         name: sector.name,
-          //         open: sector.open,
-          //         properties: sector.properties.map((prop) => ({
-          //           ...prop,
-          //           // Внутри sectors.forEach ... properties.map:
-          //           change: (props) => {
-          //             let val = props.value !== undefined ? props.value : props;
-
-          //             // Важно: проверяем, чтобы val был числом для юнитов
-          //             if (
-          //               prop.type === 'number' &&
-          //               prop.units &&
-          //               !isNaN(parseFloat(val))
-          //             ) {
-          //               val = parseFloat(val) + prop.units[0];
-          //             }
-
-          //             // ЛОГИРОВАНИЕ ДЛЯ ПРОВЕРКИ
-          //             console.log(
-          //               `Changing property: ${prop.property}, Value: ${val}`
-          //             );
-
-          //             // !!! ВОТ ЗДЕСЬ БЫЛА ОШИБКА !!!
-          //             // Вы скорее всего передавали 'prop' вместо 'prop.property'
-          //             updateStyleTarget(
-          //               currentId,
-          //               config.styleConfig.target, // Target всегда родитель для переменных
-          //               prop.property, // <--- ПРОВЕРЬТЕ ЭТОТ АРГУМЕНТ (должна быть строка)
-          //               val,
-          //               config.styleConfig.target
-          //             );
-          //           }
-          //         }))
-          //       },
-          //       { at: 0 }
-          //     ); // Добавляем в начало
-          //   });
-          // });
           this.on('active', () => {
             if (!config.styleConfig || !sm) return;
 
