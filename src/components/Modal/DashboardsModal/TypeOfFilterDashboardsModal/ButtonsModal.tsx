@@ -99,7 +99,7 @@ const ButtonsModal = ({ buttonsProps }: { buttonsProps: ButtonsProps }) => {
         </Stack>
         <Stack direction="column" gap="9px">
           <TypographyMontserrat500 fontSize="14px">
-            Slider Color
+            Click Color
           </TypographyMontserrat500>
           <Box paddingLeft="24px">
             <ColorPicker

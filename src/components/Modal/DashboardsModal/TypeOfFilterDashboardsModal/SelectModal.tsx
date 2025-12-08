@@ -94,7 +94,7 @@ const SelectModal = ({ selectProps }: { selectProps: SelectProps }) => {
         </Stack>
         <Stack direction="column" gap="9px">
           <TypographyMontserrat500 fontSize="14px">
-            Slider Color
+            Active Select
           </TypographyMontserrat500>
           <Box paddingLeft="24px">
             <ColorPicker
