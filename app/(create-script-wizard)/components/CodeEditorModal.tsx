@@ -38,15 +38,23 @@ export default function CodeEditorModal({
     indent_char: ' ',
     max_preserve_newlines: 1,
     preserve_newlines: true,
-    indent_scripts: 'keep', // Форматировать <script>
+    indent_scripts: 'keep',
     end_with_newline: true,
-    wrap_line_length: 0,
-    indent_inner_html: true, // ВАЖНО: форматировать внутри head/body
+    wrap_line_length: 80, // Ограничиваем длину строки, чтобы атрибуты переносились
+    indent_inner_html: true,
     indent_empty_lines: true,
-    // Список тегов, которые НЕ нужно оставлять в одну строку (пустой список = форматировать всё)
-    unformatted: [],
-    // Список тегов, которые нужно форматировать как контент (раскрывать)
-    content_unformatted: [],
+
+    // --- НОВЫЕ НАСТРОЙКИ ДЛЯ АТРИБУТОВ ---
+    // 'force-aligned' - каждый атрибут с новой строки, выровненный по вертикали
+    // 'force-expand-multiline' - атрибуты с новой строки, если их много
+    wrap_attributes: 'force-aligned',
+    wrap_attributes_indent_size: 2,
+
+    // Для CSS (чтобы селекторы и свойства были красивее)
+    selector_separator_newline: true,
+    newline_between_rules: true,
+
+    unformatted: [], // Форматировать все теги
     extra_liners: [
       'head',
       'body',
@@ -58,18 +66,20 @@ export default function CodeEditorModal({
       'header',
       'footer',
       'nav'
-    ] // Теги, перед которыми всегда будет новая строка
+    ]
   };
 
   useEffect(() => {
     if (open && editor) {
       // 1. HTML
       let rawHtml = editor.getHtml();
+      // Передаем настройки
       const formattedHtml = htmlBeautify(rawHtml, beautifyOptions);
       setHtmlContent(formattedHtml);
 
       // 2. CSS
       const rawCss = editor.getCss() || '';
+      // CSS Beautify иногда требует свои специфичные опции, но базовые из объекта выше подходят
       const formattedCss = cssBeautify(rawCss, beautifyOptions);
       setCssContent(formattedCss);
 
@@ -162,7 +172,7 @@ export default function CodeEditorModal({
           editorType={type}
           codeInFile={content} // Сюда теперь приходит отформатированный код
           tiled={false}
-          fixedHeight='100%'
+          fixedHeight='700px'
           setJsContent={setJsContent}
           setCssContent={setCssContent}
           setHtmlContent={setHtmlContent}
