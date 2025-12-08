@@ -5308,6 +5308,159 @@ model.on('component:styleUpdate', (comp) => {
       target: '.component-button',
       sectors: [
         {
+          id: 'layout-flex', // Уникальный ID, который вы будете искать в CustomStyleManager
+          name: 'Flex Settings',
+          open: false,
+          properties: [
+            {
+              id: 'flex-direction',
+              name: 'Direction',
+              property: 'flex-direction',
+              type: 'radio',
+              default: 'row',
+              options: [
+                { id: 'row', label: 'Row' },
+                { id: 'column', label: 'Column' },
+                { id: 'row-reverse', label: 'Row Rev' },
+                { id: 'column-reverse', label: 'Col Rev' }
+              ]
+            },
+            {
+              id: 'justify-content',
+              name: 'Justify',
+              property: 'justify-content',
+              type: 'select',
+              default: 'flex-start',
+              options: [
+                { id: 'flex-start', label: 'Start' },
+                { id: 'center', label: 'Center' },
+                { id: 'flex-end', label: 'End' },
+                { id: 'space-between', label: 'Space Between' },
+                { id: 'space-around', label: 'Space Around' }
+              ]
+            },
+            {
+              id: 'align-items',
+              name: 'Align',
+              property: 'align-items',
+              type: 'select',
+              default: 'stretch',
+              options: [
+                { id: 'flex-start', label: 'Start' },
+                { id: 'center', label: 'Center' },
+                { id: 'flex-end', label: 'End' },
+                { id: 'stretch', label: 'Stretch' }
+              ]
+            },
+            {
+              id: 'flex-wrap',
+              name: 'Wrap',
+              property: 'flex-wrap',
+              type: 'radio',
+              default: 'nowrap',
+              options: [
+                { id: 'nowrap', label: 'No Wrap' },
+                { id: 'wrap', label: 'Wrap' }
+              ]
+            }
+          ]
+        },
+
+        // 2. GRID Layout Settings
+        {
+          id: 'layout-grid',
+          name: 'Grid Settings',
+          open: false,
+          properties: [
+            {
+              id: 'grid-template-columns',
+              name: 'Columns',
+              property: 'grid-template-columns',
+              type: 'text', // Или composite, если у вас есть сложный инпут
+              default: '1fr 1fr',
+              placeholder: '1fr 1fr'
+            },
+            {
+              id: 'grid-template-rows',
+              name: 'Rows',
+              property: 'grid-template-rows',
+              type: 'text',
+              default: 'auto',
+              placeholder: 'auto'
+            },
+            {
+              id: 'grid-gap',
+              name: 'Gap',
+              property: 'gap',
+              type: 'number',
+              units: ['px', '%', 'rem'],
+              default: '10px'
+            }
+          ]
+        },
+
+        // 3. POSITION Settings
+        {
+          id: 'layout-position',
+          name: 'Position Settings',
+          open: false,
+          properties: [
+            {
+              id: 'position',
+              name: 'Type',
+              property: 'position',
+              type: 'select',
+              default: 'static',
+              options: [
+                { id: 'static', label: 'Static' },
+                { id: 'relative', label: 'Relative' },
+                { id: 'absolute', label: 'Absolute' },
+                { id: 'fixed', label: 'Fixed' },
+                { id: 'sticky', label: 'Sticky' }
+              ]
+            },
+            {
+              id: 'z-index',
+              name: 'Z-Index',
+              property: 'z-index',
+              type: 'number',
+              default: 'auto'
+            },
+            {
+              id: 'top',
+              name: 'Top',
+              property: 'top',
+              type: 'number',
+              units: ['px', '%', 'vh'],
+              default: 'auto'
+            },
+            {
+              id: 'right',
+              name: 'Right',
+              property: 'right',
+              type: 'number',
+              units: ['px', '%', 'vw'],
+              default: 'auto'
+            },
+            {
+              id: 'bottom',
+              name: 'Bottom',
+              property: 'bottom',
+              type: 'number',
+              units: ['px', '%', 'vh'],
+              default: 'auto'
+            },
+            {
+              id: 'left',
+              name: 'Left',
+              property: 'left',
+              type: 'number',
+              units: ['px', '%', 'vw'],
+              default: 'auto'
+            }
+          ]
+        },
+        {
           id: 'style',
           name: 'Style',
           open: true,

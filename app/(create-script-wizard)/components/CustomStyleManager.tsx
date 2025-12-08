@@ -8,9 +8,18 @@ import { Box } from '@mui/material';
 import StylePropertyField from './StylePropertyField';
 import { AccordionIcon } from './icons/AccordionIcon';
 
+// Интерфейс пропсов
+interface CustomStyleManagerProps extends Omit<StylesResultProps, 'Container'> {
+  activeViewMode: string;
+}
+
 export default function CustomStyleManager({
-  sectors
-}: Omit<StylesResultProps, 'Container'>) {
+  sectors,
+  activeViewMode = 'Basic'
+}: CustomStyleManagerProps) {
+  // Список ID специальных секторов, которые нужно скрывать в Basic режиме
+  const SPECIAL_SECTOR_IDS = ['layout-flex', 'layout-grid', 'layout-position'];
+
   return (
     <Box
       className='gjs-custom-style-manager text-left'
@@ -27,57 +36,82 @@ export default function CustomStyleManager({
         '-ms-overflow-style': 'none'
       }}
     >
-      {sectors.map((sector) => (
-        <Accordion
-          key={sector.getId()}
-          disableGutters
-          sx={{
-            fontSize: '16px',
-            fontWeight: '500',
-            color: 'rgba(65, 112, 255, 1)',
-            backgroundColor: 'rgba(16, 22, 28, 0.5)',
-            '&.MuiAccordion-root': {
-              backgroundColor: 'rgba(16, 22, 28, 0.5)',
-              '&:before': {
-                display: 'none'
-              }
-            }
-          }}
-        >
-          <AccordionSummary
-            expandIcon={AccordionIcon}
+      {sectors.map((sector) => {
+        const sectorId = sector.getId();
+
+        // --- СТРОГАЯ ЛОГИКА ФИЛЬТРАЦИИ ---
+
+        if (activeViewMode === 'Flex') {
+          // В режиме Flex показываем ТОЛЬКО сектор Flex
+          if (sectorId !== 'layout-flex') return null;
+        } else if (activeViewMode === 'Grid') {
+          // В режиме Grid показываем ТОЛЬКО сектор Grid
+          if (sectorId !== 'layout-grid') return null;
+        } else if (activeViewMode === 'Position') {
+          // В режиме Position показываем ТОЛЬКО сектор Position
+          if (sectorId !== 'layout-position') return null;
+        } else {
+          // Режим Basic (или любой другой):
+          // Показываем всё (Style, Size, Text...), КРОМЕ специальных секторов
+          if (SPECIAL_SECTOR_IDS.includes(sectorId)) return null;
+        }
+
+        // ----------------------------------
+
+        return (
+          <Accordion
+            key={sectorId}
+            disableGutters
+            // Автоматически раскрываем аккордеон, если мы в спец. режиме
+            defaultExpanded={activeViewMode !== 'Basic'}
             sx={{
+              fontSize: '16px',
+              fontWeight: '500',
+              color: 'rgba(65, 112, 255, 1)',
               backgroundColor: 'rgba(16, 22, 28, 0.5)',
-              '&.MuiAccordionSummary-root': {
-                backgroundColor: 'rgba(16, 22, 28, 0.5)'
-              },
-              '& .MuiAccordionSummary-expandIconWrapper': {
-                transition: 'transform 0.3s ease',
-                '&.Mui-expanded': {
-                  transform: 'rotate(180deg)'
+              '&.MuiAccordion-root': {
+                backgroundColor: 'rgba(16, 22, 28, 0.5)',
+                '&:before': {
+                  display: 'none'
                 }
               }
             }}
           >
-            {sector.getName()}
-          </AccordionSummary>
-          <AccordionDetails
-            className='flex flex-wrap'
-            sx={{
-              color: 'rgba(255, 255, 255, 1)',
-              backgroundColor: 'rgba(16, 22, 28, 0.5)',
-              padding: '8px'
-            }}
-          >
-            {sector.getProperties().map((prop) => (
-              <StylePropertyField
-                key={prop.getId()}
-                prop={prop}
-              />
-            ))}
-          </AccordionDetails>
-        </Accordion>
-      ))}
+            <AccordionSummary
+              expandIcon={AccordionIcon}
+              sx={{
+                backgroundColor: 'rgba(16, 22, 28, 0.5)',
+                '&.MuiAccordionSummary-root': {
+                  backgroundColor: 'rgba(16, 22, 28, 0.5)'
+                },
+                '& .MuiAccordionSummary-expandIconWrapper': {
+                  transition: 'transform 0.3s ease',
+                  '&.Mui-expanded': {
+                    transform: 'rotate(180deg)'
+                  }
+                }
+              }}
+            >
+              {sector.getName()}
+            </AccordionSummary>
+            <AccordionDetails
+              className='flex flex-wrap'
+              sx={{
+                color: 'rgba(255, 255, 255, 1)',
+                backgroundColor: 'rgba(16, 22, 28, 0.5)',
+                padding: '8px'
+              }}
+            >
+              {sector.getProperties().map((prop) => (
+                <StylePropertyField
+                  key={prop.getId()}
+                  prop={prop}
+                />
+              ))}
+            </AccordionDetails>
+          </Accordion>
+        );
+      })}
     </Box>
   );
 }

@@ -29,6 +29,12 @@ const SELECT_OPTIONS = [
   { value: 'Position', label: 'Position' }
 ];
 
+// Добавляем интерфейс для новых пропсов, если нужно
+interface CustomSelectorManagerProps
+  extends Omit<SelectorsResultProps, 'Container'> {
+  onViewModeChange?: (mode: string) => void;
+}
+
 export default function CustomSelectorManager({
   selectors,
   selectedState,
@@ -36,10 +42,15 @@ export default function CustomSelectorManager({
   targets,
   setState,
   addSelector,
-  removeSelector
-}: Omit<SelectorsResultProps, 'Container'>) {
+  removeSelector,
+  onViewModeChange // <--- [NEW] Проп для связи с Sidebar
+}: CustomSelectorManagerProps) {
   const [editingSelector, setEditingSelector] = useState(null);
   const [editValue, setEditValue] = useState('');
+
+  // [NEW] Локальный стейт для хранения выбранного режима отображения,
+  // так как GrapesJS может сбрасывать selectedState, если он не валиден (не hover/active)
+  const [localViewMode, setLocalViewMode] = useState('');
 
   const addNewSelector = () => {
     const next = selectors.length + 1;
@@ -76,24 +87,19 @@ export default function CustomSelectorManager({
   const targetStr = targets.join(', ');
 
   // ЛОГИКА ОПРЕДЕЛЕНИЯ ЛЕЙБЛА
-  // 1. Сначала ищем в наших кастомных опциях (Flex, Grid...)
-  // 2. Если нет, ищем в стейтах GrapesJS (hover, click...)
-  // 3. Иначе Basic
   let currentLabel = 'Basic';
 
-  // Ищем в жестко заданных опциях
-  const customOption = SELECT_OPTIONS.find(
-    (opt) => opt.value === selectedState
-  );
-  if (customOption) {
-    currentLabel = customOption.label;
-  } else if (selectedState) {
-    // Ищем в GrapesJS states
+  // 1. Сначала смотрим на локальный режим (для Flex/Grid/Pos)
+  if (localViewMode && localViewMode !== '') {
+    const modeOpt = SELECT_OPTIONS.find((opt) => opt.value === localViewMode);
+    if (modeOpt) currentLabel = modeOpt.label;
+  }
+  // 2. Иначе смотрим на GrapesJS State (hover, active...)
+  else if (selectedState) {
     const gjsState = states.find((s) => s.id === selectedState);
     if (gjsState) {
       currentLabel = gjsState.getName();
     } else {
-      // Если стейт задан, но мы не знаем его имя - просто выводим ID
       currentLabel = selectedState;
     }
   }
@@ -114,10 +120,26 @@ export default function CustomSelectorManager({
             maxWidth='202px'
             options={SELECT_OPTIONS}
             activeOption={{
-              value: selectedState || '',
+              value: localViewMode || selectedState || '', // Приоритет локальному режиму
               label: currentLabel
             }}
-            onChange={(option) => setState(option.value)}
+            onChange={(option) => {
+              const val = option.value;
+
+              // Проверяем, является ли это специальным режимом отображения
+              const isSpecialMode = ['Flex', 'Grid', 'Position'].includes(val);
+
+              if (isSpecialMode) {
+                // Это UI-режим: не трогаем стейт GrapesJS, просто меняем UI
+                setLocalViewMode(val);
+                if (onViewModeChange) onViewModeChange(val);
+              } else {
+                // Это обычный стейт (или сброс в Basic):
+                setLocalViewMode(''); // Сбрасываем локальный режим
+                setState(val); // Передаем в GrapesJS (для hover/active/empty)
+                if (onViewModeChange) onViewModeChange('Basic');
+              }
+            }}
             placeholder='Basic'
             size='sm'
             color='secondary'
