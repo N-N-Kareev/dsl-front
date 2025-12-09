@@ -23363,18 +23363,21 @@ model.on('style:property:change', () => {
               attributes: { class: 'tab-button active', 'data-tab': 'tab1' },
               content: 'Tab 1',
               droppable: false,
-              draggable: false
+              draggable: false,
+              selectable: true
             },
             {
               tagName: 'button',
               attributes: { class: 'tab-button', 'data-tab': 'tab2' },
               content: 'Tab 2',
-              droppable: false,
-              draggable: false
+              droppable: true,
+              draggable: false,
+              selectable: true
             }
           ],
-          droppable: false,
-          draggable: false
+          droppable: true,
+          draggable: false,
+          selectable: true
         },
         {
           tagName: 'div',
@@ -23387,7 +23390,10 @@ model.on('style:property:change', () => {
                 {
                   tagName: 'div',
                   content: 'Content for Tab 1',
-                  attributes: { class: 'placeholder-text' }
+                  attributes: { class: 'placeholder-text' },
+                  droppable: true,
+                  draggable: false,
+                  selectable: true
                 }
               ],
               droppable: true,
@@ -23400,7 +23406,10 @@ model.on('style:property:change', () => {
                 {
                   tagName: 'div',
                   content: 'Content for Tab 2',
-                  attributes: { class: 'placeholder-text' }
+                  attributes: { class: 'placeholder-text' },
+                  droppable: true,
+                  draggable: false,
+                  selectable: true
                 }
               ],
               droppable: true,
@@ -23891,8 +23900,9 @@ function initTabsAdvanced(model) {
             'data-tab': tabItem.id 
           },
           content: tabItem.label,
-          droppable: false,
-          draggable: false
+          droppable: true,
+          draggable: false,
+          selectable: true
         }, { at: index });
 
         contentColl.add({
@@ -23904,7 +23914,9 @@ function initTabsAdvanced(model) {
           components: [{
             tagName: 'div',
             content: 'Content for ' + tabItem.label,
-            attributes: { class: 'placeholder-text' }
+            attributes: { class: 'placeholder-text' },
+            droppable: true,
+            selectable: true
           }],
           droppable: true,
           draggable: false
@@ -24197,13 +24209,12 @@ export function registerComponents(editor: Editor) {
           'script-props': traits
             .map((trait) => trait.name || trait.id)
             .filter(Boolean),
-          resizable: config.content.resizable
+          resizable: config.content.resizable,
+          icon: config.icon
         },
 
         init() {
           const sm = editor.StyleManager;
-
-          // 1. Применяем дефолтные стили
           if (config.styleConfig) {
             applyDefaults(this, config);
           }

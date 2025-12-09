@@ -12,6 +12,7 @@ export const useEditorState = () => {
   const searchParams = useSearchParams();
   const router = useRouter();
 
+  const [isCodeModalOpen, setIsCodeModalOpen] = useState(false);
   const [selectedTab, setSelectedTab] = useState<number>(1);
   const [departmentId, setDepartmentId] = useState<string>('');
   const [isSaving, setIsSaving] = useState(false);
@@ -33,6 +34,8 @@ export const useEditorState = () => {
   );
 
   const groups = useSelector((state: State) => state.groups);
+  const handleOpenCodeModal = useCallback(() => setIsCodeModalOpen(true), []);
+  const handleCloseCodeModal = useCallback(() => setIsCodeModalOpen(false), []);
 
   const handleOpenTitleModal = useCallback(() => {
     setTempName(name);
@@ -131,6 +134,11 @@ export const useEditorState = () => {
 
     // Other
     dispatch,
-    router
+    router,
+
+    //Code Editor Mode
+    isCodeModalOpen,
+    handleOpenCodeModal,
+    handleCloseCodeModal
   };
 };

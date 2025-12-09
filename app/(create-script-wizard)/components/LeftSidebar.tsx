@@ -10,6 +10,7 @@ import { DatabaseIcon } from '@/public/icons/Databases.icon';
 import MapIcon from '../icons/Map.icon';
 import { JavascriptIcon } from '@/public/icons/Javascript.icon';
 import { SettingIcon } from '@/public/icons/Setting.icon';
+import AttributesManager from './AttributesManager';
 
 const defaultTabProps = {
   className: '!min-w-0'
@@ -75,6 +76,7 @@ export default function LeftSidebar() {
             {(props) => <CustomLayerManager {...props} />}
           </LayersProvider>
         )}
+        {selectedTab === 2 && <AttributesManager />}
       </div>
     </div>
   );
