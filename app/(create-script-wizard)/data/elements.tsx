@@ -599,6 +599,7 @@ export const components: ComponentConfig[] = [
       
       .container-wrapper {
         /* --- CSS VARIABLES (Привязка) --- */
+        display:flex;
         
         /* Flex Children Vars */
         --order: 0;
@@ -657,8 +658,8 @@ export const components: ComponentConfig[] = [
         padding: 16px;
         
         display: flex;
-        flex-direction: column; /* Для контейнера */
-        
+        flex-direction: row; /* Для контейнера */
+        flex-wrap: nowrap;
         /* justify/align items для самого контейнера (родительские св-ва) */
         justify-content: flex-start;
         align-items: stretch; 
@@ -22668,9 +22669,7 @@ export function registerComponents(editor: Editor) {
           executeScript(this.model, config.script, editor);
           this.renderChildren();
         },
-        onRemove() {
-          // Здесь можно добавить логику очистки CSS правил, если нужно
-        }
+        onRemove() {}
       }
     });
 
