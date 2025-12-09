@@ -43,7 +43,8 @@ export const customTemplates: any[] = [
 ];
 
 export const bodyStyleSectors = [
-  // --- 1. NEW SECTOR: Layout Mode (Parent Settings) ---
+  // --- 1. Layout Mode (Настройки РОДИТЕЛЯ) ---
+  // Эти настройки управляют тем, как body располагает СВОИХ детей.
   {
     id: 'layout-mode',
     name: 'Layout Mode',
@@ -61,7 +62,6 @@ export const bodyStyleSectors = [
           { value: 'grid', name: 'Grid' }
         ]
       },
-      // Flex Direction (Visible only if Display = Flex)
       {
         id: 'flex-direction',
         name: 'Direction',
@@ -74,7 +74,19 @@ export const bodyStyleSectors = [
         ],
         requires: { display: ['flex'] }
       },
-      // Grid Columns (Visible only if Display = Grid)
+      {
+        id: 'flex-wrap',
+        name: 'Wrap',
+        property: 'flex-wrap',
+        type: 'select',
+        default: 'nowrap',
+        options: [
+          { value: 'nowrap', name: 'No Wrap' },
+          { value: 'wrap', name: 'Wrap' },
+          { value: 'wrap-reverse', name: 'Reverse' }
+        ],
+        requires: { display: ['flex'] }
+      },
       {
         id: 'grid-template-columns',
         name: 'Grid Columns',
@@ -84,7 +96,6 @@ export const bodyStyleSectors = [
         placeholder: '1fr 1fr 1fr',
         requires: { display: ['grid'] }
       },
-      // Grid Rows (Visible only if Display = Grid)
       {
         id: 'grid-template-rows',
         name: 'Grid Rows',
@@ -93,7 +104,6 @@ export const bodyStyleSectors = [
         default: 'auto',
         requires: { display: ['grid'] }
       },
-      // Common settings (Gap, Justify, Align)
       {
         id: 'gap',
         name: 'Gap',
@@ -105,7 +115,7 @@ export const bodyStyleSectors = [
       },
       {
         id: 'justify-content',
-        name: 'Justify',
+        name: 'Justify Content',
         property: 'justify-content',
         type: 'select',
         default: 'flex-start',
@@ -113,13 +123,14 @@ export const bodyStyleSectors = [
           { value: 'flex-start', name: 'Start' },
           { value: 'center', name: 'Center' },
           { value: 'flex-end', name: 'End' },
-          { value: 'space-between', name: 'Space Between' }
+          { value: 'space-between', name: 'Space Between' },
+          { value: 'space-around', name: 'Space Around' }
         ],
         requires: { display: ['flex', 'grid'] }
       },
       {
         id: 'align-items',
-        name: 'Align',
+        name: 'Align Items',
         property: 'align-items',
         type: 'select',
         default: 'stretch',
@@ -134,7 +145,6 @@ export const bodyStyleSectors = [
     ]
   },
 
-  // --- 2. EXISTING SECTOR: Flex-Children ---
   {
     id: 'flex-children',
     name: 'Flex-Children',
@@ -164,7 +174,7 @@ export const bodyStyleSectors = [
       {
         id: 'order',
         name: 'Order',
-        property: '--order',
+        property: 'order',
         type: 'number',
         default: '0'
       },
@@ -177,21 +187,21 @@ export const bodyStyleSectors = [
           {
             id: 'flex-basis',
             name: 'Basis',
-            property: '--flex-basis',
+            property: 'flex-basis',
             type: 'number',
             default: 'auto'
           },
           {
             id: 'flex-shrink',
             name: 'Shrink',
-            property: '--flex-shrink',
+            property: 'flex-shrink',
             type: 'number',
             default: '1'
           },
           {
             id: 'flex-grow',
             name: 'Grow',
-            property: '--flex-grow',
+            property: 'flex-grow',
             type: 'number',
             default: '0'
           }
@@ -200,7 +210,7 @@ export const bodyStyleSectors = [
       {
         id: 'align-self',
         name: 'Align Self',
-        property: '--align-self',
+        property: 'align-self',
         type: 'radio',
         default: 'auto',
         options: [
@@ -232,8 +242,6 @@ export const bodyStyleSectors = [
       }
     ]
   },
-
-  // --- 3. EXISTING SECTOR: Grid-Children ---
   {
     id: 'layout-grid',
     name: 'Grid-Children',
@@ -242,35 +250,35 @@ export const bodyStyleSectors = [
       {
         id: 'grid-column-start',
         name: 'Start Column',
-        property: '--grid-column-start',
+        property: 'grid-column-start',
         type: 'number',
         default: 'auto'
-      },
+      }, // ПЕРЕМЕННАЯ
       {
         id: 'grid-column-end',
         name: 'End Column',
-        property: '--grid-column-end',
+        property: 'grid-column-end',
         type: 'number',
         default: 'auto'
-      },
+      }, // ПЕРЕМЕННАЯ
       {
         id: 'grid-row-start',
         name: 'Start Row',
-        property: '--grid-row-start',
+        property: 'grid-row-start',
         type: 'number',
         default: 'auto'
-      },
+      }, // ПЕРЕМЕННАЯ
       {
         id: 'grid-row-end',
         name: 'End Row',
-        property: '--grid-row-end',
+        property: 'grid-row-end',
         type: 'number',
         default: 'auto'
-      },
+      }, // ПЕРЕМЕННАЯ
       {
         id: 'justify-self',
         name: 'Justify-Self',
-        property: '--justify-self',
+        property: 'justify-self', // ПЕРЕМЕННАЯ
         type: 'radio',
         default: 'start',
         options: [
@@ -309,7 +317,7 @@ export const bodyStyleSectors = [
       {
         id: 'align-self',
         name: 'Align-Self',
-        property: '--align-self',
+        property: 'align-self',
         type: 'radio',
         default: 'auto',
         options: [
@@ -341,19 +349,17 @@ export const bodyStyleSectors = [
       }
     ]
   },
-
-  // --- 4. EXISTING SECTOR: Position Settings ---
   {
     id: 'layout-position',
     name: 'Position Settings',
     open: true,
     properties: [
       {
-        id: 'text-align',
+        id: 'align-items',
         name: 'Align',
-        property: '--text-align',
+        property: 'text-align', // ПЕРЕМЕННАЯ
         type: 'radio',
-        default: 'left',
+        default: 'center',
         full: true,
         options: [
           {
@@ -379,7 +385,7 @@ export const bodyStyleSectors = [
       {
         id: 'position',
         name: 'Position',
-        property: '--position',
+        property: 'position', // ПЕРЕМЕННАЯ
         type: 'select',
         default: 'relative',
         full: true,
@@ -419,35 +425,35 @@ export const bodyStyleSectors = [
       {
         id: 'top',
         name: 'Top',
-        property: '--top',
+        property: 'top',
         type: 'number',
         units: ['px', '%'],
         default: 'auto'
-      },
+      }, // ПЕРЕМЕННАЯ
       {
         id: 'right',
         name: 'Right',
-        property: '--right',
+        property: 'right',
         type: 'number',
         units: ['px', '%'],
         default: 'auto'
-      },
+      }, // ПЕРЕМЕННАЯ
       {
         id: 'left',
         name: 'Left',
-        property: '--left',
+        property: 'left',
         type: 'number',
         units: ['px', '%'],
         default: 'auto'
-      },
+      }, // ПЕРЕМЕННАЯ
       {
         id: 'bottom',
         name: 'Bottom',
-        property: '--bottom',
+        property: 'bottom',
         type: 'number',
         units: ['px', '%'],
         default: 'auto'
-      }
+      } // ПЕРЕМЕННАЯ
     ]
   }
 ];
