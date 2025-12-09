@@ -12115,7 +12115,7 @@ if (typeof model !== 'undefined') {
     styles: `
     .icon-wrapper {
       max-width: var(--wrapper-max-width, fit-content);
-      padding: 16px;
+      padding: auto;
       border-radius: 4px;
       display: flex;
       justify-content: center;
@@ -12123,8 +12123,8 @@ if (typeof model !== 'undefined') {
     }
     .icon-element {
       display: inline-block;
-      width: var(--image-width, 60px);
-      height: var(--image-height, 60px);
+      width: var(--image-width, 20px);
+      height: var(--image-height, 20px);
       min-width: var(--image-min-width, 10px);
       min-height: var(--image-min-height, 10px);
       max-width: var(--image-max-width, 200px);
@@ -12272,8 +12272,8 @@ if (typeof model !== 'undefined') {
               name: 'Width',
               property: '--image-width',
               type: 'number',
-              units: ['px'],
-              default: '60px',
+              units: ['px', 'auto'],
+              default: '20px',
               selector: '.icon-element'
             },
             {
@@ -12281,8 +12281,8 @@ if (typeof model !== 'undefined') {
               name: 'Height',
               property: '--image-height',
               type: 'number',
-              units: ['px'],
-              default: '60px',
+              units: ['px', 'auto'],
+              default: '20px',
               selector: '.icon-element'
             },
             {
@@ -21772,7 +21772,7 @@ model.on('style:property:change', () => {
               tagName: 'button',
               attributes: { class: 'tab-button active', 'data-tab': 'tab1' },
               content: 'Tab 1',
-              droppable: false,
+              droppable: true,
               draggable: false,
               selectable: true
             },
