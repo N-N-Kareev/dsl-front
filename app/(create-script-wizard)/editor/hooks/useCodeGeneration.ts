@@ -82,7 +82,6 @@ export const useCodeGeneration = () => {
             clearStyles: false
           }) || '';
 
-        // Собираем CSS переменные
         const cssVariables = new Set<string>();
         editor.getComponents().forEach((comp: Component) => {
           collectCSSVariables(comp, cssVariables);
@@ -91,17 +90,14 @@ export const useCodeGeneration = () => {
         const variablesBlock = generateCSSVariablesBlock(cssVariables, editor);
         const fullCss = variablesBlock + css;
 
-        // Собираем компоненты канваса
         const canvasComponents: CanvasComponent[] = [];
         editor.getComponents().forEach((comp: Component) => {
           collectCanvasComponents(comp, canvasComponents);
         });
 
-        // Генерируем JS код
         const { hasAny } = hasChartComponents(canvasComponents);
         const js = generateWidgetJS();
 
-        // Нормализуем HTML
         const finalHtml = normalizeHTMLWithCharts(html, name, hasAny);
 
         return { html: finalHtml, css: fullCss, js };
@@ -113,7 +109,6 @@ export const useCodeGeneration = () => {
     [collectCSSVariables, generateCSSVariablesBlock]
   );
 
-  // Функции форматирования кода
   const formatCSS = useCallback((css: string): string => {
     if (!css || css.trim() === '') return css;
 

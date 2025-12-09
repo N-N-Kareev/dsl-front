@@ -73,14 +73,14 @@ export const useComponentManagement = (props: UseComponentManagementProps) => {
             },
             null,
             2
-          ),
-          generators: [
-            {
-              eventType: 'CLICK',
-              action: 'SERVER_EVENT',
-              selector: `#${elementId}`
-            }
-          ]
+          )
+          // generators: [
+          //   {
+          //     eventType: 'CLICK',
+          //     action: 'SERVER_EVENT',
+          //     selector: `#${elementId}`
+          //   }
+          // ]
         };
 
         const success = await createComponentDraft(
