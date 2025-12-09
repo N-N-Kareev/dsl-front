@@ -30,6 +30,14 @@ export const createComponentDraft = async (
         },
       );
       if (response.ok) {
+        store.dispatch(
+          openSnackBarAction(
+            SnackType.success,
+            "The component was successfully created",
+            true,
+          ),
+        );
+
         return response.ok;
       }
     } catch (e) {

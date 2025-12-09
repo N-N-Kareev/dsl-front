@@ -29,11 +29,11 @@ export const createComponentDraftRequest = async (
             cssClass: "string",
             data: dataArg,
             generators: [
-              {
-                eventType: "CLICK",
-                action: "SERVER_EVENT",
-                selector: selector,
-              },
+              // {
+              //   eventType: "CLICK",
+              //   action: "SERVER_EVENT",
+              //   selector: selector,
+              // },
             ],
           }),
         },

@@ -5,6 +5,8 @@ import { store } from '@/src/store/store';
 import { createComponentDraft } from '@/src/requests/Components/createComponentDraft';
 import { getComponents } from '@/src/store/actions/Component/getComponents';
 import { specialTypes } from '../editorConfig';
+import { openSnackBarAction } from '@/src/store/actions/openSnackBar';
+import { SnackType } from '@/src/store/counter/snackBarSlice';
 
 interface UseComponentManagementProps {
   componentCreationInProgress: React.MutableRefObject<Set<string>>;
@@ -73,14 +75,14 @@ export const useComponentManagement = (props: UseComponentManagementProps) => {
             },
             null,
             2
-          ),
-          generators: [
-            {
-              eventType: 'CLICK',
-              action: 'SERVER_EVENT',
-              selector: `#${elementId}`
-            }
-          ]
+          )
+          // generators: [
+          //   {
+          //     eventType: 'CLICK',
+          //     action: 'SERVER_EVENT',
+          //     selector: `#${elementId}`
+          //   }
+          // ]
         };
 
         const success = await createComponentDraft(
@@ -91,6 +93,13 @@ export const useComponentManagement = (props: UseComponentManagementProps) => {
         if (success) {
           store.dispatch(getComponents(currentDraftId));
 
+          store.dispatch(
+            openSnackBarAction(
+              SnackType.success,
+              'The component was successfully created',
+              true
+            )
+          );
           editor.Modal.open({
             title: 'Component Created',
             content: `Component "${uniqueName}" was successfully created.`,
