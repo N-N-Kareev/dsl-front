@@ -6,7 +6,7 @@ export const putConfElementRequest = async (
   scriptBlockDraftId: string,
   tabId: string,
   type: string,
-  text: string,
+  // text: string,
   name: string,
   x: number,
   y: number,
@@ -33,7 +33,7 @@ export const putConfElementRequest = async (
           body: JSON.stringify({
             type,
             metadata: {
-              text,
+              // text,
             },
             name,
             x,

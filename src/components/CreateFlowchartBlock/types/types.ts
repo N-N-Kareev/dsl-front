@@ -97,7 +97,7 @@ export type ConfigurationSectionDTO = {
 
 export interface DropElement {
   type: string;
-  text: string;
+  // text: string;
   name: string;
   x: number;
   y: number;
