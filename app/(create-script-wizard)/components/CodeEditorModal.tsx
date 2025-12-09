@@ -63,29 +63,16 @@ export default function CodeEditorModal({
 
   useEffect(() => {
     if (open && editor) {
-      // 1. HTML (Оставляем ваши агрессивные настройки для атрибутов)
+      // 1. HTML
       let rawHtml = editor.getHtml();
+      // Передаем настройки
       const formattedHtml = htmlBeautify(rawHtml, beautifyOptions);
       setHtmlContent(formattedHtml);
 
-      // 2. CSS (Используем БЕЗОПАСНЫЕ настройки)
       const rawCss = editor.getCss() || '';
-
-      const cssOptions = {
-        indent_size: 2,
-        indent_char: ' ',
-        // ВАЖНО: preserve_newlines помогает не ломать структуру, если она уже есть
-        preserve_newlines: true,
-        selector_separator_newline: true,
-        end_with_newline: true,
-        newline_between_rules: true
-        // space_around_combinator: true // (Опционально) добавляет пробелы вокруг >, +, ~
-      };
-
-      const formattedCss = cssBeautify(rawCss, cssOptions);
+      const formattedCss = cssBeautify(rawCss, beautifyOptions);
       setCssContent(formattedCss);
 
-      // 3. JS
       const rawJs = editor.getJs() || '';
       const formattedJs = jsBeautify(rawJs, beautifyOptions);
       setJsContent(formattedJs);
