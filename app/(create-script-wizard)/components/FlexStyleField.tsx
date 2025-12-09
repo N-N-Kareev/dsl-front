@@ -3,6 +3,7 @@ import React from 'react';
 import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import { Property, PropertyRadio, PropertyComposite } from 'grapesjs';
+
 import {
   FlexOrderTypeIcons,
   FlexGrowShrinkIcons,
@@ -23,11 +24,9 @@ export const FlexStyleField: React.FC<FlexStyleFieldProps> = ({
 }) => {
   const propId = prop.getId();
 
-  // 1. FLEX ORDER TYPE & ALIGN SELF
   if (propId === 'flex-order-type' || propId === 'align-self') {
     const radioProp = prop as PropertyRadio;
 
-    // Рендерим группу кнопок
     return (
       <ToggleButtonGroup
         value={value}

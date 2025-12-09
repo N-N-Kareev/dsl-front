@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { PagesResultProps } from '@grapesjs/react';
-import type { Page } from 'grapesjs'; // Импорт типа Page для типизации
+import type { Page } from 'grapesjs';
+
 import { cx } from './common';
 import { CustomSelect } from './Select';
 import { ArrowLeftIcon } from './icons/ArrowLeftIcon';

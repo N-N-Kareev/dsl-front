@@ -3,10 +3,11 @@ import { AssetsResultProps, useEditor } from '@grapesjs/react';
 import { mdiClose } from '@mdi/js';
 import Icon from '@mdi/react';
 import type { Asset } from 'grapesjs';
-import { BTN_CLS } from './common';
 import { Box, Stack } from '@mui/system';
 import Image from 'next/image';
 import { Button } from '@mui/material';
+
+import { BTN_CLS } from './common';
 import { CustomAssetManagerProps } from './types';
 
 export default function CustomAssetManager({

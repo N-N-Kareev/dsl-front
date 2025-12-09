@@ -3,8 +3,8 @@ import React from 'react';
 import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import { Property, PropertyRadio } from 'grapesjs';
+
 import { JustifySelfIcons } from './icons/GridIcons';
-// Импортируем иконки для Align Self из FlexIcons (так как они одинаковые)
 import { AlignSelfIcons } from './icons/FlexIcons';
 
 interface GridStyleFieldProps {
@@ -21,7 +21,6 @@ export const GridStyleField: React.FC<GridStyleFieldProps> = ({
   const propId = prop.getId();
   const radioProp = prop as PropertyRadio;
 
-  // Общие стили для кнопок
   const toggleBtnSx = {
     flex: 1,
     border: 'none',
@@ -45,7 +44,6 @@ export const GridStyleField: React.FC<GridStyleFieldProps> = ({
     backgroundColor: 'transparent'
   };
 
-  // 1. JUSTIFY SELF
   if (propId === 'justify-self') {
     return (
       <ToggleButtonGroup
@@ -61,8 +59,6 @@ export const GridStyleField: React.FC<GridStyleFieldProps> = ({
           if (optId === 'start') icon = JustifySelfIcons.start;
           if (optId === 'end') icon = JustifySelfIcons.end;
           if (optId === 'stretch') icon = JustifySelfIcons.stretch;
-          // Предполагаем, что 4-я иконка это 'auto' или 'space-between',
-          // проверьте значение в конфиге GrapesJS
           if (optId === 'auto' || optId === 'between')
             icon = JustifySelfIcons.icon4;
           if (optId === 'center') icon = JustifySelfIcons.center;
@@ -81,8 +77,6 @@ export const GridStyleField: React.FC<GridStyleFieldProps> = ({
     );
   }
 
-  // 2. ALIGN SELF (Логика полностью повторяет Flex-Children)
-  // 2. ALIGN SELF
   if (propId === 'align-self') {
     return (
       <ToggleButtonGroup

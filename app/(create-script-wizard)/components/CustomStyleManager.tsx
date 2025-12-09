@@ -8,7 +8,6 @@ import { Box } from '@mui/material';
 import StylePropertyField from './StylePropertyField';
 import { AccordionIcon } from './icons/AccordionIcon';
 
-// Интерфейс пропсов
 interface CustomStyleManagerProps extends Omit<StylesResultProps, 'Container'> {
   activeViewMode: string;
 }
@@ -45,23 +44,15 @@ export default function CustomStyleManager({
         // --- ЛОГИКА ФИЛЬТРАЦИИ ---
 
         if (activeViewMode === 'Flex') {
-          // В режиме Flex показываем ТОЛЬКО сектор Flex
           if (sectorId !== 'flex-children') return null;
         } else if (activeViewMode === 'Grid') {
-          // В режиме Grid показываем ТОЛЬКО сектор Grid
           if (sectorId !== 'layout-grid') return null;
         } else if (activeViewMode === 'Position') {
-          // В режиме Position показываем ТОЛЬКО сектор Position
           if (sectorId !== 'layout-position') return null;
         } else {
-          // Режим Basic (или любой другой):
-          // Показываем всё (Style, Size, Text...), КРОМЕ специальных секторов
           if (SPECIAL_SECTOR_IDS.includes(sectorId)) return null;
         }
 
-        // --- СПЕЦИАЛЬНЫЙ РЕНДЕР ДЛЯ LAYOUT-POSITION ---
-        // Если это сектор layout-position, мы не оборачиваем его в Accordion,
-        // а просто рендерим список свойств.
         if (sectorId === 'layout-position') {
           return (
             <Box

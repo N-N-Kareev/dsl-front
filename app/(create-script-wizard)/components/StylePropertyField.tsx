@@ -166,7 +166,6 @@ export default function StylePropertyField({
       />
     );
   } else if (isCustomFlexField) {
-    // Рендерим через отдельный компонент
     inputToRender = (
       <FlexStyleField
         prop={prop}
@@ -183,7 +182,6 @@ export default function StylePropertyField({
       />
     );
   } else {
-    // 2. Стандартный рендер (дефолтное текстовое поле, если тип не совпал в switch)
     inputToRender = (
       <TextField
         placeholder={defValue}
@@ -195,7 +193,6 @@ export default function StylePropertyField({
           backgroundColor: 'rgba(255, 255, 255, 0.1)',
           borderRadius: '6px',
           '& .MuiOutlinedInput-root': {
-            // ! ВАЖНО: Убираем border у fieldset
             '& fieldset': { border: 'none' },
             '&:hover fieldset': { border: 'none' },
             '&.Mui-focused fieldset': { border: 'none' },
@@ -373,7 +370,6 @@ export default function StylePropertyField({
                 }}
                 onClick={openAssets}
               >
-                {/* SVG Icon */}
                 <svg
                   width='18'
                   height='22'
@@ -507,8 +503,6 @@ export default function StylePropertyField({
     }
   }
 
-  // --- ЛОГИКА ЮНИТОВ (Inputs with Units) ---
-  // Применяем, если это Number/Text/Integer И это НЕ кастомное поле (так как там своя верстка)
   const isSimpleInput =
     (type === 'number' || type === 'integer' || type === 'text') &&
     !isCustomFlexField;
@@ -531,7 +525,6 @@ export default function StylePropertyField({
           backgroundColor: 'rgba(255, 255, 255, 0.1)',
           borderRadius: '6px',
           '& .MuiOutlinedInput-root': {
-            // ! ВАЖНО: Убираем border у fieldset
             '& fieldset': { border: 'none' },
             '&:hover fieldset': { border: 'none' },
             '&.Mui-focused fieldset': { border: 'none' },
@@ -543,7 +536,7 @@ export default function StylePropertyField({
               padding: '0 14px',
               height: '34px',
               fontFamily: 'Montserrat',
-              color: 'white' // Убедимся, что текст белый
+              color: 'white'
             }
           }
         }}
@@ -697,8 +690,6 @@ export default function StylePropertyField({
       />
     );
   }
-
-  // --- ФИНАЛЬНЫЙ ВЫВОД ---
 
   const isFlexSubProp = ['flex-shrink', 'flex-grow', 'flex-basis'].includes(
     propId
