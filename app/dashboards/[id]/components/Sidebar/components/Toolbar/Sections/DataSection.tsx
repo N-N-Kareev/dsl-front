@@ -2,11 +2,11 @@ import React from 'react';
 import { DashboardIcon } from '@/assets/icons';
 import classNames from 'classnames';
 import { transformArray } from '@/app/dashboards/[id]/components/Sidebar/components/Toolbar/Sections/helpers';
-import {useAppDispatch, useAppSelector} from '@/src/hooks/typedAsyncThunk';
-import {departmentsAPI} from "@/src/store/api/departmentsAPI";
-import {storagesAPI} from "@/src/store/api/storagesAPI";
-import {IStorage} from "@/src/models/IStorage";
-import {dashboardActions} from "@/src/store/slices/dashboard.slice";
+import { useAppDispatch, useAppSelector } from '@/src/hooks/typedAsyncThunk';
+import { departmentsAPI } from '@/src/store/api/departmentsAPI';
+import { storagesAPI } from '@/src/store/api/storagesAPI';
+import { IStorage } from '@/src/models/IStorage';
+import { dashboardActions } from '@/src/store/slices/dashboard.slice';
 import { Group } from '@/src/components/Group/Group';
 import { Button } from '@/src/components/UI/Button/Button';
 
@@ -23,9 +23,13 @@ export const DataSection: React.FC<DataSectionProps> = () => {
   );
 
   // @ts-ignore
-  const storagesWithGroups = storages?.content.filter((storage: { groupId: any; }) => storage.groupId);
+  const storagesWithGroups = storages?.content.filter(
+    (storage: { groupId: any }) => storage.groupId
+  );
   // @ts-ignore
-  const storagesWithoutGroups = storages?.content.filter((storage: { groupId: any; }) => !storage.groupId);
+  const storagesWithoutGroups = storages?.content.filter(
+    (storage: { groupId: any }) => !storage.groupId
+  );
   const groupedStorages = transformArray(storagesWithGroups ?? []);
 
   const isOrderGrid = order === 'grid';
@@ -39,9 +43,16 @@ export const DataSection: React.FC<DataSectionProps> = () => {
   };
 
   return (
-    <div className={classNames({ 'border-b border-white': isOrderList }, 'flex flex-col gap-6 pt-6 pb-5')}>
-      {isOrderGrid ? <h3 className="text-center font-semibold text-xs">Data</h3> : null}
-      <div className="flex flex-col gap-1">
+    <div
+      className={classNames(
+        { 'border-b border-white': isOrderList },
+        'flex flex-col gap-6 pt-6 pb-5'
+      )}
+    >
+      {isOrderGrid ? (
+        <h3 className='text-center font-semibold text-xs'>Data</h3>
+      ) : null}
+      <div className='flex flex-col gap-1'>
         {groupedStorages.map((groupStorage) => (
           <Group
             key={groupStorage.groupId}
@@ -49,15 +60,20 @@ export const DataSection: React.FC<DataSectionProps> = () => {
             isFullWidth={isOrderGrid}
             label={groupStorage.groupName}
           >
-            <div className={classNames({ 'items-center': isOrderList }, 'flex flex-col gap-1')}>
+            <div
+              className={classNames(
+                { 'items-center': isOrderList },
+                'flex flex-col gap-1'
+              )}
+            >
               {groupStorage.storages.map((storage) => (
                 <Button
                   key={storage.id}
-                  align="left"
-                  fontWeight="semibold"
-                  color="dark"
+                  align='left'
+                  fontWeight='semibold'
+                  color='dark'
                   icon={DashboardIcon}
-                  size="sm"
+                  size='sm'
                   fitContent
                   draggable
                   onDragStart={() => onDragStart(storage)}
@@ -72,11 +88,11 @@ export const DataSection: React.FC<DataSectionProps> = () => {
         {storagesWithoutGroups?.map((storage: any) => (
           <Button
             key={storage.id}
-            align="left"
-            fontWeight="semibold"
-            color="dark"
+            align='left'
+            fontWeight='semibold'
+            color='dark'
             icon={DashboardIcon}
-            size="sm"
+            size='sm'
             fitContent
             draggable
             onDragStart={() => onDragStart(storage)}

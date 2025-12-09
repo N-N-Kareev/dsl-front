@@ -75,7 +75,7 @@ export const Block = ({
           ) {
             onDropElement({
               type: item.type,
-              text: "",
+              // text: "",
               name: item.name,
               x: x,
               y: y,

@@ -30,11 +30,8 @@ export default function ScriptWizardView() {
           </div>
         </div>
         <div className="flex flex-row h-full shrink">
-          {selectedElementId ? (
-            <ElementsMetaValueSidebar />
-          ) : (
-            <ComponentsSidebar />
-          )}
+          <ComponentsSidebar />
+          {selectedElementId ? <ElementsMetaValueSidebar /> : null}
         </div>
       </div>
     </DndProvider>

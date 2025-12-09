@@ -17,8 +17,8 @@ import { Dashboard } from "@/src/store/counter/dashboardsSlice";
 import AddDepartmentModal from "../AllModals/AddDepartmentModal/AddDepartmentModal";
 import SliceItemSection, {
   MainSidebarElementsInteraface,
-} from "../SideBarUPD/components/SliceItemSections";
-import { SidebarItems } from "../SideBarUPD/components/SidebarElements";
+} from "./components/SliceItemSections";
+import { SidebarItems } from "./components/SidebarElements";
 export interface DashboardsWithDepartment {
   departmentId: string;
   content: Dashboard[];

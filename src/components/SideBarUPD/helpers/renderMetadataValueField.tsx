@@ -22,6 +22,8 @@ export const RenderField: React.FC<{
 }> = ({ type, keyProp, value, onChange, elem, inline }) => {
   const [localValue, setLocalValue] = useState(value);
 
+  console.log("Rendering field:", { type, keyProp, value, localValue });
+
   //
   // BOOLEAN
   //
@@ -136,8 +138,8 @@ export const RenderField: React.FC<{
   if (Array.isArray(value)) {
     return (
       <TextFieldConfCustom
-        multiline
-        minRows={2}
+        // multiline
+        // minRows={2}
         label={inline ? undefined : keyProp}
         value={localValue.join(", ")}
         onChange={(e) =>

@@ -49,7 +49,7 @@ export const CreateFlowchartBlockView = ({
         scriptBlockDraft.draftId,
         scriptBlockDraft.blockSections[0].tabs[0].draftId,
         el.type,
-        el.text,
+        // el.text,
         el.name,
         el.x,
         el.y,
@@ -94,10 +94,10 @@ export const CreateFlowchartBlockView = ({
             el.draftId,
             el.y,
             el.x,
-            el.metadata.text,
             el.name,
             el.width,
             el.height,
+            el.metadata.text,
           ),
         );
       });

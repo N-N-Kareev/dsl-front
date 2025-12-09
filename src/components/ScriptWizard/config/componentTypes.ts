@@ -97,7 +97,7 @@ export interface ValueMap {
   LOGIN: {};
   PROGRESS: { value: number };
   DATE: {};
-  LABEL: {};
+  LABEL: string;
   SELECT: { values: string[] };
   FILE: {};
   COUNTER: { value: number };

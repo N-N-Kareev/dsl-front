@@ -7,7 +7,6 @@ export const updateElementTabDraftRequest = async (
   elementId: string,
   x: number,
   y: number,
-  text?: string,
   name?: string,
   width?: number,
   height?: number,
@@ -32,7 +31,7 @@ export const updateElementTabDraftRequest = async (
           method: "PUT",
           headers,
           body: JSON.stringify({
-            metadata: { ...metadata, text },
+            metadata: { ...metadata },
             value,
             name,
             x,

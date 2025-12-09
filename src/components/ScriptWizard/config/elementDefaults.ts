@@ -142,7 +142,7 @@ export const ELEMENT_DEFAULTS = {
   },
   LABEL: {
     metadata: { text: "Label" },
-    value: {},
+    value: "",
     width: 12,
     height: 1,
   },
