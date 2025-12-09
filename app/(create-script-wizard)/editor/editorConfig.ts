@@ -43,6 +43,98 @@ export const customTemplates: any[] = [
 ];
 
 export const bodyStyleSectors = [
+  // --- 1. NEW SECTOR: Layout Mode (Parent Settings) ---
+  {
+    id: 'layout-mode',
+    name: 'Layout Mode',
+    open: true,
+    properties: [
+      {
+        id: 'display',
+        name: 'Display',
+        property: 'display',
+        type: 'select',
+        default: 'block',
+        options: [
+          { value: 'block', name: 'Block' },
+          { value: 'flex', name: 'Flex' },
+          { value: 'grid', name: 'Grid' }
+        ]
+      },
+      // Flex Direction (Visible only if Display = Flex)
+      {
+        id: 'flex-direction',
+        name: 'Direction',
+        property: 'flex-direction',
+        type: 'radio',
+        default: 'row',
+        options: [
+          { value: 'row', title: 'Row' },
+          { value: 'column', title: 'Column' }
+        ],
+        requires: { display: ['flex'] }
+      },
+      // Grid Columns (Visible only if Display = Grid)
+      {
+        id: 'grid-template-columns',
+        name: 'Grid Columns',
+        property: 'grid-template-columns',
+        type: 'text',
+        default: '1fr 1fr',
+        placeholder: '1fr 1fr 1fr',
+        requires: { display: ['grid'] }
+      },
+      // Grid Rows (Visible only if Display = Grid)
+      {
+        id: 'grid-template-rows',
+        name: 'Grid Rows',
+        property: 'grid-template-rows',
+        type: 'text',
+        default: 'auto',
+        requires: { display: ['grid'] }
+      },
+      // Common settings (Gap, Justify, Align)
+      {
+        id: 'gap',
+        name: 'Gap',
+        property: 'gap',
+        type: 'number',
+        units: ['px', '%', 'rem'],
+        default: '0',
+        requires: { display: ['flex', 'grid'] }
+      },
+      {
+        id: 'justify-content',
+        name: 'Justify',
+        property: 'justify-content',
+        type: 'select',
+        default: 'flex-start',
+        options: [
+          { value: 'flex-start', name: 'Start' },
+          { value: 'center', name: 'Center' },
+          { value: 'flex-end', name: 'End' },
+          { value: 'space-between', name: 'Space Between' }
+        ],
+        requires: { display: ['flex', 'grid'] }
+      },
+      {
+        id: 'align-items',
+        name: 'Align',
+        property: 'align-items',
+        type: 'select',
+        default: 'stretch',
+        options: [
+          { value: 'stretch', name: 'Stretch' },
+          { value: 'flex-start', name: 'Start' },
+          { value: 'center', name: 'Center' },
+          { value: 'flex-end', name: 'End' }
+        ],
+        requires: { display: ['flex', 'grid'] }
+      }
+    ]
+  },
+
+  // --- 2. EXISTING SECTOR: Flex-Children ---
   {
     id: 'flex-children',
     name: 'Flex-Children',
@@ -140,6 +232,8 @@ export const bodyStyleSectors = [
       }
     ]
   },
+
+  // --- 3. EXISTING SECTOR: Grid-Children ---
   {
     id: 'layout-grid',
     name: 'Grid-Children',
@@ -247,6 +341,8 @@ export const bodyStyleSectors = [
       }
     ]
   },
+
+  // --- 4. EXISTING SECTOR: Position Settings ---
   {
     id: 'layout-position',
     name: 'Position Settings',
@@ -361,10 +457,14 @@ export const gjsOptions: EditorConfig = {
   showOffsets: true,
   undoManager: { trackSelection: true },
   selectorManager: { componentFirst: true },
+
+  // Здесь мы задаем ГЛОБАЛЬНЫЕ сектора.
+  // Они будут показываться для всех компонентов, у которых нет своего styleConfig (включая Body)
   styleManager: {
     sectors: bodyStyleSectors,
     clearProperties: true
   },
+
   projectData: {
     assets: [],
     pages: customTemplates.map((template) => ({
@@ -373,7 +473,34 @@ export const gjsOptions: EditorConfig = {
       styles: template.styles
     }))
   },
-  plugins: ['gjs-plugin-resizable', 'grapesjs-tabs'],
+
+  plugins: [
+    'gjs-plugin-resizable',
+    'grapesjs-tabs',
+    // --- ДОБАВЛЕННЫЙ ПЛАГИН ДЛЯ НАСТРОЙКИ BODY ---
+    (editor) => {
+      editor.on('load', () => {
+        const wrapper = editor.getWrapper();
+        if (wrapper) {
+          // 1. Принудительно разрешаем стилизовать Body (Wrapper) по всем свойствам
+          // По умолчанию там может быть массив разрешенных свойств или false
+          wrapper.set('stylable', true);
+
+          // 2. (Опционально) Задаем дефолтные стили, если их нет,
+          // чтобы сектор Layout Mode сразу показал актуальные значения
+          const currentStyle = wrapper.getStyle();
+          if (!currentStyle.display) {
+            wrapper.addStyle({
+              display: 'block',
+              'min-height': '100vh',
+              'background-color': '#3D3AB81A'
+            });
+          }
+        }
+      });
+    }
+  ],
+
   pluginsOpts: {
     'gjs-plugin-resizable': {
       resizable: {
@@ -408,6 +535,7 @@ export const gjsOptions: EditorConfig = {
       content: { type: 'tabs', components: [] }
     }
   },
+
   container: '#gjs',
   fromElement: true,
   dragMode: 'translate',
@@ -419,6 +547,7 @@ export const gjsOptions: EditorConfig = {
     body {
       background-color: #3D3AB81A;
       border: 1px solid #3D3AB899;
+      min-height: 100vh; /* Важно для кликабельности */
     }
 
     /* --- ХОВЕР (Синий) --- */
@@ -433,7 +562,6 @@ export const gjsOptions: EditorConfig = {
       box-shadow: inset 0 0 0 9999px #FA000E1A !important;
     }
     
-    /* --- Исключения для медиа --- */
     img.gjs-hovered, video.gjs-hovered {
        outline: 2px solid #3D3AB8 !important;
        filter: sepia(30%) hue-rotate(190deg) saturate(500%);
@@ -443,7 +571,6 @@ export const gjsOptions: EditorConfig = {
        filter: sepia(30%) hue-rotate(-50deg) saturate(600%);
     }
 
-    /* --- Защита от прыжков --- */
     .text-input-container.gjs-hovered,
     .text-input-container.gjs-selected {
       position: relative !important; 
@@ -455,13 +582,18 @@ export const gjsOptions: EditorConfig = {
        position: relative !important;
     }
 
-    /* --- ОТКЛЮЧЕНИЕ ПОДСВЕТКИ BODY --- */
+    /* --- УБРАЛИ ОТКЛЮЧЕНИЕ ПОДСВЕТКИ ДЛЯ BODY --- */
+    /* Ранее вы скрывали outline для body, это мешало понять, что он выбран */
+    /* Я закомментировал этот блок, чтобы вы видели, когда Wrapper выбран */
+    
+    /* 
     body.gjs-selected, body.gjs-hovered,
     [data-gjs-type="wrapper"].gjs-selected,
     [data-gjs-type="wrapper"].gjs-hovered {
        box-shadow: none !important;
        outline: none !important;
-    }
+    } 
+    */
     `
   }
 };
