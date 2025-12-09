@@ -21923,7 +21923,7 @@ model.on('style:property:change', () => {
       ]
     },
     styles: `
-      .tabs-wrapper {
+  .tabs-wrapper {
     width: 100%;
     min-height: 300px;
     background-color: #10161C80;
@@ -21936,7 +21936,9 @@ model.on('style:property:change', () => {
     font-family: 'Montserrat', sans-serif;
   }
 
-  .tabs-wrapper.vertical {
+  /* Вертикальная ориентация (по классу или атрибуту) */
+  .tabs-wrapper.vertical,
+  .tabs-wrapper[data-orientation="vertical"] {
     flex-direction: row;
   }
 
@@ -21944,9 +21946,12 @@ model.on('style:property:change', () => {
     display: flex;
     gap: 8px;
     flex-wrap: wrap;
+    flex-shrink: 0; 
   }
 
-  .tabs-wrapper.vertical .tabs-nav {
+  /* Навигация при вертикальной ориентации */
+  .tabs-wrapper.vertical .tabs-nav,
+  .tabs-wrapper[data-orientation="vertical"] .tabs-nav {
     flex-direction: column;
     min-width: 120px;
   }
@@ -21962,6 +21967,7 @@ model.on('style:property:change', () => {
     font-family: inherit;
     font-size: 14px;
     white-space: nowrap;
+    text-align: left;
   }
 
   .tab-button:hover {
@@ -21980,6 +21986,8 @@ model.on('style:property:change', () => {
     border-radius: 8px;
     padding: 16px;
     position: relative;
+    flex-grow: 1; 
+    width: 100%; 
   }
 
   .tab-pane {
@@ -21987,18 +21995,13 @@ model.on('style:property:change', () => {
     width: 100%;
     height: 100%;
     min-height: 150px;
+    border: 2px dashed rgba(61, 58, 184, 0.3);
+    border-radius: 4px;
+    padding: 8px;
   }
 
   .tab-pane.active {
     display: block;
-  }
-
-  /* Стили для droppable областей */
-  .tab-pane {
-    min-height: 100px;
-    border: 2px dashed rgba(61, 58, 184, 0.3);
-    border-radius: 4px;
-    padding: 8px;
   }
 
   .tab-pane:empty::before {
@@ -22012,176 +22015,8 @@ model.on('style:property:change', () => {
     font-style: italic;
     padding: 8px;
   }
+`,
 
-  @media (max-width: 768px) {
-    .tabs-wrapper.vertical {
-      flex-direction: column;
-    }
-
-    .tabs-wrapper.vertical .tabs-nav {
-      min-width: auto;
-      flex-direction: row;
-      overflow-x: auto;
-    }
-  }
-      `,
-    //     script: `
-    //     function initTabsAdvanced(model) {
-    //   const wrapper = model.getEl();
-    //   if (!wrapper) {
-    //     setTimeout(() => initTabsAdvanced(model), 100);
-    //     return;
-    //   }
-
-    //   console.log('Initializing advanced tabs functionality');
-
-    //   // Функция для переключения вкладок
-    //   function switchTab(tabId) {
-    //     if (!tabId) return;
-
-    //     const allButtons = wrapper.querySelectorAll('.tab-button');
-    //     const allPanes = wrapper.querySelectorAll('.tab-pane');
-
-    //     // Снимаем активные классы
-    //     allButtons.forEach(btn => btn.classList.remove('active'));
-    //     allPanes.forEach(pane => pane.classList.remove('active'));
-
-    //     // Активируем выбранную вкладку
-    //     const targetBtn = wrapper.querySelector('.tab-button[data-tab="' + tabId + '"]');
-    //     const targetPane = wrapper.querySelector('.tab-pane[data-tab="' + tabId + '"]');
-
-    //     if (targetBtn) targetBtn.classList.add('active');
-    //     if (targetPane) targetPane.classList.add('active');
-
-    //     // Обновляем модель GrapesJS для правильного отображения в редакторе
-    //     setTimeout(() => {
-    //       const editor = model.em ? model.em.get('Editor') : null;
-    //       if (editor) {
-    //         editor.trigger('component:selected');
-    //       }
-    //     }, 50);
-    //   }
-
-    //   // Обработчик кликов
-    //   wrapper.addEventListener('click', function(e) {
-    //     const tabBtn = e.target.closest('.tab-button');
-    //     if (!tabBtn) return;
-
-    //     const tabId = tabBtn.getAttribute('data-tab');
-    //     switchTab(tabId);
-
-    //     e.preventDefault();
-    //     e.stopPropagation();
-    //   });
-
-    //   // Функция для обновления вкладок при изменении количества
-    //   function updateTabs() {
-    //     const tabsCount = model.get('tabs-count') || 2;
-    //     const editor = model.em ? model.em.get('Editor') : null;
-    //     if (!editor) return;
-
-    //     const component = model;
-    //     if (!component) return;
-
-    //     // Получаем компоненты навигации и контента
-    //     const navComponent = component.components().at(0);
-    //     const contentComponent = component.components().at(1);
-
-    //     if (!navComponent || !contentComponent) {
-    //       console.error('Navigation or content component not found');
-    //       return;
-    //     }
-
-    //     const currentTabsCount = navComponent.components().length;
-
-    //     if (tabsCount > currentTabsCount) {
-    //       // Добавляем новые вкладки
-    //       for (let i = currentTabsCount + 1; i <= tabsCount; i++) {
-    //         const tabId = 'tab' + i;
-
-    //         // Добавляем кнопку в навигацию
-    //         navComponent.components().add({
-    //           tagName: 'button',
-    //           attributes: {
-    //             class: 'tab-button',
-    //             'data-tab': tabId
-    //           },
-    //           content: 'Tab ' + i,
-    //           droppable: false,
-    //           draggable: false
-    //         });
-
-    //         // Добавляем панель контента
-    //         contentComponent.components().add({
-    //           tagName: 'div',
-    //           attributes: {
-    //             class: 'tab-pane',
-    //             'data-tab': tabId
-    //           },
-    //           components: [{
-    //             tagName: 'div',
-    //             content: 'Content for Tab ' + i,
-    //             attributes: { class: 'placeholder-text' }
-    //           }],
-    //           droppable: true,
-    //           draggable: false
-    //         });
-    //       }
-    //     } else if (tabsCount < currentTabsCount) {
-    //       // Удаляем лишние вкладки
-    //       const tabsToRemove = currentTabsCount - tabsCount;
-
-    //       // Удаляем кнопки (с конца)
-    //       for (let i = 0; i < tabsToRemove; i++) {
-    //         const lastNavComponent = navComponent.components().at(navComponent.components().length - 1);
-    //         if (lastNavComponent) {
-    //           navComponent.components().remove(lastNavComponent);
-    //         }
-    //       }
-
-    //       // Удаляем панели (с конца)
-    //       for (let i = 0; i < tabsToRemove; i++) {
-    //         const lastContentComponent = contentComponent.components().at(contentComponent.components().length - 1);
-    //         if (lastContentComponent) {
-    //           contentComponent.components().remove(lastContentComponent);
-    //         }
-    //       }
-    //     }
-
-    //     // Активируем первую вкладку, если нет активных
-    //     setTimeout(() => {
-    //       const hasActive = wrapper.querySelector('.tab-button.active');
-    //       if (!hasActive && navComponent.components().length > 0) {
-    //         const firstTabId = navComponent.components().at(0).get('attributes')['data-tab'];
-    //         switchTab(firstTabId);
-    //       }
-    //     }, 100);
-    //   }
-
-    //   // Обработчики для обновления вкладок
-    //   model.on('change:tabs-count', () => {
-    //     setTimeout(updateTabs, 50);
-    //   });
-
-    //   model.on('change:orientation', () => {
-    //     const orientation = model.get('orientation') || 'horizontal';
-    //     wrapper.className = 'tabs-wrapper ' + orientation;
-    //   });
-
-    //   // Инициализация
-    //   setTimeout(() => {
-    //     const firstTab = wrapper.querySelector('.tab-button[data-tab="tab1"]');
-    //     if (firstTab && !firstTab.classList.contains('active')) {
-    //       switchTab('tab1');
-    //     }
-    //   }, 200);
-    // }
-
-    // // Инициализация
-    // if (typeof model !== 'undefined') {
-    //   setTimeout(() => initTabsAdvanced(model), 200);
-    // }
-    //     `
     script: `
 function initTabsAdvanced(model) {
   const wrapper = model.getEl();
