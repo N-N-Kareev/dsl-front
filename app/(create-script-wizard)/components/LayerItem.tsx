@@ -2,9 +2,11 @@ import * as React from 'react';
 import { useEditor } from '@grapesjs/react';
 import { MouseEvent, useEffect, useMemo, useRef, useState } from 'react';
 import TextField from '@mui/material/TextField';
-import { cx } from './common';
-import { LayerItemProps } from './types';
 import { Component } from 'grapesjs';
+
+import { LayerItemProps } from './types';
+
+import { cx } from './common';
 
 export default function LayerItem({
   component,
@@ -28,7 +30,6 @@ export default function LayerItem({
   const level = props.level;
   const isHovered = hovered || dragParent === component;
 
-  // --- ПОЛУЧЕНИЕ ИКОНКИ ---
   const getInheritedIcon = (cmp: Component): string => {
     let currentIcon = cmp.getIcon();
     let parent = cmp.parent();
@@ -36,7 +37,6 @@ export default function LayerItem({
       currentIcon = parent.getIcon();
       parent = parent.parent();
     }
-    // Используем fill="none" и stroke="currentColor" для дефолтной иконки, чтобы она была контурной
     return (
       currentIcon ||
       `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/></svg>`
@@ -45,7 +45,6 @@ export default function LayerItem({
 
   const icon = getInheritedIcon(component);
   const isSvg = icon.trim().startsWith('<');
-  // -------------------------
 
   const selectedLevel = useMemo(() => {
     if (props.level === -1) return null;
@@ -194,7 +193,6 @@ export default function LayerItem({
               'bg-[rgba(42,43,107,0.5)]'
           )}
         >
-          {/* СТРЕЛКА */}
           <div
             style={{
               marginLeft: `${level * 10}px`
@@ -239,8 +237,6 @@ export default function LayerItem({
               </svg>
             )}
           </div>
-
-          {/* --- ИКОНКА --- */}
           <div
             className='flex-shrink-0 flex items-center justify-center mr-2'
             style={{
@@ -251,7 +247,6 @@ export default function LayerItem({
           >
             {isSvg ? (
               <div
-                // Убрали принудительный fill-current, оставили только размеры
                 className='w-full h-full flex items-center justify-center [&>svg]:w-full [&>svg]:h-full'
                 dangerouslySetInnerHTML={{ __html: icon }}
               />
@@ -260,7 +255,6 @@ export default function LayerItem({
             )}
           </div>
 
-          {/* ИМЯ */}
           <div
             className='truncate flex-grow'
             style={{ maxWidth: '100%' }}

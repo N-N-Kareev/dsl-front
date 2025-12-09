@@ -94,9 +94,8 @@ function AttributeItem({
 }: AttributeItemProps) {
   const [isOpen, setIsOpen] = useState(false);
 
-  // Эмуляция "selected" состояния, когда открыт
   const selected = isOpen;
-  const isHovered = false; // Можно добавить состояние hovered через onMouseEnter
+  const isHovered = false;
 
   // Поиск
   const match = (attrKey + attrValue)
@@ -104,7 +103,6 @@ function AttributeItem({
     .includes(searchTerm.toLowerCase());
   if (searchTerm && !match) return null;
 
-  // Стили один в один из LayerItem
   const wrapperCls = cx(
     selected &&
       'bg-[rgba(42,43,107,1)] border border-[rgba(65,112,255,1)] box-sizing-border-box',
@@ -119,7 +117,6 @@ function AttributeItem({
 
   return (
     <div className='layer-item flex flex-col'>
-      {/* Строка заголовка (Header) */}
       <div
         className='group max-w-full'
         onClick={toggleOpen}
@@ -128,10 +125,9 @@ function AttributeItem({
           className={cx(
             wrapperCls,
             'flex items-center px-[16px] gap-1 h-[48px]',
-            !selected && 'hover:bg-[rgba(42,43,107,0.5)]' // Hover эффект
+            !selected && 'hover:bg-[rgba(42,43,107,0.5)]'
           )}
         >
-          {/* СТРЕЛКА (для раскрытия) */}
           <div
             className='cursor-pointer flex-shrink-0 mr-1'
             onClick={toggleOpen}
@@ -249,7 +245,6 @@ function AttributeItem({
   );
 }
 
-// --- ГЛАВНЫЙ КОМПОНЕНТ ---
 export default function AttributesManager() {
   const editor = useEditor();
   const [selectedComponent, setSelectedComponent] = useState<any>(null);
@@ -258,7 +253,6 @@ export default function AttributesManager() {
   >([]);
   const [searchQuery, setSearchQuery] = useState('');
 
-  // --- ЛОГИКА (из прошлого примера) ---
   const updateFromComponent = (component: any) => {
     if (!component) {
       setAttributesList([]);
@@ -311,12 +305,10 @@ export default function AttributesManager() {
   const handleChange = (index: number, field: 'key' | 'value', val: string) => {
     const newList = [...attributesList];
     newList[index][field] = val;
-    // Синхронизируем сразу (можно добавить debounce если тормозит)
     if (field === 'value') syncAttributes(newList);
-    else setAttributesList(newList); // Key ждет блюра или просто храним стейт
+    else setAttributesList(newList);
   };
 
-  // Дополнительная синхронизация при потере фокуса для ключей
   const handleBlur = () => syncAttributes(attributesList);
 
   const handleDelete = (index: number) => {
@@ -328,8 +320,6 @@ export default function AttributesManager() {
     const newList = [...attributesList, { key: 'new-attr', value: '' }];
     syncAttributes(newList);
   };
-
-  // --- СТРУКТУРА ОДИН В ОДИН С CustomLayerManager ---
 
   if (!selectedComponent) {
     return (
@@ -356,7 +346,6 @@ export default function AttributesManager() {
         position: 'relative'
       }}
     >
-      {/* 1. ПОИСК (копия стилей из LayerManager) */}
       <TextField
         placeholder='Search attributes'
         value={searchQuery}
@@ -386,16 +375,13 @@ export default function AttributesManager() {
         }}
       />
 
-      {/* 2. СПИСОК (копия контейнера из LayerManager) */}
       <div className='gjs-custom-layer-manager flex-1 overflow-y-auto overflow-x-hidden text-sm text-left select-none relative'>
-        {/* Рендерим атрибуты как "Слои" */}
         {attributesList.map((attr, index) => (
           <div
             key={index}
             onBlur={handleBlur}
           >
             {' '}
-            {/* onBlur на контейнер для сохранения Key */}
             <AttributeItem
               attrKey={attr.key}
               attrValue={attr.value}
@@ -407,7 +393,6 @@ export default function AttributesManager() {
           </div>
         ))}
 
-        {/* Кнопка добавления как последний "Слой" */}
         {!searchQuery && (
           <button
             type='button'

@@ -141,6 +141,11 @@ input[type="number"] {
   background-color: #fa000e !important;
 }
 
+.gjs-badge svg,
+.gjs-badge i {
+  display: none !important;
+}
+
 /* СУПЕР-ХАК: Если ничего не помогает, используем data-атрибут, если он есть,
    или проверяем наличие тулбара рядом (тулбар есть только у выбранного!) */
 .gjs-toolbar + .gjs-badge,

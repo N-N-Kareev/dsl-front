@@ -3,7 +3,7 @@ import { LayersProvider } from '@grapesjs/react';
 import Tab from '@mui/material/Tab';
 import Tabs from '@mui/material/Tabs';
 import { useState } from 'react';
-import { MAIN_TXT_COLOR, MAIN_BORDER_COLOR, cx } from './common';
+
 import CustomLayerManager from './CustomLayerManager';
 import TreeIcon from '../icons/Tree.icon';
 import { DatabaseIcon } from '@/public/icons/Databases.icon';
@@ -11,6 +11,8 @@ import MapIcon from '../icons/Map.icon';
 import { JavascriptIcon } from '@/public/icons/Javascript.icon';
 import { SettingIcon } from '@/public/icons/Setting.icon';
 import AttributesManager from './AttributesManager';
+
+import { MAIN_TXT_COLOR, cx } from './common';
 
 const defaultTabProps = {
   className: '!min-w-0'

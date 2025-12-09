@@ -1,8 +1,9 @@
 import * as React from 'react';
 import { useEditorMaybe } from '@grapesjs/react';
-import { cx } from './common';
 import { Box, Tooltip } from '@mui/material';
 import { Stack } from '@mui/system';
+
+import { cx } from './common';
 
 interface CustomComponentHeaderProps {
   className?: string;
