@@ -9402,8 +9402,21 @@ if (typeof model !== 'undefined') {
                     {
                       tagName: 'tr',
                       components: [
-                        { tagName: 'th', content: 'Language', droppable: true },
-                        { tagName: 'th', content: 'Country', droppable: true },
+                        {
+                          tagName: 'th',
+                          content: `<div class="th-content">
+                                      <span>Language</span>
+                                      <button class="sort-btn" type="button">
+                                        <svg width="14" height="14" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 2.25H15C15.1989 2.25 15.3897 2.32902 15.5303 2.46967C15.671 2.61032 15.75 2.80109 15.75 3V4.1895C15.75 4.3884 15.6709 4.57913 15.5303 4.71975L10.719 9.53025C10.5786 9.67099 10.4998 9.86171 10.5 10.0605V14.7892C10.5 14.9033 10.474 15.0158 10.424 15.1182C10.374 15.2207 10.3013 15.3104 10.2114 15.3805C10.1215 15.4506 10.0169 15.4994 9.90532 15.523C9.79378 15.5466 9.67834 15.5445 9.56775 15.5167L8.06775 15.1417C7.90557 15.1011 7.76161 15.0075 7.65874 14.8757C7.55588 14.7438 7.5 14.5814 7.5 14.4142V10.0605C7.49996 9.8616 7.42091 9.67087 7.28025 9.53025L2.469 4.71975C2.32861 4.57901 2.24984 4.38829 2.25 4.1895V3C2.25 2.80109 2.32902 2.61032 2.46967 2.46967C2.61032 2.32902 2.80109 2.25 3 2.25Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                      </button>
+                                    </div>`,
+                          droppable: true
+                        },
+                        {
+                          tagName: 'th',
+                          content: 'Country',
+                          droppable: true
+                        },
                         { tagName: 'th', content: 'Jan', droppable: true },
                         { tagName: 'th', content: 'Feb', droppable: true },
                         { tagName: 'th', content: 'Mar', droppable: true }
@@ -9735,6 +9748,7 @@ if (typeof model !== 'undefined') {
       --header-fs: 16px;
       --header-color: #FFFFFF;
 
+
       /* Cell Style (TD) */
       --cell-bg: #10161C80;
       --cell-height: auto;
@@ -9742,6 +9756,7 @@ if (typeof model !== 'undefined') {
       --cell-max-height: none;
       
       /* ---------------- */
+
 
       width: var(--table-width);
       height: var(--table-height);
@@ -9778,22 +9793,24 @@ if (typeof model !== 'undefined') {
       gap:10px;
     }
 
+
     .table-content {
       width: 100%;
       overflow-x: auto; /* Scroll by default */
       flex: 1;
     }
     
-    /* Класс для отключения скролла */
     .table-content.no-scroll {
         overflow-x: visible;
     }
+
 
     .table {
       width: 100%;
       border-collapse: collapse;
       table-layout: auto;
     }
+
 
     .table th {
       background-color: var(--header-bg);
@@ -9805,20 +9822,60 @@ if (typeof model !== 'undefined') {
       border-bottom-color: var(--header-bc);
       
       font-weight: bold;
-      padding: 14px;
+      /* Убираем обычный паддинг, так как он теперь внутри th-content */
+      padding: 0;
       text-align: left;
-      gap:10px;
+      vertical-align: middle;
+    }
+
+    /* --- Стили для сортировки --- */
+    .th-content {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 14px; /* Паддинг перенесен сюда */
+      width: 100%;
+      height: 100%;
+    }
+
+    .sort-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 4px;
+      transition: background 0.2s;
+      color: #D3D6E7; /* Цвет по умолчанию */
+    }
+
+    .sort-btn:hover {
+      background-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .sort-btn.active {
+      color: #4170FF !important;
+    }
+
+    .sort-btn.desc svg {
+       transform: rotate(180deg);
     }
     
-    /* Класс для Sticky Header */
+    .sort-btn svg {
+       stroke: currentColor;
+    }
+    /* -------------------------- */
+    
     .table th.sticky-header {
         position: sticky;
         top: 0;
         z-index: 5;
-        /* Тень вместо бордера, чтобы не исчезал при скролле */
         box-shadow: 0 1px 0 var(--header-bc);
-        gap:10px;
     }
+
 
     .table td {
       background-color: var(--cell-bg);
@@ -9827,8 +9884,6 @@ if (typeof model !== 'undefined') {
       max-height: var(--cell-max-height);
       
       color: #E2E8F0;
-      
-      /* Hardcoded Styles as requested */
       padding: 14px;
       border: 1px solid #FFFFFF26;
       
@@ -9839,130 +9894,207 @@ if (typeof model !== 'undefined') {
   `,
 
     script: `
-  var initTableComponent = function() {
-    var el = this; 
-    var isEditor = typeof model !== 'undefined' && model.getTrait;
+function initTableAdvanced(model) {
+  const wrapper = model.getEl();
+  if (!wrapper) {
+    setTimeout(() => initTableAdvanced(model), 100);
+    return;
+  }
 
-    if (isEditor) {
-      // Дефолтные значения для новых ячеек
-      var DEFAULTS = {
-        lang: 'English',
-        country: 'Ireland',
-        money: '$362.392',
-        header: 'New Column'
-      };
+  // --- Константы ---
+  // SVG в одну строку, чтобы не ломать парсер
+  const SORT_ICON = '<svg width="14" height="14" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 2.25H15C15.2 2.25 15.4 2.33 15.5 2.47C15.7 2.61 15.75 2.8 15.75 3V4.2C15.75 4.4 15.67 4.6 15.53 4.72L10.7 9.53C10.6 9.67 10.5 9.86 10.5 10.1V14.8C10.5 14.9 10.47 15 10.42 15.1C10.37 15.2 10.3 15.3 10.2 15.4C10.1 15.45 10 15.5 9.9 15.52C9.8 15.55 9.7 15.54 9.6 15.5L8.1 15.14C7.9 15.1 7.8 15 7.7 14.88C7.6 14.74 7.5 14.6 7.5 14.4V10.1C7.5 9.9 7.4 9.7 7.3 9.5L2.5 4.7C2.3 4.6 2.25 4.4 2.25 4.2V3C2.25 2.8 2.3 2.6 2.5 2.5C2.6 2.3 2.8 2.25 3 2.25Z"/></svg>';
 
-      var update = function() {
-        try {
-          var traits = model.getTraits();
+  // --- 1. DOM Логика (Сортировка по клику) ---
+  // Работает с реальным DOM элементом
+  function initSortListeners() {
+      const table = wrapper.querySelector('table');
+      if (!table) return;
+
+      // Используем делегирование событий на таблицу, чтобы не вешать лишние листенеры
+      // и чтобы работало после добавления новых строк
+      if (table._sortListenerAttached) return; // Защита от дублей
+      
+      table.addEventListener('click', function(e) {
+          const btn = e.target.closest('.sort-btn');
+          if (!btn) return;
+
+          e.preventDefault();
+          e.stopPropagation();
+
+          const th = btn.closest('th');
+          const tr = th.parentElement;
+          const thIndex = Array.from(tr.children).indexOf(th);
+          const tbody = table.querySelector('tbody');
           
-          // 1. Header Logic (Title)
-          var headerComp = model.find('.table-header')[0];
-          if (headerComp) {
-             var headerText = traits.find(t => t.getName() === 'header').getValue() || 'Table Title';
-             var showHeader = traits.find(t => t.getName() === 'showHeader').getValue();
-             
-             if (headerComp.get('content') !== headerText) headerComp.components(headerText);
-             headerComp.addStyle({ display: showHeader ? 'block' : 'none' });
-          }
-          
-          // 2. Scroll & Sticky Logic
-          var enableScroll = traits.find(t => t.getName() === 'enableScroll')?.getValue();
-          var stickyHeader = traits.find(t => t.getName() === 'stickyHeader')?.getValue();
-          
-          // Применяем класс скролла
-          var contentComp = model.find('.table-content')[0];
-          if (contentComp) {
-            if(enableScroll) contentComp.removeClass('no-scroll');
-            else contentComp.addClass('no-scroll');
-          }
-          
-          // Применяем класс Sticky ко всем TH
-          var ths = model.find('th');
-          ths.forEach(function(th) {
-            if(stickyHeader) th.addClass('sticky-header');
-            else th.removeClass('sticky-header');
+          // UI Updates
+          const allBtns = table.querySelectorAll('.sort-btn');
+          allBtns.forEach(b => {
+             if(b !== btn) {
+                 b.classList.remove('active', 'desc');
+             }
           });
 
-          // 3. JSON Data Logic
-          var tableTrait = traits.find(t => t.getName() === 'table-data');
-          var tableData = [];
-          try { tableData = JSON.parse(tableTrait.getValue()); } catch(e){}
+          const isAsc = !btn.classList.contains('active') || btn.classList.contains('desc');
+          btn.classList.add('active');
+          if (isAsc) btn.classList.remove('desc'); else btn.classList.add('desc');
 
-          if (tableData && tableData.length > 0) {
-             var tableModel = model.find('table')[0];
-             if (tableModel) smartUpdate(tableModel, tableData);
+          // Sorting Logic
+          const rows = Array.from(tbody.querySelectorAll('tr'));
+          
+          const compare = (rowA, rowB) => {
+             const cellA = rowA.children[thIndex]?.textContent.trim() || '';
+             const cellB = rowB.children[thIndex]?.textContent.trim() || '';
+             
+             const numA = parseFloat(cellA.replace(/[^0-9.-]+/g,""));
+             const numB = parseFloat(cellB.replace(/[^0-9.-]+/g,""));
+             
+             if (!isNaN(numA) && !isNaN(numB)) return isAsc ? numA - numB : numB - numA;
+             return isAsc ? cellA.localeCompare(cellB) : cellB.localeCompare(cellA);
+          };
+          
+          rows.sort(compare);
+          rows.forEach(row => tbody.appendChild(row));
+      });
+      
+      table._sortListenerAttached = true;
+  }
+
+  // --- 2. Model Логика (Обновление структуры из JSON) ---
+  function updateTableFromTraits() {
+      const traits = model.getTraits();
+      
+      // -- Header Title Logic --
+      const headerComp = model.find('.table-header')[0]; // Используем .find() так как это быстрее для ID/Class
+      if (headerComp) {
+          const headerText = traits.find(t => t.getName() === 'header')?.getValue() || 'Table';
+          const showHeader = traits.find(t => t.getName() === 'showHeader')?.getValue();
+          
+          if (headerComp.get('content') !== headerText) headerComp.set('content', headerText);
+          
+          // Управление стилем display
+          const style = headerComp.getStyle();
+          if (showHeader && style.display === 'none') headerComp.addStyle({ display: 'block' });
+          else if (!showHeader && style.display !== 'none') headerComp.addStyle({ display: 'none' });
+      }
+
+      // -- JSON Data Sync --
+      const dataTrait = traits.find(t => t.getName() === 'table-data');
+      let data = [];
+      try {
+         data = JSON.parse(dataTrait.getValue());
+      } catch(e) { return; }
+
+      if (!Array.isArray(data) || data.length === 0) return;
+
+      // Навигация по компонентам (безопаснее чем DOM)
+      // Структура: Wrapper -> [Header, ContentDiv] -> [Table] -> [Thead, Tbody]
+      const contentDiv = model.components().at(1); 
+      if (!contentDiv) return;
+      
+      const table = contentDiv.components().at(0);
+      if (!table) return;
+
+      const thead = table.components().at(0);
+      const tbody = table.components().at(1);
+      
+      // 1. Sync Headers
+      const headRow = thead.components().at(0) || thead.components().add({ tagName: 'tr' });
+      syncRowComponents(headRow, data[0], 'th');
+
+      // 2. Sync Body
+      const bodyData = data.slice(1);
+      const rows = tbody.components();
+      
+      // Удаляем лишние строки
+      while (rows.length > bodyData.length) {
+          rows.remove(rows.at(rows.length - 1));
+      }
+
+      // Обновляем/Создаем строки
+      bodyData.forEach((rowData, index) => {
+          let row = rows.at(index);
+          if (!row) {
+             row = rows.add({ tagName: 'tr' });
           }
-        } catch(e) { console.error(e); }
-      };
+          syncRowComponents(row, rowData, 'td');
+      });
+      
+      // -- Sticky Header Logic --
+      const sticky = traits.find(t => t.getName() === 'stickyHeader')?.getValue();
+      // Проходимся по всем TH в модели
+      const allThs = headRow.components();
+      allThs.forEach(th => {
+          if (sticky) th.addClass('sticky-header');
+          else th.removeClass('sticky-header');
+      });
+  }
 
-      var smartUpdate = function(tableModel, data) {
-         var thead = tableModel.find('thead')[0];
-         var tbody = tableModel.find('tbody')[0];
-         if (!thead || !tbody) return;
+  // Функция синхронизации ячеек внутри строки (Model API)
+  function syncRowComponents(rowModel, rowData, type) {
+      const cells = rowModel.components();
+      
+      // Удаляем лишние ячейки
+      while (cells.length > rowData.length) {
+          cells.remove(cells.at(cells.length - 1));
+      }
 
-         // Sync Header Row
-         var headRow = thead.find('tr')[0] || thead.append({tagName:'tr'})[0];
-         syncRow(headRow, data[0], 'th', 0);
+      rowData.forEach((text, index) => {
+          let cell = cells.at(index);
+          const safeText = text || "";
+          
+          if (type === 'th') {
+              // HTML для заголовка с кнопкой
+              const htmlContent = '<div class="th-content"><span>' + safeText + '</span><button class="sort-btn" type="button">' + SORT_ICON + '</button></div>';
+              
+              if (!cell) {
+                  // Создаем новую
+                  cell = cells.add({ 
+                      tagName: 'th', 
+                      content: htmlContent,
+                      droppable: true,
+                      selectable: true
+                  });
+              } else {
+                  // Обновляем только если текст реально поменялся (простая проверка)
+                  const currContent = cell.get('content') || "";
+                  if (!currContent.includes(safeText)) {
+                      cell.set('content', htmlContent);
+                  }
+              }
+          } else {
+              // Обычная ячейка
+              if (!cell) {
+                  cell = cells.add({ 
+                      tagName: 'td', 
+                      content: safeText,
+                      droppable: true,
+                      selectable: true
+                  });
+              } else {
+                  // Не перезаписываем, если пользователь редактирует (contenteditable)
+                  // Но если данные пришли из JSON, мы должны обновить
+                  if (cell.get('content') !== safeText) {
+                      cell.set('content', safeText);
+                  }
+              }
+          }
+      });
+  }
 
-         // Sync Body Rows
-         var bodyData = data.slice(1);
-         var rows = tbody.find('tr');
-         
-         // Удаляем лишние строки
-         while(rows.length > bodyData.length) rows.pop().remove();
-         
-         // Обновляем или создаем строки
-         bodyData.forEach(function(rowData, i) {
-            var row = rows[i];
-            if (!row) row = tbody.append({tagName:'tr'})[0];
-            syncRow(row, rowData, 'td', i + 1);
-         });
-         
-         // После обновления структуры, нужно снова применить sticky класс к новым TH
-         var stickyHeader = model.getTrait('stickyHeader')?.getValue();
-         var ths = tableModel.find('th');
-         ths.forEach(function(th) {
-            if(stickyHeader) th.addClass('sticky-header');
-            else th.removeClass('sticky-header');
-         });
-      };
+  // --- Init ---
+  model.on('change:traits', updateTableFromTraits);
+  
+  // Initial setup
+  setTimeout(() => {
+     updateTableFromTraits(); // Синхронизируем данные при старте
+     initSortListeners();     // Вешаем слушатели кликов
+  }, 100);
+}
 
-      var syncRow = function(row, rowData, type, rowIndex) {
-         var cells = row.find(type);
-         while(cells.length > rowData.length) cells.pop().remove();
-         
-         rowData.forEach(function(txt, colIndex) {
-            var content = txt;
-            if (!content) {
-                if (type === 'th') content = DEFAULTS.header;
-                else if (colIndex === 0) content = DEFAULTS.lang;
-                else if (colIndex === 1) content = DEFAULTS.country;
-                else content = DEFAULTS.money;
-            }
-
-            var cell = cells[colIndex];
-            if (!cell) {
-               row.append({ 
-                   type: type, 
-                   tagName: type, 
-                   content: content, 
-                   droppable: true, 
-                   selectable: true 
-               });
-            } else {
-               if (cell.get('content') !== content && !cell.get('contenteditable')) {
-                   cell.components(content);
-               }
-            }
-         });
-      };
-
-      model.on('change:traits', update);
-      update();
-    } 
-  };
-  initTableComponent.bind(this)();
+if (typeof model !== 'undefined') {
+  setTimeout(() => initTableAdvanced(model), 100);
+}
 `
   },
   {
