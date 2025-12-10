@@ -557,6 +557,24 @@ export const gjsOptions: EditorConfig = {
     }
 
     /* --- ХОВЕР (Синий) --- */
+    /* --- СТИЛИ ДЛЯ РЕЖИМА OUTLINE (ГРАНИЦЫ КОМПОНЕНТОВ) --- */
+    .gjs-dashed * {
+      outline: 3px dashed #3D3AB840  !important;
+      outline-offset: -1px;
+        box-shadow: inset 0 0 0 9999px #3D3AB840 !important;
+    }
+    /* Подсветка пустых элементов в режиме Outline */
+    .gjs-dashed *:empty {
+      background-color: rgba(250, 0, 14, 0.05);
+      min-height: 20px;
+    }
+    /* Убираем рамку с самого враппера, если она мешает */
+    .gjs-dashed .gjs-editor-cont {
+      outline: none !important;
+    }
+
+
+    /* --- ХОВЕР (Синий) --- */
     .gjs-hovered:not(.gjs-selected) {
       outline: 2px solid #3D3AB8 !important; 
       outline-offset: 0;
@@ -567,6 +585,7 @@ export const gjsOptions: EditorConfig = {
     .gjs-selected {
       box-shadow: inset 0 0 0 9999px #FA000E1A !important;
     }
+    
     
     img.gjs-hovered, video.gjs-hovered {
        outline: 2px solid #3D3AB8 !important;
@@ -600,6 +619,8 @@ export const gjsOptions: EditorConfig = {
        outline: none !important;
     } 
     */
+
+    
     `
   }
 };
