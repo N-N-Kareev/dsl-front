@@ -658,7 +658,7 @@ export const components: ComponentConfig[] = [
         padding: 16px;
         
         display: flex;
-        flex-direction: row; /* Для контейнера */
+        flex-direction: column; /* Для контейнера */
         flex-wrap: nowrap;
         /* justify/align items для самого контейнера (родительские св-ва) */
         justify-content: flex-start;
