@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect } from 'react';
 import classNames from 'classnames';
 import clsx from 'clsx';
 
@@ -21,54 +21,26 @@ export const CustomSelect: React.FC<SelectProps> = ({
   onClose,
   icon,
   mainStyles,
-  truncateLength = 15,
-  onRename,
-  extendable
+  truncateLength = 5,
+  extendable // <--- 1. Добавили проп
 }: SelectProps) => {
   const isSmall = size === 'sm';
   const isMedium = size === 'md';
 
-  const [open, setOpen] = useState<boolean>(false);
-
-  const [isEditing, setIsEditing] = useState(false);
-  const [editValue, setEditValue] = useState('');
-  const inputRef = useRef<HTMLInputElement>(null);
+  const [open, setOpen] = React.useState<boolean>(false);
 
   const primaryStyles = 'bg-dsl-purple-700';
   const secondaryStyles = 'bg-white bg-opacity-10';
 
-  const onCloseSelect = () => {
-    setOpen(false);
-    if (isEditing) cancelEdit();
-  };
-
+  const onCloseSelect = () => setOpen(false);
   const onChangeSelectOption = (option: OptionType) => {
     onChange(option);
     setOpen(false);
   };
-
-  const onBodyOpenToggle = (e: React.MouseEvent) => {
-    if (disabled) return;
-    // Не открываем/закрываем список, если кликнули по полю ввода при редактировании
-    if ((e.target as HTMLElement).tagName === 'INPUT') return;
+  const onBodyOpenToggle = () => {
     setOpen((prev) => !prev);
   };
 
-  // Синхронизация значения инпута с текущей выбранной опцией
-  useEffect(() => {
-    if (activeOption) {
-      setEditValue(activeOption.label || activeOption.name || '');
-    }
-  }, [activeOption]);
-
-  // Автофокус при включении режима редактирования
-  useEffect(() => {
-    if (isEditing && inputRef.current) {
-      inputRef.current.focus();
-    }
-  }, [isEditing]);
-
-  // Колбэки на открытие/закрытие
   useEffect(() => {
     if (open && onOpen) {
       onOpen();
@@ -79,44 +51,13 @@ export const CustomSelect: React.FC<SelectProps> = ({
 
   const getMaxWidth = () => {
     if (typeof maxWidth === 'string') return maxWidth;
-    return maxWidth?.md || '100%';
-  };
-
-  // --- Логика редактирования ---
-
-  const handleDoubleClick = (e: React.MouseEvent) => {
-    // Включаем редактирование только если передана функция onRename и есть что редактировать
-    if (onRename && activeOption) {
-      e.stopPropagation(); // Чтобы не сработало открытие/закрытие списка
-      setIsEditing(true);
-      setOpen(false); // Гарантированно закрываем список при редактировании
-    }
-  };
-
-  const saveEdit = () => {
-    if (onRename && editValue.trim() !== '') {
-      onRename(editValue);
-    }
-    setIsEditing(false);
-  };
-
-  const cancelEdit = () => {
-    setIsEditing(false);
-    setEditValue(activeOption?.label || '');
-  };
-
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter') {
-      saveEdit();
-    } else if (e.key === 'Escape') {
-      cancelEdit();
-    }
+    return maxWidth?.md || maxWidth; // Поправил возможную ошибку типов, если maxWidth просто строка
   };
 
   const truncatedLabel =
     activeOption?.label || activeOption?.name
-      ? (activeOption.label || '').length > truncateLength
-        ? `${(activeOption.label || '').slice(0, truncateLength)}...`
+      ? activeOption.label.length > truncateLength
+        ? `${activeOption.label.slice(0, truncateLength)}...`
         : activeOption.label
       : placeholder || 'Select option...';
 
@@ -130,7 +71,6 @@ export const CustomSelect: React.FC<SelectProps> = ({
     >
       <style>{selectStyles}</style>
       {label && <div className='text-sm font-medium text-white'>{label}</div>}
-
       <div
         className={classNames(
           { 'opacity-50 pointer-events-none': disabled },
@@ -139,9 +79,7 @@ export const CustomSelect: React.FC<SelectProps> = ({
         )}
         style={{ maxWidth: getMaxWidth() }}
       >
-        {/* ЗАМЕНА BUTTON НА DIV: Чтобы можно было вставить input.
-            Семантически это по-прежнему кнопка (role="button") */}
-        <div
+        <button
           className={classNames(
             {
               'rounded-b-md': !open,
@@ -149,15 +87,12 @@ export const CustomSelect: React.FC<SelectProps> = ({
               'h-[30px] sm:h-[34px] py-1.5 text-xs': isSmall,
               [primaryStyles]: color === 'primary',
               [secondaryStyles]: color === 'secondary',
-              'text-white': true,
-              'cursor-pointer': !isEditing, // Курсор "рука" только если не редактируем
-              'ring-1 ring-blue-500': isEditing // Подсветка границ при редактировании
+              'text-white': true
             },
-            'flex items-center justify-between gap-2 sm:gap-4 px-[0px] w-full rounded-t-md leading-none transition-colors outline-none'
+            'flex items-center justify-between gap-2 sm:gap-4 px-[0px] w-full rounded-t-md leading-none'
           )}
+          type='button'
           onClick={onBodyOpenToggle}
-          role='button'
-          tabIndex={0}
         >
           <div
             className={classNames(
@@ -165,61 +100,39 @@ export const CustomSelect: React.FC<SelectProps> = ({
                 'h-[30px] sm:h-[34px]': isSmall,
                 'h-[36px] sm:h-[44px]': isMedium
               },
-              'text-left pl-3 sm:pl-4 pr-8 sm:pr-12 flex items-center'
+              'text-left pl-3 sm:pl-4 pr-8 sm:pr-12'
             )}
             style={{ width: 'calc(100% - 40px)' }}
           >
-            {isEditing ? (
-              // --- ПОЛЕ ВВОДА ---
-              <input
-                ref={inputRef}
-                value={editValue}
-                onChange={(e) => setEditValue(e.target.value)}
-                onBlur={saveEdit}
-                onKeyDown={handleKeyDown}
-                onClick={(e) => e.stopPropagation()} // Клик по инпуту не должен закрывать его
-                className='bg-transparent text-white w-full border-none outline-none p-0 m-0 font-inherit h-full'
-              />
-            ) : (
-              // --- ТЕКСТ (с обработчиком двойного клика) ---
-              <span
-                className={classNames(
-                  {
-                    'leading-[30px] sm:leading-[34px]': isSmall,
-                    'leading-[36px] sm:leading-[44px]': isMedium,
-                    'text-white': true
-                  },
-                  'text-xs sm:text-[14px] w-full block truncate select-none'
-                )}
-                onDoubleClick={handleDoubleClick}
-                title={activeOption?.label} // Тултип с полным именем при наведении
-              >
-                {truncatedLabel}
-              </span>
-            )}
-          </div>
-
-          {/* Иконка стрелки (скрываем при редактировании, чтобы не мешала визуально) */}
-          {!isEditing && (
-            <div
+            <span
               className={classNames(
                 {
-                  'h-[30px] w-[30px] sm:h-[34px] sm:w-[34px]': isSmall,
-                  'h-[36px] w-[36px] sm:h-[44px] sm:w-[44px]': isMedium
+                  'leading-[30px] sm:leading-[34px]': isSmall,
+                  'leading-[36px] sm:leading-[44px]': isMedium,
+                  'text-white': true
                 },
-                'absolute top-0 right-[4px] sm:right-[8px] flex justify-center items-center pointer-events-none'
+                'text-xs sm:text-[14px]'
               )}
             >
-              <span className={classNames('select-icon', { open })}>
-                {icon || <SelectIcon />}
-              </span>
-            </div>
-          )}
-        </div>
-
-        {/* --- ВЫПАДАЮЩИЙ СПИСОК --- */}
+              {truncatedLabel}
+            </span>
+          </div>
+          <div
+            className={classNames(
+              {
+                'h-[30px] w-[30px] sm:h-[34px] sm:w-[34px]': isSmall,
+                'h-[36px] w-[36px] sm:h-[44px] sm:w-[44px]': isMedium
+              },
+              'absolute top-0 right-[4px] sm:right-[8px] flex justify-center items-center'
+            )}
+          >
+            <span className={classNames('select-icon', { open })}>
+              {icon || <SelectIcon />}
+            </span>
+          </div>
+        </button>
         {open && (
-          <div className='border border-dsl-gray-800 absolute left-0 top-full flex flex-col pt-1 pb-2 bg-black selector-scroll-drop-down-list rounded-b-md overflow-hidden w-full max-h-60 overflow-y-auto z-50 shadow-xl'>
+          <div className='border border-dsl-gray-800 absolute left-0 top-full flex flex-col pt-1 pb-2 bg-black selector-scroll-drop-down-list rounded-b-md overflow-hidden w-full max-h-48 overflow-y-auto z-50'>
             {options.length === 0 ? (
               <div className='px-4 sm:px-5 py-2 sm:py-3 text-xs sm:text-sm text-gray-400'>
                 No options available
@@ -232,7 +145,7 @@ export const CustomSelect: React.FC<SelectProps> = ({
                       'py-2': isSmall,
                       'py-2 sm:py-3': isMedium
                     },
-                    'active-option flex px-4 sm:px-5 text-xs sm:text-sm text-white hover:bg-gray-800 w-full text-left transition-colors'
+                    'active-option flex px-4 sm:px-5 text-xs sm:text-sm text-white hover:bg-gray-800 w-full text-left'
                   )}
                   type='button'
                   key={option.value + option.label}
@@ -244,7 +157,7 @@ export const CustomSelect: React.FC<SelectProps> = ({
               ))
             )}
 
-            {/* --- КНОПКА ДОБАВЛЕНИЯ НОВОЙ СТРАНИЦЫ (sticky footer) --- */}
+            {/* <--- 2. БЛОК КНОПКИ ДОБАВЛЕНИЯ ---> */}
             {extendable && (
               <div className='border-t border-gray-700 mt-1 pt-1 sticky bottom-0 bg-black'>
                 <button
@@ -255,19 +168,17 @@ export const CustomSelect: React.FC<SelectProps> = ({
                   )}
                   onClick={() => {
                     extendable.onClick();
-                    setOpen(false); // Закрываем список после клика
+                    setOpen(false);
                   }}
                 >
-                  {/* Иконка плюса */}
                   <span>+</span>
-                  {/* {extendable.label} */}
+                  {extendable.label}
                 </button>
               </div>
             )}
           </div>
         )}
       </div>
-
       {open && (
         <div
           className='fixed left-0 top-0 w-screen h-screen z-20'
