@@ -34,6 +34,7 @@ export interface SelectProps {
   mainStyles?: React.CSSProperties;
   truncateLength?: number;
   icon?: React.ReactNode;
+  onRename?: (newValue: string) => void;
 }
 
 export interface CommandButtonConfig {
