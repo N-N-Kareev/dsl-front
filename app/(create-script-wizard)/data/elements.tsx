@@ -7449,7 +7449,7 @@ model.on('load', () => updateNumberInput(model));
     id: 'custom-link',
     type: 'mui-link',
     label: 'Link',
-    category: 'Form',
+    category: 'Main',
     content: {
       tagName: 'a',
       attributes: {
@@ -7476,6 +7476,14 @@ model.on('load', () => updateNumberInput(model));
         label: 'URL',
         changeProp: true,
         value: '#'
+      },
+      {
+        id: 'page-link',
+        name: 'page-link',
+        type: 'select',
+        label: 'Select Page',
+        changeProp: true,
+        options: []
       },
       // {
       //   id: 'text',
@@ -7559,56 +7567,90 @@ model.on('load', () => updateNumberInput(model));
     script: `
 function updateLink(model) {
   const link = model.getEl();
-  if (!link) {
-    console.warn('Link element not found yet');
-    return;
-  }
+  if (!link) return;
 
   try {
-    // Получаем значения traits с дефолтами
+    // 1. Получаем атрибуты
     const href = model.getTrait('href')?.getValue() || '#';
-    const text = model.getTrait('text')?.getValue() || 'Link';
     const target = model.getTrait('target')?.getValue() || '_self';
+    
+    // Получаем ID страницы, если он был установлен через editor.on
+    const attributes = model.getAttributes() || {};
+    const pageId = attributes['data-page-id'];
 
-    // Устанавливаем атрибуты и текст
+    // 2. Устанавливаем базовые атрибуты
     link.setAttribute('href', href);
-    link.textContent = 'Link'; // Это перезаписывает content из конфигурации
     link.setAttribute('target', target);
 
-    // Обновляем стили из styleConfig с дефолтами
+    // 3. ЛОГИКА ТЕКСТА (НОВАЯ)
+    // Пытаемся найти редактор, чтобы получить имя страницы
+    let linkText = 'Link'; // Текст по умолчанию для внешних ссылок
+    
+    if (pageId) {
+       const parentWin = window.parent;
+       const editor = parentWin ? parentWin.editor : null;
+       if (editor && editor.Pages) {
+          const page = editor.Pages.get(pageId);
+          if (page) {
+             // Если страница найдена, используем её имя
+             linkText = page.getName() || 'Page';
+          }
+       }
+    } else {
+       // Если страница не выбрана, берем текст из трейта (если есть) или оставляем 'Link'
+       // Можно также читать текущий текст элемента, чтобы не сбрасывать ручной ввод:
+       // linkText = link.textContent.trim() || 'Link';
+       
+       // Но вы просили "Если внешняя ссылка -> должен быть просто текст LINK":
+       linkText = 'Link';
+    }
+
+    // Обновляем текст, только если он отличается, чтобы не моргало
+    if (link.textContent !== linkText) {
+        link.textContent = linkText;
+    }
+
+    // 4. Стили
     const styles = model.getStyle() || {};
-    const defaultStyles = {
-      'font-size': '16px',
-      'color': '#4170FF'
-    };
+    const defaultStyles = { 'font-size': '16px', 'color': '#4170FF' };
     link.style.setProperty('--font-size', styles['font-size'] || defaultStyles['font-size']);
     link.style.setProperty('--color', styles['color'] || defaultStyles['color']);
 
-    console.log('Updated link:', { href, text, target });
+
+    // 5. ЛОГИКА КЛИКА (НАВИГАЦИЯ)
+    // Удаляем старый обработчик
+    if (link._handleClick) link.removeEventListener('click', link._handleClick);
+
+    // Создаем новый
+    link._handleClick = (e) => {
+      if (pageId) {
+        const parentWin = window.parent;
+        const editor = parentWin ? parentWin.editor : null;
+        if (editor && editor.Pages) {
+          e.preventDefault();
+          console.log('Switching to page:', pageId);
+          editor.Pages.select(pageId);
+        }
+      }
+    };
+    
+    link.addEventListener('click', link._handleClick);
+
   } catch (error) {
     console.error('Error updating link:', error);
   }
 }
 
-// Ждем полной инициализации компонента
-model.on('loaded', () => {
-  console.log('Component loaded, updating link');
+// Хуки событий (сохраняем вашу структуру)
+model.on('loaded', () => updateLink(model));
+
+// Слушаем изменение data-page-id, чтобы обновить текст сразу при выборе страницы
+model.on('change:attributes:href change:attributes:target change:attributes:data-page-id change:style', () => {
   updateLink(model);
 });
 
-// Слушаем изменения traits и стилей
-model.on('change:attributes:href change:attributes:text change:attributes:target change:style', () => {
-  console.log('Attributes or styles changed, updating link');
-  updateLink(model);
-});
+model.on('render', () => setTimeout(() => updateLink(model), 10));
 
-// Обновление при рендере элемента на канвасе
-model.on('render', () => {
-  console.log('Render event fired, updating link');
-  setTimeout(() => updateLink(model), 10); // Небольшая задержка для гарантии рендера
-});
-
-// Инициализация при создании
 setTimeout(() => updateLink(model), 0);
 `
   },
@@ -22937,6 +22979,59 @@ export function registerComponents(editor: Editor) {
         droppable: true,
         selectable: true
       }
+    }
+  });
+
+  editor.on('component:selected', (model) => {
+    // Проверяем, что это наш компонент ссылки
+    if (model.get('type') !== 'mui-link') return;
+
+    // Ищем трейт page-link (который мы добавили в JSON)
+    const trait = model.getTrait('page-link');
+    if (!trait) return;
+
+    // Получаем список страниц из редактора
+    const pages = editor.Pages.getAll();
+
+    // Формируем опции для select
+    const options = pages.map((page: any) => {
+      const name = page.getName() || page.getId();
+      const id = page.getId();
+      return { id: id, name: name };
+    });
+
+    // Добавляем дефолтную опцию
+    options.unshift({ id: '', name: '-- Select Page --' });
+
+    // Обновляем список опций в трейте
+    trait.set('options', options);
+  });
+
+  // 2. При выборе страницы из списка автоматически меняем href
+  // 2. При выборе страницы сохраняем её ID и формируем ссылку для экспорта
+  editor.on('component:update:page-link', (model) => {
+    const pageId = model.getTrait('page-link')?.getValue();
+    const hrefTrait = model.getTrait('href');
+
+    if (pageId) {
+      const page = editor.Pages.get(pageId);
+      if (page) {
+        // 1. Для экспорта (чтобы работало на реальном сайте)
+        const pageName = page.getName() || page.getId();
+        const slug = pageName.toLowerCase().trim().replace(/\s+/g, '-');
+        const finalUrl = `${slug}.html`;
+
+        if (hrefTrait) hrefTrait.setValue(finalUrl);
+
+        // 2. ВАЖНО: Добавляем ID страницы в атрибут, чтобы скрипт мог переключить её внутри редактора
+        model.addAttributes({
+          href: finalUrl,
+          'data-page-id': pageId // <--- Добавили это
+        });
+      }
+    } else {
+      // Если выбор сбросили
+      model.addAttributes({ 'data-page-id': '' });
     }
   });
 
