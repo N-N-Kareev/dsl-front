@@ -91,3 +91,73 @@ body {
   border-color: #3d3ab8;
   transition: all 0.2s ease;
 }
+/* --- 1. Линия вставки (Drop Indicator) --- */
+
+/* Контейнер плейсхолдера - убираем всё лишнее */
+.gjs-cv-canvas .gjs-placeholder {
+  border: none !important;
+  box-shadow: none !important;
+  opacity: 1 !important;
+}
+
+/* Внутренняя полоска - делаем её 3px */
+.gjs-cv-canvas .gjs-placeholder-int {
+  background-color: #fa000e !important; /* Ваш цвет */
+
+  /* ХИТРОСТЬ ДЛЯ 3px: 
+     Стандартная толщина ~5px. Мы добавляем прозрачный бордюр 1px по кругу 
+     и обрезаем фон по контенту. Итог: визуальная толщина становится 3px.
+     Это работает и для горизонтальных, и для вертикальных линий.
+  */
+  border: 1px solid transparent !important;
+  /* background-clip: content-box !important; */
+
+  /* Убираем scale, чтобы длина была корректной */
+  transform: none !important;
+  width: 100% !important;
+  height: 100% !important;
+
+  /* Легкое свечение */
+  box-shadow: 0 0 4px rgba(250, 0, 14, 0.4);
+}
+
+/* --- 2. Обводка контейнера при наведении (Highlighter) --- */
+.gjs-cv-canvas .gjs-highlighter {
+  /* Используем outline для красной рамки */
+  outline: 2px dashed #fa000e !important;
+  border: none !important;
+
+  /* Легкая красная заливка внутри выделенного контейнера */
+  background-color: rgba(250, 0, 14, 0.05) !important;
+
+  pointer-events: none !important;
+}
+
+/* На случай, если GrapesJS использует SVG-обводку (в новых версиях) */
+.gjs-cv-canvas .gjs-highlighter-outline {
+  stroke: #fa000e !important;
+  fill: rgba(250, 0, 14, 0.05) !important;
+}
+
+.gjs-cv-canvas .gjs-selected-parent {
+  outline: 21px dotted #fa000e !important; /* Серый пунктир вместо дефолтной рамки */
+  outline-offset: -1px;
+}
+
+/* Полностью убрать подсветку родителя */
+.gjs-cv-canvas .gjs-selected-parent {
+  outline: none !important;
+  border: none !important;
+}
+
+/* Перебиваем желтую рамку родителя */
+.gjs-editor-cont .gjs-cv-canvas .gjs-selected-parent {
+  outline: 2px dashed #fa000e !important; /* Ваш красный цвет */
+  outline-offset: -2px !important;
+  border: none !important;
+}
+
+/* На случай, если подсветка сделана через box-shadow, а не outline */
+.gjs-editor-cont .gjs-cv-canvas .gjs-selected-parent {
+  box-shadow: inset 0 0 0 1px #fa000e !important;
+}

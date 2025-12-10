@@ -486,6 +486,13 @@ export const gjsOptions: EditorConfig = {
     // --- ДОБАВЛЕННЫЙ ПЛАГИН ДЛЯ НАСТРОЙКИ BODY ---
     (editor) => {
       editor.on('load', () => {
+        editor.addStyle(`
+    .gjs-selected-parent {
+      outline: 2px solid #fa000e !important;
+      box-shadow: none !important;
+      border: none !important;
+    }
+  `);
         const wrapper = editor.getWrapper();
         if (wrapper) {
           // 1. Принудительно разрешаем стилизовать Body (Wrapper) по всем свойствам
@@ -606,6 +613,109 @@ export const gjsOptions: EditorConfig = {
     .text-input.gjs-hovered, .text-input.gjs-selected {
        position: relative !important;
     }
+
+    .gjs-cv-canvas .gjs-placeholder {
+  border-color: #4170ff !important; /* Цвет линии (важно использовать !important для переопределения инлайн-стилей) */
+  box-shadow: 0 0 5px rgba(65, 112, 255, 0.5); /* Добавить свечение */
+}
+
+/* Внутренняя часть линии (иногда используется для толщины) */
+/* --- 1. Линия вставки (Drop Indicator) --- */
+
+/* Контейнер плейсхолдера - убираем всё лишнее */
+.gjs-cv-canvas .gjs-placeholder {
+  border: none !important;
+  box-shadow: none !important;
+  opacity: 1 !important;
+}
+
+/* Внутренняя полоска - делаем её 3px */
+.gjs-cv-canvas .gjs-placeholder-int {
+  background-color: #fa000e !important; /* Ваш цвет */
+
+  /* ХИТРОСТЬ ДЛЯ 3px: 
+     Стандартная толщина ~5px. Мы добавляем прозрачный бордюр 1px по кругу 
+     и обрезаем фон по контенту. Итог: визуальная толщина становится 3px.
+     Это работает и для горизонтальных, и для вертикальных линий.
+  */
+  border: 1px solid transparent !important;
+  /* background-clip: content-box !important; */
+
+  /* Убираем scale, чтобы длина была корректной */
+  transform: none !important;
+  width: 100% !important;
+  height: 100% !important;
+
+  /* Легкое свечение */
+  box-shadow: 0 0 4px rgba(250, 0, 14, 0.4);
+}
+
+/* --- 2. Обводка контейнера при наведении (Highlighter) --- */
+.gjs-cv-canvas .gjs-highlighter {
+  /* Используем outline для красной рамки */
+  outline: 2px dashed #fa000e !important;
+  border: none !important;
+
+  /* Легкая красная заливка внутри выделенного контейнера */
+  background-color: rgba(250, 0, 14, 0.05) !important;
+
+  pointer-events: none !important;
+}
+
+/* На случай, если GrapesJS использует SVG-обводку (в новых версиях) */
+.gjs-cv-canvas .gjs-highlighter-outline {
+  stroke: #fa000e !important;
+  fill: rgba(250, 0, 14, 0.05) !important;
+}
+
+.gjs-cv-canvas .gjs-selected-parent {
+  outline: 21px dotted #fa000e !important; /* Серый пунктир вместо дефолтной рамки */
+  outline-offset: -1px;
+}
+
+/* Полностью убрать подсветку родителя */
+.gjs-cv-canvas .gjs-selected-parent {
+  outline: none !important;
+  border: none !important;
+}
+
+/* Перебиваем желтую рамку родителя */
+.gjs-editor-cont .gjs-cv-canvas .gjs-selected-parent {
+  outline: 2px dashed #fa000e !important; /* Ваш красный цвет */
+  outline-offset: -2px !important;
+  border: none !important;
+}
+
+/* На случай, если подсветка сделана через box-shadow, а не outline */
+.gjs-editor-cont .gjs-cv-canvas .gjs-selected-parent {
+  box-shadow: inset 0 0 0 1px #fa000e !important;
+}
+
+
+/* 1. Главная рамка выделения (обычно синяя, у вас может быть желтая) */
+.gjs-cv-canvas .gjs-highlighter-sel {
+  border: 1px solid #fa000e !important;
+  /* Если используется outline */
+  outline: 1px solid #fa000e !important;
+}
+
+/* 2. Рамка РОДИТЕЛЯ (Parent Highlighter) - скорее всего, это она желтая */
+.gjs-cv-canvas .gjs-highlighter-parent {
+  border: 1px dashed #fa000e !important;
+  outline: 1px dashed #fa000e !important;
+}
+
+/* 3. Часто GrapesJS использует псевдо-элементы или вложенные div-ы для отрисовки линий */
+.gjs-cv-canvas .gjs-sel-border {
+    border-color: #fa000e !important;
+}
+
+/* 4. Универсальный "молот" для всех хайлайтеров (если названия классов другие) */
+[class*="gjs-highlighter"] {
+    border-color: #fa000e !important;
+    stroke: #fa000e !important; /* Если это SVG */
+    fill: rgba(250, 0, 14, 0.05) !important;
+}
 
     /* --- УБРАЛИ ОТКЛЮЧЕНИЕ ПОДСВЕТКИ ДЛЯ BODY --- */
     /* Ранее вы скрывали outline для body, это мешало понять, что он выбран */
