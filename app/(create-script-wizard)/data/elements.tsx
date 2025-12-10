@@ -11118,7 +11118,7 @@ if (typeof editor !== 'undefined') {
 
       const baseLayer = chartData[0];
       const newPoints = baseLayer.points.map(p => ({ label: p.label, value: Math.floor(Math.random() * 50) + 10, color: p.color }));
-      chartData.push({ id: 'l-'+(chartData.length+1), name: 'Year '+(2024+chartData.length), color: '#fff', points: newPoints });
+      chartData.push({ id: 'l-'+(chartData.length+1), name: (2024+chartData.length), color: '#fff', points: newPoints });
       
       chartDataTrait.setValue(JSON.stringify(chartData));
       initPieChartEditor(component);
