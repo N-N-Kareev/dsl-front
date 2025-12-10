@@ -2170,8 +2170,8 @@ model.on('change:attributes', () => {
   flex-wrap: wrap; 
   
   padding: 16px;
-  background-color: #3D3AB84D;
-  border: 2px solid #3D3AB8;
+  // background-color: #3D3AB84D;
+  // border: 2px solid #3D3AB8;
   border-radius: 8px;
   height: auto;
   max-height: 100%;
@@ -2212,8 +2212,8 @@ model.on('change:attributes', () => {
 }
 
 .mui-column-subcolumn {
-  background-color: #3D3AB84D;
-  border: 2px solid #3D3AB8;
+  // background-color: #3D3AB84D;
+  // border: 2px solid #3D3AB8;
   color: #ffffff;
   padding: 16px;
   border-radius: 4px;
@@ -3896,8 +3896,8 @@ model.on('change:attributes', () => {
       flex-direction: column; /* Вертикальная ориентация */
       flex-wrap: nowrap;
       padding: 16px;
-      background-color: #3D3AB84D;
-      border: 2px solid #3D3AB8;
+      // background-color: #3D3AB84D;
+      // border: 2px solid #3D3AB8;
       border-radius: 8px;
       width: auto;
       height: 100%; /* Занимает высоту родителя */
@@ -3927,8 +3927,8 @@ model.on('change:attributes', () => {
     .scrollable-column, .mui-column-wrapper { -ms-overflow-style: none !important; scrollbar-width: none !important; }
 
     .mui-row-column {
-      background-color: #3D3AB84D;
-      border: 2px solid #3D3AB8;
+      // background-color: #3D3AB84D;
+      // border: 2px solid #3D3AB8;
       color: #ffffff;
       padding: 16px;
       border-radius: 4px;
