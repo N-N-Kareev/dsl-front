@@ -977,7 +977,7 @@ if (document.readyState === 'loading') {
     try { canvas.chartInstance = new Chart(ctx, config); } catch (error) { console.error(error); }
   }
 
-  // --- RENDER BAR CHART ---
+  // --- RENDER BAR CHART (UPDATED) ---
   function renderBarChart(canvas, chartData, chartType, title, subTitle, container) {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
@@ -985,6 +985,22 @@ if (document.readyState === 'loading') {
 
     const validLayers = chartData.filter(l => l.points && l.points.length > 0);
     if (validLayers.length === 0) return;
+
+    // Определение типа чарта и флагов
+    const isHorizontal = chartType === 'horizontal';
+    const isStacked = chartType === 'bar-stacked';
+    const isTableStyle = chartType === 'bar-table';
+
+    // Стили контейнера (прозрачность для table)
+    if (isTableStyle) {
+        container.style.backgroundColor = 'transparent';
+        container.style.border = 'none';
+        container.style.boxShadow = 'none';
+    } else {
+        container.style.backgroundColor = '';
+        container.style.border = '';
+        container.style.boxShadow = '';
+    }
 
     const style = getComputedStyle(container);
     const headerColor = style.getPropertyValue('--chart-header-color').trim() || '#ffffff';
@@ -996,37 +1012,79 @@ if (document.readyState === 'loading') {
 
     const labels = validLayers[0].points.map(p => p.label);
     const datasets = validLayers.map(layer => ({
-        label: layer.name, data: layer.points.map(p => p.value),
+        label: layer.name, 
+        data: layer.points.map(p => p.value),
         backgroundColor: layer.points.map(p => (p.color || layer.color) + '80'),
-        borderColor: layer.color, borderWidth: 0, borderRadius: 4, borderSkipped: false,
+        borderColor: layer.color, 
+        borderWidth: 0, 
+        borderRadius: 4, 
+        borderSkipped: false,
     }));
 
     const config = {
         type: 'bar', data: { labels, datasets },
         options: {
           responsive: true, maintainAspectRatio: false,
-          indexAxis: chartType === 'horizontal' ? 'y' : 'x',
+          indexAxis: isHorizontal ? 'y' : 'x',
+          layout: isTableStyle ? { padding: 0 } : {},
+
+          interaction: {
+              mode: 'nearest',
+              intersect: true, // Только при точном наведении
+              axis: isHorizontal ? 'y' : 'x'
+          },
+          
           plugins: {
-            title: { display: true, text: title, color: headerColor, font: { size: headerSize, weight: 'bold' } },
-            legend: { display: true, position: 'bottom', align: 'start', labels: { color: gridColor, usePointStyle: true, padding: 20, font: { size: gridSize } } }
+            title: {
+              display: !isTableStyle, 
+              text: title, color: headerColor, font: { size: headerSize, weight: 'bold' }
+            },
+            legend: {
+              display: !isTableStyle, // Скрываем легенду для table
+              position: 'bottom', align: 'start',
+              labels: { color: gridColor, usePointStyle: true, padding: 20, font: { size: gridSize } }
+            },
+            tooltip: {
+                mode: isStacked ? 'index' : 'nearest',
+                intersect: true, 
+                enabled: true 
+            }
           },
           scales: {
-            x: { ticks: { color: gridColor, font: { size: gridSize } }, grid: { display: false } },
+            x: {
+              display: !isTableStyle,
+              stacked: isStacked,
+              ticks: { color: gridColor, font: { size: gridSize } },
+              grid: { display: false, color: '#4a5568' }
+            },
             y: {
+              display: !isTableStyle,
+              stacked: isStacked,
               ticks: { color: gridColor, font: { size: gridSize }, stepSize: 10 },
-              grid: { color: '#4a5568', drawBorder: false }, beginAtZero: true,
-              title: { display: !!subTitle, text: subTitle, color: subHeaderColor, font: { size: subHeaderSize, weight: 'normal' }, padding: { bottom: 10 } }
+              grid: { color: '#4a5568', drawBorder: false },
+              beginAtZero: true,
+              title: {
+                display: !isTableStyle && !!subTitle,
+                text: subTitle, color: subHeaderColor,
+                font: { size: subHeaderSize, weight: 'normal' }, padding: { bottom: 10 }
+              }
             }
           },
           elements: { bar: { borderRadius: 4 } }
         }
     };
   
-    if (chartType === 'horizontal') {
+    // Доп. настройки для горизонтального режима (если не таблица)
+    if (isHorizontal && !isTableStyle) {
         config.options.scales.x.display = true; config.options.scales.y.display = true;
         config.options.scales.y.grid.display = false; config.options.scales.x.grid = { color: '#4a5568', drawBorder: false };
         config.options.scales.x.title = config.options.scales.y.title; config.options.scales.y.title = { display: false };
         config.options.scales.x.ticks = { color: gridColor, font: { size: gridSize }, stepSize: 10 };
+    }
+    
+    // Для табличного режима отключаем пропорции
+    if (isTableStyle) {
+        config.options.maintainAspectRatio = false;
     }
 
     try { canvas.chartInstance = new Chart(ctx, config); } catch (error) { console.error(error); }
@@ -1034,11 +1092,9 @@ if (document.readyState === 'loading') {
 
 
   // --- PIE CHART INIT ---
-  // Updated to support multi-layer rendering and new transparent types
   function initPieChartComponents(componentId) {
     const chartContainers = document.querySelectorAll('[data-component-id="' + componentId + '"]');
     chartContainers.forEach(container => {
-      // NOTE: We don't querySelector('canvas') here immediately because we rebuild DOM for multi-charts
       const chartType = container.getAttribute('data-chart-type') || 'doughnut';
       const title = container.getAttribute('data-title') || 'Browser Market Share';
       const subTitle = container.getAttribute('data-sub-title') || '';
@@ -1054,16 +1110,14 @@ if (document.readyState === 'loading') {
     });
   }
 
-  // --- RENDER PIE CHARTS (Multi & Transparent support) ---
+  // --- RENDER PIE CHARTS ---
   function renderPieCharts(container, chartData, chartTypeRaw, globalTitle, globalSubTitle) {
-    // 1. Очистка старых инстансов (если они были привязаны к этому контейнеру)
     if (container._chartInstances) {
         container._chartInstances.forEach(i => i.destroy());
     }
     container._chartInstances = [];
-    container.innerHTML = ''; // Очистка DOM
+    container.innerHTML = ''; 
     
-    // Гарантируем отсутствие фона для transparent режима
     container.style.backgroundColor = 'transparent';
     container.style.border = 'none';
     container.style.boxShadow = 'none';
@@ -1085,7 +1139,6 @@ if (document.readyState === 'loading') {
     const legendColor = style.getPropertyValue('--chart-grid-color').trim() || '#ffffff';
     const legendSize = parseInt(style.getPropertyValue('--chart-grid-size').trim() || '12', 10);
 
-    // 2. Создаем заголовки HTML (если не прозрачный стиль)
     if (!isTransparentStyle) {
         const headerContainer = document.createElement('div');
         headerContainer.style.width = '100%';
@@ -1113,7 +1166,6 @@ if (document.readyState === 'loading') {
         container.appendChild(headerContainer);
     }
 
-    // 3. Flex-контейнер для чартов
     const chartsGrid = document.createElement('div');
     chartsGrid.style.display = 'flex';
     chartsGrid.style.flexWrap = 'wrap';
@@ -1125,7 +1177,6 @@ if (document.readyState === 'loading') {
     const validLayers = chartData.filter(l => l.points && l.points.length > 0);
     if (validLayers.length === 0) return;
 
-    // --- Plugin: Outer Labels (для обычных чартов) ---
     const outerLabelsPlugin = {
       id: 'outerLabels',
       afterDatasetsDraw: (chart) => {
@@ -1168,7 +1219,6 @@ if (document.readyState === 'loading') {
       }
     };
 
-    // 4. Рендеринг каждого слоя
     validLayers.forEach((layer) => {
         const chartBox = document.createElement('div');
         chartBox.className = 'single-chart-box';
