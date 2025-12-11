@@ -665,7 +665,7 @@ export const components: ComponentConfig[] = [
         align-items: stretch; 
         
         box-sizing: border-box;
-        border: 1px dashed #3D3AB8; /* dashed чтобы отличался в редакторе */
+        // border: 1px dashed #3D3AB8; /* dashed чтобы отличался в редакторе */
         overflow: auto;
         background-color: transparent;
         margin: 0;
@@ -23149,7 +23149,17 @@ model.on('style:property:change', () => {
         label: 'Type',
         options: [
           { id: 'horizontal', value: 'horizontal', name: 'Horizontal' },
-          { id: 'vertical', value: 'vertical', name: 'Vertical' }
+          { id: 'vertical', value: 'vertical', name: 'Vertical' },
+          {
+            id: 'horizontal-custom',
+            value: 'horizontal-custom',
+            name: 'Horizontal Custom Tabs'
+          },
+          {
+            id: 'vertical-custom',
+            value: 'vertical-custom',
+            name: 'Vertical Custom Tabs'
+          }
         ],
         value: 'horizontal',
         changeProp: true
@@ -23218,24 +23228,25 @@ model.on('style:property:change', () => {
     font-family: 'Montserrat', sans-serif;
   }
 
-  /* Вертикальная ориентация (по классу или атрибуту) */
-  .tabs-wrapper.vertical,
-  .tabs-wrapper[data-orientation="vertical"] {
+  /* Горизонтальные и вертикальные вкладки */
+  .tabs-wrapper[data-orientation="vertical"],
+  .tabs-wrapper[data-orientation="vertical-custom"] {
     flex-direction: row;
+  }
+
+  /* Навигация при вертикальной ориентации */
+  .tabs-wrapper[data-orientation="vertical"] .tabs-nav,
+  .tabs-wrapper[data-orientation="vertical-custom"] .tabs-nav {
+    flex-direction: column;
+    min-width: 120px;
   }
 
   .tabs-nav {
     display: flex;
     gap: 8px;
     flex-wrap: wrap;
-    flex-shrink: 0; 
-  }
-
-  /* Навигация при вертикальной ориентации */
-  .tabs-wrapper.vertical .tabs-nav,
-  .tabs-wrapper[data-orientation="vertical"] .tabs-nav {
-    flex-direction: column;
-    min-width: 120px;
+    flex-shrink: 0;
+    background: transparent;
   }
 
   .tab-button {
@@ -23248,8 +23259,8 @@ model.on('style:property:change', () => {
     transition: all 0.3s ease;
     font-family: inherit;
     font-size: 14px;
-    white-space: nowrap;
-    text-align: left;
+    white-space: wrap;
+    text-align: center;
   }
 
   .tab-button:hover {
@@ -23262,14 +23273,56 @@ model.on('style:property:change', () => {
     background: #3D3AB8;
   }
 
+  /* Стили для Custom Tabs: Horizontal Custom и Vertical Custom */
+  .tabs-wrapper[data-orientation="horizontal-custom"],
+  .tabs-wrapper[data-orientation="vertical-custom"] {
+    border: 2px solid #10161C;
+    border-radius:0px;
+    padding:0px;
+    gap:0px;
+  }
+
+  .tabs-wrapper[data-orientation="horizontal-custom"] .tab-button,
+  .tabs-wrapper[data-orientation="vertical-custom"] .tab-button {
+    background: transparent;
+    color: #FFFFFF;
+    width: auto;
+    height:64px;
+    border-radius: 0px;
+    border-right: 1px solid #FFFFFF26;
+  }
+
+  .tabs-wrapper[data-orientation="horizontal-custom"] .tab-button:last-child {
+  border-right: none;
+}
+
+  .tabs-wrapper[data-orientation="vertical-custom"] .tab-button {
+    border:none;
+  }
+
+  .tabs-wrapper[data-orientation="horizontal-custom"] .tab-button.active,
+  .tabs-wrapper[data-orientation="vertical-custom"] .tab-button.active {
+    background: #10161C;
+    color: #FFFFFF;
+    width: auto;
+    height:64px;
+    border-radius: 0px;
+    border-right:none;
+  }
+
+  .tabs-wrapper[data-orientation="horizontal-custom"] .tab-button:hover,
+  .tabs-wrapper[data-orientation="vertical-custom"] .tab-button:hover {
+    background: rgba(16, 22, 28, 0.5);
+  }
+
   .tabs-content {
     min-height: 200px;
     background: rgba(16, 22, 28, 0.5);
     border-radius: 8px;
     padding: 16px;
     position: relative;
-    flex-grow: 1; 
-    width: 100%; 
+    flex-grow: 1;
+    width: 100%;
   }
 
   .tab-pane {
@@ -23286,6 +23339,25 @@ model.on('style:property:change', () => {
     display: block;
   }
 
+   .tabs-wrapper[data-orientation="horizontal-custom"] .tab-pane.active,
+  .tabs-wrapper[data-orientation="vertical-custom"] .tab-pane.active {
+    background: transparent;
+    border-radius: 0px;
+    border:none;
+  }
+
+
+    .tabs-wrapper[data-orientation="horizontal-custom"] .tabs-content,
+      .tabs-wrapper[data-orientation="vertical-custom"] .tabs-content{
+    min-height: 200px;
+    background:transparent;
+    border-radius: 0px;
+    padding: 14px;
+    position: relative;
+    flex-grow: 1;
+    width: 100%;
+    border: 1px solid #FFFFFF26;
+  }
   .tab-pane:empty::before {
     content: 'Drop components here';
     color: rgba(255, 255, 255, 0.3);
@@ -23298,7 +23370,6 @@ model.on('style:property:change', () => {
     padding: 8px;
   }
 `,
-
     script: `
 function initTabsAdvanced(model) {
   const wrapper = model.getEl();
@@ -23475,15 +23546,27 @@ function initTabsAdvanced(model) {
   model.on('change:tabs', updateTabs);
   
   // Orientation
-  model.on('change:orientation', () => {
-    const orientation = model.get('orientation') || 'horizontal';
-    const currentClass = wrapper.className;
-    if (orientation === 'vertical' && !currentClass.includes('vertical')) {
-        wrapper.classList.add('vertical');
-    } else if (orientation !== 'vertical' && currentClass.includes('vertical')) {
-        wrapper.classList.remove('vertical');
-    }
-  });
+model.on('change:orientation', () => {
+  const orientation = model.get('orientation') || 'horizontal';
+  const wrapper = model.getEl();
+  if (!wrapper) return;
+
+  // Удаляем старые классы ориентации
+  wrapper.classList.remove('vertical', 'horizontal', 'vertical-custom', 'horizontal-custom');
+
+  if (orientation === 'vertical-custom') {
+    wrapper.classList.add('vertical-custom');
+    wrapper.setAttribute('data-orientation', 'vertical-custom');
+  } else if (orientation === 'horizontal-custom') {
+    wrapper.classList.add('horizontal-custom');
+    wrapper.setAttribute('data-orientation', 'horizontal-custom');
+  } else if (orientation === 'vertical') {
+    wrapper.classList.add('vertical');
+    wrapper.setAttribute('data-orientation', 'vertical');
+  } else {
+    wrapper.setAttribute('data-orientation', 'horizontal');
+  }
+});
 
   // Init
   setTimeout(() => {
