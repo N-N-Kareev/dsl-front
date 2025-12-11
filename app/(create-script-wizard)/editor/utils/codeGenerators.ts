@@ -762,6 +762,8 @@ if (document.readyState === 'loading') {
   // --- 1. LOADER ---
   const loadScripts = [{ src: 'https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js', global: 'Chart', fallback: 'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.3/chart.umd.min.js' }];
   let scriptsLoaded = false;
+  // Храним ссылки на чарты по ID контейнера, чтобы чистить память при перерисовке
+  const activePieCharts = new Map();
 
   function loadScript(s) {
     return new Promise((res, rej) => {
@@ -785,8 +787,7 @@ if (document.readyState === 'loading') {
     return Promise.all(loadScripts.map(loadScript)).then(() => { scriptsLoaded = true; });
   }
 
-  // --- HELPER: DOMParser Decode (Formatter-Proof) ---
-  // This method relies on the browser API and avoids string literals that break formatting
+  // --- HELPER: DOMParser Decode ---
   function safeDecode(str) {
     if (!str) return '[]';
     try {
@@ -832,7 +833,7 @@ if (document.readyState === 'loading') {
     });
   }
 
-  // --- BAR CHART INIT (New Component) ---
+  // --- BAR CHART INIT ---
   function initBarChartComponents(componentId) {
     const chartContainers = document.querySelectorAll('[data-component-id="' + componentId + '"]');
     chartContainers.forEach(container => {
@@ -875,7 +876,6 @@ if (document.readyState === 'loading') {
     const infoWeight = style.getPropertyValue('--chart-info-weight').trim() || '700';
     
     const labels = validLayers[0].points.map(p => p.label);
-
     let jsChartType = 'line'; 
     if (chartType === 'main-text') jsChartType = 'bar';
     if (chartType === 'pie' || chartType === 'pie-chart-json') jsChartType = 'pie';
@@ -1032,13 +1032,13 @@ if (document.readyState === 'loading') {
     try { canvas.chartInstance = new Chart(ctx, config); } catch (error) { console.error(error); }
   }
 
-    // --- PIE CHART INIT (New Component) ---
+
+  // --- PIE CHART INIT ---
+  // Updated to support multi-layer rendering and new transparent types
   function initPieChartComponents(componentId) {
     const chartContainers = document.querySelectorAll('[data-component-id="' + componentId + '"]');
     chartContainers.forEach(container => {
-      const canvas = container.querySelector('canvas');
-      if (!canvas) return;
-
+      // NOTE: We don't querySelector('canvas') here immediately because we rebuild DOM for multi-charts
       const chartType = container.getAttribute('data-chart-type') || 'doughnut';
       const title = container.getAttribute('data-title') || 'Browser Market Share';
       const subTitle = container.getAttribute('data-sub-title') || '';
@@ -1047,44 +1047,85 @@ if (document.readyState === 'loading') {
       try {
         const chartData = JSON.parse(safeDecode(chartDataAttr));
         if (!chartData || !chartData.length) return;
-        renderPieChart(canvas, chartData, chartType, title, subTitle, container);
+        renderPieCharts(container, chartData, chartType, title, subTitle);
       } catch (error) {
         console.error('[Pie Chart] Error parsing data', error);
       }
     });
   }
 
-  // --- RENDER PIE CHART (With Outer Labels) ---
-  function renderPieChart(canvas, chartData, chartType, title, subTitle, container) {
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    if (canvas.chartInstance) canvas.chartInstance.destroy();
+  // --- RENDER PIE CHARTS (Multi & Transparent support) ---
+  function renderPieCharts(container, chartData, chartTypeRaw, globalTitle, globalSubTitle) {
+    // 1. Очистка старых инстансов (если они были привязаны к этому контейнеру)
+    if (container._chartInstances) {
+        container._chartInstances.forEach(i => i.destroy());
+    }
+    container._chartInstances = [];
+    container.innerHTML = ''; // Очистка DOM
+    
+    // Гарантируем отсутствие фона для transparent режима
+    container.style.backgroundColor = 'transparent';
+    container.style.border = 'none';
+    container.style.boxShadow = 'none';
+
+    let chartJsType = chartTypeRaw;
+    let isTransparentStyle = false;
+
+    if (chartTypeRaw === 'doughnut-transparent') {
+        chartJsType = 'doughnut'; isTransparentStyle = true;
+    } else if (chartTypeRaw === 'pie-transparent') {
+        chartJsType = 'pie'; isTransparentStyle = true;
+    }
+
+    const style = getComputedStyle(container);
+    const headerColor = style.getPropertyValue('--chart-header-color').trim() || '#ffffff';
+    const headerSize = style.getPropertyValue('--chart-header-size').trim() || '16px';
+    const subHeaderColor = style.getPropertyValue('--chart-subheader-color').trim() || '#a0aec0';
+    const subHeaderSize = style.getPropertyValue('--chart-subheader-size').trim() || '14px';
+    const legendColor = style.getPropertyValue('--chart-grid-color').trim() || '#ffffff';
+    const legendSize = parseInt(style.getPropertyValue('--chart-grid-size').trim() || '12', 10);
+
+    // 2. Создаем заголовки HTML (если не прозрачный стиль)
+    if (!isTransparentStyle) {
+        const headerContainer = document.createElement('div');
+        headerContainer.style.width = '100%';
+        headerContainer.style.textAlign = 'center';
+        headerContainer.style.marginBottom = '20px';
+
+        if (globalTitle) {
+            const h2 = document.createElement('h2');
+            h2.textContent = globalTitle;
+            h2.style.color = headerColor;
+            h2.style.fontSize = headerSize;
+            h2.style.margin = '0 0 5px 0';
+            h2.style.fontWeight = 'bold';
+            headerContainer.appendChild(h2);
+        }
+        if (globalSubTitle) {
+            const h4 = document.createElement('h4');
+            h4.textContent = globalSubTitle;
+            h4.style.color = subHeaderColor;
+            h4.style.fontSize = subHeaderSize;
+            h4.style.margin = '0';
+            h4.style.fontWeight = 'normal';
+            headerContainer.appendChild(h4);
+        }
+        container.appendChild(headerContainer);
+    }
+
+    // 3. Flex-контейнер для чартов
+    const chartsGrid = document.createElement('div');
+    chartsGrid.style.display = 'flex';
+    chartsGrid.style.flexWrap = 'wrap';
+    chartsGrid.style.justifyContent = 'center';
+    chartsGrid.style.gap = '20px';
+    chartsGrid.style.width = '100%';
+    container.appendChild(chartsGrid);
 
     const validLayers = chartData.filter(l => l.points && l.points.length > 0);
     if (validLayers.length === 0) return;
 
-    const style = getComputedStyle(container);
-    const headerColor = style.getPropertyValue('--chart-header-color').trim() || '#ffffff';
-    const headerSize = parseInt(style.getPropertyValue('--chart-header-size').trim() || '16', 10);
-    const subHeaderColor = style.getPropertyValue('--chart-subheader-color').trim() || '#a0aec0';
-    const subHeaderSize = parseInt(style.getPropertyValue('--chart-subheader-size').trim() || '14', 10);
-    const legendColor = style.getPropertyValue('--chart-grid-color').trim() || '#ffffff';
-    const legendSize = parseInt(style.getPropertyValue('--chart-grid-size').trim() || '12', 10);
-
-    const labels = validLayers[0].points.map(p => p.label);
-    
-    // Подготовка данных
-    const datasets = validLayers.map(layer => ({
-        label: layer.name,
-        data: layer.points.map(p => p.value),
-        backgroundColor: layer.points.map(p => p.color || layer.color),
-        borderColor: '#10161C',
-        borderWidth: 0, // No gaps
-        hoverOffset: 4,
-        spacing: 0,
-    }));
-
-    // Кастомный плагин для выносных линий
+    // --- Plugin: Outer Labels (для обычных чартов) ---
     const outerLabelsPlugin = {
       id: 'outerLabels',
       afterDatasetsDraw: (chart) => {
@@ -1105,9 +1146,7 @@ if (document.readyState === 'loading') {
             
             const outerRadius = element.outerRadius;
             const angle = element.startAngle + (element.endAngle - element.startAngle) / 2;
-            
-            // Линии
-            const lineStartOffset = 5; const lineLength = 30; const lineBend = 20;
+            const lineStartOffset = 5; const lineLength = 20; const lineBend = 15;
             const startX = centerX + Math.cos(angle) * (outerRadius + lineStartOffset);
             const startY = centerY + Math.sin(angle) * (outerRadius + lineStartOffset);
             const midX = centerX + Math.cos(angle) * (outerRadius + lineStartOffset + lineLength);
@@ -1119,9 +1158,7 @@ if (document.readyState === 'loading') {
             ctx.save();
             ctx.beginPath(); ctx.moveTo(startX, startY); ctx.lineTo(midX, midY); ctx.lineTo(endX, endY);
             ctx.strokeStyle = color; ctx.lineWidth = 1.5; ctx.stroke();
-
-            // Текст
-            ctx.font = 'bold 12px Inter, sans-serif'; ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 11px Inter, sans-serif'; ctx.fillStyle = '#ffffff';
             ctx.textBaseline = 'middle'; ctx.textAlign = alignLeft ? 'right' : 'left';
             const textX = alignLeft ? endX - 8 : endX + 8;
             ctx.fillText(label + ' ' + percentage, textX, endY);
@@ -1131,20 +1168,70 @@ if (document.readyState === 'loading') {
       }
     };
 
-    const config = {
-        type: chartType, data: { labels, datasets }, plugins: [outerLabelsPlugin],
-        options: {
-          responsive: true, maintainAspectRatio: false,
-          layout: { padding: { top: 40, bottom: 40, left: 100, right: 100 } },
-          plugins: {
-            title: { display: true, text: title, color: headerColor, font: { size: headerSize, weight: 'bold' }, padding: { bottom: 10 } },
-            subtitle: { display: !!subTitle, text: subTitle, color: subHeaderColor, font: { size: subHeaderSize, weight: 'normal' }, padding: { bottom: 20 } },
-            legend: { display: true, position: 'bottom', align: 'start', labels: { color: legendColor, usePointStyle: true, padding: 40, font: { size: legendSize } } }
-          }
-        }
-    };
+    // 4. Рендеринг каждого слоя
+    validLayers.forEach((layer) => {
+        const chartBox = document.createElement('div');
+        chartBox.className = 'single-chart-box';
+        chartBox.style.flex = '1 1 300px';
+        chartBox.style.minWidth = '280px';
+        chartBox.style.maxWidth = '600px';
+        chartBox.style.position = 'relative';
 
-    try { canvas.chartInstance = new Chart(ctx, config); } catch (error) { console.error(error); }
+        const canvas = document.createElement('canvas');
+        canvas.style.width = '100%';
+        canvas.style.height = 'auto';
+        canvas.style.minHeight = '350px';
+        chartBox.appendChild(canvas);
+        chartsGrid.appendChild(chartBox);
+
+        const ctx = canvas.getContext('2d');
+        const labels = layer.points.map(p => p.label);
+        
+        const borderWidth = isTransparentStyle ? 0 : 2;
+        const borderColor = isTransparentStyle ? 'transparent' : '#10161C';
+        const hoverOffset = isTransparentStyle ? 8 : 4;
+
+        const dataset = {
+            label: layer.name,
+            data: layer.points.map(p => p.value),
+            backgroundColor: layer.points.map(p => p.color || layer.color),
+            borderColor: borderColor, borderWidth: borderWidth, hoverOffset: hoverOffset, spacing: 0
+        };
+
+        const pluginsList = isTransparentStyle ? [] : [outerLabelsPlugin];
+        const layoutPadding = isTransparentStyle 
+            ? { top: 10, bottom: 10, left: 10, right: 10 }
+            : { top: 30, bottom: 30, left: 60, right: 60 };
+
+        const config = {
+            type: chartJsType, data: { labels, datasets: [dataset] }, plugins: pluginsList,
+            options: {
+              responsive: true, maintainAspectRatio: false,
+              layout: { padding: layoutPadding },
+              cutout: (chartJsType === 'doughnut') ? (isTransparentStyle ? '75%' : '50%') : undefined,
+              plugins: {
+                title: { 
+                    display: !isTransparentStyle && validLayers.length > 1, 
+                    text: layer.name, color: headerColor, font: { size: 14, weight: 'bold' }, padding: { bottom: 10 } 
+                },
+                subtitle: { display: false },
+                legend: { 
+                    display: !isTransparentStyle, position: 'bottom', align: 'center', 
+                    labels: { color: legendColor, usePointStyle: true, padding: 20, font: { size: legendSize } } 
+                },
+                tooltip: {
+                    enabled: true,
+                    callbacks: { label: function(c) { return (c.label || '') + ': ' + c.parsed; } }
+                }
+              }
+            }
+        };
+
+        try { 
+            const newChart = new Chart(ctx, config);
+            container._chartInstances.push(newChart);
+        } catch (error) { console.error(error); }
+    });
   }
 
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', initializeCharts); } 
