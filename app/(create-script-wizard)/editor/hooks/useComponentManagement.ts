@@ -16,6 +16,79 @@ interface UseComponentManagementProps {
   }>;
 }
 
+// Хелпер для создания всплывающего уведомления (Toast)
+const showToast = (message: string, type: 'success' | 'error' = 'success') => {
+  // 1. Ищем или создаем контейнер для тостов
+  let toastContainer = document.getElementById('gjs-custom-toast-container');
+  if (!toastContainer) {
+    toastContainer = document.createElement('div');
+    toastContainer.id = 'gjs-custom-toast-container';
+    Object.assign(toastContainer.style, {
+      position: 'fixed',
+      bottom: '24px',
+      right: '24px',
+      display: 'flex',
+      flexDirection: 'column',
+      gap: '12px',
+      zIndex: '10000',
+      pointerEvents: 'none' // Пропускаем клики сквозь контейнер
+    });
+    document.body.appendChild(toastContainer);
+  }
+
+  // 2. Создаем сам элемент уведомления
+  const toast = document.createElement('div');
+  Object.assign(toast.style, {
+    backgroundColor: type === 'success' ? '#10161C' : '#d32f2f', // Темный фон для успеха (как в вашей теме) или красный для ошибки
+    color: '#fff',
+    padding: '16px 24px',
+    borderRadius: '8px',
+    boxShadow: '0 4px 20px rgba(0,0,0,0.3)',
+    border: '1px solid rgba(255,255,255,0.1)',
+    fontFamily: 'Montserrat, sans-serif',
+    fontSize: '14px',
+    fontWeight: '500',
+    opacity: '0',
+    transform: 'translateX(100%)', // Выезжает справа
+    transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+    pointerEvents: 'auto',
+    minWidth: '300px',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between'
+  });
+
+  // Добавляем текст и иконку (опционально)
+  toast.innerHTML = `
+    <span>${message}</span>
+  `;
+
+  toastContainer.appendChild(toast);
+
+  // 3. Анимация появления
+  requestAnimationFrame(() => {
+    toast.style.opacity = '1';
+    toast.style.transform = 'translateX(0)';
+  });
+
+  // 4. Удаление через 3 секунды
+  setTimeout(() => {
+    toast.style.opacity = '0';
+    toast.style.transform = 'translateY(20px)'; // Уходит чуть вниз при исчезновении
+
+    // Удаляем из DOM после завершения анимации
+    setTimeout(() => {
+      if (toast.parentNode) {
+        toast.remove();
+      }
+      // Если тостов больше нет, можно удалить контейнер (по желанию)
+      if (toastContainer && toastContainer.childNodes.length === 0) {
+        toastContainer.remove();
+      }
+    }, 300);
+  }, 3000);
+};
+
 export const useComponentManagement = (props: UseComponentManagementProps) => {
   const { componentCreationInProgress, draftStateRef } = props;
 
@@ -76,13 +149,6 @@ export const useComponentManagement = (props: UseComponentManagementProps) => {
             null,
             2
           )
-          // generators: [
-          //   {
-          //     eventType: 'CLICK',
-          //     action: 'SERVER_EVENT',
-          //     selector: `#${elementId}`
-          //   }
-          // ]
         };
 
         const success = await createComponentDraft(
@@ -100,11 +166,12 @@ export const useComponentManagement = (props: UseComponentManagementProps) => {
               true
             )
           );
-          editor.Modal.open({
-            title: 'Component Created',
-            content: `Component "${uniqueName}" was successfully created.`,
-            attributes: { style: 'max-width: 400px;' }
-          });
+
+          // ЗАМЕНЕНО: вместо editor.Modal.open используем тост
+          showToast(
+            `Component "${uniqueName}" was successfully created`,
+            'success'
+          );
         } else {
           throw new Error('API returned false - component creation failed');
         }
@@ -121,11 +188,11 @@ export const useComponentManagement = (props: UseComponentManagementProps) => {
           return;
         }
 
-        editor.Modal.open({
-          title: 'Error Creating Component',
-          content: `Failed to create component: ${error.message || 'Unknown error'}`,
-          attributes: { style: 'max-width: 400px;' }
-        });
+        // ЗАМЕНЕНО: вместо editor.Modal.open используем тост ошибки
+        showToast(
+          `Failed to create component: ${error.message || 'Unknown error'}`,
+          'error'
+        );
       } finally {
         setTimeout(() => {
           componentCreationInProgress.current.delete(elementId);
