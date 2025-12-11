@@ -9183,10 +9183,10 @@ initializeViewDocument(model);
         changeProp: true,
         options: [
           { id: 'line', name: 'Line Chart with Text', value: 'line' },
-          { id: 'bar', name: 'Chart with Values', value: 'bar-val' },
+          { id: 'table', name: 'Chart with Values', value: 'table' },
           { id: 'bar-bg', name: 'Background Chart', value: 'bar-bg' },
-          { id: 'table', name: 'Chart for Table', value: 'table' },
-          { id: 'main-text', name: 'Chart for Main Text', value: 'main-text' }
+          { id: 'bar', name: 'Chart for Main Text', value: 'bar-val' },
+          { id: 'main-text', name: 'Chart for Table', value: 'main-text' }
         ],
         value: 'line'
       },
@@ -9278,7 +9278,6 @@ initializeViewDocument(model);
         value: 'Info' // Дефолтное значение
       }
     ],
-
     styles: `
   .chart-container {
     background-color: #10161C;
@@ -9292,13 +9291,10 @@ initializeViewDocument(model);
     font-family: 'Inter', sans-serif;
     overflow: hidden;
     
-    /* CSS Variables */
     --chart-header-color: #ffffff;
     --chart-header-size: 16px;
-    
-    --chart-subheader-color: #a0aec0; /* Default subheader color */
-    --chart-subheader-size: 14px;    /* Default subheader size */
-    
+    --chart-subheader-color: #a0aec0;
+    --chart-subheader-size: 14px;
     --chart-grid-color: #ffffff;
     --chart-grid-size: 12px;
   }
@@ -9308,6 +9304,15 @@ initializeViewDocument(model);
     min-width:100% !important;
     max-width: 100% !important; 
   }
+  
+  /* Стили для табличного типа */
+  .chart-container[data-chart-type="main-text"] {
+    background-color: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+
   .gjs-resizer { background-color: #FF2D55 !important; border: 2px solid #FFD700 !important; z-index: 1000 !important; width: 16px !important; height: 16px !important; cursor: move !important; opacity: 1 !important; display: block !important; }
   @media (max-width: 600px) { .chart-container { padding: 12px; } .chart-canvas { height: 250px !important; } }
 `,
@@ -9318,22 +9323,14 @@ let chartInstance = null;
 
 function getDefaultChartData() {
   return [{
-    id: 'layer-default',
-    name: 'Layer 1',
-    color: '#4170FF',
+    id: 'layer-default', name: 'Layer 1', color: '#4170FF',
     points: [
-      { label: 'Jan', value: 5, color: '#4170FF' },
-      { label: 'Feb', value: 7, color: '#4170FF' },
-      { label: 'Mar', value: 9, color: '#4170FF' },
-      { label: 'Apr', value: 12, color: '#4170FF' },
-      { label: 'May', value: 20, color: '#4170FF' },
-      { label: 'Jun', value: 26, color: '#4170FF' },
-      { label: 'Jul', value: 25.5, color: '#4170FF' },
-      { label: 'Aug', value: 23, color: '#4170FF' },
-      { label: 'Sep', value: 15, color: '#4170FF' },
-      { label: 'Oct', value: 8, color: '#4170FF' },
-      { label: 'Nov', value: 5, color: '#4170FF' },
-      { label: 'Dec', value: 3, color: '#4170FF' }
+      { label: 'Jan', value: 5, color: '#4170FF' }, { label: 'Feb', value: 7, color: '#4170FF' },
+      { label: 'Mar', value: 9, color: '#4170FF' }, { label: 'Apr', value: 12, color: '#4170FF' },
+      { label: 'May', value: 20, color: '#4170FF' }, { label: 'Jun', value: 26, color: '#4170FF' },
+      { label: 'Jul', value: 25.5, color: '#4170FF' }, { label: 'Aug', value: 23, color: '#4170FF' },
+      { label: 'Sep', value: 15, color: '#4170FF' }, { label: 'Oct', value: 8, color: '#4170FF' },
+      { label: 'Nov', value: 5, color: '#4170FF' }, { label: 'Dec', value: 3, color: '#4170FF' }
     ]
   }];
 }
@@ -9358,11 +9355,8 @@ function initChartEditor(model) {
     const traitVal = traits.find(t => t.getName() === 'chart-data')?.getValue();
     chartData = JSON.parse(traitVal || '[]');
     if (!chartData.length) chartData = getDefaultChartData();
-  } catch (e) {
-    chartData = getDefaultChartData();
-  }
+  } catch (e) { chartData = getDefaultChartData(); }
 
-  // Обновляем атрибуты, чтобы при экспорте они были заполнены
   container.setAttribute('data-chart-type', chartType);
   container.setAttribute('data-title', title);
   container.setAttribute('data-sub-title', subTitle);
@@ -9382,6 +9376,19 @@ function renderChart(canvas, chartData, chartType, title, subTitle, infoText, co
   const validLayers = chartData.filter(l => l.points && l.points.length > 0);
   if (validLayers.length === 0) return;
   
+  const isTableChart = chartType === 'main-text';
+
+  // --- Стили контейнера ---
+  if (isTableChart) {
+      container.style.backgroundColor = 'transparent';
+      container.style.border = 'none';
+      container.style.boxShadow = 'none';
+  } else {
+      container.style.backgroundColor = '';
+      container.style.border = '';
+      container.style.boxShadow = '';
+  }
+
   const style = getComputedStyle(container);
   const headerColor = style.getPropertyValue('--chart-header-color').trim() || '#ffffff';
   const headerSize = parseInt(style.getPropertyValue('--chart-header-size').trim() || '16', 10);
@@ -9396,16 +9403,13 @@ function renderChart(canvas, chartData, chartType, title, subTitle, infoText, co
 
   const labels = validLayers[0].points.map(p => p.label);
 
+  // Все чарты в этом компоненте по умолчанию Line (включая bar-val и main-text)
+  // bar-val мы НЕ переключаем в 'bar', чтобы он остался Line-чартом с заливкой.
   let jsChartType = 'line'; 
-  if (chartType === 'main-text') jsChartType = 'bar';
 
   let totalSum = 0;
   if (chartType === 'bar-val') {
-      validLayers.forEach(layer => {
-          layer.points.forEach(p => {
-              totalSum += (Number(p.value) || 0);
-          });
-      });
+      validLayers.forEach(layer => { layer.points.forEach(p => { totalSum += (Number(p.value) || 0); }); });
       totalSum = totalSum.toLocaleString(); 
   }
 
@@ -9418,29 +9422,18 @@ function renderChart(canvas, chartData, chartType, title, subTitle, infoText, co
     let tension = 0.4;
 
     if (chartType === 'line') {
-        fill = false;
-        backgroundColor = 'transparent'; 
-        tension = 0.4;
+        fill = false; backgroundColor = 'transparent'; tension = 0.4;
     } 
+    // bar-val (Chart for Main Text): Line с заливкой, низкой кривизной и без точек
     else if (chartType === 'bar-val') {
-        fill = true;
-        borderWidth = 0; 
-        pointRadius = 0; 
-        backgroundColor = layer.color + '80'; 
-        tension = 0.1; 
+        fill = true; borderWidth = 0; pointRadius = 0; backgroundColor = layer.color + '80'; tension = 0.1; 
     }
-    else if (chartType === 'bar-bg') {
-        fill = true;
-        borderWidth = 0;
-        pointRadius = 0;
-        backgroundColor = layer.color + '40'; 
-        tension = 0.4;
+    // bar-bg и main-text (Chart for Table): Line с заливкой (Smooth Area)
+    else if (chartType === 'bar-bg' || chartType === 'main-text') {
+        fill = true; borderWidth = 0; pointRadius = 0; backgroundColor = layer.color + '40'; tension = 0.4;
     }
     else if (chartType === 'table') {
-        fill = true;
-        borderWidth = 3;
-        pointRadius = 3;
-        tension = 0.4;
+        fill = true; borderWidth = 3; pointRadius = 3; tension = 0.4;
     }
 
     return {
@@ -9461,34 +9454,23 @@ function renderChart(canvas, chartData, chartType, title, subTitle, infoText, co
     };
   });
 
-  const showScales = chartType !== 'bar-bg';
-  const showLegend = chartType !== 'table' && chartType !== 'main-text' && chartType !== 'bar-bg';
+  // main-text (Chart for Table) и bar-bg без осей
+  const showScales = chartType !== 'bar-bg' && chartType !== 'main-text';
+  // Скрываем легенду
+  const showLegend = chartType !== 'table' && chartType !== 'main-text' && chartType !== 'bar-bg' && chartType !== 'bar-val';
 
-  // === ПЛАГИН ДЛЯ ОТРИСОВКИ СУММЫ (ЦЕНТРИРОВАНИЕ) ===
   const totalLabelPlugin = {
     id: 'totalLabel',
     beforeDraw: (chart) => {
+       // Рисуем текст по центру только для Chart for Main Text (bar-val)
        if (chartType !== 'bar-val') return; 
-
+       
        const { ctx, width, height } = chart;
        ctx.save();
-       
-       const xPos = width / 2;
-       const yPos = height / 2; 
-
-       ctx.textAlign = 'center';
-       ctx.textBaseline = 'middle';
-
-       // 1. Info Text
-       ctx.fillStyle = subHeaderColor;
-       ctx.font = 'normal 16px Inter, sans-serif'; 
-       ctx.fillText(infoText, xPos, yPos - 15); 
-
-       // 2. Sum
-       ctx.fillStyle = infoColor;
-       ctx.font = infoWeight + ' ' + infoSize + 'px Inter, sans-serif';
-       ctx.fillText(totalSum, xPos, yPos + 15); 
-
+       const xPos = width / 2; const yPos = height / 2; 
+       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+       ctx.fillStyle = subHeaderColor; ctx.font = 'normal 16px Inter, sans-serif'; ctx.fillText(infoText, xPos, yPos - 15); 
+       ctx.fillStyle = infoColor; ctx.font = infoWeight + ' ' + infoSize + 'px Inter, sans-serif'; ctx.fillText(totalSum, xPos, yPos + 15); 
        ctx.restore();
     }
   };
@@ -9499,50 +9481,36 @@ function renderChart(canvas, chartData, chartType, title, subTitle, infoText, co
     plugins: [totalLabelPlugin], 
     options: {
       responsive: true, maintainAspectRatio: false,
-      interaction: {
-         mode: 'nearest',
-         axis: 'xy',
-         intersect: true
-      },
+      layout: isTableChart ? { padding: 0 } : {},
+      interaction: { mode: 'nearest', axis: 'xy', intersect: true },
       onHover: (event, activeElements, chart) => {
+         // Эффект наведения только для обычного Line
          if (chartType !== 'line') return; 
          if (activeElements && activeElements.length > 0) {
             const activeDatasetIndex = activeElements[0].datasetIndex;
             chart.data.datasets.forEach((dataset, i) => {
-               if (i === activeDatasetIndex) {
-                  dataset.borderColor = dataset.originalBorderColor;
-                  dataset.borderWidth = 4; 
-               } else {
-                  dataset.borderColor = dataset.originalBorderColor + '20'; 
-                  dataset.borderWidth = 3;
-               }
+               if (i === activeDatasetIndex) { dataset.borderColor = dataset.originalBorderColor; dataset.borderWidth = 4; } 
+               else { dataset.borderColor = dataset.originalBorderColor + '20'; dataset.borderWidth = 3; }
             });
          } else {
-            chart.data.datasets.forEach(dataset => {
-               dataset.borderColor = dataset.originalBorderColor;
-               dataset.borderWidth = 3;
-            });
+            chart.data.datasets.forEach(dataset => { dataset.borderColor = dataset.originalBorderColor; dataset.borderWidth = 3; });
          }
          chart.update('none');
       },
       plugins: {
-        title: { display: true, text: title, color: headerColor, font: { size: headerSize, weight: 'bold' } },
+        title: { 
+            display: !isTableChart, 
+            text: title, color: headerColor, font: { size: headerSize, weight: 'bold' } 
+        },
         legend: {
-          display: showLegend,
-          position: 'bottom', align: 'start',
+          display: showLegend, position: 'bottom', align: 'start',
           labels: { 
-              color: gridColor, 
-              usePointStyle: true, 
-              padding: 30, 
-              font: { size: gridSize },
+              color: gridColor, usePointStyle: true, padding: 30, font: { size: gridSize },
               generateLabels: function(chart) {
                   const originalLabels = Chart.defaults.plugins.legend.labels.generateLabels(chart);
                   return originalLabels.map(label => {
                       const dataset = chart.data.datasets[label.datasetIndex];
-                      if(dataset && dataset.originalBorderColor) {
-                         label.fillStyle = dataset.originalBorderColor; 
-                         label.strokeStyle = 'transparent'; 
-                      }
+                      if(dataset && dataset.originalBorderColor) { label.fillStyle = dataset.originalBorderColor; label.strokeStyle = 'transparent'; }
                       return label;
                   });
               }
@@ -9557,23 +9525,22 @@ function renderChart(canvas, chartData, chartType, title, subTitle, infoText, co
         },
         y: {
           display: showScales,
-          ticks: { 
-              color: gridColor, 
-              font: { size: gridSize },
-              stepSize: 10
-          },
+          ticks: { color: gridColor, font: { size: gridSize }, stepSize: 10 },
           grid: { color: '#FFFFFF26', drawBorder: false },
           title: {
             display: showScales && !!subTitle,
-            text: subTitle,
-            color: subHeaderColor,
-            font: { size: subHeaderSize, weight: 'normal' },
+            text: subTitle, color: subHeaderColor, font: { size: subHeaderSize, weight: 'normal' },
             padding: { bottom: 10 }
           }
         }
       }
     }
   };
+  
+  if (isTableChart) {
+      config.options.maintainAspectRatio = false;
+  }
+  
   try { chartInstance = new window.Chart(ctx, config); } catch (e) { console.error(e); }
 }
 
@@ -9587,26 +9554,14 @@ function initChartRuntime(container) {
   const chartDataAttr = container.getAttribute('data-chart-data');
   
   let chartData = [];
-  
-  // --- FIX: Fallback если атрибут не пришел ---
-  if (!chartDataAttr) {
-      chartData = getDefaultChartData();
-  } else {
+  if (!chartDataAttr) { chartData = getDefaultChartData(); } 
+  else {
       try { 
-          // Декодируем потенциальные HTML-сущности
-          const decodedData = chartDataAttr
-              .replace(/&quot;/g, '"')
-              .replace(/&amp;/g, '&')
-              .replace(/&lt;/g, '<')
-              .replace(/&gt;/g, '>');
-          
+          const decodedData = chartDataAttr.replace(/&quot;/g, '"').replace(/&amp;/g, '&');
           chartData = JSON.parse(decodedData);
           if (!chartData.length) chartData = getDefaultChartData();
-      } catch (e) { 
-          chartData = getDefaultChartData(); 
-      }
+      } catch (e) { chartData = getDefaultChartData(); }
   }
-  
   loadLibraries().then(() => { renderChart(canvas, chartData, chartType, title, subTitle, infoText, container); }).catch(err => {});
 }
 
@@ -9621,27 +9576,16 @@ if (typeof editor !== 'undefined') {
         const basePoints = chartData[0].points; 
         const newLayerColor = options.color || '#FF6B6B'; 
         const newLayerName = options.name || ('Layer ' + (chartData.length + 1));
-        
         const values = basePoints.map(p => p.value);
         const minVal = Math.min(...values);
         const maxVal = Math.max(...values);
 
         const newPoints = basePoints.map(point => {
             const randomVal = Math.floor(Math.random() * (maxVal - minVal + 1)) + minVal;
-            return { 
-                label: point.label, 
-                value: randomVal, 
-                color: newLayerColor 
-            };
+            return { label: point.label, value: randomVal, color: newLayerColor };
         }); 
         
-        chartData.push({ 
-            id: crypto.randomUUID(),
-            name: newLayerName, 
-            color: newLayerColor, 
-            points: newPoints 
-        }); 
-        
+        chartData.push({ id: crypto.randomUUID(), name: newLayerName, color: newLayerColor, points: newPoints }); 
         chartDataTrait.setValue(JSON.stringify(chartData)); 
         initChartEditor(component); 
     }});
