@@ -14,6 +14,7 @@ import { State } from "@/src/store/initialState";
 import { Stack } from "@mui/system";
 import { store } from "@/src/store/store";
 import { getWidgetTemplateConfigurationsAction } from "@/src/store/actions/WidgetTemplateConfigurations/getWidgetTemplateConfigurationsAction";
+import { getWidgetTemplateMappingConfigurationsAction } from "@/src/store/actions/WidgetTemplateMappingConfigurations/getWidgetTemplateMappingConfigurationsAction";
 
 const STANDARD_COLORS = [
   "#FF5733",
@@ -54,8 +55,10 @@ const SettingsBuilderCSSUI = ({
 }) => {
   useEffect(() => {
     if (widgetTemplateMappingId) {
+      console.log("widgetTemplateMappingId", widgetTemplateMappingId);
+
       store.dispatch(
-        getWidgetTemplateConfigurationsAction(
+        getWidgetTemplateMappingConfigurationsAction(
           widgetTemplateId,
           "MAPPING",
           widgetTemplateMappingId,
@@ -71,9 +74,21 @@ const SettingsBuilderCSSUI = ({
     (state: State) => state.widgetTemplateConfigurations,
   );
 
-  console.log("widgetTemplateConfigurations", widgetTemplateConfigurations);
+  const widgetTemplateMappingConfigurations = useSelector(
+    (state: State) => state.widgetTemplateMappingConfigurations,
+  );
 
-  const sections = widgetTemplateConfigurations.sections || [];
+  console.log("widgetTemplateConfigurations", widgetTemplateConfigurations);
+  console.log(
+    "widgetTemplateMappingConfigurations",
+    widgetTemplateMappingConfigurations,
+  );
+
+  const sections =
+    widgetTemplateMappingConfigurations?.sections &&
+    widgetTemplateMappingConfigurations.sections.length > 0
+      ? widgetTemplateMappingConfigurations.sections
+      : widgetTemplateConfigurations.sections || [];
 
   const [openSections, setOpenSections] = useState<boolean[]>(() =>
     sections.map(() => false),

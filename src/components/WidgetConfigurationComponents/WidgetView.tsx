@@ -23,13 +23,22 @@ export const WidgetView = ({
 }) => {
   useEffect(() => {
     if (widgetTemplateDraft.draftId) {
-      store.dispatch(
-        getWidgetTemplateDraftConfigurationsAction(
-          widgetTemplateDraft.draftId,
-          widgetTemplateMappingDraftId ? "MAPPING" : "UI",
-          widgetTemplateMappingDraftId,
-        ),
-      );
+      if (widgetTemplateMappingDraftId) {
+        store.dispatch(
+          getWidgetTemplateDraftConfigurationsAction(
+            widgetTemplateDraft.draftId,
+            "MAPPING",
+            widgetTemplateMappingDraftId,
+          ),
+        );
+      } else {
+        store.dispatch(
+          getWidgetTemplateDraftConfigurationsAction(
+            widgetTemplateDraft.draftId,
+            "UI",
+          ),
+        );
+      }
     }
   }, [widgetTemplateDraft.draftId, widgetTemplateMappingDraftId]);
 

@@ -75,17 +75,30 @@ export const WidgetConfigurationSectionsComponent: React.FC<
 
   const addSection = () => {
     if (!widgetTemplateDraftId) return;
-    store.dispatch(
-      createSectionWidgetTemplateDraftConfigurationsAction(
-        widgetTemplateDraftId,
-        "UI",
-        sections?.length ? sections.length + 1 : 1,
-        "",
-        2,
-        2,
-        widgetTemplateMappingDraftId ? widgetTemplateMappingDraftId : undefined,
-      ),
-    );
+    if (widgetTemplateMappingDraftId) {
+      store.dispatch(
+        createSectionWidgetTemplateDraftConfigurationsAction(
+          widgetTemplateDraftId,
+          "MAPPING",
+          sections?.length ? sections.length + 1 : 1,
+          "",
+          2,
+          2,
+          widgetTemplateMappingDraftId,
+        ),
+      );
+    } else {
+      store.dispatch(
+        createSectionWidgetTemplateDraftConfigurationsAction(
+          widgetTemplateDraftId,
+          "UI",
+          sections?.length ? sections.length + 1 : 1,
+          "",
+          2,
+          2,
+        ),
+      );
+    }
   };
 
   const deleteSection = (sectionId: string) => {
@@ -94,40 +107,6 @@ export const WidgetConfigurationSectionsComponent: React.FC<
       deleteSectionWidgetTemplateDraftConfigurationsAction(
         widgetTemplateDraftId,
         sectionId,
-      ),
-    );
-  };
-
-  const addTab = (sectionId: string) => {
-    if (!widgetTemplateDraftId) return;
-    store.dispatch(
-      createTabWidgetTemplateDraftConfigurationsAction(
-        widgetTemplateDraftId,
-        sectionId,
-        "New Tab",
-        1,
-      ),
-    );
-  };
-
-  const deleteTab = (tabId: string) => {
-    if (!widgetTemplateDraftId) return;
-    store.dispatch(
-      deleteTabWidgetTemplateDraftConfigurationsAction(
-        widgetTemplateDraftId,
-        tabId,
-      ),
-    );
-  };
-
-  const renameTab = (tabId: string, tabIndex: number, newName: string) => {
-    if (!widgetTemplateDraftId) return;
-    store.dispatch(
-      updateTabWidgetTemplateDraftConfigurationsAction(
-        widgetTemplateDraftId,
-        tabId,
-        newName,
-        tabIndex,
       ),
     );
   };
@@ -195,11 +174,8 @@ export const WidgetConfigurationSectionsComponent: React.FC<
               section={section}
               ui={ui}
               updateUI={updateUI}
-              renameTab={renameTab}
               renameSection={renameSection}
               deleteSection={deleteSection}
-              deleteTab={deleteTab}
-              addTab={addTab}
               targetSection={targetSection}
               widgetTemplateDraftId={widgetTemplateDraftId}
             />
