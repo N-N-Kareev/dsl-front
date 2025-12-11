@@ -762,7 +762,6 @@ if (document.readyState === 'loading') {
   // --- 1. LOADER ---
   const loadScripts = [{ src: 'https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js', global: 'Chart', fallback: 'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.3/chart.umd.min.js' }];
   let scriptsLoaded = false;
-  // Храним ссылки на чарты по ID контейнера, чтобы чистить память при перерисовке
   const activePieCharts = new Map();
 
   function loadScript(s) {
@@ -863,6 +862,21 @@ if (document.readyState === 'loading') {
 
     const validLayers = chartData.filter(l => l.points && l.points.length > 0);
     if (validLayers.length === 0) return;
+    
+    // Флаг для нового табличного типа (Chart for Table)
+    const isTableChart = chartType === 'main-text';
+
+    // --- Стили контейнера ---
+    if (isTableChart) {
+        container.style.backgroundColor = 'transparent';
+        container.style.border = 'none';
+        container.style.boxShadow = 'none';
+    } else {
+        // Сброс стилей, если они были изменены инлайново
+        container.style.backgroundColor = '';
+        container.style.border = '';
+        container.style.boxShadow = '';
+    }
 
     const style = getComputedStyle(container);
     const headerColor = style.getPropertyValue('--chart-header-color').trim() || '#ffffff';
@@ -877,11 +891,12 @@ if (document.readyState === 'loading') {
     
     const labels = validLayers[0].points.map(p => p.label);
     let jsChartType = 'line'; 
-    if (chartType === 'main-text') jsChartType = 'bar';
-    if (chartType === 'pie' || chartType === 'pie-chart-json') jsChartType = 'pie';
+    // Если chartType == 'bar-val', это все равно технически Line (area),
+    // но если в будущем захотите Bar, раскомментируйте:
+    // if (chartType === 'bar-val') jsChartType = 'bar';
 
     let totalSum = 0;
-    if (chartType === 'bar-val' || chartType === 'main-text') {
+    if (chartType === 'bar-val') {
         validLayers.forEach(layer => { layer.points.forEach(p => { totalSum += (Number(p.value) || 0); }); });
         totalSum = totalSum.toLocaleString(); 
     }
@@ -894,9 +909,11 @@ if (document.readyState === 'loading') {
             fill = false; backgroundColor = 'transparent'; tension = 0.4; 
         } 
         else if (chartType === 'bar-val') { 
+            // Chart for Main Text: Line with low tension & fill
             fill = true; borderWidth = 0; pointRadius = 0; backgroundColor = layer.color + '80'; tension = 0.1; 
         }
-        else if (chartType === 'bar-bg') { 
+        else if (chartType === 'bar-bg' || chartType === 'main-text') { 
+            // Background Chart & Chart for Table: Smooth Area
             fill = true; borderWidth = 0; pointRadius = 0; backgroundColor = layer.color + '40'; tension = 0.4; 
         }
         else if (chartType === 'table') { 
@@ -912,13 +929,15 @@ if (document.readyState === 'loading') {
         };
     });
 
-    const showScales = chartType !== 'bar-bg' && jsChartType !== 'pie';
+    // Скрываем оси для bar-bg и main-text
+    const showScales = chartType !== 'bar-bg' && chartType !== 'main-text';
+    // Скрываем легенду для table, main-text, bar-bg, bar-val
     const showLegend = chartType !== 'table' && chartType !== 'main-text' && chartType !== 'bar-bg' && chartType !== 'bar-val';
 
     const totalLabelPlugin = {
         id: 'totalLabel',
         beforeDraw: (chart) => {
-           if (chartType !== 'bar-val' && chartType !== 'main-text') return; 
+           if (chartType !== 'bar-val') return; 
            const { ctx, width, height } = chart;
            ctx.save();
            const xPos = width / 2; const yPos = height / 2; 
@@ -933,8 +952,10 @@ if (document.readyState === 'loading') {
         type: jsChartType, data: { labels, datasets }, plugins: [totalLabelPlugin], 
         options: {
           responsive: true, maintainAspectRatio: false,
+          layout: isTableChart ? { padding: 0 } : {},
           interaction: { mode: 'nearest', axis: 'xy', intersect: true },
           onHover: (event, activeElements, chart) => {
+             // Hover эффект только для стандартного Line chart
              if (chartType !== 'line') return; 
              if (activeElements && activeElements.length > 0) {
                 const activeDatasetIndex = activeElements[0].datasetIndex;
@@ -948,7 +969,10 @@ if (document.readyState === 'loading') {
              chart.update('none');
           },
           plugins: {
-            title: { display: true, text: title, color: headerColor, font: { size: headerSize, weight: 'bold' } },
+            title: { 
+                display: !isTableChart, 
+                text: title, color: headerColor, font: { size: headerSize, weight: 'bold' } 
+            },
             legend: {
               display: showLegend, position: 'bottom', align: 'start',
               labels: { color: gridColor, usePointStyle: true, padding: 40, font: { size: gridSize },
@@ -964,20 +988,34 @@ if (document.readyState === 'loading') {
             }
           },
           scales: {
-            x: { display: showScales, ticks: { color: gridColor, font: { size: gridSize } }, grid: { display: false, color: '#FFFFFF26' } },
+            x: { 
+                display: showScales, 
+                ticks: { color: gridColor, font: { size: gridSize } }, 
+                grid: { display: false, color: '#FFFFFF26' } 
+            },
             y: {
               display: showScales,
               ticks: { color: gridColor, font: { size: gridSize }, stepSize: 10 },
               grid: { color: '#FFFFFF26', drawBorder: false },
-              title: { display: showScales && !!subTitle, text: subTitle, color: subHeaderColor, font: { size: subHeaderSize, weight: 'normal' }, padding: { bottom: 10 } }
+              title: { 
+                  display: showScales && !!subTitle, 
+                  text: subTitle, color: subHeaderColor, font: { size: subHeaderSize, weight: 'normal' }, 
+                  padding: { bottom: 10 } 
+              }
             }
           }
         }
     };
+    
+    if (isTableChart) {
+        config.options.maintainAspectRatio = false;
+    }
+
     try { canvas.chartInstance = new Chart(ctx, config); } catch (error) { console.error(error); }
   }
 
-  // --- RENDER BAR CHART (UPDATED) ---
+
+  // --- RENDER BAR CHART ---
   function renderBarChart(canvas, chartData, chartType, title, subTitle, container) {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
@@ -986,12 +1024,10 @@ if (document.readyState === 'loading') {
     const validLayers = chartData.filter(l => l.points && l.points.length > 0);
     if (validLayers.length === 0) return;
 
-    // Определение типа чарта и флагов
     const isHorizontal = chartType === 'horizontal';
     const isStacked = chartType === 'bar-stacked';
     const isTableStyle = chartType === 'bar-table';
 
-    // Стили контейнера (прозрачность для table)
     if (isTableStyle) {
         container.style.backgroundColor = 'transparent';
         container.style.border = 'none';
@@ -1027,20 +1063,18 @@ if (document.readyState === 'loading') {
           responsive: true, maintainAspectRatio: false,
           indexAxis: isHorizontal ? 'y' : 'x',
           layout: isTableStyle ? { padding: 0 } : {},
-
           interaction: {
               mode: 'nearest',
-              intersect: true, // Только при точном наведении
+              intersect: true, 
               axis: isHorizontal ? 'y' : 'x'
           },
-          
           plugins: {
             title: {
               display: !isTableStyle, 
               text: title, color: headerColor, font: { size: headerSize, weight: 'bold' }
             },
             legend: {
-              display: !isTableStyle, // Скрываем легенду для table
+              display: !isTableStyle, 
               position: 'bottom', align: 'start',
               labels: { color: gridColor, usePointStyle: true, padding: 20, font: { size: gridSize } }
             },
@@ -1074,7 +1108,6 @@ if (document.readyState === 'loading') {
         }
     };
   
-    // Доп. настройки для горизонтального режима (если не таблица)
     if (isHorizontal && !isTableStyle) {
         config.options.scales.x.display = true; config.options.scales.y.display = true;
         config.options.scales.y.grid.display = false; config.options.scales.x.grid = { color: '#4a5568', drawBorder: false };
@@ -1082,14 +1115,12 @@ if (document.readyState === 'loading') {
         config.options.scales.x.ticks = { color: gridColor, font: { size: gridSize }, stepSize: 10 };
     }
     
-    // Для табличного режима отключаем пропорции
     if (isTableStyle) {
         config.options.maintainAspectRatio = false;
     }
 
     try { canvas.chartInstance = new Chart(ctx, config); } catch (error) { console.error(error); }
   }
-
 
   // --- PIE CHART INIT ---
   function initPieChartComponents(componentId) {
