@@ -35,6 +35,8 @@ export interface SelectProps {
   truncateLength?: number;
   icon?: React.ReactNode;
   onRename?: (newValue: string) => void;
+  onRemove?: (option: any) => void;
+  onAddInstance?: () => void;
 }
 
 export interface CommandButtonConfig {
@@ -85,8 +87,10 @@ export type DragRect = {
   pointerInside: boolean;
 };
 
-export interface CustomModalProps
-  extends Omit<ModalProps, 'title' | 'children'> {
+export interface CustomModalProps extends Omit<
+  ModalProps,
+  'title' | 'children'
+> {
   open: boolean;
   title: React.ReactNode;
   children?: React.ReactNode;
@@ -120,8 +124,7 @@ export type RoadMapMilestone = {
   status: string;
 };
 
-export declare interface LayerItemProps
-  extends React.HTMLProps<HTMLDivElement> {
+export declare interface LayerItemProps extends React.HTMLProps<HTMLDivElement> {
   component: Component;
   level: number;
   draggingCmp?: Component;
@@ -137,7 +140,6 @@ export interface TopbarProps extends React.HTMLAttributes<HTMLDivElement> {
   widgetDescription?: string;
 }
 
-export interface StylePropertyFieldProps
-  extends React.HTMLProps<HTMLDivElement> {
+export interface StylePropertyFieldProps extends React.HTMLProps<HTMLDivElement> {
   trait: Trait;
 }
