@@ -484,7 +484,16 @@ const WidgetTable = ({
                                       </button>
                                     </Stack>
                                     {widgetTemplateMapping.draftId ===
-                                      isOpenStylisation && <WidgetTabTable />}
+                                      isOpenStylisation && (
+                                      <WidgetTabTable
+                                        widgetDraftId={String(
+                                          filteredWidget.sourceId,
+                                        )}
+                                        widgetMappingDraftId={
+                                          actualMappingIdForSettings
+                                        }
+                                      />
+                                    )}
                                     <Stack
                                       direction="row"
                                       alignItems="center"
