@@ -36,15 +36,17 @@ const WidgetFilterTabTable = ({
   const [findWidgetMapping, setFindWidgetMapping] = useState<
     | {
         draftId: string;
+        sourceId: string;
         widgetTemplateMappingId: string;
         index: number;
         storageId: string;
+        databaseId: string;
         tableName: string;
         columnName: string;
         filterConjunctionType: string;
         filterLastOnly: boolean;
+        filterByUserId: boolean;
         filters: IWidgetMappingFilter[];
-        databaseId: string;
       }
     | undefined
   >(undefined);
@@ -55,6 +57,10 @@ const WidgetFilterTabTable = ({
 
   const [filterLastOnly, setFilterLastOnly] = useState(
     !!findWidgetMapping?.filterLastOnly,
+  );
+
+  const [filterByUserId, setFilterByUserId] = useState(
+    !!findWidgetMapping?.filterByUserId,
   );
 
   const [filterMapping, setFilterMapping] = useState<any>();
@@ -94,6 +100,7 @@ const WidgetFilterTabTable = ({
         findWidgetMapping.filterConjunctionType === "OR",
       );
       setFilterLastOnly(!!findWidgetMapping.filterLastOnly);
+      setFilterByUserId(!!findWidgetMapping.filterByUserId);
       setFilterMapping(() => {
         const filters = findWidgetMapping?.filters;
 
@@ -125,6 +132,10 @@ const WidgetFilterTabTable = ({
 
   const onFilterLastOnly = () => {
     setFilterLastOnly(!filterLastOnly);
+  };
+
+  const onFilterByUserId = () => {
+    setFilterByUserId(!filterByUserId);
   };
 
   const onFilterChange = (option: any) => {
@@ -370,6 +381,16 @@ const WidgetFilterTabTable = ({
             <Switch checked={filterLastOnly} onChange={onFilterLastOnly} />
           </Stack>
           <Stack
+            justifyContent="space-between"
+            direction="row"
+            alignItems="center"
+          >
+            <TypographyMontserrat600 fontSize={14}>
+              Filter by Token
+            </TypographyMontserrat600>
+            <Switch checked={filterByUserId} onChange={onFilterByUserId} />
+          </Stack>
+          <Stack
             direction="row"
             justifyContent="end"
             alignItems="center"
@@ -392,6 +413,7 @@ const WidgetFilterTabTable = ({
                       findWidgetMapping?.draftId,
                       filterConjunctionType,
                       filterLastOnly,
+                      filterByUserId,
                       [onlyFilterMapping].map(
                         ({ id: _, ...rest }: { id: any; [key: string]: any }) =>
                           rest,
@@ -408,6 +430,7 @@ const WidgetFilterTabTable = ({
                       findWidgetMapping?.draftId,
                       filterConjunctionType,
                       filterLastOnly,
+                      filterByUserId,
                       filterMapping.map(
                         ({ id: _, ...rest }: { id: any; [key: string]: any }) =>
                           rest,

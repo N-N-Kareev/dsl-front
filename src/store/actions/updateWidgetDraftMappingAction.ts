@@ -13,6 +13,7 @@ export const updateWidgetDraftMappingAction =
     widgetMappingDraftId: string | undefined,
     filterConjunctionType: boolean,
     filterLastOnly: boolean | undefined,
+    filterByUserId: boolean | undefined,
     filters: any,
   ): ThunkAction<
     void,
@@ -30,6 +31,7 @@ export const updateWidgetDraftMappingAction =
         widgetMappingDraftId,
         filterConjunctionType,
         filterLastOnly,
+        filterByUserId,
         filters,
       );
 
