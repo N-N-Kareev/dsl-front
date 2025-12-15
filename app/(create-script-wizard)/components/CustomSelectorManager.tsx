@@ -1,14 +1,17 @@
-import * as React from 'react';
+import React from 'react';
 import { useState } from 'react';
 import { SelectorsResultProps } from '@grapesjs/react';
 import { mdiClose } from '@mdi/js';
 import Icon from '@mdi/react';
-import { cx } from './common';
-import { Typography, TextField } from '@mui/material';
+
+import { Typography, TextField, TypographyProps } from '@mui/material';
 import { CustomSelect } from './Select';
 import { OptionsOpenIcon } from './icons/OptionsOpenIcon';
+import { SELECT_OPTIONS } from './utils';
 
-const TypographyMontserrat500 = ({ children, ...props }) => (
+import { cx } from './common';
+
+const TypographyMontserrat500 = ({ children, ...props }: TypographyProps) => (
   <Typography
     {...props}
     sx={{
@@ -21,6 +24,11 @@ const TypographyMontserrat500 = ({ children, ...props }) => (
   </Typography>
 );
 
+interface CustomSelectorManagerProps
+  extends Omit<SelectorsResultProps, 'Container'> {
+  onViewModeChange?: (mode: string) => void;
+}
+
 export default function CustomSelectorManager({
   selectors,
   selectedState,
@@ -28,10 +36,13 @@ export default function CustomSelectorManager({
   targets,
   setState,
   addSelector,
-  removeSelector
-}: Omit<SelectorsResultProps, 'Container'>) {
+  removeSelector,
+  onViewModeChange
+}: CustomSelectorManagerProps) {
   const [editingSelector, setEditingSelector] = useState(null);
   const [editValue, setEditValue] = useState('');
+
+  const [localViewMode, setLocalViewMode] = useState('');
 
   const addNewSelector = () => {
     const next = selectors.length + 1;
@@ -67,6 +78,20 @@ export default function CustomSelectorManager({
 
   const targetStr = targets.join(', ');
 
+  let currentLabel = 'Basic';
+
+  if (localViewMode && localViewMode !== '') {
+    const modeOpt = SELECT_OPTIONS.find((opt) => opt.value === localViewMode);
+    if (modeOpt) currentLabel = modeOpt.label;
+  } else if (selectedState) {
+    const gjsState = states.find((s) => s.id === selectedState);
+    if (gjsState) {
+      currentLabel = gjsState.getName();
+    } else {
+      currentLabel = selectedState;
+    }
+  }
+
   return (
     <div
       className='gjs-custom-selector-manager flex flex-col gap-2 text-left bg-[rgba(16,22,28,0.5)]'
@@ -81,19 +106,25 @@ export default function CustomSelectorManager({
           </TypographyMontserrat500>
           <CustomSelect
             maxWidth='202px'
-            options={[{ value: '', label: 'Basic' }]}
-            activeOption={
-              selectedState
-                ? {
-                    value: selectedState,
-                    label:
-                      states
-                        .find((state) => state.id === selectedState)
-                        ?.getName() || 'Basic'
-                  }
-                : { value: '', label: 'Basic' }
-            }
-            onChange={(option) => setState(option.value)}
+            options={SELECT_OPTIONS}
+            activeOption={{
+              value: localViewMode || selectedState || '',
+              label: currentLabel
+            }}
+            onChange={(option) => {
+              const val = option.value;
+
+              const isUiMode = ['Flex', 'Grid', 'Position'].includes(val);
+
+              if (isUiMode) {
+                setLocalViewMode(val);
+                if (onViewModeChange) onViewModeChange(val);
+              } else {
+                setLocalViewMode('');
+                setState(val);
+                if (onViewModeChange) onViewModeChange('Basic');
+              }
+            }}
             placeholder='Basic'
             size='sm'
             color='secondary'

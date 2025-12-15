@@ -30,6 +30,7 @@ import { useWidgetSave } from './hooks/useWidgetSave';
 import { useCodeGeneration } from './hooks/useCodeGeneration';
 
 import 'grapesjs/dist/css/grapes.min.css';
+import CodeEditorModal from '../components/CodeEditorModal';
 
 export default function EditorContent() {
   const dispatch = useDispatch<AppDispatch>();
@@ -56,7 +57,8 @@ export default function EditorContent() {
     isDraftReady: editorState.isDraftReady,
     widgetTemplateDraftId: editorState.widgetTemplateDraftId,
     dispatch: editorState.dispatch,
-    setSelectedTab: editorState.setSelectedTab
+    setSelectedTab: editorState.setSelectedTab,
+    onOpenCode: editorState.handleOpenCodeModal
   });
 
   const widgetSave = useWidgetSave({
@@ -192,7 +194,12 @@ export default function EditorContent() {
               </Container>
             )}
           </AssetsProvider>
+          <CodeEditorModal
+            open={editorState.isCodeModalOpen}
+            onClose={editorState.handleCloseCodeModal}
+          />
         </GjsEditor>
+
         <CustomModal
           open={editorState.isTitleModalOpen}
           title='Edit Widget Template'

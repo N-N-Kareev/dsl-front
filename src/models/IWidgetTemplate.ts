@@ -30,14 +30,16 @@ export interface IWidgetMappingFilter {
 export interface IWidgetMappings {
   mappings: {
     draftId: string;
+    sourceId: string;
     widgetTemplateMappingId: string;
     index: number;
     storageId: string;
+    databaseId: string;
     tableName: string;
     columnName: string;
     filterConjunctionType: string;
     filterLastOnly: boolean;
+    filterByUserId: boolean;
     filters: IWidgetMappingFilter[];
-    databaseId: string;
   }[];
 }

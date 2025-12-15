@@ -9,7 +9,6 @@ export const updateConfigurationValueWidgetDraftConfigurationsAction =
     widgetDraftId: string,
     elementId: string,
     value: any,
-    widgetMappingDraftId?: string,
   ): ThunkAction<
     void,
     RooteState,
@@ -23,7 +22,6 @@ export const updateConfigurationValueWidgetDraftConfigurationsAction =
           widgetDraftId,
           elementId,
           value,
-          widgetMappingDraftId,
         );
 
       if (data !== null) {

@@ -89,6 +89,8 @@ const WidgetSettingsBuilderMapping = ({
       })
     : [];
 
+  console.log("sortedMappings", sortedMappings);
+
   return (
     <Box
       sx={{
@@ -209,11 +211,12 @@ const WidgetSettingsBuilderMapping = ({
             >
               <MediumMUIButton
                 onClick={() => {
-                  router.push(
-                    sanitizePath(
-                      `/widget_configuration?departmentId=${departmentId}&widgetTemplateId=${widgetTemplateId}&widgetTemplateMappingId=${mapping.sourceId}`,
-                    ),
-                  );
+                  if (widgetTemplateId && mapping.sourceId)
+                    router.push(
+                      sanitizePath(
+                        `/widget_configuration?departmentId=${departmentId}&widgetTemplateId=${widgetTemplateId}&widgetTemplateMappingId=${mapping.sourceId}`,
+                      ),
+                    );
                 }}
               >
                 <TypographyMontserrat500

@@ -66,11 +66,11 @@ export const EditConfigurationComponents = (
       generators: component.generators
         ? component.generators
         : [
-            {
-              eventType: eventType.CLICK,
-              action: action.SERVER_EVENT,
-              selector: "",
-            },
+            // {
+            //   eventType: eventType.CLICK,
+            //   action: action.SERVER_EVENT,
+            //   selector: "",
+            // },
           ],
     },
   });

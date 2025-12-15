@@ -455,7 +455,7 @@ export function normalizeHTMLWithCharts(
   const hasTextInputComponent = /text-input-container/.test(bodyContent);
   const hasTabsComponents = /tabs-wrapper/.test(bodyContent);
   const hasNumberComponent = /mui-number-input-wrapper/.test(bodyContent);
-  // --- СКРИПТЫ ДЛЯ UI (Tabs, Password, Input) ---
+  const hasTableComponents = /table-wrapper/.test(bodyContent);
 
   const numberScript = hasNumberComponent
     ? `<script>
@@ -581,6 +581,91 @@ if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', initTabsStandalone);
 } else {
   initTabsStandalone();
+}
+</script>`
+    : '';
+
+  const tableScript = hasTableComponents
+    ? `<script>
+// Table Sorting functionality
+function initTableSortStandalone() {
+  const tableWrappers = document.querySelectorAll('.table-wrapper');
+
+  tableWrappers.forEach(wrapper => {
+    const table = wrapper.querySelector('table');
+    if (!table) return;
+
+    const tbody = table.querySelector('tbody');
+    if (!tbody) return;
+
+    // Находим все заголовки с кнопками сортировки
+    const ths = table.querySelectorAll('th');
+
+    // Функция сравнения
+    const compare = (rowA, rowB, index, asc) => {
+      const cellA = rowA.children[index] ? rowA.children[index].textContent.trim() : '';
+      const cellB = rowB.children[index] ? rowB.children[index].textContent.trim() : '';
+      
+      if (!cellA || !cellB) return 0;
+      
+      // Пытаемся распарсить как числа (удаляем валюту и пробелы)
+      const numA = parseFloat(cellA.replace(/[^0-9.-]+/g,""));
+      const numB = parseFloat(cellB.replace(/[^0-9.-]+/g,""));
+      
+      if (!isNaN(numA) && !isNaN(numB)) {
+        return asc ? numA - numB : numB - numA;
+      }
+      
+      // Иначе сравниваем как строки
+      return asc ? cellA.localeCompare(cellB) : cellB.localeCompare(cellA);
+    };
+
+    ths.forEach((th, index) => {
+      const btn = th.querySelector('.sort-btn');
+      if (!btn) return;
+
+      // Удаляем старые листенеры через клонирование (на всякий случай)
+      const newBtn = btn.cloneNode(true);
+      btn.parentNode.replaceChild(newBtn, btn);
+
+      newBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+
+        // Сброс состояния других кнопок
+        const allBtns = table.querySelectorAll('.sort-btn');
+        allBtns.forEach(b => {
+          if (b !== newBtn) {
+            b.classList.remove('active', 'desc');
+          }
+        });
+
+        // Переключение направления
+        const isAsc = !newBtn.classList.contains('active') || newBtn.classList.contains('desc');
+        
+        newBtn.classList.add('active');
+        if (isAsc) {
+          newBtn.classList.remove('desc');
+        } else {
+          newBtn.classList.add('desc');
+        }
+
+        // Сортировка строк
+        const rows = Array.from(tbody.querySelectorAll('tr'));
+        rows.sort((a, b) => compare(a, b, index, isAsc));
+        
+        // Вставка отсортированных строк обратно в DOM
+        rows.forEach(row => tbody.appendChild(row));
+      });
+    });
+  });
+}
+
+// Запуск после загрузки DOM
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initTableSortStandalone);
+} else {
+  initTableSortStandalone();
 }
 </script>`
     : '';
@@ -1096,6 +1181,7 @@ ${tabsScript}
 ${passwordScript}
 ${textInputScript}
 ${numberScript}
+${tableScript}
 </html>`;
 }
 

@@ -27,6 +27,7 @@ import {
   Switch,
   FormControl
 } from '@mui/material';
+
 import { ChartLayer, CustomTraitManagerProps, RoadMapMilestone } from './types';
 import { AccordionIcon } from './icons/AccordionIcon';
 
@@ -335,31 +336,48 @@ export default function CustomTraitManager({
 
   const handleAddRow = (trait: Trait, editor: Editor) => {
     const newData = [...tableData];
+
     if (newData.length >= 20) {
       editor.Modal.open({
-        title: 'Error',
-        content: 'Maximum 20 rows allowed.'
+        title: 'Limit Reached',
+        content: '<div style="padding: 10px">Maximum 20 rows allowed.</div>'
       });
       return;
     }
-    const newRow = Array(newData[0]?.length || 2).fill('New Cell');
+
+    const colsCount = newData.length > 0 ? newData[0].length : 5;
+
+    const newRow = Array.from({ length: colsCount }).map((_, index) => {
+      if (index === 0) return 'English';
+      if (index === 1) return 'Ireland';
+      return '$362.392';
+    });
+
     newData.push(newRow);
+
     setTableData(newData);
     handleTraitChange(trait, JSON.stringify(newData));
   };
 
   const handleAddColumn = (trait: Trait, editor: Editor) => {
-    const newData = [...tableData];
+    const newData = tableData.map((row) => [...row]);
+
     if (newData[0]?.length >= 10) {
       editor.Modal.open({
-        title: 'Error',
-        content: 'Maximum 10 columns allowed.'
+        title: 'Limit Reached',
+        content: '<div style="padding: 10px">Maximum 10 columns allowed.</div>'
       });
       return;
     }
-    newData.forEach((row, i) => {
-      row.push(i === 0 ? 'New Header' : 'New Cell');
+
+    newData.forEach((row, rowIndex) => {
+      if (rowIndex === 0) {
+        row.push('New Month');
+      } else {
+        row.push('$362.392');
+      }
     });
+
     setTableData(newData);
     handleTraitChange(trait, JSON.stringify(newData));
   };
@@ -393,7 +411,6 @@ export default function CustomTraitManager({
       handleCardFieldChange(trait, cardIndex, 'image', fileUrl);
     }
   };
-  // Функция генерации дефолтных данных (12 месяцев, конкретные значения)
   const getDefaultChartData = () => {
     const months = [
       'Jan',
@@ -411,17 +428,16 @@ export default function CustomTraitManager({
     ];
     const values = [5, 7, 9, 12, 20, 26, 25.5, 23, 15, 8, 5, 3];
     const lineColor = '#4170FF';
-    // const fillColor = '#4170FF1A'; // Если ваша логика рендера использует это поле
 
     return [
       {
         id: crypto.randomUUID(),
         name: 'Layer 1',
-        color: lineColor, // Цвет линии (Strip)
+        color: lineColor,
         points: months.map((month, index) => ({
           label: month,
           value: values[index],
-          color: lineColor // Цвет точки такой же как у линии
+          color: lineColor
         }))
       }
     ];
@@ -429,91 +445,84 @@ export default function CustomTraitManager({
 
   useEffect(() => {
     traits.forEach((trait) => {
+      // --- ОБРАБОТКА TABLE DATA ---
       if (trait.getType() === 'json' && trait.getName() === 'table-data') {
+        const defaultTableData = [
+          ['Language', 'Country', 'Jan', 'Feb', 'Mar'],
+          ['English', 'Ireland', '$362.392', '$362.392', '$362.392'],
+          ['English', 'Ireland', '$362.392', '$362.392', '$362.392'],
+          ['English', 'Ireland', '$362.392', '$362.392', '$362.392'],
+          ['English', 'Ireland', '$362.392', '$362.392', '$362.392'],
+          ['English', 'Ireland', '$362.392', '$362.392', '$362.392'],
+          ['English', 'Ireland', '$362.392', '$362.392', '$362.392'],
+          ['English', 'Ireland', '$362.392', '$362.392', '$362.392']
+        ];
+
         try {
-          const parsedData = JSON.parse(trait.getValue() || '[]');
-          setTableData(
-            parsedData.length
-              ? parsedData
-              : [
-                  ['Header 1', 'Header 2'],
-                  ['Row 1, Col 1', 'Row 1, Col 2']
-                ]
-          );
+          const rawValue = trait.getValue();
+          const valueToParse = rawValue || trait.getDefault() || '[]';
+          const parsedData = JSON.parse(valueToParse);
+
+          setTableData(parsedData.length > 0 ? parsedData : defaultTableData);
         } catch (e) {
           console.error('Invalid JSON in table-data trait:', e);
-          setTableData([
-            ['Header 1', 'Header 2'],
-            ['Row 1, Col 1', 'Row 1, Col 2']
-          ]);
+          setTableData(defaultTableData);
         }
       } else if (
         trait.getType() === 'json' &&
         trait.getName() === 'chart-data'
       ) {
         try {
-          const parsedData = JSON.parse(trait.getValue() || '[]');
-          // Если данные есть - используем их, иначе генерируем дефолтные 12 точек
+          const rawValue = trait.getValue();
+          const parsedData = JSON.parse(rawValue || '[]');
           setChartData(parsedData.length ? parsedData : getDefaultChartData());
         } catch (e) {
           console.error('Invalid JSON in chart-data trait:', e);
           setChartData(getDefaultChartData());
         }
       } else if (trait.getType() === 'json' && trait.getName() === 'cards') {
+        const defaultCards = [
+          ...Array(6)
+            .fill()
+            .map((_, i) => ({
+              title: `Info ${i + 1}`,
+              description: 'Description',
+              image: 'https://via.placeholder.com/150'
+            }))
+        ];
+
         try {
-          const parsedData = JSON.parse(trait.getValue() || '[]');
-          setCardsData(
-            parsedData.length
-              ? parsedData
-              : [
-                  ...Array(6)
-                    .fill()
-                    .map((_, i) => ({
-                      title: `Info ${i + 1}`,
-                      description: 'Description',
-                      image: 'https://via.placeholder.com/150'
-                    }))
-                ]
-          );
+          const rawValue = trait.getValue();
+          const parsedData = JSON.parse(rawValue || '[]');
+          setCardsData(parsedData.length ? parsedData : defaultCards);
         } catch (e) {
           console.error('Invalid JSON in cards trait:', e);
-          setCardsData([
-            ...Array(6)
-              .fill()
-              .map((_, i) => ({
-                title: `Info ${i + 1}`,
-                description: 'Description',
-                image: 'https://via.placeholder.com/150'
-              }))
-          ]);
+          setCardsData(defaultCards);
         }
       } else if (trait.getType() === 'json' && trait.getName() === 'road-map') {
+        const defaultRoadMap = [
+          {
+            id: crypto.randomUUID(),
+            title: 'Milestone 1',
+            date: '2025-07-10',
+            description: 'Description',
+            status: 'planned'
+          }
+        ];
+
         try {
-          const parsedData = JSON.parse(trait.getValue() || '[]');
-          setRoadMapData(
-            parsedData.length
-              ? parsedData
-              : [
-                  {
-                    id: crypto.randomUUID(),
-                    title: 'Milestone 1',
-                    date: '2025-07-10',
-                    description: 'Description',
-                    status: 'planned'
-                  }
-                ]
-          );
+          const rawValue = trait.getValue();
+          const parsedData = JSON.parse(rawValue || '[]');
+          setRoadMapData(parsedData.length ? parsedData : defaultRoadMap);
         } catch (e) {
           console.error('Invalid JSON in road-map trait:', e);
-          setRoadMapData([
-            {
-              id: crypto.randomUUID(),
-              title: 'Milestone 1',
-              date: '2025-07-10',
-              description: 'Description',
-              status: 'planned'
-            }
-          ]);
+          setRoadMapData(defaultRoadMap);
+        }
+      } else if (trait.getType() === 'list') {
+        const rawValue = trait.getValue();
+        if (!rawValue && trait.getDefault()) {
+          const defaultVal = trait.getDefault();
+          trait.setValue(defaultVal);
         }
       }
     });
@@ -2630,6 +2639,7 @@ export default function CustomTraitManager({
                             )}
                         </>
                       );
+
                     case 'list':
                       return (
                         <div
@@ -2658,106 +2668,143 @@ export default function CustomTraitManager({
                             {(() => {
                               let items = [];
                               try {
-                                items = JSON.parse(value || '[]');
+                                let rawValue = value || trait.getValue();
+
+                                if (!rawValue) {
+                                  const component = trait.target;
+                                  rawValue =
+                                    component.get(name) ||
+                                    component.getAttributes()[name];
+                                }
+
+                                if (typeof rawValue === 'string') {
+                                  items = JSON.parse(rawValue || '[]');
+                                } else if (Array.isArray(rawValue)) {
+                                  items = rawValue;
+                                }
                               } catch (e) {
-                                console.error('Invalid JSON in list trait:', e);
+                                console.error('Invalid JSON', e);
                               }
-                              return items.map((item, index) => (
-                                <div
-                                  key={`${name}-${index}`}
-                                  className='flex items-center gap-2'
-                                >
-                                  <TextField
-                                    fullWidth
-                                    value={
-                                      typeof item === 'object'
-                                        ? item.label || ''
-                                        : item
-                                    }
-                                    onChange={(e) => {
-                                      const newItems = [...items];
-                                      if (typeof item === 'object') {
-                                        newItems[index] = {
-                                          ...item,
-                                          label: e.target.value,
-                                          value:
-                                            item.value || `option${index + 1}`
-                                        };
-                                      } else {
-                                        newItems[index] = e.target.value;
-                                        ascended;
-                                      }
-                                      handleTraitChange(
-                                        trait,
-                                        JSON.stringify(newItems)
-                                      );
-                                    }}
-                                    sx={{
-                                      height: '34px',
-                                      '& .MuiInputBase-root': {
-                                        height: '34px',
-                                        color: '#fff',
-                                        background: 'rgba(255, 255, 255, 0.1)',
-                                        borderRadius: '4px',
-                                        border: 'none'
-                                      },
-                                      '& .MuiInputBase-input': {
-                                        height: '34px',
-                                        padding: '0 14px',
-                                        boxSizing: 'border-box',
-                                        border: 'none'
-                                      },
-                                      '& .MuiOutlinedInput-notchedOutline': {
-                                        border: 'none'
-                                      },
-                                      '&:hover .MuiOutlinedInput-notchedOutline':
-                                        { border: 'none' },
-                                      '&.Mui-focused .MuiOutlinedInput-notchedOutline':
-                                        { border: 'none' }
-                                    }}
-                                  />
-                                  <button
-                                    style={{
-                                      width: '36px',
-                                      height: '36px',
-                                      background: '#3D3AB8',
-                                      borderRadius: '4px',
-                                      display: 'flex',
-                                      alignItems: 'center',
-                                      justifyContent: 'center',
-                                      cursor: 'pointer',
-                                      border: '0',
-                                      padding: '0'
-                                    }}
-                                    onClick={() => {
-                                      const newItems = items.filter(
-                                        (_, i) => i !== index
-                                      );
-                                      handleTraitChange(
-                                        trait,
-                                        JSON.stringify(newItems)
-                                      );
-                                    }}
-                                    title='Remove Item'
+
+                              return items.map((item, index) => {
+                                const isTabStruct =
+                                  'name' in (item || {}) ||
+                                  'id' in (item || {});
+
+                                const displayValue =
+                                  typeof item === 'object'
+                                    ? isTabStruct
+                                      ? item.name || item.label
+                                      : item.label
+                                    : item;
+
+                                return (
+                                  <div
+                                    key={`${name}-${index}`}
+                                    className='flex items-center gap-2'
                                   >
-                                    <svg
-                                      width='20'
-                                      height='20'
-                                      viewBox='0 0 20 20'
-                                      fill='none'
-                                      xmlns='http://www.w3.org/2000/svg'
+                                    <TextField
+                                      fullWidth
+                                      value={displayValue || ''}
+                                      onChange={(e) => {
+                                        const newItems = [...items];
+                                        const newVal = e.target.value;
+
+                                        if (typeof item === 'object') {
+                                          if (isTabStruct) {
+                                            newItems[index] = {
+                                              ...item,
+                                              name: newVal,
+                                              label: newVal,
+                                              id: item.id || `tab${index + 1}`
+                                            };
+                                          } else {
+                                            newItems[index] = {
+                                              ...item,
+                                              label: newVal,
+                                              value:
+                                                item.value ||
+                                                `option${index + 1}`
+                                            };
+                                          }
+                                        } else {
+                                          newItems[index] = newVal;
+                                        }
+
+                                        handleTraitChange(
+                                          trait,
+                                          JSON.stringify(newItems)
+                                        );
+                                      }}
+                                      sx={{
+                                        height: '34px',
+                                        '& .MuiInputBase-root': {
+                                          height: '34px',
+                                          color: '#fff',
+                                          background:
+                                            'rgba(255, 255, 255, 0.1)',
+                                          borderRadius: '4px',
+                                          border: 'none'
+                                        },
+                                        '& .MuiInputBase-input': {
+                                          height: '34px',
+                                          padding: '0 14px',
+                                          boxSizing: 'border-box',
+                                          border: 'none'
+                                        },
+                                        '& .MuiOutlinedInput-notchedOutline': {
+                                          border: 'none'
+                                        },
+                                        '&:hover .MuiOutlinedInput-notchedOutline':
+                                          { border: 'none' },
+                                        '&.Mui-focused .MuiOutlinedInput-notchedOutline':
+                                          { border: 'none' }
+                                      }}
+                                    />
+                                    <button
+                                      style={{
+                                        width: '36px',
+                                        height: '36px',
+                                        background: '#3D3AB8',
+                                        borderRadius: '4px',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        cursor: 'pointer',
+                                        border: '0',
+                                        padding: '0'
+                                      }}
+                                      onClick={() => {
+                                        const newItems = items.filter(
+                                          (_, i) => i !== index
+                                        );
+                                        handleTraitChange(
+                                          trait,
+                                          JSON.stringify(newItems)
+                                        );
+                                      }}
+                                      title='Remove Item'
                                     >
-                                      <path
-                                        fill-rule='evenodd'
-                                        clip-rule='evenodd'
-                                        d='M15.7094 5.37603C15.7806 5.30485 15.8372 5.22034 15.8758 5.12731C15.9144 5.03428 15.9343 4.93456 15.9343 4.83384C15.9344 4.73312 15.9146 4.63337 15.8761 4.54029C15.8376 4.44721 15.7812 4.36263 15.71 4.29136C15.6389 4.2201 15.5543 4.16355 15.4613 4.12495C15.3683 4.08635 15.2686 4.06645 15.1678 4.06639C15.0671 4.06633 14.9674 4.0861 14.8743 4.12459C14.7812 4.16308 14.6966 4.21952 14.6254 4.2907L10 8.91603L5.37603 4.2907C5.23211 4.14677 5.0369 4.06592 4.83336 4.06592C4.62982 4.06592 4.43462 4.14677 4.2907 4.2907C4.14677 4.43462 4.06592 4.62982 4.06592 4.83336C4.06592 5.0369 4.14677 5.23211 4.2907 5.37603L8.91603 10L4.2907 14.624C4.21943 14.6953 4.1629 14.7799 4.12434 14.873C4.08577 14.9661 4.06592 15.0659 4.06592 15.1667C4.06592 15.2675 4.08577 15.3673 4.12434 15.4604C4.1629 15.5535 4.21943 15.6381 4.2907 15.7094C4.43462 15.8533 4.62982 15.9341 4.83336 15.9341C4.93415 15.9341 5.03394 15.9143 5.12705 15.8757C5.22016 15.8372 5.30477 15.7806 5.37603 15.7094L10 11.084L14.6254 15.7094C14.7693 15.8531 14.9644 15.9338 15.1678 15.9337C15.3713 15.9335 15.5663 15.8526 15.71 15.7087C15.8538 15.5648 15.9345 15.3696 15.9343 15.1662C15.9342 14.9628 15.8533 14.7678 15.7094 14.624L11.084 10L15.7094 5.37603Z'
-                                        fill='white'
-                                      />
-                                    </svg>
-                                  </button>
-                                </div>
-                              ));
+                                      <svg
+                                        width='20'
+                                        height='20'
+                                        viewBox='0 0 20 20'
+                                        fill='none'
+                                        xmlns='http://www.w3.org/2000/svg'
+                                      >
+                                        <path
+                                          fillRule='evenodd'
+                                          clipRule='evenodd'
+                                          d='M15.7094 5.37603C15.7806 5.30485 15.8372 5.22034 15.8758 5.12731C15.9144 5.03428 15.9343 4.93456 15.9343 4.83384C15.9344 4.73312 15.9146 4.63337 15.8761 4.54029C15.8376 4.44721 15.7812 4.36263 15.71 4.29136C15.6389 4.2201 15.5543 4.16355 15.4613 4.12495C15.3683 4.08635 15.2686 4.06645 15.1678 4.06639C15.0671 4.06633 14.9674 4.0861 14.8743 4.12459C14.7812 4.16308 14.6966 4.21952 14.6254 4.2907L10 8.91603L5.37603 4.2907C5.23211 4.14677 5.0369 4.06592 4.83336 4.06592C4.62982 4.06592 4.43462 4.14677 4.2907 4.2907C4.14677 4.43462 4.06592 4.62982 4.06592 4.83336C4.06592 5.0369 4.14677 5.23211 4.2907 5.37603L8.91603 10L4.2907 14.624C4.21943 14.6953 4.1629 14.7799 4.12434 14.873C4.08577 14.9661 4.06592 15.0659 4.06592 15.1667C4.06592 15.2675 4.08577 15.3673 4.12434 15.4604C4.1629 15.5535 4.21943 15.6381 4.2907 15.7094C4.43462 15.8533 4.62982 15.9341 4.83336 15.9341C4.93415 15.9341 5.03394 15.9143 5.12705 15.8757C5.22016 15.8372 5.30477 15.7806 5.37603 15.7094L10 11.084L14.6254 15.7094C14.7693 15.8531 14.9644 15.9338 15.1678 15.9337C15.3713 15.9335 15.5663 15.8526 15.71 15.7087C15.8538 15.5648 15.9345 15.3696 15.9343 15.1662C15.9342 14.9628 15.8533 14.7678 15.7094 14.624L11.084 10L15.7094 5.37603Z'
+                                          fill='white'
+                                        />
+                                      </svg>
+                                    </button>
+                                  </div>
+                                );
+                              });
                             })()}
+
                             <button
                               style={{
                                 width: '36px',
@@ -2774,17 +2821,47 @@ export default function CustomTraitManager({
                               onClick={() => {
                                 let items = [];
                                 try {
-                                  items = JSON.parse(value || '[]');
+                                  let rawValue = value || trait.getValue();
+
+                                  if (!rawValue) {
+                                    const component = trait.target;
+                                    rawValue =
+                                      component.get(name) ||
+                                      component.getAttributes()[name];
+                                  }
+
+                                  if (typeof rawValue === 'string') {
+                                    items = JSON.parse(rawValue || '[]');
+                                  } else if (Array.isArray(rawValue)) {
+                                    items = rawValue;
+                                  }
                                 } catch (e) {
-                                  console.error(
-                                    'Invalid JSON in list trait:',
-                                    e
-                                  );
+                                  console.error('Invalid JSON', e);
                                 }
-                                const newItem = {
-                                  value: `option${items.length + 1}`,
-                                  label: `Option ${items.length + 1}`
-                                };
+
+                                const isTabStruct =
+                                  items.length > 0 &&
+                                  ('name' in items[0] || 'id' in items[0]);
+
+                                const isTabTrait =
+                                  name === 'tabs-list' || name === 'tabs';
+
+                                let newItem;
+
+                                if (isTabStruct || isTabTrait) {
+                                  const nextId =
+                                    items.length > 0 ? items.length + 1 : 1;
+                                  newItem = {
+                                    id: `tab${nextId}`,
+                                    name: `Tab ${nextId}`
+                                  };
+                                } else {
+                                  newItem = {
+                                    value: `option${items.length + 1}`,
+                                    label: `Option ${items.length + 1}`
+                                  };
+                                }
+
                                 items.push(newItem);
                                 handleTraitChange(trait, JSON.stringify(items));
                               }}
@@ -2798,8 +2875,8 @@ export default function CustomTraitManager({
                                 xmlns='http://www.w3.org/2000/svg'
                               >
                                 <path
-                                  fill-rule='evenodd'
-                                  clip-rule='evenodd'
+                                  fillRule='evenodd'
+                                  clipRule='evenodd'
                                   d='M10 3C10.5523 3 11 3.44772 11 4V9H16C16.5523 9 17 9.44772 17 10C17 10.5523 16.5523 11 16 11H11V16C11 16.5523 10.5523 17 10 17C9.44772 17 9 16.5523 9 16V11H4C3.44772 11 3 10.5523 3 10C3 9.44772 3.44772 9 4 9H9V4C9 3.44772 9.44772 3 10 3Z'
                                   fill='white'
                                 />
@@ -2808,6 +2885,7 @@ export default function CustomTraitManager({
                           </div>
                         </div>
                       );
+
                     case 'button':
                       const addLayerTrait = generalTraits.find(
                         (t) => t.getName() === 'add-layer'
@@ -3205,7 +3283,6 @@ export default function CustomTraitManager({
             </Accordion>
           )}
 
-          {/* --- DATA SECTION (С ВАШИМИ СТИЛЯМИ) --- */}
           {chartDataTrait && (
             <Accordion
               disableGutters
@@ -3277,7 +3354,6 @@ export default function CustomTraitManager({
                     boxSizing: 'border-box'
                   }}
                 >
-                  {/* Верхняя панель с кнопками слоев */}
                   <Box
                     sx={{
                       display: 'flex',
@@ -3355,11 +3431,10 @@ export default function CustomTraitManager({
                     )}
                   </Box>
 
-                  {/* Выбор слоя */}
                   <FormControl sx={{ width: '100%' }}>
                     <Typography
                       sx={{
-                        mb: '11px', // <-- ОТСТУП 11px
+                        mb: '11px',
                         color: '#fff',
                         fontFamily: 'Montserrat',
                         fontSize: '14px'
@@ -3399,7 +3474,6 @@ export default function CustomTraitManager({
                     </Select>
                   </FormControl>
 
-                  {/* Секция поинтов */}
                   <Box
                     sx={{
                       backgroundColor: '#2E3033',
@@ -3410,7 +3484,6 @@ export default function CustomTraitManager({
                       width: '100%'
                     }}
                   >
-                    {/* Заголовки X и Y */}
                     {chartData[selectedLayerIndex]?.points.length > 0 && (
                       <Box
                         sx={{
@@ -3447,7 +3520,6 @@ export default function CustomTraitManager({
                       </Box>
                     )}
 
-                    {/* Список поинтов */}
                     {chartData[selectedLayerIndex]?.points.map(
                       (point, index) => (
                         <Box
@@ -3520,7 +3592,6 @@ export default function CustomTraitManager({
                               }
                             }}
                           />
-                          {/* Кнопка удаления */}
                           {removePointTrait && (
                             <IconButton
                               onClick={() =>
@@ -3621,7 +3692,6 @@ export default function CustomTraitManager({
                             const targetLayer = newData[selectedLayerIndex];
                             if (targetLayer) {
                               targetLayer.points.push({
-                                // Теперь мы уверены, что данные есть, fallbacks ('New', 0) можно убрать
                                 label: newPointLabel,
                                 value: parseFloat(newPointValue),
                                 color: newPointColor || targetLayer.color
@@ -3631,16 +3701,14 @@ export default function CustomTraitManager({
                                 chartDataTrait,
                                 JSON.stringify(newData)
                               );
-                              // Очищаем поля
                               setNewPointLabel('');
                               setNewPointValue('');
                             }
                           }}
-                          // ВАЖНО: Обновленное условие disabled
                           disabled={
                             !isEditorReady ||
-                            !newPointLabel?.trim() || // Блокируем, если нет Label
-                            newPointValue === '' // Блокируем, если нет Value (проверка именно на пустую строку, т.к. 0 допустим)
+                            !newPointLabel?.trim() ||
+                            newPointValue === ''
                           }
                           sx={{
                             backgroundColor: '#4170ff',
@@ -3678,7 +3746,6 @@ export default function CustomTraitManager({
             </Accordion>
           )}
 
-          {/* --- POINTS SECTION (НОВЫЙ, НО С ТЕМИ ЖЕ СТИЛЯМИ) --- */}
           {chartDataTrait && (
             <Accordion
               disableGutters
@@ -3726,7 +3793,7 @@ export default function CustomTraitManager({
                 sx={{
                   color: 'rgba(65, 112, 255, 1)',
                   backgroundColor: 'rgba(16, 22, 28, 0.5)',
-                  padding: '16px', // Общий паддинг
+                  padding: '16px',
                   display: 'flex',
                   flexDirection: 'column',
                   gap: '12px'
@@ -3770,16 +3837,14 @@ export default function CustomTraitManager({
                               chartDataTrait,
                               JSON.stringify(newData)
                             );
-                            // Очищаем поля
                             setNewPointLabel('');
                             setNewPointValue('');
                           }
                         }}
-                        // ВАЖНО: Обновленное условие disabled
                         disabled={
                           !isEditorReady ||
-                          !newPointLabel?.trim() || // Блокируем, если нет Label
-                          newPointValue === '' // Блокируем, если нет Value (проверка именно на пустую строку, т.к. 0 допустим)
+                          !newPointLabel?.trim() ||
+                          newPointValue === ''
                         }
                         sx={{
                           backgroundColor: '#4170ff',
@@ -3811,9 +3876,7 @@ export default function CustomTraitManager({
                       </IconButton>
                     )}
                   </Box>
-                  {/* Контейнер для полей X и Y (Заголовок + Инпут вместе) */}
                   <Box sx={{ display: 'flex', gap: '8px', width: '100%' }}>
-                    {/* Блок X */}
                     <Box
                       sx={{
                         display: 'flex',
@@ -3854,8 +3917,6 @@ export default function CustomTraitManager({
                         }}
                       />
                     </Box>
-
-                    {/* Блок Y */}
                     <Box
                       sx={{
                         display: 'flex',
@@ -3932,8 +3993,6 @@ export default function CustomTraitManager({
                         mini
                       />
                     </Box>
-
-                    {/* Блок Выбора Слоя */}
                     <Box
                       sx={{
                         display: 'flex',
@@ -3999,161 +4058,6 @@ export default function CustomTraitManager({
                     </Box>
                   </Box>
                 </Box>
-              </AccordionDetails>
-            </Accordion>
-          )}
-
-          {rowTraits.length > 0 && (
-            <Accordion
-              disableGutters
-              defaultExpanded
-              sx={{
-                color: 'rgba(65, 112, 255, 1)',
-                backgroundColor: 'rgba(16, 22, 28, 0.5)',
-                '&.MuiAccordion-root': {
-                  backgroundColor: 'rgba(16, 22, 28, 0.5)',
-                  '&:before': {
-                    display: 'none'
-                  },
-                  '&.Mui-expanded': {
-                    backgroundColor: 'rgba(16, 22, 28, 0.5)'
-                  }
-                }
-              }}
-            >
-              <AccordionSummary
-                expandIcon={AccordionIcon}
-                sx={{
-                  color: 'rgba(65, 112, 255, 1)',
-                  backgroundColor: 'rgba(16, 22, 28, 0.5)',
-                  '&.MuiAccordionSummary-root': {
-                    color: 'rgba(65, 112, 255, 1)',
-                    backgroundColor: 'rgba(16, 22, 28, 0.5)',
-                    '&.Mui-expanded': {
-                      backgroundColor: 'rgba(16, 22, 28, 0.5)'
-                    }
-                  },
-                  '& .MuiAccordionSummary-expandIconWrapper': {
-                    transition: 'transform 0.3s ease',
-                    '&.Mui-expanded': {
-                      transform: 'rotate(180deg)'
-                    }
-                  }
-                }}
-              >
-                <span
-                  style={{
-                    color: 'rgba(65, 112, 255, 1)',
-                    fontSize: '16px',
-                    fontWeight: 500
-                  }}
-                >
-                  Rows
-                </span>
-              </AccordionSummary>
-              <AccordionDetails
-                sx={{
-                  color: 'rgba(255, 255, 255, 1)',
-                  backgroundColor: 'rgba(16, 22, 28, 0.5)',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '1rem'
-                }}
-              >
-                {rowTraits.map((trait) => {
-                  const name = trait.getName();
-                  const label = trait.getLabel();
-                  const value = trait.getValue();
-                  const rowNum = name.match(/row(\d+)/)?.[1];
-                  const removeTrait = removeRowTraits.find(
-                    (t) => t.getName() === `remove-row-${rowNum}`
-                  );
-
-                  return (
-                    <div
-                      key={name}
-                      className='w-full flex items-end gap-2'
-                    >
-                      <div className='flex-1'>
-                        <label
-                          className={cx(
-                            'block capitalize mb-[11px] text-sm',
-                            MAIN_TXT_COLOR
-                          )}
-                          style={{ fontSize: '14px', fontFamily: 'Montserrat' }}
-                        >
-                          {label}
-                        </label>
-                        <TextField
-                          fullWidth
-                          value={value || ''}
-                          onChange={(e) =>
-                            handleTraitChange(trait, e.target.value)
-                          }
-                          sx={{
-                            height: '34px',
-                            '& .MuiInputBase-root': {
-                              height: '34px',
-                              color: '#fff',
-                              backgroundColor: 'rgba(65, 112, 255, 0.2)',
-                              borderRadius: '6px',
-                              border: 'none'
-                            },
-                            '& .MuiInputBase-input': {
-                              height: '34px',
-                              padding: '0 14px',
-                              boxSizing: 'border-box',
-                              border: 'none'
-                            },
-                            '& .MuiOutlinedInput-notchedOutline': {
-                              border: 'none'
-                            },
-                            '&:hover .MuiOutlinedInput-notchedOutline': {
-                              border: 'none'
-                            },
-                            '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-                              border: 'none'
-                            }
-                          }}
-                        />
-                      </div>
-                      {removeTrait && (
-                        <IconButton
-                          color='error'
-                          onClick={() => handleButtonClick(removeTrait)}
-                          title='Remove Row'
-                          disabled={rowTraits.length <= 1 || !isEditorReady}
-                          sx={{
-                            color: '#f44336',
-                            '&:hover': {
-                              backgroundColor: 'rgba(244, 67, 54, 0.1)'
-                            }
-                          }}
-                        >
-                          <RemoveIcon />
-                        </IconButton>
-                      )}
-                    </div>
-                  );
-                })}
-                {addRowTrait && (
-                  <div className='w-full mt-2 flex gap-2'>
-                    <IconButton
-                      color='primary'
-                      onClick={() => handleButtonClick(addRowTrait)}
-                      title={addRowTrait.getLabel()}
-                      disabled={!isEditorReady}
-                      sx={{
-                        color: '#4170ff',
-                        '&:hover': {
-                          backgroundColor: 'rgba(65, 112, 255, 0.1)'
-                        }
-                      }}
-                    >
-                      <AddIcon />
-                    </IconButton>
-                  </div>
-                )}
               </AccordionDetails>
             </Accordion>
           )}

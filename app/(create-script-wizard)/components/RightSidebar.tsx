@@ -1,3 +1,4 @@
+import { useState } from 'react'; // [1] Импортируем useState
 import {
   BlocksProvider,
   SelectorsProvider,
@@ -6,12 +7,14 @@ import {
 } from '@grapesjs/react';
 import Tab from '@mui/material/Tab';
 import Tabs from '@mui/material/Tabs';
+import { Box, useMediaQuery, useTheme } from '@mui/material';
+
 import CustomBlockManager from './CustomBlockManager';
 import { MAIN_TXT_COLOR, cx } from './common';
 import CustomStyleManager from './CustomStyleManager';
 import CustomTraitManager from './CustomTraitManager';
 import CustomComponentHeader from './CustomComponentHeader';
-import { Box, useMediaQuery, useTheme } from '@mui/material';
+import CustomSelectorManager from './CustomSelectorManager';
 
 const defaultTabProps = {
   className: '!min-w-0',
@@ -41,6 +44,9 @@ export default function RightSidebar({
 }: RightSidebarProps) {
   const theme = useTheme();
   const isSmallScreen = useMediaQuery(theme.breakpoints.down(1700));
+
+  // [2] Стейт для хранения текущего режима отображения настроек (Basic, Flex, Grid, Position)
+  const [viewMode, setViewMode] = useState<string>('Basic');
 
   return (
     <Box
@@ -192,11 +198,24 @@ export default function RightSidebar({
                   }
                 }}
               >
+                <SelectorsProvider>
+                  {(props) => (
+                    <CustomSelectorManager
+                      {...props}
+                      onViewModeChange={setViewMode}
+                    />
+                  )}
+                </SelectorsProvider>
                 <TraitsProvider>
                   {(props) => <CustomTraitManager {...props} />}
                 </TraitsProvider>
                 <StylesProvider>
-                  {(props) => <CustomStyleManager {...props} />}
+                  {(props) => (
+                    <CustomStyleManager
+                      {...props}
+                      activeViewMode={viewMode}
+                    />
+                  )}
                 </StylesProvider>
               </Box>
             </Box>

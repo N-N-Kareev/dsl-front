@@ -12,9 +12,15 @@ export const customTemplates: any[] = [
     name: 'Home Page',
     styles: `
       body {
+        /* Используем Flow-root или Block, чтобы избежать проблем с dnd на пустой холст */
+        display: block; 
+        width: 100%;
+        min-height: 100vh;
+        margin: 0;
         background-color: #3D3AB81A;
         border: 1px solid #3D3AB899;
-      }`
+      }
+      `
   },
   {
     name: 'About Page',
@@ -24,181 +30,447 @@ export const customTemplates: any[] = [
     `,
     styles: `
       body {
+        /* Используем Flow-root или Block, чтобы избежать проблем с dnd на пустой холст */
+        display: block; 
+        width: 100%;
+        min-height: 100vh;
+        margin: 0;
         background-color: #3D3AB81A;
         border: 1px solid #3D3AB899;
       }
-    `
+      `
   }
 ];
 
 export const bodyStyleSectors = [
+  // --- 1. Layout Mode (Настройки РОДИТЕЛЯ) ---
+  // Эти настройки управляют тем, как body располагает СВОИХ детей.
   {
-    id: 'general',
-    name: 'General',
+    id: 'layout-mode',
+    name: 'Layout Mode',
     open: true,
     properties: [
       {
-        name: 'Background Color',
-        property: 'background-color',
-        type: 'color',
-        defaults: '#3D3AB81A'
-      },
-      {
-        name: 'Margin',
-        property: 'margin',
-        type: 'composite',
-        properties: [
-          {
-            name: 'Top',
-            property: 'margin-top',
-            type: 'number',
-            units: ['px', '%', 'rem'],
-            defaults: '0'
-          },
-          {
-            name: 'Right',
-            property: 'margin-right',
-            type: 'number',
-            units: ['px', '%', 'rem'],
-            defaults: '0'
-          },
-          {
-            name: 'Bottom',
-            property: 'margin-bottom',
-            type: 'number',
-            units: ['px', '%', 'rem'],
-            defaults: '0'
-          },
-          {
-            name: 'Left',
-            property: 'margin-left',
-            type: 'number',
-            units: ['px', '%', 'rem'],
-            defaults: '0'
-          }
-        ]
-      },
-      {
-        name: 'Padding',
-        property: 'padding',
-        type: 'composite',
-        properties: [
-          {
-            name: 'Top',
-            property: 'padding-top',
-            type: 'number',
-            units: ['px', '%', 'rem'],
-            defaults: '0'
-          },
-          {
-            name: 'Right',
-            property: 'padding-right',
-            type: 'number',
-            units: ['px', '%', 'rem'],
-            defaults: '0'
-          },
-          {
-            name: 'Bottom',
-            property: 'padding-bottom',
-            type: 'number',
-            units: ['px', '%', 'rem'],
-            defaults: '0'
-          },
-          {
-            name: 'Left',
-            property: 'padding-left',
-            type: 'number',
-            units: ['px', '%', 'rem'],
-            defaults: '0'
-          }
-        ]
-      }
-    ]
-  },
-  {
-    id: 'typography',
-    name: 'Typography',
-    open: false,
-    properties: [
-      {
-        name: 'Font Family',
-        property: 'font-family',
-        type: 'select',
-        defaults: 'Roboto, sans-serif',
-        options: [
-          { value: 'Roboto, sans-serif', label: 'Roboto' },
-          { value: 'Arial, sans-serif', label: 'Arial' },
-          { value: 'Helvetica, sans-serif', label: 'Helvetica' },
-          { value: 'Times New Roman, serif', label: 'Times New Roman' },
-          { value: 'Georgia, serif', label: 'Georgia' }
-        ]
-      },
-      {
-        name: 'Font Size',
-        property: 'font-size',
-        type: 'number',
-        units: ['px', 'rem', 'em'],
-        defaults: '16'
-      },
-      { name: 'Color', property: 'color', type: 'color', defaults: '#ffffff' }
-    ]
-  },
-  {
-    id: 'layout',
-    name: 'Layout',
-    open: false,
-    properties: [
-      {
+        id: 'display',
         name: 'Display',
         property: 'display',
         type: 'select',
-        defaults: 'block',
+        default: 'block',
         options: [
-          { value: 'flex', label: 'Flex' },
-          { value: 'grid', label: 'Grid' }
+          { value: 'block', name: 'Block' },
+          { value: 'flex', name: 'Flex' },
+          { value: 'grid', name: 'Grid' }
         ]
       },
       {
-        name: 'Main Axis Alignment',
-        property: 'justify-content',
+        id: 'flex-direction',
+        name: 'Direction',
+        property: 'flex-direction',
+        type: 'radio',
+        default: 'row',
+        options: [
+          { value: 'row', title: 'Row' },
+          { value: 'column', title: 'Column' }
+        ],
+        requires: { display: ['flex'] }
+      },
+      {
+        id: 'flex-wrap',
+        name: 'Wrap',
+        property: 'flex-wrap',
         type: 'select',
-        defaults: 'flex-start',
+        default: 'nowrap',
         options: [
-          { value: 'flex-start', label: 'Start' },
-          { value: 'center', label: 'Center' },
-          { value: 'flex-end', label: 'End' },
-          { value: 'space-between', label: 'Space Between' },
-          { value: 'space-around', label: 'Space Around' }
-        ]
+          { value: 'nowrap', name: 'No Wrap' },
+          { value: 'wrap', name: 'Wrap' },
+          { value: 'wrap-reverse', name: 'Reverse' }
+        ],
+        requires: { display: ['flex'] }
       },
       {
-        name: 'Cross Axis Alignment',
-        property: 'align-items',
-        type: 'select',
-        defaults: 'stretch',
-        options: [
-          { value: 'flex-start', label: 'Start' },
-          { value: 'center', label: 'Center' },
-          { value: 'flex-end', label: 'End' },
-          { value: 'stretch', label: 'Stretch' }
-        ]
+        id: 'grid-template-columns',
+        name: 'Grid Columns',
+        property: 'grid-template-columns',
+        type: 'text',
+        default: '1fr 1fr',
+        placeholder: '1fr 1fr 1fr',
+        requires: { display: ['grid'] }
       },
       {
+        id: 'grid-template-rows',
+        name: 'Grid Rows',
+        property: 'grid-template-rows',
+        type: 'text',
+        default: 'auto',
+        requires: { display: ['grid'] }
+      },
+      {
+        id: 'gap',
         name: 'Gap',
         property: 'gap',
         type: 'number',
-        units: ['px'],
-        defaults: '0'
+        units: ['px', '%', 'rem'],
+        default: '0',
+        requires: { display: ['flex', 'grid'] }
+      },
+      {
+        id: 'justify-content',
+        name: 'Justify Content',
+        property: 'justify-content',
+        type: 'select',
+        default: 'flex-start',
+        options: [
+          { value: 'flex-start', name: 'Start' },
+          { value: 'center', name: 'Center' },
+          { value: 'flex-end', name: 'End' },
+          { value: 'space-between', name: 'Space Between' },
+          { value: 'space-around', name: 'Space Around' }
+        ],
+        requires: { display: ['flex', 'grid'] }
+      },
+      {
+        id: 'align-items',
+        name: 'Align Items',
+        property: 'align-items',
+        type: 'select',
+        default: 'stretch',
+        options: [
+          { value: 'stretch', name: 'Stretch' },
+          { value: 'flex-start', name: 'Start' },
+          { value: 'center', name: 'Center' },
+          { value: 'flex-end', name: 'End' }
+        ],
+        requires: { display: ['flex', 'grid'] }
       }
+    ]
+  },
+
+  {
+    id: 'flex-children',
+    name: 'Flex-Children',
+    open: true,
+    properties: [
+      {
+        id: 'flex-order-type',
+        name: 'Flex Order Type',
+        property: 'order-type',
+        type: 'radio',
+        default: '0',
+        options: [
+          {
+            id: 'type1',
+            label: 'Type 1',
+            value: '',
+            name: ''
+          },
+          {
+            id: 'type2',
+            label: 'Type 2',
+            value: '',
+            name: ''
+          }
+        ]
+      },
+      {
+        id: 'order',
+        name: 'Order',
+        property: 'order',
+        type: 'number',
+        default: '0'
+      },
+      {
+        id: 'flex-grow-shrink-group',
+        name: 'Flex Shrink/Grow',
+        type: 'composite',
+        property: 'flex-group',
+        properties: [
+          {
+            id: 'flex-basis',
+            name: 'Basis',
+            property: 'flex-basis',
+            type: 'number',
+            default: 'auto'
+          },
+          {
+            id: 'flex-shrink',
+            name: 'Shrink',
+            property: 'flex-shrink',
+            type: 'number',
+            default: '1'
+          },
+          {
+            id: 'flex-grow',
+            name: 'Grow',
+            property: 'flex-grow',
+            type: 'number',
+            default: '0'
+          }
+        ]
+      },
+      {
+        id: 'align-self',
+        name: 'Align Self',
+        property: 'align-self',
+        type: 'radio',
+        default: 'auto',
+        options: [
+          {
+            id: 'auto',
+            label: 'Auto',
+            value: 'auto',
+            name: ''
+          },
+          {
+            id: 'flex-start',
+            label: 'Start',
+            value: 'flex-start',
+            name: ''
+          },
+          {
+            id: 'center',
+            label: 'Center',
+            value: 'center',
+            name: ''
+          },
+          {
+            id: 'stretch',
+            label: 'Stretch',
+            value: 'stretch',
+            name: ''
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'layout-grid',
+    name: 'Grid-Children',
+    open: false,
+    properties: [
+      {
+        id: 'grid-column-start',
+        name: 'Start Column',
+        property: 'grid-column-start',
+        type: 'number',
+        default: 'auto'
+      }, // ПЕРЕМЕННАЯ
+      {
+        id: 'grid-column-end',
+        name: 'End Column',
+        property: 'grid-column-end',
+        type: 'number',
+        default: 'auto'
+      }, // ПЕРЕМЕННАЯ
+      {
+        id: 'grid-row-start',
+        name: 'Start Row',
+        property: 'grid-row-start',
+        type: 'number',
+        default: 'auto'
+      }, // ПЕРЕМЕННАЯ
+      {
+        id: 'grid-row-end',
+        name: 'End Row',
+        property: 'grid-row-end',
+        type: 'number',
+        default: 'auto'
+      }, // ПЕРЕМЕННАЯ
+      {
+        id: 'justify-self',
+        name: 'Justify-Self',
+        property: 'justify-self', // ПЕРЕМЕННАЯ
+        type: 'radio',
+        default: 'start',
+        options: [
+          {
+            id: 'start',
+            label: 'Start',
+            value: 'start',
+            name: ''
+          },
+          {
+            id: 'end',
+            label: 'End',
+            value: 'end',
+            name: ''
+          },
+          {
+            id: 'stretch',
+            label: 'Stretch',
+            value: 'stretch',
+            name: ''
+          },
+          {
+            id: 'auto',
+            label: 'Auto',
+            value: 'auto',
+            name: ''
+          },
+          {
+            id: 'center',
+            label: 'Center',
+            value: 'center',
+            name: ''
+          }
+        ]
+      },
+      {
+        id: 'align-self',
+        name: 'Align-Self',
+        property: 'align-self',
+        type: 'radio',
+        default: 'auto',
+        options: [
+          {
+            id: 'auto',
+            label: 'Auto',
+            value: 'auto',
+            name: ''
+          },
+          {
+            id: 'flex-start',
+            label: 'Start',
+            value: 'flex-start',
+            name: ''
+          },
+          {
+            id: 'center',
+            label: 'Center',
+            value: 'center',
+            name: ''
+          },
+          {
+            id: 'stretch',
+            label: 'Stretch',
+            value: 'stretch',
+            name: ''
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'layout-position',
+    name: 'Position Settings',
+    open: true,
+    properties: [
+      {
+        id: 'align-items',
+        name: 'Align',
+        property: 'text-align', // ПЕРЕМЕННАЯ
+        type: 'radio',
+        default: 'center',
+        full: true,
+        options: [
+          {
+            id: 'left',
+            label: 'Left',
+            value: 'left',
+            name: ''
+          },
+          {
+            id: 'center',
+            label: 'Center',
+            value: 'center',
+            name: ''
+          },
+          {
+            id: 'right',
+            label: 'Right',
+            value: 'right',
+            name: ''
+          }
+        ]
+      },
+      {
+        id: 'position',
+        name: 'Position',
+        property: 'position', // ПЕРЕМЕННАЯ
+        type: 'select',
+        default: 'relative',
+        full: true,
+        options: [
+          {
+            id: 'static',
+            label: 'Static',
+            value: 'static',
+            name: ''
+          },
+          {
+            id: 'relative',
+            label: 'Relative',
+            value: 'relative',
+            name: ''
+          },
+          {
+            id: 'absolute',
+            label: 'Absolute',
+            value: 'absolute',
+            name: ''
+          },
+          {
+            id: 'fixed',
+            label: 'Fixed',
+            value: 'fixed',
+            name: ''
+          },
+          {
+            id: 'sticky',
+            label: 'Sticky',
+            value: 'sticky',
+            name: ''
+          }
+        ]
+      },
+      {
+        id: 'top',
+        name: 'Top',
+        property: 'top',
+        type: 'number',
+        units: ['px', '%'],
+        default: 'auto'
+      }, // ПЕРЕМЕННАЯ
+      {
+        id: 'right',
+        name: 'Right',
+        property: 'right',
+        type: 'number',
+        units: ['px', '%'],
+        default: 'auto'
+      }, // ПЕРЕМЕННАЯ
+      {
+        id: 'left',
+        name: 'Left',
+        property: 'left',
+        type: 'number',
+        units: ['px', '%'],
+        default: 'auto'
+      }, // ПЕРЕМЕННАЯ
+      {
+        id: 'bottom',
+        name: 'Bottom',
+        property: 'bottom',
+        type: 'number',
+        units: ['px', '%'],
+        default: 'auto'
+      } // ПЕРЕМЕННАЯ
     ]
   }
 ];
 
 export const gjsOptions: EditorConfig = {
   height: '100vh',
-  showOffsets: true, // ИСПРАВЛЕНО: true вместо 1
+  showOffsets: true,
   undoManager: { trackSelection: true },
   selectorManager: { componentFirst: true },
+
+  // Здесь мы задаем ГЛОБАЛЬНЫЕ сектора.
+  // Они будут показываться для всех компонентов, у которых нет своего styleConfig (включая Body)
+  styleManager: {
+    sectors: bodyStyleSectors,
+    clearProperties: true
+  },
+
   projectData: {
     assets: [],
     pages: customTemplates.map((template) => ({
@@ -207,7 +479,34 @@ export const gjsOptions: EditorConfig = {
       styles: template.styles
     }))
   },
-  plugins: ['gjs-plugin-resizable', 'grapesjs-tabs'],
+
+  plugins: [
+    'gjs-plugin-resizable',
+    'grapesjs-tabs',
+    // --- ДОБАВЛЕННЫЙ ПЛАГИН ДЛЯ НАСТРОЙКИ BODY ---
+    (editor) => {
+      editor.on('load', () => {
+        const wrapper = editor.getWrapper();
+        if (wrapper) {
+          // 1. Принудительно разрешаем стилизовать Body (Wrapper) по всем свойствам
+          // По умолчанию там может быть массив разрешенных свойств или false
+          wrapper.set('stylable', true);
+
+          // 2. (Опционально) Задаем дефолтные стили, если их нет,
+          // чтобы сектор Layout Mode сразу показал актуальные значения
+          const currentStyle = wrapper.getStyle();
+          if (!currentStyle.display) {
+            wrapper.addStyle({
+              display: 'block',
+              'min-height': '100vh',
+              'background-color': '#3D3AB81A'
+            });
+          }
+        }
+      });
+    }
+  ],
+
   pluginsOpts: {
     'gjs-plugin-resizable': {
       resizable: {
@@ -242,6 +541,7 @@ export const gjsOptions: EditorConfig = {
       content: { type: 'tabs', components: [] }
     }
   },
+
   container: '#gjs',
   fromElement: true,
   dragMode: 'translate',
@@ -253,6 +553,7 @@ export const gjsOptions: EditorConfig = {
     body {
       background-color: #3D3AB81A;
       border: 1px solid #3D3AB899;
+      min-height: 100vh; /* Важно для кликабельности */
     }
 
     /* --- ХОВЕР (Синий) --- */
@@ -267,7 +568,6 @@ export const gjsOptions: EditorConfig = {
       box-shadow: inset 0 0 0 9999px #FA000E1A !important;
     }
     
-    /* --- Исключения для медиа --- */
     img.gjs-hovered, video.gjs-hovered {
        outline: 2px solid #3D3AB8 !important;
        filter: sepia(30%) hue-rotate(190deg) saturate(500%);
@@ -277,7 +577,6 @@ export const gjsOptions: EditorConfig = {
        filter: sepia(30%) hue-rotate(-50deg) saturate(600%);
     }
 
-    /* --- Защита от прыжков --- */
     .text-input-container.gjs-hovered,
     .text-input-container.gjs-selected {
       position: relative !important; 
@@ -289,13 +588,18 @@ export const gjsOptions: EditorConfig = {
        position: relative !important;
     }
 
-    /* --- ОТКЛЮЧЕНИЕ ПОДСВЕТКИ BODY --- */
+    /* --- УБРАЛИ ОТКЛЮЧЕНИЕ ПОДСВЕТКИ ДЛЯ BODY --- */
+    /* Ранее вы скрывали outline для body, это мешало понять, что он выбран */
+    /* Я закомментировал этот блок, чтобы вы видели, когда Wrapper выбран */
+    
+    /* 
     body.gjs-selected, body.gjs-hovered,
     [data-gjs-type="wrapper"].gjs-selected,
     [data-gjs-type="wrapper"].gjs-hovered {
        box-shadow: none !important;
        outline: none !important;
-    }
+    } 
+    */
     `
   }
 };

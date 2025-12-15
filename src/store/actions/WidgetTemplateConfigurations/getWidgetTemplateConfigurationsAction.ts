@@ -8,7 +8,6 @@ export const getWidgetTemplateConfigurationsAction =
   (
     widgetTemplateId: string,
     confType: "UI" | "FILTER" | "MAPPING",
-    widgetTemplateMappingId?: string,
   ): ThunkAction<
     void,
     RooteState,
@@ -20,10 +19,7 @@ export const getWidgetTemplateConfigurationsAction =
       const data = await getWidgetTemplateConfigurationRequest(
         widgetTemplateId,
         confType,
-        widgetTemplateMappingId,
       );
-
-      console.log("getWidgetTemplateConfigurationsAction", data);
 
       if (data !== null) {
         dispatch(getWidgetTemplateConfigurations(data));
