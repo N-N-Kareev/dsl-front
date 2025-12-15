@@ -16,8 +16,6 @@ export const RenderField: React.FC<{
   widgetTemplateId: string;
   widgetTemplateMappingId?: string;
 }> = ({ keyProp, value, elem, widgetTemplateId, widgetTemplateMappingId }) => {
-  if (!elem) return null;
-
   const elemType = elem.type;
 
   const [localValue, setLocalValue] = useState(() => {
@@ -58,6 +56,8 @@ export const RenderField: React.FC<{
         return value ?? "";
     }
   });
+
+  if (!elem) return null;
 
   const customInputStyle = {
     input: { color: "#FFFFFF" },

@@ -3,16 +3,16 @@
 import { useEffect, useState } from 'react';
 
 import PageSubHeader from '@/src/components/AllSubHeaders/PageSubHeader/PageSubHeader';
+import { Pagination } from '@/src/components/Pagination/Pagination';
+import { DashboardsTable } from '@/src/components/AllTables/DashboardsTable/DashboardsTable';
 import { store } from '@/src/store/store';
 import { getDashboards } from '@/src/store/actions/getDashboards';
 import { useSelector } from 'react-redux';
 import { State } from '@/src/store/initialState';
 import { Dashboard, DashboardsData } from '@/src/store/counter/dashboardsSlice';
+import { Loading } from '@/src/components/Loading/Loading';
 import { useSearchParams } from 'next/navigation';
 import { getGroupsAction } from '@/src/store/actions/getGroupsAction';
-import { Loading } from '@/src/components/Loading/Loading';
-import { DashboardsTable } from '@/src/components/AllTables/DashboardsTable/DashboardsTable';
-import { Pagination } from '@/src/components/Pagination/Pagination';
 import { NoData } from '@/src/components/NoData/NoData';
 
 export default function ListOfDashboards(): JSX.Element {
