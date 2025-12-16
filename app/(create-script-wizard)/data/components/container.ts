@@ -1,0 +1,596 @@
+import { ComponentConfig } from '../elements';
+
+export const Container: ComponentConfig = {
+  id: 'container',
+  type: 'container',
+  label: 'Container',
+  category: 'Main',
+  content: {
+    tagName: 'div',
+    attributes: {
+      class: 'container-wrapper',
+      'data-container': 'true'
+    },
+    components: [],
+    droppable: true,
+    editable: true,
+    selectable: true,
+    resizable: {
+      tl: true,
+      tr: true,
+      bl: true,
+      br: true,
+      tc: true,
+      bc: true,
+      cr: true,
+      cl: true,
+      minDim: 50,
+      maxDim: 1500,
+      updateTarget: (el, rect) => {
+        const width = rect.width || rect.w;
+        const height = rect.height || rect.h;
+
+        console.log('Resizing container to:', width + 'px', height + 'px');
+
+        el.style.width = width + 'px';
+        el.style.height = height + 'px';
+        el.style.minWidth = '50px';
+        el.style.minHeight = '50px';
+        el.style.flex = '0 0 auto';
+
+        // const editor = window.editor;
+        // if (editor) {
+        //   const component = editor.getSelected();
+        //   if (component && component.getEl() === el) {
+        //     const styles = {
+        //       width: width + 'px',
+        //       height: height + 'px',
+        //       'min-width': '50px',
+        //       'min-height': '50px',
+        //       flex: '0 0 auto'
+        //     };
+
+        //     component.setStyle(styles);
+        //     component.trigger('change:style');
+
+        //     component.addAttributes({
+        //       'data-custom-width': width + 'px',
+        //       'data-custom-height': height + 'px'
+        //     });
+        //   }
+        // }
+      }
+    }
+  },
+  block: true,
+  icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M8 4H7.2C6.0799 4 5.51984 4 5.09202 4.21799C4.71569 4.40973 4.40973 4.71569 4.21799 5.09202C4 5.51984 4 6.07989 4 7.2V8M4 11V13M4 16V16.8C4 17.9201 4 18.4802 4.21799 18.908C4.40973 19.2843 4.71569 19.5903 5.09202 19.782C5.51984 20 6.07989 20 7.2 20H8M11 20H13M16 20H16.8C17.9201 20 18.4802 20 18.908 19.782C19.2843 19.5903 19.5903 19.2843 19.782 18.908C20 18.4802 20 17.9201 20 16.8V16M20 13V11M20 8V7.2C20 6.0799 20 5.51984 19.782 5.09202C19.5903 4.71569 19.2843 4.40973 18.908 4.21799C18.4802 4 17.9201 4 16.8 4H16M13 4H11" stroke="white" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>`,
+  traits: [],
+  styles: `
+      /* ... глобальные стили редактора ... */
+      .gjs-frame, .gjs-editor, .gjs-cv-canvas {
+        height: 100% !important;
+      }
+      
+      .container-wrapper {
+        --order: 0;
+        --flex-grow: 1;
+        --flex-shrink: 1;
+        --flex-basis: auto;
+        --align-self: stretch;
+        --grid-column-start: auto;
+        --grid-column-end: auto;
+        --grid-row-start: auto;
+        --grid-row-end: auto;
+        --justify-self: start;
+        --text-align: left;
+        --position: relative; 
+        --top: auto;
+        --right: auto;
+        --bottom: auto;
+        --left: auto;
+        --z-index: auto;
+
+        order: var(--order);
+        flex-grow: var(--flex-grow);
+        flex-shrink: var(--flex-shrink);
+        flex-basis: var(--flex-basis);
+        align-self: var(--align-self);
+        
+        grid-column-start: var(--grid-column-start);
+        grid-column-end: var(--grid-column-end);
+        grid-row-start: var(--grid-row-start);
+        grid-row-end: var(--grid-row-end);
+        justify-self: var(--justify-self);
+
+        text-align: var(--text-align);
+        position: var(--position);
+        top: var(--top);
+        right: var(--right);
+        bottom: var(--bottom);
+        left: var(--left);
+        z-index: var(--z-index);
+
+        width: 100%;
+        height: 100%;
+        min-width: 50px;
+        min-height: 50px;
+        max-width: 100%;
+        max-height: 100%;
+        padding: 16px;
+        
+        display: flex;
+        flex-direction: column;
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        align-items: stretch; 
+        
+        box-sizing: border-box;
+        // border: 1px dashed #3D3AB8; /* dashed чтобы отличался в редакторе */
+        overflow: auto;
+        background-color: transparent;
+        margin: 0;
+        transition: none;
+      }
+      
+      /* ... стили ресайзеров ... */
+      .container-wrapper .gjs-resizer {
+        border: 2px solid #FFFFFF !important;
+        background-color: #4170FF !important;
+      }
+    `,
+  script: `
+      function initializeContainer(model) {
+        const wrapper = model.getEl();
+        if (!wrapper) return;
+        const initialStyles = {
+          'width': '100%',
+          'height': '100%',
+          'min-width': '50px',
+          'min-height': '50px',
+          '--align-self': 'stretch',
+          '--flex-grow': '1',
+          '--flex-shrink': '1',
+          '--flex-basis': 'auto',
+          '--position': 'relative'
+        };
+
+        model.setStyle(initialStyles);
+        
+        Object.keys(initialStyles).forEach(property => {
+          wrapper.style.setProperty(property, initialStyles[property]);
+        });
+
+        ensureParentHeight(wrapper);
+      }
+
+      function ensureParentHeight(element) {
+        let current = element;
+        while (current && current !== document.body) {
+          if (current.parentElement) {
+            const parent = current.parentElement;
+            if (!parent.style.height || parent.style.height === '0px') {
+              parent.style.height = '100%';
+              parent.style.display = 'flex';
+              parent.style.flexDirection = 'column';
+            }
+            current = parent;
+          } else {
+            break;
+          }
+        }
+        document.body.style.height = '100%';
+        document.documentElement.style.height = '100%';
+      }
+
+      function updateContainer(model) {
+        const wrapper = model.getEl();
+        if (!wrapper) return;
+
+        const styles = model.getStyle() || {};
+        
+        // Применяем стили
+        Object.keys(styles).forEach(property => {
+           // Если это CSS переменная, используем setProperty
+           if (property.startsWith('--')) {
+             wrapper.style.setProperty(property, styles[property]);
+           } else {
+             wrapper.style[property] = styles[property];
+           }
+        });
+
+        if (!styles.height || styles.height === '100%') {
+          wrapper.style.height = '100vh';
+        }
+
+        if (!wrapper.classList.contains('resizing')) {
+          const currentWidth = styles.width || wrapper.style.width;
+          if (!currentWidth || currentWidth === '100%' || currentWidth.includes('%')) {
+            wrapper.style.width = '100%';
+          }
+        }
+      }
+
+      model.on('loaded', () => {
+        setTimeout(() => {
+          initializeContainer(model);
+          updateContainer(model);
+        }, 100);
+      });
+
+      model.on('change:style', () => {
+        setTimeout(() => updateContainer(model), 10);
+      });
+      
+      model.on('component:mount', () => {
+        setTimeout(() => {
+          initializeContainer(model);
+          updateContainer(model);
+        }, 200);
+      });
+    `,
+  styleConfig: {
+    sectors: [
+      {
+        id: 'flex-children',
+        name: 'Flex-Children',
+        open: true,
+        properties: [
+          {
+            id: 'flex-order-type',
+            name: 'Flex Order Type',
+            property: 'order-type', // UI Only
+            type: 'radio',
+            default: '0',
+            options: [
+              { id: 'type1', label: 'Type 1', name: '', value: '' },
+              { id: 'type2', label: 'Type 2', name: '', value: '' }
+            ]
+          },
+          {
+            id: 'order',
+            name: 'Order',
+            // 3. ИЗМЕНЕНИЕ: Привязка к переменной
+            property: '--order',
+            type: 'number',
+            default: '0'
+          },
+          {
+            id: 'flex-grow-shrink-group',
+            name: 'Flex Shrink/Grow',
+            type: 'composite',
+            property: 'flex-group',
+            properties: [
+              {
+                id: 'flex-basis',
+                name: 'Basis',
+                // 3. ИЗМЕНЕНИЕ: Привязка к переменной
+                property: '--flex-basis',
+                type: 'number',
+                // 2. ИЗМЕНЕНИЕ: Убраны units: ['px', '%', 'auto']
+                default: 'auto'
+              },
+              {
+                id: 'flex-shrink',
+                name: 'Shrink',
+                // 3. ИЗМЕНЕНИЕ: Привязка к переменной
+                property: '--flex-shrink',
+                type: 'number',
+                default: '1'
+              },
+              {
+                id: 'flex-grow',
+                name: 'Grow',
+                property: '--flex-grow',
+                type: 'number',
+                default: '0'
+              }
+            ]
+          },
+          {
+            id: 'align-self',
+            name: 'Align Self',
+            // 3. ИЗМЕНЕНИЕ: Привязка к переменной
+            property: '--align-self',
+            type: 'radio',
+            default: 'auto',
+            options: [
+              { id: 'auto', label: 'Auto', name: '', value: 'auto' },
+              {
+                id: 'flex-start',
+                label: 'Start',
+                name: '',
+                value: 'flex-start'
+              },
+              { id: 'center', label: 'Center', name: '', value: 'center' },
+              { id: 'stretch', label: 'Stretch', name: '', value: 'stretch' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'layout-grid',
+        name: 'Grid-Children', // Обновленное имя
+        open: false,
+        properties: [
+          {
+            id: 'grid-column-start',
+            name: 'Start Column',
+            property: '--grid-column-start', // ПЕРЕМЕННАЯ
+            type: 'number', // Или 'text' если нужны значения типа 'span 2'
+            default: 'auto'
+          },
+          {
+            id: 'grid-column-end',
+            name: 'End Column',
+            property: '--grid-column-end', // ПЕРЕМЕННАЯ
+            type: 'number',
+            default: 'auto'
+          },
+          {
+            id: 'grid-row-start',
+            name: 'Start Row',
+            property: '--grid-row-start', // ПЕРЕМЕННАЯ
+            type: 'number',
+            default: 'auto'
+          },
+          {
+            id: 'grid-row-end',
+            name: 'End Row',
+            property: '--grid-row-end', // ПЕРЕМЕННАЯ
+            type: 'number',
+            default: 'auto'
+          },
+          {
+            id: 'justify-self',
+            name: 'Justify-Self',
+            property: '--justify-self', // ПЕРЕМЕННАЯ
+            type: 'radio',
+            default: 'start',
+            options: [
+              {
+                id: 'start',
+                label: 'Start',
+                name: '',
+                value: 'start'
+              }, // Иконка 1
+              {
+                id: 'end',
+                label: 'End',
+                name: '',
+                value: 'end'
+              }, // Иконка 2
+              {
+                id: 'stretch',
+                label: 'Stretch',
+                name: '',
+                value: 'stretch'
+              }, // Иконка 3
+              {
+                id: 'auto',
+                label: 'Auto',
+                name: '',
+                value: 'auto'
+              }, // Иконка 4 (проверьте значение, подходит ли 'auto' под вашу логику)
+              {
+                id: 'center',
+                label: 'Center',
+                name: '',
+                value: 'center'
+              } // Иконка 5
+            ]
+          },
+          {
+            id: 'align-self',
+            name: 'Align-Self',
+            property: '--align-self', // Та же ПЕРЕМЕННАЯ, что и во Flex
+            type: 'radio',
+            default: 'auto',
+            options: [
+              { id: 'auto', label: 'Auto', name: '', value: 'auto' },
+              {
+                id: 'flex-start',
+                label: 'Start',
+                name: '',
+                value: 'flex-start'
+              },
+              { id: 'center', label: 'Center', name: '', value: 'center' },
+              { id: 'stretch', label: 'Stretch', name: '', value: 'stretch' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'layout-position',
+        name: 'Position Settings', // Имя не будет отображаться в UI
+        open: true,
+        properties: [
+          {
+            id: 'text-align', // Или 'align'
+            name: 'Align',
+            property: '--text-align', // ПЕРЕМЕННАЯ
+            type: 'radio',
+            default: 'left',
+            options: [
+              {
+                id: 'left',
+                label: 'Left',
+                name: '',
+                value: 'left'
+              },
+              {
+                id: 'center',
+                label: 'Center',
+                name: '',
+                value: 'center'
+              },
+              {
+                id: 'right',
+                label: 'Right',
+                name: '',
+                value: 'right'
+              }
+            ]
+          },
+          {
+            id: 'position',
+            name: 'Position',
+            property: '--position', // ПЕРЕМЕННАЯ
+            type: 'select',
+            default: 'static',
+            options: [
+              {
+                id: 'static',
+                label: 'Static',
+                name: '',
+                value: 'static'
+              },
+              {
+                id: 'relative',
+                label: 'Relative',
+                name: '',
+                value: 'relative'
+              },
+              {
+                id: 'absolute',
+                label: 'Absolute',
+                name: '',
+                value: 'absolute'
+              },
+              {
+                id: 'fixed',
+                label: 'Fixed',
+                name: '',
+                value: 'fixed'
+              },
+              {
+                id: 'sticky',
+                label: 'Sticky',
+                name: '',
+                value: 'sticky'
+              }
+            ]
+          },
+
+          {
+            id: 'top',
+            name: 'Top',
+            property: '--top', // ПЕРЕМЕННАЯ
+            type: 'number',
+            units: ['px', '%'],
+            default: 'auto'
+          },
+          {
+            id: 'right',
+            name: 'Right',
+            property: '--right', // ПЕРЕМЕННАЯ
+            type: 'number',
+            units: ['px', '%'],
+            default: 'auto'
+          },
+          {
+            id: 'left',
+            name: 'Left',
+            property: '--left', // ПЕРЕМЕННАЯ
+            type: 'number',
+            units: ['px', '%'],
+            default: 'auto'
+          },
+          {
+            id: 'bottom',
+            name: 'Bottom',
+            property: '--bottom', // ПЕРЕМЕННАЯ
+            type: 'number',
+            units: ['px', '%'],
+            default: 'auto'
+          }
+        ]
+      },
+      {
+        id: 'dimension',
+        name: 'Dimension',
+        open: true,
+        properties: [
+          {
+            id: 'width',
+            name: 'Width',
+            property: 'width',
+            type: 'number',
+            units: ['%', 'px', 'rem', 'vw', 'auto'],
+            default: '100%'
+          },
+          {
+            id: 'height',
+            name: 'Height',
+            property: 'height',
+            type: 'number',
+            units: ['vh', '%', 'px', 'rem', 'auto'],
+            default: '100vh'
+          },
+          {
+            id: 'min-width',
+            name: 'Min Width',
+            property: 'min-width',
+            type: 'number',
+            units: ['%', 'px', 'rem', 'vw'],
+            default: '50px'
+          },
+          {
+            id: 'min-height',
+            name: 'Min Height',
+            property: 'min-height',
+            type: 'number',
+            units: ['%', 'px', 'rem', 'vh'],
+            default: '50px'
+          },
+          {
+            id: 'max-width',
+            name: 'Max Width',
+            property: 'max-width',
+            type: 'number',
+            units: ['%', 'px', 'rem', 'vw'],
+            default: '100%'
+          },
+          {
+            id: 'max-height',
+            name: 'Max Height',
+            property: 'max-height',
+            type: 'number',
+            units: ['%', 'px', 'rem', 'vh'],
+            default: '100%'
+          },
+          {
+            id: 'display',
+            name: 'Display',
+            property: 'display',
+            type: 'select',
+            default: 'flex', // Значение по умолчанию
+            options: [
+              {
+                value: 'block',
+                name: 'Block',
+                id: 'block'
+              },
+              {
+                value: 'flex',
+                name: 'Flex',
+                id: 'flex'
+              },
+              {
+                value: 'grid',
+                name: 'Grid',
+                id: 'grid'
+              },
+              {
+                value: 'inline-block',
+                name: 'Inline Block',
+                id: 'inline-block'
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+};
