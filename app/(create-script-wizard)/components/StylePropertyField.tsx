@@ -155,7 +155,15 @@ export default function StylePropertyField({
     'align-self',
     'flex-grow-shrink-group'
   ].includes(propId);
-  const isGridField = ['justify-self'].includes(propId);
+  const isGridField = [
+    'justify-self',
+    'justify-items',
+    'align-items',
+    'justify-content',
+    'align-self',
+    'grid-template-columns',
+    'grid-template-rows'
+  ].includes(propId);
   const isPositionField = ['text-align', 'align'].includes(propId);
   if (isPositionField) {
     inputToRender = (

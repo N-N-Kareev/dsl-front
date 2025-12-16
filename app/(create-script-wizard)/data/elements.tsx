@@ -1,4 +1,5 @@
-import { Component, Editor } from 'grapesjs';
+import { Editor } from 'grapesjs';
+
 import { Container } from './components/container';
 import { Section } from './components/section';
 import { Row } from './components/row';
@@ -45,8 +46,6 @@ import { TextRedactor } from './components/text-redactor';
 import { Grouper } from './components/grouper';
 import { Tabs } from './components/tabs';
 import { Calendar } from './components/calendar';
-
-// Base interface for StyleProperty
 interface BaseStyleProperty {
   id: string;
   name: string;
@@ -61,7 +60,7 @@ interface BaseStyleProperty {
 
 interface ColorProperty extends BaseStyleProperty {
   type: 'color';
-  default?: string; // HEX, RGB, etc.
+  default?: string;
 }
 
 interface NumberProperty extends BaseStyleProperty {
@@ -362,7 +361,6 @@ export function registerComponents(editor: Editor) {
   ) => {
     const cssComposer = editor.Css;
 
-    // ЗАЩИТА ОТ ОШИБКИ [object Object]
     if (typeof styleProp !== 'string') {
       console.error(
         '❌ updateStyleTarget error: styleProp is not a string!',
@@ -371,7 +369,6 @@ export function registerComponents(editor: Editor) {
       return;
     }
 
-    // 1. Формируем селектор
     const isRoot =
       !selector ||
       (defaultTarget && selector === defaultTarget) ||
@@ -381,13 +378,11 @@ export function registerComponents(editor: Editor) {
       ? `#${componentId}`
       : `#${componentId} ${selector}`;
 
-    // 2. Получаем или создаем правило
     let rule = cssComposer.getRule(finalSelector);
     if (!rule) {
       rule = cssComposer.setRule(finalSelector, {});
     }
 
-    // 3. Применяем стиль
     rule.addStyle({ [styleProp]: value });
 
     console.log(`🎨 Applied to ${finalSelector}: ${styleProp} = ${value}`);
@@ -447,7 +442,6 @@ export function registerComponents(editor: Editor) {
 
     Array.from(el.children).forEach((child, idx, arr) => {
       const ch = child as HTMLElement;
-      // не трогаем последний, чтобы :not(:last-child) в твоём CSS отработал
       if (idx < arr.length - 1) {
         ch.classList.add('gjs-gap-highlight');
       }
@@ -525,32 +519,22 @@ export function registerComponents(editor: Editor) {
   });
 
   editor.on('component:selected', (model) => {
-    // Проверяем, что это наш компонент ссылки
     if (model.get('type') !== 'mui-link') return;
 
-    // Ищем трейт page-link (который мы добавили в JSON)
     const trait = model.getTrait('page-link');
     if (!trait) return;
 
-    // Получаем список страниц из редактора
     const pages = editor.Pages.getAll();
 
-    // Формируем опции для select
     const options = pages.map((page: any) => {
       const name = page.getName() || page.getId();
       const id = page.getId();
       return { id: id, name: name };
     });
 
-    // Добавляем дефолтную опцию
-    options.unshift({ id: '', name: '-- Select Page --' });
-
-    // Обновляем список опций в трейте
     trait.set('options', options);
   });
 
-  // 2. При выборе страницы из списка автоматически меняем href
-  // 2. При выборе страницы сохраняем её ID и формируем ссылку для экспорта
   editor.on('component:update:page-link', (model) => {
     const pageId = model.getTrait('page-link')?.getValue();
     const hrefTrait = model.getTrait('href');
@@ -558,26 +542,22 @@ export function registerComponents(editor: Editor) {
     if (pageId) {
       const page = editor.Pages.get(pageId);
       if (page) {
-        // 1. Для экспорта (чтобы работало на реальном сайте)
         const pageName = page.getName() || page.getId();
         const slug = pageName.toLowerCase().trim().replace(/\s+/g, '-');
         const finalUrl = `${slug}.html`;
 
         if (hrefTrait) hrefTrait.setValue(finalUrl);
 
-        // 2. ВАЖНО: Добавляем ID страницы в атрибут, чтобы скрипт мог переключить её внутри редактора
         model.addAttributes({
           href: finalUrl,
-          'data-page-id': pageId // <--- Добавили это
+          'data-page-id': pageId
         });
       }
     } else {
-      // Если выбор сбросили
       model.addAttributes({ 'data-page-id': '' });
     }
   });
 
-  // --- Основной цикл регистрации компонентов ---
   components.forEach((config) => {
     if (registeredTypes.has(config.type)) {
       console.warn(
@@ -650,11 +630,8 @@ export function registerComponents(editor: Editor) {
                   open: sector.open,
                   properties: sector.properties.map((prop) => ({
                     ...prop,
-                    change: (props) => {
-                      // 1. Получаем значение
+                    change: (props: any) => {
                       let val = props.value !== undefined ? props.value : props;
-
-                      // 2. Добавляем юниты, если это число
                       if (
                         prop.type === 'number' &&
                         prop.units &&
@@ -662,22 +639,17 @@ export function registerComponents(editor: Editor) {
                       ) {
                         val = parseFloat(val) + prop.units[0];
                       }
-
-                      // 3. Определяем селектор (для переменных всегда родитель)
                       const isVariable = prop.property.startsWith('--');
                       const selector = isVariable ? '' : prop.selector || '';
 
-                      // 4. ВАЖНО: Логирование для отладки
                       console.log(
                         `✅ Applying: ${prop.property} = ${val} to #${currentId}${selector ? ' ' + selector : ''}`
                       );
-
-                      // 5. Применяем стиль
                       if (typeof prop.property === 'string') {
                         updateStyleTarget(
                           currentId,
                           selector,
-                          prop.property, // <-- Должна быть строка '--bw'
+                          prop.property,
                           val,
                           config.styleConfig.target
                         );
@@ -691,8 +663,6 @@ export function registerComponents(editor: Editor) {
               );
             });
           });
-
-          // 3. Обработка Traits (как было)
           traits.forEach((trait) => {
             if (trait.changeProp) {
               this.on(`change:${trait.name}`, () => {

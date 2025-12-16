@@ -68,72 +68,93 @@ export const Container: ComponentConfig = {
     </svg>`,
   traits: [],
   styles: `
-      /* ... глобальные стили редактора ... */
-      .gjs-frame, .gjs-editor, .gjs-cv-canvas {
-        height: 100% !important;
-      }
-      
-      .container-wrapper {
-        --order: 0;
-        --flex-grow: 1;
-        --flex-shrink: 1;
-        --flex-basis: auto;
-        --align-self: stretch;
-        --grid-column-start: auto;
-        --grid-column-end: auto;
-        --grid-row-start: auto;
-        --grid-row-end: auto;
-        --justify-self: start;
-        --text-align: left;
-        --position: relative; 
-        --top: auto;
-        --right: auto;
-        --bottom: auto;
-        --left: auto;
-        --z-index: auto;
-
-        order: var(--order);
-        flex-grow: var(--flex-grow);
-        flex-shrink: var(--flex-shrink);
-        flex-basis: var(--flex-basis);
-        align-self: var(--align-self);
-        
-        grid-column-start: var(--grid-column-start);
-        grid-column-end: var(--grid-column-end);
-        grid-row-start: var(--grid-row-start);
-        grid-row-end: var(--grid-row-end);
-        justify-self: var(--justify-self);
-
-        text-align: var(--text-align);
-        position: var(--position);
-        top: var(--top);
-        right: var(--right);
-        bottom: var(--bottom);
-        left: var(--left);
-        z-index: var(--z-index);
-
-        width: 100%;
-        height: 100%;
-        min-width: 50px;
-        min-height: 50px;
-        max-width: 100%;
-        max-height: 100%;
-        padding: 16px;
-        
-        display: flex;
-        flex-direction: column;
-        flex-wrap: nowrap;
-        justify-content: flex-start;
-        align-items: stretch; 
-        
-        box-sizing: border-box;
-        overflow: auto;
-        background-color: transparent;
-        margin: 0;
-        transition: none;
-      }
-      
-    `,
+  /* ... глобальные стили редактора ... */
+  .gjs-frame, .gjs-editor, .gjs-cv-canvas {
+    height: 100% !important;
+  }
+  
+  .container-wrapper {
+    --order: 0;
+    --flex-grow: 1;
+    --flex-shrink: 1;
+    --flex-basis: auto;
+    --align-self: stretch;
+    --grid-column-start: auto;
+    --grid-column-end: auto;
+    --grid-row-start: auto;
+    --grid-row-end: auto;
+    --justify-self: start;
+    --text-align: left;
+    --position: relative; 
+    --top: auto;
+    --right: auto;
+    --bottom: auto;
+    --left: auto;
+    --z-index: auto;
+    --grid-template-columns: 1fr;
+    --grid-template-rows: 1fr;
+    --column-gap: 0;
+    --row-gap: 0;
+    --justify-items: stretch;
+    --justify-content: stretch;
+    --align-items: stretch;
+    --width: 100%;
+    --height: 100%;
+    --min-width: 50px;
+    --min-height: 50px;
+    --max-width: 100%;
+    --max-height: 100%;
+    --display: flex;
+    
+    order: var(--order);
+    flex-grow: var(--flex-grow);
+    flex-shrink: var(--flex-shrink);
+    flex-basis: var(--flex-basis);
+    align-self: var(--align-self);
+    
+    grid-column-start: var(--grid-column-start);
+    grid-column-end: var(--grid-column-end);
+    grid-row-start: var(--grid-row-start);
+    grid-row-end: var(--grid-row-end);
+    justify-self: var(--justify-self);
+    justify-items: var(--justify-items);
+    justify-content: var(--justify-content);
+    align-items: var(--align-items);
+    
+    text-align: var(--text-align);
+    position: var(--position);
+    top: var(--top);
+    right: var(--right);
+    bottom: var(--bottom);
+    left: var(--left);
+    z-index: var(--z-index);
+    
+    width: var(--width);
+    height: var(--height);
+    min-width: var(--min-width);
+    min-height: var(--min-height);
+    max-width: var(--max-width);
+    max-height: var(--max-height);
+    display: var(--display);
+    
+    grid-template-columns: var(--grid-template-columns);
+    grid-template-rows: var(--grid-template-rows);
+    column-gap: var(--column-gap);
+    row-gap: var(--row-gap);
+    
+    padding: 16px;
+    box-sizing: border-box;
+    overflow: auto;
+    background-color: transparent;
+    margin: 0;
+    transition: none;
+  }
+  
+  .container-wrapper .gjs-resizer {
+    border: 2px solid #FFFFFF !important;
+    background-color: #4170FF !important;
+  }
+`,
   script: `
       function initializeContainer(model) {
         const wrapper = model.getEl();
@@ -143,13 +164,36 @@ export const Container: ComponentConfig = {
           'height': '100%',
           'min-width': '50px',
           'min-height': '50px',
-          '--align-self': 'stretch',
+          '--order': '0',
           '--flex-grow': '1',
           '--flex-shrink': '1',
           '--flex-basis': 'auto',
-          '--position': 'relative'
+          '--align-self': 'stretch',
+          '--grid-column-start': 'auto',
+          '--grid-column-end': 'auto',
+          '--grid-row-start': 'auto',
+          '--grid-row-end': 'auto',
+          '--justify-self': 'start',
+          '--text-align': 'left',
+          '--position': 'relative',
+          '--top': 'auto',
+          '--right': 'auto',
+          '--bottom': 'auto',
+          '--left': 'auto',
+          '--z-index': 'auto',
+          '--grid-template-columns': '1fr',
+          '--grid-template-rows': '1fr',
+          '--column-gap': '0',
+          '--row-gap': '0',
+          '--justify-items': 'stretch',
+          '--justify-content': 'stretch',
+          '--align-items': 'stretch',
+          '--min-width': '50px',
+          '--min-height': '50px',
+          '--max-width': '100%',
+          '--max-height': '100%',
+          '--display': 'flex'
         };
-
         model.setStyle(initialStyles);
         
         Object.keys(initialStyles).forEach(property => {
@@ -285,98 +329,6 @@ export const Container: ComponentConfig = {
             id: 'align-self',
             name: 'Align Self',
             // 3. ИЗМЕНЕНИЕ: Привязка к переменной
-            property: '--align-self',
-            type: 'radio',
-            default: 'auto',
-            options: [
-              { id: 'auto', label: 'Auto', name: '', value: 'auto' },
-              {
-                id: 'flex-start',
-                label: 'Start',
-                name: '',
-                value: 'flex-start'
-              },
-              { id: 'center', label: 'Center', name: '', value: 'center' },
-              { id: 'stretch', label: 'Stretch', name: '', value: 'stretch' }
-            ]
-          }
-        ]
-      },
-      {
-        id: 'layout-grid',
-        name: 'Grid-Children',
-        open: true,
-        properties: [
-          {
-            id: 'grid-column-start',
-            name: 'Start Column',
-            property: '--grid-column-start', // ПЕРЕМЕННАЯ
-            type: 'number', // Или 'text' если нужны значения типа 'span 2'
-            default: 'auto'
-          },
-          {
-            id: 'grid-column-end',
-            name: 'End Column',
-            property: '--grid-column-end', // ПЕРЕМЕННАЯ
-            type: 'number',
-            default: 'auto'
-          },
-          {
-            id: 'grid-row-start',
-            name: 'Start Row',
-            property: '--grid-row-start', // ПЕРЕМЕННАЯ
-            type: 'number',
-            default: 'auto'
-          },
-          {
-            id: 'grid-row-end',
-            name: 'End Row',
-            property: '--grid-row-end', // ПЕРЕМЕННАЯ
-            type: 'number',
-            default: 'auto'
-          },
-          {
-            id: 'justify-self',
-            name: 'Justify-Self',
-            property: '--justify-self', // ПЕРЕМЕННАЯ
-            type: 'radio',
-            default: 'start',
-            options: [
-              {
-                id: 'start',
-                label: 'Start',
-                name: '',
-                value: 'start'
-              }, // Иконка 1
-              {
-                id: 'end',
-                label: 'End',
-                name: '',
-                value: 'end'
-              }, // Иконка 2
-              {
-                id: 'stretch',
-                label: 'Stretch',
-                name: '',
-                value: 'stretch'
-              }, // Иконка 3
-              {
-                id: 'auto',
-                label: 'Auto',
-                name: '',
-                value: 'auto'
-              }, // Иконка 4 (проверьте значение, подходит ли 'auto' под вашу логику)
-              {
-                id: 'center',
-                label: 'Center',
-                name: '',
-                value: 'center'
-              }
-            ]
-          },
-          {
-            id: 'align-self',
-            name: 'Align-Self',
             property: '--align-self',
             type: 'radio',
             default: 'auto',
@@ -548,6 +500,119 @@ export const Container: ComponentConfig = {
                 id: 'center',
                 label: 'Center',
                 value: 'center',
+                name: ''
+              },
+              {
+                id: 'baseline',
+                label: 'Baseline',
+                value: 'baseline',
+                name: ''
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'layout-grid',
+        name: 'Grid-Children',
+        open: true,
+        properties: [
+          {
+            id: 'grid-column-start',
+            name: 'Start Column',
+            property: '--grid-column-start', // ПЕРЕМЕННАЯ
+            type: 'number', // Или 'text' если нужны значения типа 'span 2'
+            default: 'auto'
+          },
+          {
+            id: 'grid-column-end',
+            name: 'End Column',
+            property: '--grid-column-end', // ПЕРЕМЕННАЯ
+            type: 'number',
+            default: 'auto'
+          },
+          {
+            id: 'grid-row-start',
+            name: 'Start Row',
+            property: '--grid-row-start', // ПЕРЕМЕННАЯ
+            type: 'number',
+            default: 'auto'
+          },
+          {
+            id: 'grid-row-end',
+            name: 'End Row',
+            property: '--grid-row-end', // ПЕРЕМЕННАЯ
+            type: 'number',
+            default: 'auto'
+          },
+          {
+            id: 'justify-self',
+            name: 'Justify-Self',
+            property: '--justify-self', // ПЕРЕМЕННАЯ
+            type: 'radio',
+            default: 'start',
+            options: [
+              {
+                id: 'start',
+                label: 'Start',
+                name: '',
+                value: 'start'
+              },
+              {
+                id: 'end',
+                label: 'End',
+                name: '',
+                value: 'end'
+              }, // Иконка 2
+              {
+                id: 'stretch',
+                label: 'Stretch',
+                name: '',
+                value: 'stretch'
+              },
+              {
+                id: 'center',
+                label: 'Center',
+                name: '',
+                value: 'center'
+              },
+              {
+                id: 'auto',
+                label: 'Auto',
+                name: '',
+                value: 'auto'
+              }
+            ]
+          },
+          {
+            id: 'align-self',
+            name: 'Align-Self',
+            property: '--align-self',
+            type: 'radio',
+            default: 'stretch',
+            options: [
+              {
+                id: 'start',
+                label: 'Start',
+                value: 'start',
+                name: ''
+              },
+              {
+                id: 'end',
+                label: 'End',
+                value: 'end',
+                name: ''
+              },
+              {
+                id: 'center',
+                label: 'Center',
+                value: 'center',
+                name: ''
+              },
+              {
+                id: 'stretch',
+                label: 'Stretch',
+                value: 'stretch',
                 name: ''
               },
               {
