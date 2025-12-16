@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { Property, PropertyRadio } from 'grapesjs';
 import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
@@ -8,6 +8,7 @@ import MenuItem from '@mui/material/MenuItem';
 import IconButton from '@mui/material/IconButton';
 import Box from '@mui/material/Box';
 import InputAdornment from '@mui/material/InputAdornment';
+import Typography from '@mui/material/Typography';
 
 import {
   AlignItemsIcons,
@@ -21,6 +22,13 @@ interface GridStyleFieldProps {
   value: string;
 }
 
+interface GridTrackGroup {
+  value: string;
+  unit: string;
+  count: string;
+  id: string; // уникальный ключ для рендера
+}
+
 export const GridStyleField: React.FC<GridStyleFieldProps> = ({
   prop,
   onChange,
@@ -28,64 +36,191 @@ export const GridStyleField: React.FC<GridStyleFieldProps> = ({
 }) => {
   const propId = prop.getId();
   const radioProp = prop as PropertyRadio;
+  const rootRef = useRef<HTMLDivElement>(null);
 
-  const [items, setItems] = useState<Array<{ value: string; unit: string }>>(
-    value
-      ? value.split(' ').map((v) => {
-          const match = v.match(/^(-?\d*\.?\d*)(\D+)?$/);
-          return { value: match?.[1] || '1', unit: match?.[2] || 'fr' };
-        })
-      : [{ value: '1', unit: 'fr' }]
+  // Хак для принудительного расширения родительского контейнера
+  useLayoutEffect(() => {
+    if (propId === 'grid-template-columns' || propId === 'grid-template-rows') {
+      if (rootRef.current) {
+        const parentProp = rootRef.current.closest(
+          '.gjs-sm-property'
+        ) as HTMLElement;
+        if (parentProp) {
+          parentProp.style.width = '100%';
+          parentProp.style.flexBasis = '100%';
+          parentProp.style.maxWidth = '100%';
+        }
+      }
+    }
+  }, [propId]);
+
+  const availableUnits = [
+    'px',
+    '%',
+    'fr',
+    'rem',
+    'auto',
+    'min-content',
+    'max-content'
+  ];
+
+  // --- Парсинг строки CSS в группы (например, "1fr 1fr 200px" -> 2x1fr, 1x200px) ---
+  const parseValueToGroups = (cssValue: string): GridTrackGroup[] => {
+    if (!cssValue)
+      return [
+        { value: '1', unit: 'fr', count: '1', id: Date.now().toString() }
+      ];
+
+    const items = cssValue.split(' ');
+    const groups: GridTrackGroup[] = [];
+
+    let currentVal = '';
+    let currentUnit = '';
+    let currentCount = 0;
+
+    items.forEach((item, index) => {
+      const match = item.match(/^(-?\d*\.?\d*)(\D+)?$/);
+      // Если это min-content, max-content или auto без цифр
+      const val = match?.[1] === '' || !match?.[1] ? '' : match[1];
+      const unit = match?.[2] || item; // Если цифр нет, то весь item это юнит (напр. auto)
+
+      const normalizedVal = val || '';
+      const normalizedUnit = unit || 'fr';
+
+      if (index === 0) {
+        currentVal = normalizedVal;
+        currentUnit = normalizedUnit;
+        currentCount = 1;
+      } else {
+        if (normalizedVal === currentVal && normalizedUnit === currentUnit) {
+          currentCount++;
+        } else {
+          groups.push({
+            value: currentVal,
+            unit: currentUnit,
+            count: String(currentCount),
+            id: `${Date.now()}-${index}`
+          });
+          currentVal = normalizedVal;
+          currentUnit = normalizedUnit;
+          currentCount = 1;
+        }
+      }
+    });
+
+    // Пушим последнюю группу
+    groups.push({
+      value: currentVal,
+      unit: currentUnit,
+      count: String(currentCount),
+      id: `${Date.now()}-last`
+    });
+
+    return groups;
+  };
+
+  const [groups, setGroups] = useState<GridTrackGroup[]>(() =>
+    parseValueToGroups(value)
   );
 
+  // Состояние для полей добавления новой группы
+  const [newValue, setNewValue] = useState('1');
+  const [newUnit, setNewUnit] = useState('fr');
+  const [newCount, setNewCount] = useState('1');
+
   useEffect(() => {
-    if (value) {
-      setItems(
-        value.split(' ').map((v) => {
-          const match = v.match(/^(-?\d*\.?\d*)(\D+)?$/);
-          return { value: match?.[1] || '1', unit: match?.[2] || 'fr' };
-        })
-      );
+    if (value && document.activeElement?.tagName !== 'INPUT') {
+      const serializedCurrent = groupsToCss(groups);
+      if (serializedCurrent !== value) {
+        setGroups(parseValueToGroups(value));
+      }
     }
   }, [value]);
 
-  const availableUnits = ['px', '%', 'fr', 'rem', 'auto'];
-
-  const addItem = () => {
-    const newItems = [...items, { value: '1', unit: 'fr' }];
-    setItems(newItems);
-    onChange(newItems.map((i) => i.value + i.unit).join(' '));
+  const groupsToCss = (currentGroups: GridTrackGroup[]) => {
+    return currentGroups
+      .map((g) => {
+        const count = parseInt(g.count) || 1;
+        const valStr = g.value + g.unit;
+        return Array(count).fill(valStr).join(' ');
+      })
+      .join(' ');
   };
 
-  const removeItem = (index: number) => {
-    const newItems = items.filter((_, i) => i !== index);
-    setItems(newItems);
-    onChange(newItems.map((i) => i.value + i.unit).join(' '));
+  const handleGroupChange = (
+    index: number,
+    field: keyof GridTrackGroup,
+    val: string
+  ) => {
+    const updatedGroups = [...groups];
+    updatedGroups[index] = { ...updatedGroups[index], [field]: val };
+    setGroups(updatedGroups);
+    onChange(groupsToCss(updatedGroups));
   };
 
-  const handleChange = (index: number, newValue: string) => {
-    const newItems = [...items];
-    newItems[index].value = newValue;
-    setItems(newItems);
-    onChange(newItems.map((i) => i.value + i.unit).join(' '));
+  const handleRemoveGroup = (index: number) => {
+    const updatedGroups = groups.filter((_, i) => i !== index);
+    setGroups(updatedGroups);
+    onChange(groupsToCss(updatedGroups));
   };
 
-  const handleUnitChange = (index: number, newUnit: string) => {
-    const newItems = [...items];
-    newItems[index].unit = newUnit;
-    setItems(newItems);
-    onChange(newItems.map((i) => i.value + i.unit).join(' '));
+  const handleAddGroup = () => {
+    const newGroup: GridTrackGroup = {
+      value: newValue,
+      unit: newUnit,
+      count: newCount,
+      id: Date.now().toString()
+    };
+    const updatedGroups = [...groups, newGroup];
+    setGroups(updatedGroups);
+    onChange(groupsToCss(updatedGroups));
+
+    setNewValue('1');
+    setNewCount('1');
+  };
+  const handleGroupCountCycle = (index: number, direction: 'up' | 'down') => {
+    const group = groups[index];
+    let val = parseInt(group.count) || 0;
+
+    // Ограничиваем минимум 1
+    if (direction === 'up') {
+      val += 1;
+    } else {
+      val = val > 1 ? val - 1 : 1;
+    }
+
+    handleGroupChange(index, 'count', String(val));
   };
 
-  const handleUnitCycle = (index: number, direction: 'up' | 'down') => {
+  const handleNewCountCycle = (direction: 'up' | 'down') => {
+    let val = parseInt(newCount) || 0;
+    if (direction === 'up') {
+      val += 1;
+    } else {
+      val = val > 1 ? val - 1 : 1;
+    }
+    setNewCount(String(val));
+  };
+
+  const handleUnitCycle = (
+    isNew: boolean,
+    index: number | null,
+    direction: 'up' | 'down'
+  ) => {
     const step = 1;
-    const newItems = [...items];
-    const val = parseFloat(newItems[index].value) || 0;
-    const newValue = direction === 'up' ? val + step : val - step;
-    newItems[index].value = String(newValue);
-    setItems(newItems);
-    onChange(newItems.map((i) => i.value + i.unit).join(' '));
+    let valStr = isNew ? newValue : groups[index!].value;
+    let val = parseFloat(valStr) || 0;
+
+    val = direction === 'up' ? val + step : val - step;
+    const res = String(val);
+
+    if (isNew) {
+      setNewValue(res);
+    } else if (index !== null) {
+      handleGroupChange(index, 'value', res);
+    }
   };
+
   const toggleBtnSx = {
     flex: 1,
     border: 'none',
@@ -109,154 +244,306 @@ export const GridStyleField: React.FC<GridStyleFieldProps> = ({
     backgroundColor: 'transparent'
   };
 
-  // Для свойств grid-template-columns и grid-template-rows
+  const textFieldSx = {
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    borderRadius: '6px',
+    '& .MuiOutlinedInput-root': {
+      '& fieldset': { border: 'none' },
+      '&:hover fieldset': { border: 'none' },
+      '&.Mui-focused fieldset': { border: 'none' },
+      height: '34px',
+      fontFamily: 'Montserrat',
+      '& input': {
+        border: 'none',
+        padding: '0 10px',
+        height: '34px',
+        fontFamily: 'Montserrat',
+        color: 'white',
+        fontSize: '13px'
+      }
+    }
+  };
+
+  const selectSx = {
+    '& .MuiSelect-select': {
+      fontSize: '10px',
+      border: '1px solid rgba(255, 255, 255, 0.15)',
+      borderRadius: '6px',
+      width: '24px',
+      height: '24px',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center !important',
+      padding: '0 !important',
+      margin: '0 !important',
+      textAlign: 'center !important',
+      fontFamily: 'Montserrat'
+    },
+    '& .MuiSelect-icon': { display: 'none' },
+    width: '24px',
+    height: '24px',
+    minWidth: '24px'
+  };
+
+  const renderUnitSelect = (
+    currentUnit: string,
+    onChangeUnit: (u: string) => void
+  ) => (
+    <Select
+      value={currentUnit}
+      onChange={(e) => onChangeUnit(e.target.value)}
+      variant='outlined'
+      disableUnderline
+      sx={selectSx}
+      MenuProps={{
+        PaperProps: {
+          sx: {
+            backgroundColor: 'black',
+            border: '1px solid #2D3748',
+            borderRadius: '6px',
+            '& .MuiMenuItem-root': {
+              fontSize: '14px',
+              color: 'white',
+              fontFamily: 'Montserrat',
+              '&:hover': { backgroundColor: 'rgba(42, 43, 107)' }
+            }
+          }
+        }
+      }}
+    >
+      {availableUnits.map((u) => (
+        <MenuItem
+          key={u}
+          value={u}
+        >
+          {u}
+        </MenuItem>
+      ))}
+    </Select>
+  );
+
+  const renderArrows = (isNew: boolean, index: number | null) => (
+    <Box sx={{ display: 'flex', flexDirection: 'column', ml: '4px' }}>
+      <svg
+        width='12'
+        height='12'
+        viewBox='0 0 12 12'
+        fill='none'
+        style={{ cursor: 'pointer' }}
+        onClick={() => handleUnitCycle(isNew, index, 'up')}
+      >
+        <path
+          d='M8.5 7L6 4.5L3.5 7'
+          stroke='rgba(255, 255, 255, 0.5)'
+          strokeWidth='2'
+          strokeLinecap='round'
+          strokeLinejoin='round'
+        />
+      </svg>
+      <svg
+        width='12'
+        height='12'
+        viewBox='0 0 12 12'
+        fill='none'
+        style={{ cursor: 'pointer' }}
+        onClick={() => handleUnitCycle(isNew, index, 'down')}
+      >
+        <path
+          d='M3.5 5L6 7.5L8.5 5'
+          stroke='rgba(255, 255, 255, 0.5)'
+          strokeWidth='2'
+          strokeLinecap='round'
+          strokeLinejoin='round'
+        />
+      </svg>
+    </Box>
+  );
+
   if (propId === 'grid-template-columns' || propId === 'grid-template-rows') {
     return (
-      <Box>
-        {items.map((item, index) => (
+      <Box
+        ref={rootRef}
+        sx={{
+          width: '100%',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '8px'
+        }}
+      >
+        <Box sx={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+          <TextField
+            value={newValue}
+            onChange={(e) => setNewValue(e.target.value)}
+            placeholder='Val'
+            size='small'
+            sx={{ ...textFieldSx, flex: 2 }}
+            InputProps={{
+              endAdornment: (
+                <InputAdornment
+                  position='end'
+                  sx={{ display: 'flex', alignItems: 'center' }}
+                >
+                  {renderUnitSelect(newUnit, setNewUnit)}
+                  {renderArrows(true, null)}
+                </InputAdornment>
+              )
+            }}
+          />
+          <TextField
+            value={newCount}
+            onChange={(e) => setNewCount(e.target.value)}
+            placeholder='x'
+            size='small'
+            type='number'
+            sx={{
+              ...textFieldSx,
+              flex: 1,
+              minWidth: '60px',
+              '& input::-webkit-outer-spin-button, & input::-webkit-inner-spin-button':
+                {
+                  '-webkit-appearance': 'none',
+                  margin: 0
+                },
+              '& input[type=number]': {
+                '-moz-appearance': 'textfield'
+              }
+            }}
+            InputProps={{
+              endAdornment: (
+                <InputAdornment position='end'>
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      marginRight: '-8px'
+                    }}
+                  >
+                    <svg
+                      width='12'
+                      height='12'
+                      viewBox='0 0 12 12'
+                      fill='none'
+                      xmlns='http://www.w3.org/2000/svg'
+                      style={{ cursor: 'pointer' }}
+                      onClick={() => handleNewCountCycle('up')}
+                    >
+                      <path
+                        d='M8.5 7L6 4.5L3.5 7'
+                        stroke='rgba(255, 255, 255, 0.5)'
+                        strokeWidth='2'
+                        strokeLinecap='round'
+                        strokeLinejoin='round'
+                      />
+                    </svg>
+                    <svg
+                      width='12'
+                      height='12'
+                      viewBox='0 0 12 12'
+                      fill='none'
+                      xmlns='http://www.w3.org/2000/svg'
+                      style={{ cursor: 'pointer' }}
+                      onClick={() => handleNewCountCycle('down')}
+                    >
+                      <path
+                        d='M3.5 5L6 7.5L8.5 5'
+                        stroke='rgba(255, 255, 255, 0.5)'
+                        strokeWidth='2'
+                        strokeLinecap='round'
+                        strokeLinejoin='round'
+                      />
+                    </svg>
+                  </Box>
+                </InputAdornment>
+              )
+            }}
+          />
+
+          <IconButton
+            onClick={handleAddGroup}
+            sx={{
+              backgroundColor: '#4170ff',
+              width: '36px',
+              height: '34px',
+              borderRadius: '6px',
+              flexShrink: 0,
+              '&:hover': { backgroundColor: '#365fd9' }
+            }}
+          >
+            <svg
+              width='14'
+              height='14'
+              viewBox='0 0 14 14'
+              fill='none'
+            >
+              <path
+                d='M7 0.75V13.25M13.25 7H0.75'
+                stroke='white'
+                strokeWidth='1.5'
+                strokeLinecap='round'
+                strokeLinejoin='round'
+              />
+            </svg>
+          </IconButton>
+        </Box>
+
+        {groups.map((group, index) => (
           <Box
-            key={index}
+            key={group.id}
             display='flex'
             alignItems='center'
             gap='8px'
-            mb='8px'
           >
             <TextField
-              value={item.value}
-              onChange={(e) => handleChange(index, e.target.value)}
+              value={group.value}
+              onChange={(e) =>
+                handleGroupChange(index, 'value', e.target.value)
+              }
               size='small'
-              fullWidth
-              sx={{
-                backgroundColor: 'rgba(255, 255, 255, 0.1)',
-                borderRadius: '6px',
-                '& .MuiOutlinedInput-root': {
-                  '& fieldset': { border: 'none' },
-                  '&:hover fieldset': { border: 'none' },
-                  '&.Mui-focused fieldset': { border: 'none' },
-                  height: '34px',
-                  fontFamily: 'Montserrat',
-                  '& input': {
-                    border: 'none',
-                    padding: '0 14px',
-                    height: '34px',
-                    fontFamily: 'Montserrat',
-                    color: 'white'
-                  }
-                }
-              }}
+              sx={{ ...textFieldSx, flex: 2 }}
               InputProps={{
                 endAdornment: (
                   <InputAdornment
                     position='end'
-                    sx={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      textAlign: 'center',
-                      fontFamily: 'Montserrat'
-                    }}
+                    sx={{ display: 'flex', alignItems: 'center' }}
                   >
-                    <Select
-                      value={item.unit}
-                      onChange={(e) => handleUnitChange(index, e.target.value)}
-                      variant='outlined'
-                      disableUnderline
-                      sx={{
-                        '& .MuiSelect-select': {
-                          fontSize: '10px',
-                          border: '1px solid rgba(255, 255, 255, 0.15)',
-                          borderRadius: '6px',
-                          width: '24px',
-                          height: '24px',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center !important',
-                          padding: '0 !important',
-                          margin: '0 !important',
-                          boxSizing: 'border-box',
-                          textAlign: 'center !important',
-                          lineHeight: '24px',
-                          overflow: 'hidden',
-                          fontFamily: 'Montserrat'
-                        },
-                        '& .MuiSelect-select.Mui-focused': {
-                          border: '1px solid rgba(255, 255, 255, 0.15)',
-                          borderRadius: '6px',
-                          width: '24px',
-                          height: '24px',
-                          padding: '0 !important',
-                          margin: '0 !important',
-                          lineHeight: '24px',
-                          fontFamily: 'Montserrat'
-                        },
-                        '& .MuiSelect-icon': {
-                          display: 'none',
-                          fontFamily: 'Montserrat'
-                        },
-                        width: '24px',
-                        height: '24px',
-                        minWidth: '24px',
-                        fontFamily: 'Montserrat'
-                      }}
-                      MenuProps={{
-                        PaperProps: {
-                          sx: {
-                            backgroundColor: 'black',
-                            border: '1px solid #2D3748',
-                            borderRadius: '0 0 6px 6px',
-                            boxShadow: 'none',
-                            marginTop: '4px',
-                            '& .MuiMenuItem-root': {
-                              padding: '8px 20px',
-                              margin: '0',
-                              textIndent: '0',
-                              textAlign: 'left',
-                              transform: 'none',
-                              transition: 'background-color 0.2s, color 0.2s',
-                              boxSizing: 'border-box',
-                              width: '100%',
-                              fontSize: '14px',
-                              color: 'white',
-                              fontFamily: 'Montserrat',
-                              '&:hover': {
-                                backgroundColor: 'rgba(42, 43, 107)',
-                                color: 'white'
-                              }
-                            }
-                          }
-                        }
-                      }}
-                    >
-                      {availableUnits.map((unit) => (
-                        <MenuItem
-                          key={unit}
-                          value={unit}
-                          sx={{
-                            padding: '8px 20px',
-                            margin: '0',
-                            textIndent: '0',
-                            textAlign: 'left',
-                            transform: 'none',
-                            transition: 'background-color 0.2s, color 0.2s',
-                            boxSizing: 'border-box',
-                            width: '100%',
-                            fontSize: '14px',
-                            color: 'white',
-                            fontFamily: 'Montserrat',
-                            '&:hover': {
-                              backgroundColor: 'rgba(42, 43, 107)',
-                              color: 'white'
-                            }
-                          }}
-                        >
-                          {unit}
-                        </MenuItem>
-                      ))}
-                    </Select>
+                    {renderUnitSelect(group.unit, (u) =>
+                      handleGroupChange(index, 'unit', u)
+                    )}
+                    {renderArrows(false, index)}
+                  </InputAdornment>
+                )
+              }}
+            />
+
+            <TextField
+              value={group.count}
+              onChange={(e) =>
+                handleGroupChange(index, 'count', e.target.value)
+              }
+              size='small'
+              type='number'
+              sx={{
+                ...textFieldSx,
+                flex: 1,
+                minWidth: '60px',
+                // Скрываем стандартные браузерные стрелки
+                '& input::-webkit-outer-spin-button, & input::-webkit-inner-spin-button':
+                  {
+                    '-webkit-appearance': 'none',
+                    margin: 0
+                  },
+                '& input[type=number]': {
+                  '-moz-appearance': 'textfield'
+                }
+              }}
+              InputProps={{
+                endAdornment: (
+                  <InputAdornment position='end'>
                     <Box
                       sx={{
                         display: 'flex',
                         flexDirection: 'column',
-                        ml: '4px'
+                        marginRight: '-8px'
                       }}
                     >
                       <svg
@@ -266,7 +553,7 @@ export const GridStyleField: React.FC<GridStyleFieldProps> = ({
                         fill='none'
                         xmlns='http://www.w3.org/2000/svg'
                         style={{ cursor: 'pointer' }}
-                        onClick={() => handleUnitCycle(index, 'up')}
+                        onClick={() => handleGroupCountCycle(index, 'up')}
                       >
                         <path
                           d='M8.5 7L6 4.5L3.5 7'
@@ -283,7 +570,7 @@ export const GridStyleField: React.FC<GridStyleFieldProps> = ({
                         fill='none'
                         xmlns='http://www.w3.org/2000/svg'
                         style={{ cursor: 'pointer' }}
-                        onClick={() => handleUnitCycle(index, 'down')}
+                        onClick={() => handleGroupCountCycle(index, 'down')}
                       >
                         <path
                           d='M3.5 5L6 7.5L8.5 5'
@@ -298,17 +585,16 @@ export const GridStyleField: React.FC<GridStyleFieldProps> = ({
                 )
               }}
             />
+
             <IconButton
-              onClick={() => removeItem(index)}
-              disabled={items.length <= 1}
+              onClick={() => handleRemoveGroup(index)}
               sx={{
                 backgroundColor: '#3D3AB8',
                 width: '36px',
-                height: '36px',
+                height: '34px',
                 borderRadius: '6px',
                 flexShrink: 0,
-                '&:hover': { backgroundColor: '#3D3AB8' },
-                '&:disabled': { backgroundColor: '#3D3AB8' }
+                '&:hover': { backgroundColor: '#302d91' }
               }}
             >
               <svg
@@ -328,35 +614,6 @@ export const GridStyleField: React.FC<GridStyleFieldProps> = ({
             </IconButton>
           </Box>
         ))}
-        <IconButton
-          onClick={addItem}
-          disabled={false}
-          sx={{
-            backgroundColor: '#4170ff',
-            width: '36px',
-            height: '36px',
-            borderRadius: '6px',
-            flexShrink: 0,
-            '&:hover': { backgroundColor: '#365fd9' },
-            '&:disabled': { backgroundColor: 'rgba(65, 112, 255, 0.5)' }
-          }}
-        >
-          <svg
-            width='14'
-            height='14'
-            viewBox='0 0 14 14'
-            fill='none'
-            xmlns='http://www.w3.org/2000/svg'
-          >
-            <path
-              d='M7 0.75V13.25M13.25 7H0.75'
-              stroke='white'
-              strokeWidth='1.5'
-              strokeLinecap='round'
-              strokeLinejoin='round'
-            />
-          </svg>
-        </IconButton>
       </Box>
     );
   }

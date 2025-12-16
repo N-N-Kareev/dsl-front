@@ -144,15 +144,11 @@ export const Container: ComponentConfig = {
     
     padding: 16px;
     box-sizing: border-box;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
     overflow: auto;
     background-color: transparent;
     margin: 0;
     transition: none;
-  }
-  
-  .container-wrapper .gjs-resizer {
-    border: 2px solid #FFFFFF !important;
-    background-color: #4170FF !important;
   }
 `,
   script: `
