@@ -127,18 +127,12 @@ export const Container: ComponentConfig = {
         align-items: stretch; 
         
         box-sizing: border-box;
-        // border: 1px dashed #3D3AB8; /* dashed чтобы отличался в редакторе */
         overflow: auto;
         background-color: transparent;
         margin: 0;
         transition: none;
       }
       
-      /* ... стили ресайзеров ... */
-      .container-wrapper .gjs-resizer {
-        border: 2px solid #FFFFFF !important;
-        background-color: #4170FF !important;
-      }
     `,
   script: `
       function initializeContainer(model) {
@@ -251,7 +245,6 @@ export const Container: ComponentConfig = {
           {
             id: 'order',
             name: 'Order',
-            // 3. ИЗМЕНЕНИЕ: Привязка к переменной
             property: '--order',
             type: 'number',
             default: '0'
@@ -311,8 +304,8 @@ export const Container: ComponentConfig = {
       },
       {
         id: 'layout-grid',
-        name: 'Grid-Children', // Обновленное имя
-        open: false,
+        name: 'Grid-Children',
+        open: true,
         properties: [
           {
             id: 'grid-column-start',
@@ -378,13 +371,13 @@ export const Container: ComponentConfig = {
                 label: 'Center',
                 name: '',
                 value: 'center'
-              } // Иконка 5
+              }
             ]
           },
           {
             id: 'align-self',
             name: 'Align-Self',
-            property: '--align-self', // Та же ПЕРЕМЕННАЯ, что и во Flex
+            property: '--align-self',
             type: 'radio',
             default: 'auto',
             options: [
@@ -397,6 +390,172 @@ export const Container: ComponentConfig = {
               },
               { id: 'center', label: 'Center', name: '', value: 'center' },
               { id: 'stretch', label: 'Stretch', name: '', value: 'stretch' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'grid-parent',
+        name: 'Grid-Parent',
+        open: true,
+        properties: [
+          {
+            id: 'grid-template-columns',
+            name: 'Columns',
+            property: 'grid-template-columns',
+            type: 'text',
+            default: '1fr'
+          },
+          {
+            id: 'grid-template-rows',
+            name: 'Rows',
+            property: 'grid-template-rows',
+            type: 'text',
+            default: '1fr'
+          },
+          {
+            id: 'grid-column-gap',
+            name: 'Gap Column',
+            property: 'column-gap',
+            type: 'number',
+            units: ['px', '%', 'rem'],
+            default: '0'
+          },
+          {
+            id: 'grid-row-gap',
+            name: 'Gap Row',
+            property: 'row-gap',
+            type: 'number',
+            units: ['px', '%', 'rem'],
+            default: '0'
+          },
+          {
+            id: 'justify-items',
+            name: 'Justify Items',
+            property: 'justify-items',
+            type: 'radio',
+            default: 'stretch',
+            options: [
+              {
+                id: 'start',
+                label: 'Start',
+                value: 'start',
+                name: ''
+              },
+              {
+                id: 'end',
+                label: 'End',
+                value: 'end',
+                name: ''
+              },
+              {
+                id: 'center',
+                label: 'Center',
+                value: 'center',
+                name: ''
+              },
+              {
+                id: 'stretch',
+                label: 'Stretch',
+                value: 'stretch',
+                name: ''
+              },
+              {
+                id: 'normal',
+                label: 'Normal',
+                value: 'normal',
+                name: ''
+              }
+            ]
+          },
+          {
+            id: 'justify-content',
+            name: 'Justify Content',
+            property: 'justify-content',
+            type: 'radio',
+            default: 'stretch',
+            options: [
+              {
+                id: 'start',
+                label: 'Start',
+                value: 'start',
+                name: ''
+              },
+              {
+                id: 'end',
+                label: 'End',
+                value: 'end',
+                name: ''
+              },
+              {
+                id: 'center',
+                label: 'Center',
+                value: 'center',
+                name: ''
+              },
+              {
+                id: 'space-between',
+                label: 'Space Between',
+                value: 'space-between',
+                name: ''
+              },
+              {
+                id: 'space-around',
+                label: 'Space Around',
+                value: 'space-around',
+                name: ''
+              },
+              {
+                id: 'space-evenly',
+                label: 'Space Evenly',
+                value: 'space-evenly',
+                name: ''
+              },
+              {
+                id: 'stretch',
+                label: 'Stretch',
+                value: 'stretch',
+                name: ''
+              }
+            ]
+          },
+          {
+            id: 'align-items',
+            name: 'Align Items',
+            property: 'align-items',
+            type: 'radio',
+            default: 'stretch',
+            options: [
+              {
+                id: 'stretch',
+                label: 'Stretch',
+                value: 'stretch',
+                name: ''
+              },
+              {
+                id: 'start',
+                label: 'Start',
+                value: 'start',
+                name: ''
+              },
+              {
+                id: 'end',
+                label: 'End',
+                value: 'end',
+                name: ''
+              },
+              {
+                id: 'center',
+                label: 'Center',
+                value: 'center',
+                name: ''
+              },
+              {
+                id: 'baseline',
+                label: 'Baseline',
+                value: 'baseline',
+                name: ''
+              }
             ]
           }
         ]
