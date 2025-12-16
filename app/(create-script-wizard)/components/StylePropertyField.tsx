@@ -152,7 +152,6 @@ export default function StylePropertyField({
 
   const isCustomFlexField = [
     'flex-order-type',
-    'align-self',
     'flex-grow-shrink-group'
   ].includes(propId);
   const isGridField = [

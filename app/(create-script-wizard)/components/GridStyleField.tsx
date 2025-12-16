@@ -6,16 +6,14 @@ import TextField from '@mui/material/TextField';
 import Select from '@mui/material/Select';
 import MenuItem from '@mui/material/MenuItem';
 import IconButton from '@mui/material/IconButton';
-import AddIcon from '@mui/icons-material/Add';
-import DeleteIcon from '@mui/icons-material/Delete';
 import Box from '@mui/material/Box';
+import InputAdornment from '@mui/material/InputAdornment';
 
 import {
   AlignItemsIcons,
   JustifyContentIcons,
   JustifyItemsIcons
 } from './icons/GridIcons';
-import InputAdornment from '@mui/material/InputAdornment';
 
 interface GridStyleFieldProps {
   prop: Property;
@@ -31,7 +29,6 @@ export const GridStyleField: React.FC<GridStyleFieldProps> = ({
   const propId = prop.getId();
   const radioProp = prop as PropertyRadio;
 
-  // Хуки на верхнем уровне
   const [items, setItems] = useState<Array<{ value: string; unit: string }>>(
     value
       ? value.split(' ').map((v) => {

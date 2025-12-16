@@ -522,28 +522,32 @@ export const Container: ComponentConfig = {
             name: 'Start Column',
             property: '--grid-column-start', // ПЕРЕМЕННАЯ
             type: 'number', // Или 'text' если нужны значения типа 'span 2'
-            default: 'auto'
+            default: 'auto',
+            units: ['%', 'px', 'rem', 'vw', 'fr']
           },
           {
             id: 'grid-column-end',
             name: 'End Column',
             property: '--grid-column-end', // ПЕРЕМЕННАЯ
             type: 'number',
-            default: 'auto'
+            default: 'auto',
+            units: ['%', 'px', 'rem', 'vw', 'fr']
           },
           {
             id: 'grid-row-start',
             name: 'Start Row',
             property: '--grid-row-start', // ПЕРЕМЕННАЯ
             type: 'number',
-            default: 'auto'
+            default: 'auto',
+            units: ['%', 'px', 'rem', 'vw', 'fr']
           },
           {
             id: 'grid-row-end',
             name: 'End Row',
             property: '--grid-row-end', // ПЕРЕМЕННАЯ
             type: 'number',
-            default: 'auto'
+            default: 'auto',
+            units: ['%', 'px', 'rem', 'vw', 'fr']
           },
           {
             id: 'justify-self',
