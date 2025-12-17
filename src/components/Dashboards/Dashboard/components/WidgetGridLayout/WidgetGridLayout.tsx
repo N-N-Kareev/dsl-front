@@ -184,14 +184,11 @@ export const WidgetGridLayout: React.FC<Props> = ({
     x: number,
     y: number,
   ) => {
-    const updated = {
-      ...widget,
-      w,
-      h,
-      x,
-      y,
-    };
-    dispatch(dashboardActions.updateWidget(updated));
+    const updatedWidget = { ...widget, w, h, x, y };
+    setLocalWidgets((prev) =>
+      prev.map((w) => (w.id === widget.id ? updatedWidget : w)),
+    );
+    dispatch(dashboardActions.updateWidget(updatedWidget));
   };
 
   return (
@@ -220,6 +217,8 @@ export const WidgetGridLayout: React.FC<Props> = ({
             const height = parseInt(ref.style.height, 10);
             handleResizeStop(widget, width, height, position.x, position.y);
           }}
+          minWidth={30} // минимальная ширина
+          minHeight={30}
           bounds="parent"
           disableDragging={viewMode}
           enableResizing={
