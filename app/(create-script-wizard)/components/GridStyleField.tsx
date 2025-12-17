@@ -55,7 +55,6 @@ export const GridStyleField: React.FC<GridStyleFieldProps> = ({
 
   const availableUnits = ['px', '%', 'fr', 'rem', 'calc'];
 
-  // --- Хелпер для безопасного сплита по пробелам (игнорируя скобки для calc) ---
   const splitSafe = (str: string) => {
     const result: string[] = [];
     let current = '';
@@ -83,7 +82,6 @@ export const GridStyleField: React.FC<GridStyleFieldProps> = ({
         { value: '1', unit: 'fr', count: '1', id: Date.now().toString() }
       ];
 
-    // Используем безопасный сплиттер вместо split(' ')
     const items = splitSafe(cssValue);
     const groups: GridTrackGroup[] = [];
 
@@ -92,15 +90,14 @@ export const GridStyleField: React.FC<GridStyleFieldProps> = ({
     let currentCount = 0;
 
     const processItem = (item: string) => {
-      // Проверка на calc
       if (item.startsWith('calc(') && item.endsWith(')')) {
-        const val = item.slice(5, -1); // убираем calc( и )
+        const val = item.slice(5, -1);
         return { val, unit: 'calc' };
       }
 
       const match = item.match(/^(-?\d*\.?\d*)(\D+)?$/);
       const val = match?.[1] === '' || !match?.[1] ? '' : match[1];
-      const unit = match?.[2] || item; // fallback если юнита нет
+      const unit = match?.[2] || item;
       return { val, unit: unit || 'fr' };
     };
 
@@ -291,7 +288,7 @@ export const GridStyleField: React.FC<GridStyleFieldProps> = ({
       fontSize: '10px',
       border: '1px solid rgba(255, 255, 255, 0.15)',
       borderRadius: '6px',
-      width: '24px',
+      width: '100%', // Теперь ширина зависит от родителя
       height: '24px',
       display: 'flex',
       alignItems: 'center',
@@ -302,9 +299,8 @@ export const GridStyleField: React.FC<GridStyleFieldProps> = ({
       fontFamily: 'Montserrat'
     },
     '& .MuiSelect-icon': { display: 'none' },
-    width: '24px',
-    height: '24px',
-    minWidth: '24px'
+    // Базовая ширина переехала в renderUnitSelect
+    height: '24px'
   };
 
   const renderUnitSelect = (
@@ -316,7 +312,12 @@ export const GridStyleField: React.FC<GridStyleFieldProps> = ({
       onChange={(e) => onChangeUnit(e.target.value)}
       variant='outlined'
       disableUnderline
-      sx={selectSx}
+      // Динамическая ширина селекта: 55px для calc, иначе 24px
+      sx={{
+        ...selectSx,
+        width: currentUnit === 'calc' ? '55px' : '24px',
+        minWidth: currentUnit === 'calc' ? '55px' : '24px'
+      }}
       MenuProps={{
         PaperProps: {
           sx: {
@@ -345,7 +346,6 @@ export const GridStyleField: React.FC<GridStyleFieldProps> = ({
   );
 
   const renderArrows = (isNew: boolean, index: number | null, unit: string) => {
-    // Скрываем стрелки если calc
     if (unit === 'calc') return null;
 
     return (
@@ -397,11 +397,10 @@ export const GridStyleField: React.FC<GridStyleFieldProps> = ({
           gap: '8px'
         }}
       >
-        {/* --- Блок добавления (NEW) --- */}
+        {/* --- Блок добавления --- */}
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
           <Box sx={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
             <TextField
-              // Если calc - блокируем ввод и визуально центрируем селект
               value={newUnit === 'calc' ? '' : newValue}
               onChange={(e) => setNewValue(e.target.value)}
               placeholder={newUnit === 'calc' ? '' : 'Val'}
@@ -409,18 +408,16 @@ export const GridStyleField: React.FC<GridStyleFieldProps> = ({
               size='small'
               sx={{
                 ...textFieldSx,
-                flex: 2,
-                // Стили для центрирования селекта при calc
+                flex: 'none',
+                width: '133px', // Всегда 133px
                 ...(newUnit === 'calc' && {
                   '& .MuiInputBase-root': {
                     justifyContent: 'center',
-                    paddingRight: '0 !important', // убираем паддинг справа, чтобы селект был по центру
-                    width: '55px'
+                    paddingRight: '0 !important'
                   },
                   '& input': {
-                    display: 'none' // полностью скрываем инпут
+                    display: 'none'
                   },
-                  // Хакаем позиционирование Adornment, чтобы он был по центру
                   '& .MuiInputAdornment-positionEnd': {
                     marginLeft: 0,
                     marginRight: 0
@@ -447,8 +444,8 @@ export const GridStyleField: React.FC<GridStyleFieldProps> = ({
               type='number'
               sx={{
                 ...textFieldSx,
-                flex: 1,
-                minWidth: '60px',
+                flex: 'none',
+                width: '133px', // Всегда 133px
                 '& input::-webkit-outer-spin-button, & input::-webkit-inner-spin-button':
                   {
                     '-webkit-appearance': 'none',
@@ -534,7 +531,6 @@ export const GridStyleField: React.FC<GridStyleFieldProps> = ({
             </IconButton>
           </Box>
 
-          {/* Дополнительный инпут для CALC (NEW) */}
           {newUnit === 'calc' && (
             <TextField
               value={newValue}
@@ -567,7 +563,8 @@ export const GridStyleField: React.FC<GridStyleFieldProps> = ({
                 size='small'
                 sx={{
                   ...textFieldSx,
-                  flex: 2,
+                  flex: 'none',
+                  width: '133px', // Всегда 133px
                   ...(group.unit === 'calc' && {
                     '& .MuiInputBase-root': {
                       justifyContent: 'center',
@@ -604,8 +601,8 @@ export const GridStyleField: React.FC<GridStyleFieldProps> = ({
                 type='number'
                 sx={{
                   ...textFieldSx,
-                  flex: 1,
-                  minWidth: '60px',
+                  flex: 'none',
+                  width: '133px', // Всегда 133px
                   '& input::-webkit-outer-spin-button, & input::-webkit-inner-spin-button':
                     {
                       '-webkit-appearance': 'none',
@@ -690,7 +687,6 @@ export const GridStyleField: React.FC<GridStyleFieldProps> = ({
               </IconButton>
             </Box>
 
-            {/* Дополнительный инпут для CALC (Existing Group) */}
             {group.unit === 'calc' && (
               <TextField
                 value={group.value}
@@ -709,8 +705,7 @@ export const GridStyleField: React.FC<GridStyleFieldProps> = ({
     );
   }
 
-  // ... (justify/align logic remains same)
-
+  // Остальной код justify/align...
   if (propId === 'justify-items' || propId === 'justify-self') {
     return (
       <ToggleButtonGroup
