@@ -26,7 +26,7 @@ interface GridTrackGroup {
   value: string;
   unit: string;
   count: string;
-  id: string; // уникальный ключ для рендера
+  id: string;
 }
 
 export const GridStyleField: React.FC<GridStyleFieldProps> = ({
@@ -38,7 +38,6 @@ export const GridStyleField: React.FC<GridStyleFieldProps> = ({
   const radioProp = prop as PropertyRadio;
   const rootRef = useRef<HTMLDivElement>(null);
 
-  // Хак для принудительного расширения родительского контейнера
   useLayoutEffect(() => {
     if (propId === 'grid-template-columns' || propId === 'grid-template-rows') {
       if (rootRef.current) {
@@ -54,38 +53,59 @@ export const GridStyleField: React.FC<GridStyleFieldProps> = ({
     }
   }, [propId]);
 
-  const availableUnits = [
-    'px',
-    '%',
-    'fr',
-    'rem',
-    'auto',
-    'min-content',
-    'max-content'
-  ];
+  const availableUnits = ['px', '%', 'fr', 'rem', 'calc'];
 
-  // --- Парсинг строки CSS в группы (например, "1fr 1fr 200px" -> 2x1fr, 1x200px) ---
+  // --- Хелпер для безопасного сплита по пробелам (игнорируя скобки для calc) ---
+  const splitSafe = (str: string) => {
+    const result: string[] = [];
+    let current = '';
+    let depth = 0;
+
+    for (let i = 0; i < str.length; i++) {
+      const char = str[i];
+      if (char === '(') depth++;
+      if (char === ')') depth--;
+
+      if (char === ' ' && depth === 0) {
+        if (current) result.push(current);
+        current = '';
+      } else {
+        current += char;
+      }
+    }
+    if (current) result.push(current);
+    return result;
+  };
+
   const parseValueToGroups = (cssValue: string): GridTrackGroup[] => {
     if (!cssValue)
       return [
         { value: '1', unit: 'fr', count: '1', id: Date.now().toString() }
       ];
 
-    const items = cssValue.split(' ');
+    // Используем безопасный сплиттер вместо split(' ')
+    const items = splitSafe(cssValue);
     const groups: GridTrackGroup[] = [];
 
     let currentVal = '';
     let currentUnit = '';
     let currentCount = 0;
 
-    items.forEach((item, index) => {
-      const match = item.match(/^(-?\d*\.?\d*)(\D+)?$/);
-      // Если это min-content, max-content или auto без цифр
-      const val = match?.[1] === '' || !match?.[1] ? '' : match[1];
-      const unit = match?.[2] || item; // Если цифр нет, то весь item это юнит (напр. auto)
+    const processItem = (item: string) => {
+      // Проверка на calc
+      if (item.startsWith('calc(') && item.endsWith(')')) {
+        const val = item.slice(5, -1); // убираем calc( и )
+        return { val, unit: 'calc' };
+      }
 
-      const normalizedVal = val || '';
-      const normalizedUnit = unit || 'fr';
+      const match = item.match(/^(-?\d*\.?\d*)(\D+)?$/);
+      const val = match?.[1] === '' || !match?.[1] ? '' : match[1];
+      const unit = match?.[2] || item; // fallback если юнита нет
+      return { val, unit: unit || 'fr' };
+    };
+
+    items.forEach((item, index) => {
+      const { val: normalizedVal, unit: normalizedUnit } = processItem(item);
 
       if (index === 0) {
         currentVal = normalizedVal;
@@ -108,7 +128,6 @@ export const GridStyleField: React.FC<GridStyleFieldProps> = ({
       }
     });
 
-    // Пушим последнюю группу
     groups.push({
       value: currentVal,
       unit: currentUnit,
@@ -123,7 +142,6 @@ export const GridStyleField: React.FC<GridStyleFieldProps> = ({
     parseValueToGroups(value)
   );
 
-  // Состояние для полей добавления новой группы
   const [newValue, setNewValue] = useState('1');
   const [newUnit, setNewUnit] = useState('fr');
   const [newCount, setNewCount] = useState('1');
@@ -141,7 +159,12 @@ export const GridStyleField: React.FC<GridStyleFieldProps> = ({
     return currentGroups
       .map((g) => {
         const count = parseInt(g.count) || 1;
-        const valStr = g.value + g.unit;
+        let valStr = '';
+        if (g.unit === 'calc') {
+          valStr = `calc(${g.value})`;
+        } else {
+          valStr = g.value + g.unit;
+        }
         return Array(count).fill(valStr).join(' ');
       })
       .join(' ');
@@ -154,6 +177,10 @@ export const GridStyleField: React.FC<GridStyleFieldProps> = ({
   ) => {
     const updatedGroups = [...groups];
     updatedGroups[index] = { ...updatedGroups[index], [field]: val };
+
+    if (field === 'unit' && val === 'calc' && !updatedGroups[index].value) {
+    }
+
     setGroups(updatedGroups);
     onChange(groupsToCss(updatedGroups));
   };
@@ -178,27 +205,19 @@ export const GridStyleField: React.FC<GridStyleFieldProps> = ({
     setNewValue('1');
     setNewCount('1');
   };
+
   const handleGroupCountCycle = (index: number, direction: 'up' | 'down') => {
     const group = groups[index];
     let val = parseInt(group.count) || 0;
-
-    // Ограничиваем минимум 1
-    if (direction === 'up') {
-      val += 1;
-    } else {
-      val = val > 1 ? val - 1 : 1;
-    }
-
+    if (direction === 'up') val += 1;
+    else val = val > 1 ? val - 1 : 1;
     handleGroupChange(index, 'count', String(val));
   };
 
   const handleNewCountCycle = (direction: 'up' | 'down') => {
     let val = parseInt(newCount) || 0;
-    if (direction === 'up') {
-      val += 1;
-    } else {
-      val = val > 1 ? val - 1 : 1;
-    }
+    if (direction === 'up') val += 1;
+    else val = val > 1 ? val - 1 : 1;
     setNewCount(String(val));
   };
 
@@ -207,6 +226,9 @@ export const GridStyleField: React.FC<GridStyleFieldProps> = ({
     index: number | null,
     direction: 'up' | 'down'
   ) => {
+    const unit = isNew ? newUnit : groups[index!].unit;
+    if (unit === 'calc') return;
+
     const step = 1;
     let valStr = isNew ? newValue : groups[index!].value;
     let val = parseFloat(valStr) || 0;
@@ -322,42 +344,47 @@ export const GridStyleField: React.FC<GridStyleFieldProps> = ({
     </Select>
   );
 
-  const renderArrows = (isNew: boolean, index: number | null) => (
-    <Box sx={{ display: 'flex', flexDirection: 'column', ml: '4px' }}>
-      <svg
-        width='12'
-        height='12'
-        viewBox='0 0 12 12'
-        fill='none'
-        style={{ cursor: 'pointer' }}
-        onClick={() => handleUnitCycle(isNew, index, 'up')}
-      >
-        <path
-          d='M8.5 7L6 4.5L3.5 7'
-          stroke='rgba(255, 255, 255, 0.5)'
-          strokeWidth='2'
-          strokeLinecap='round'
-          strokeLinejoin='round'
-        />
-      </svg>
-      <svg
-        width='12'
-        height='12'
-        viewBox='0 0 12 12'
-        fill='none'
-        style={{ cursor: 'pointer' }}
-        onClick={() => handleUnitCycle(isNew, index, 'down')}
-      >
-        <path
-          d='M3.5 5L6 7.5L8.5 5'
-          stroke='rgba(255, 255, 255, 0.5)'
-          strokeWidth='2'
-          strokeLinecap='round'
-          strokeLinejoin='round'
-        />
-      </svg>
-    </Box>
-  );
+  const renderArrows = (isNew: boolean, index: number | null, unit: string) => {
+    // Скрываем стрелки если calc
+    if (unit === 'calc') return null;
+
+    return (
+      <Box sx={{ display: 'flex', flexDirection: 'column', ml: '4px' }}>
+        <svg
+          width='12'
+          height='12'
+          viewBox='0 0 12 12'
+          fill='none'
+          style={{ cursor: 'pointer' }}
+          onClick={() => handleUnitCycle(isNew, index, 'up')}
+        >
+          <path
+            d='M8.5 7L6 4.5L3.5 7'
+            stroke='rgba(255, 255, 255, 0.5)'
+            strokeWidth='2'
+            strokeLinecap='round'
+            strokeLinejoin='round'
+          />
+        </svg>
+        <svg
+          width='12'
+          height='12'
+          viewBox='0 0 12 12'
+          fill='none'
+          style={{ cursor: 'pointer' }}
+          onClick={() => handleUnitCycle(isNew, index, 'down')}
+        >
+          <path
+            d='M3.5 5L6 7.5L8.5 5'
+            stroke='rgba(255, 255, 255, 0.5)'
+            strokeWidth='2'
+            strokeLinecap='round'
+            strokeLinejoin='round'
+          />
+        </svg>
+      </Box>
+    );
+  };
 
   if (propId === 'grid-template-columns' || propId === 'grid-template-rows') {
     return (
@@ -370,163 +397,58 @@ export const GridStyleField: React.FC<GridStyleFieldProps> = ({
           gap: '8px'
         }}
       >
-        <Box sx={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-          <TextField
-            value={newValue}
-            onChange={(e) => setNewValue(e.target.value)}
-            placeholder='Val'
-            size='small'
-            sx={{ ...textFieldSx, flex: 2 }}
-            InputProps={{
-              endAdornment: (
-                <InputAdornment
-                  position='end'
-                  sx={{ display: 'flex', alignItems: 'center' }}
-                >
-                  {renderUnitSelect(newUnit, setNewUnit)}
-                  {renderArrows(true, null)}
-                </InputAdornment>
-              )
-            }}
-          />
-          <TextField
-            value={newCount}
-            onChange={(e) => setNewCount(e.target.value)}
-            placeholder='x'
-            size='small'
-            type='number'
-            sx={{
-              ...textFieldSx,
-              flex: 1,
-              minWidth: '60px',
-              '& input::-webkit-outer-spin-button, & input::-webkit-inner-spin-button':
-                {
-                  '-webkit-appearance': 'none',
-                  margin: 0
-                },
-              '& input[type=number]': {
-                '-moz-appearance': 'textfield'
-              }
-            }}
-            InputProps={{
-              endAdornment: (
-                <InputAdornment position='end'>
-                  <Box
-                    sx={{
-                      display: 'flex',
-                      flexDirection: 'column',
-                      marginRight: '-8px'
-                    }}
-                  >
-                    <svg
-                      width='12'
-                      height='12'
-                      viewBox='0 0 12 12'
-                      fill='none'
-                      xmlns='http://www.w3.org/2000/svg'
-                      style={{ cursor: 'pointer' }}
-                      onClick={() => handleNewCountCycle('up')}
-                    >
-                      <path
-                        d='M8.5 7L6 4.5L3.5 7'
-                        stroke='rgba(255, 255, 255, 0.5)'
-                        strokeWidth='2'
-                        strokeLinecap='round'
-                        strokeLinejoin='round'
-                      />
-                    </svg>
-                    <svg
-                      width='12'
-                      height='12'
-                      viewBox='0 0 12 12'
-                      fill='none'
-                      xmlns='http://www.w3.org/2000/svg'
-                      style={{ cursor: 'pointer' }}
-                      onClick={() => handleNewCountCycle('down')}
-                    >
-                      <path
-                        d='M3.5 5L6 7.5L8.5 5'
-                        stroke='rgba(255, 255, 255, 0.5)'
-                        strokeWidth='2'
-                        strokeLinecap='round'
-                        strokeLinejoin='round'
-                      />
-                    </svg>
-                  </Box>
-                </InputAdornment>
-              )
-            }}
-          />
-
-          <IconButton
-            onClick={handleAddGroup}
-            sx={{
-              backgroundColor: '#4170ff',
-              width: '36px',
-              height: '34px',
-              borderRadius: '6px',
-              flexShrink: 0,
-              '&:hover': { backgroundColor: '#365fd9' }
-            }}
-          >
-            <svg
-              width='14'
-              height='14'
-              viewBox='0 0 14 14'
-              fill='none'
-            >
-              <path
-                d='M7 0.75V13.25M13.25 7H0.75'
-                stroke='white'
-                strokeWidth='1.5'
-                strokeLinecap='round'
-                strokeLinejoin='round'
-              />
-            </svg>
-          </IconButton>
-        </Box>
-
-        {groups.map((group, index) => (
-          <Box
-            key={group.id}
-            display='flex'
-            alignItems='center'
-            gap='8px'
-          >
+        {/* --- Блок добавления (NEW) --- */}
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+          <Box sx={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
             <TextField
-              value={group.value}
-              onChange={(e) =>
-                handleGroupChange(index, 'value', e.target.value)
-              }
+              // Если calc - блокируем ввод и визуально центрируем селект
+              value={newUnit === 'calc' ? '' : newValue}
+              onChange={(e) => setNewValue(e.target.value)}
+              placeholder={newUnit === 'calc' ? '' : 'Val'}
+              disabled={newUnit === 'calc'}
               size='small'
-              sx={{ ...textFieldSx, flex: 2 }}
+              sx={{
+                ...textFieldSx,
+                flex: 2,
+                // Стили для центрирования селекта при calc
+                ...(newUnit === 'calc' && {
+                  '& .MuiInputBase-root': {
+                    justifyContent: 'center',
+                    paddingRight: '0 !important', // убираем паддинг справа, чтобы селект был по центру
+                    width: '55px'
+                  },
+                  '& input': {
+                    display: 'none' // полностью скрываем инпут
+                  },
+                  // Хакаем позиционирование Adornment, чтобы он был по центру
+                  '& .MuiInputAdornment-positionEnd': {
+                    marginLeft: 0,
+                    marginRight: 0
+                  }
+                })
+              }}
               InputProps={{
                 endAdornment: (
                   <InputAdornment
                     position='end'
                     sx={{ display: 'flex', alignItems: 'center' }}
                   >
-                    {renderUnitSelect(group.unit, (u) =>
-                      handleGroupChange(index, 'unit', u)
-                    )}
-                    {renderArrows(false, index)}
+                    {renderUnitSelect(newUnit, setNewUnit)}
+                    {renderArrows(true, null, newUnit)}
                   </InputAdornment>
                 )
               }}
             />
-
             <TextField
-              value={group.count}
-              onChange={(e) =>
-                handleGroupChange(index, 'count', e.target.value)
-              }
+              value={newCount}
+              onChange={(e) => setNewCount(e.target.value)}
+              placeholder='x'
               size='small'
               type='number'
               sx={{
                 ...textFieldSx,
                 flex: 1,
                 minWidth: '60px',
-                // Скрываем стандартные браузерные стрелки
                 '& input::-webkit-outer-spin-button, & input::-webkit-inner-spin-button':
                   {
                     '-webkit-appearance': 'none',
@@ -551,9 +473,8 @@ export const GridStyleField: React.FC<GridStyleFieldProps> = ({
                         height='12'
                         viewBox='0 0 12 12'
                         fill='none'
-                        xmlns='http://www.w3.org/2000/svg'
                         style={{ cursor: 'pointer' }}
-                        onClick={() => handleGroupCountCycle(index, 'up')}
+                        onClick={() => handleNewCountCycle('up')}
                       >
                         <path
                           d='M8.5 7L6 4.5L3.5 7'
@@ -568,9 +489,8 @@ export const GridStyleField: React.FC<GridStyleFieldProps> = ({
                         height='12'
                         viewBox='0 0 12 12'
                         fill='none'
-                        xmlns='http://www.w3.org/2000/svg'
                         style={{ cursor: 'pointer' }}
-                        onClick={() => handleGroupCountCycle(index, 'down')}
+                        onClick={() => handleNewCountCycle('down')}
                       >
                         <path
                           d='M3.5 5L6 7.5L8.5 5'
@@ -587,36 +507,209 @@ export const GridStyleField: React.FC<GridStyleFieldProps> = ({
             />
 
             <IconButton
-              onClick={() => handleRemoveGroup(index)}
+              onClick={handleAddGroup}
               sx={{
-                backgroundColor: '#3D3AB8',
+                backgroundColor: '#4170ff',
                 width: '36px',
                 height: '34px',
                 borderRadius: '6px',
                 flexShrink: 0,
-                '&:hover': { backgroundColor: '#302d91' }
+                '&:hover': { backgroundColor: '#365fd9' }
               }}
             >
               <svg
-                width='12'
-                height='12'
-                viewBox='0 0 12 12'
+                width='14'
+                height='14'
+                viewBox='0 0 14 14'
                 fill='none'
-                xmlns='http://www.w3.org/2000/svg'
               >
                 <path
-                  fillRule='evenodd'
-                  clipRule='evenodd'
-                  d='M11.7099 1.37603C11.7811 1.30485 11.8377 1.22034 11.8763 1.12731C11.9149 1.03428 11.9348 0.934556 11.9348 0.833836C11.9349 0.733115 11.9151 0.633369 11.8766 0.540291C11.8381 0.447214 11.7817 0.362628 11.7105 0.291364C11.6393 0.2201 11.5548 0.163554 11.4618 0.124952C11.3688 0.086351 11.269 0.0664513 11.1683 0.0663894C11.0676 0.0663275 10.9679 0.0861046 10.8748 0.124591C10.7817 0.163078 10.6971 0.219521 10.6259 0.290698L6.00052 4.91603L1.37652 0.290698C1.2326 0.146774 1.03739 0.065918 0.833853 0.065918C0.630313 0.065918 0.43511 0.146774 0.291186 0.290698C0.147262 0.434622 0.0664063 0.629825 0.0664062 0.833364C0.0664062 1.0369 0.147262 1.23211 0.291186 1.37603L4.91652 6.00003L0.291186 10.624C0.219922 10.6953 0.163392 10.7799 0.124825 10.873C0.0862567 10.9661 0.0664062 11.0659 0.0664062 11.1667C0.0664062 11.2675 0.0862567 11.3673 0.124825 11.4604C0.163392 11.5535 0.219922 11.6381 0.291186 11.7094C0.43511 11.8533 0.630313 11.9341 0.833853 11.9341C0.934635 11.9341 1.03443 11.9143 1.12754 11.8757C1.22065 11.8372 1.30526 11.7806 1.37652 11.7094L6.00052 7.08403L10.6259 11.7094C10.7698 11.8531 10.9649 11.9338 11.1683 11.9337C11.3717 11.9335 11.5668 11.8526 11.7105 11.7087C11.8543 11.5648 11.935 11.3696 11.9348 11.1662C11.9347 10.9628 11.8538 10.7678 11.7099 10.624L7.08452 6.00003L11.7099 1.37603Z'
-                  fill='white'
+                  d='M7 0.75V13.25M13.25 7H0.75'
+                  stroke='white'
+                  strokeWidth='1.5'
+                  strokeLinecap='round'
+                  strokeLinejoin='round'
                 />
               </svg>
             </IconButton>
+          </Box>
+
+          {/* Дополнительный инпут для CALC (NEW) */}
+          {newUnit === 'calc' && (
+            <TextField
+              value={newValue}
+              onChange={(e) => setNewValue(e.target.value)}
+              placeholder='e.g. 100% - 20px'
+              size='small'
+              fullWidth
+              sx={{ ...textFieldSx, marginTop: '4px' }}
+            />
+          )}
+        </Box>
+
+        {/* --- Список существующих групп --- */}
+        {groups.map((group, index) => (
+          <Box
+            key={group.id}
+            sx={{ display: 'flex', flexDirection: 'column', gap: '4px' }}
+          >
+            <Box
+              display='flex'
+              alignItems='center'
+              gap='8px'
+            >
+              <TextField
+                value={group.unit === 'calc' ? '' : group.value}
+                onChange={(e) =>
+                  handleGroupChange(index, 'value', e.target.value)
+                }
+                disabled={group.unit === 'calc'}
+                size='small'
+                sx={{
+                  ...textFieldSx,
+                  flex: 2,
+                  ...(group.unit === 'calc' && {
+                    '& .MuiInputBase-root': {
+                      justifyContent: 'center',
+                      paddingRight: '0 !important'
+                    },
+                    '& input': { display: 'none' },
+                    '& .MuiInputAdornment-positionEnd': {
+                      marginLeft: 0,
+                      marginRight: 0
+                    }
+                  })
+                }}
+                InputProps={{
+                  endAdornment: (
+                    <InputAdornment
+                      position='end'
+                      sx={{ display: 'flex', alignItems: 'center' }}
+                    >
+                      {renderUnitSelect(group.unit, (u) =>
+                        handleGroupChange(index, 'unit', u)
+                      )}
+                      {renderArrows(false, index, group.unit)}
+                    </InputAdornment>
+                  )
+                }}
+              />
+
+              <TextField
+                value={group.count}
+                onChange={(e) =>
+                  handleGroupChange(index, 'count', e.target.value)
+                }
+                size='small'
+                type='number'
+                sx={{
+                  ...textFieldSx,
+                  flex: 1,
+                  minWidth: '60px',
+                  '& input::-webkit-outer-spin-button, & input::-webkit-inner-spin-button':
+                    {
+                      '-webkit-appearance': 'none',
+                      margin: 0
+                    },
+                  '& input[type=number]': {
+                    '-moz-appearance': 'textfield'
+                  }
+                }}
+                InputProps={{
+                  endAdornment: (
+                    <InputAdornment position='end'>
+                      <Box
+                        sx={{
+                          display: 'flex',
+                          flexDirection: 'column',
+                          marginRight: '-8px'
+                        }}
+                      >
+                        <svg
+                          width='12'
+                          height='12'
+                          viewBox='0 0 12 12'
+                          fill='none'
+                          style={{ cursor: 'pointer' }}
+                          onClick={() => handleGroupCountCycle(index, 'up')}
+                        >
+                          <path
+                            d='M8.5 7L6 4.5L3.5 7'
+                            stroke='rgba(255, 255, 255, 0.5)'
+                            strokeWidth='2'
+                            strokeLinecap='round'
+                            strokeLinejoin='round'
+                          />
+                        </svg>
+                        <svg
+                          width='12'
+                          height='12'
+                          viewBox='0 0 12 12'
+                          fill='none'
+                          style={{ cursor: 'pointer' }}
+                          onClick={() => handleGroupCountCycle(index, 'down')}
+                        >
+                          <path
+                            d='M3.5 5L6 7.5L8.5 5'
+                            stroke='rgba(255, 255, 255, 0.5)'
+                            strokeWidth='2'
+                            strokeLinecap='round'
+                            strokeLinejoin='round'
+                          />
+                        </svg>
+                      </Box>
+                    </InputAdornment>
+                  )
+                }}
+              />
+
+              <IconButton
+                onClick={() => handleRemoveGroup(index)}
+                sx={{
+                  backgroundColor: '#3D3AB8',
+                  width: '36px',
+                  height: '34px',
+                  borderRadius: '6px',
+                  flexShrink: 0,
+                  '&:hover': { backgroundColor: '#302d91' }
+                }}
+              >
+                <svg
+                  width='12'
+                  height='12'
+                  viewBox='0 0 12 12'
+                  fill='none'
+                >
+                  <path
+                    fillRule='evenodd'
+                    clipRule='evenodd'
+                    d='M11.7099 1.37603C11.7811 1.30485 11.8377 1.22034 11.8763 1.12731C11.9149 1.03428 11.9348 0.934556 11.9348 0.833836C11.9349 0.733115 11.9151 0.633369 11.8766 0.540291C11.8381 0.447214 11.7817 0.362628 11.7105 0.291364C11.6393 0.2201 11.5548 0.163554 11.4618 0.124952C11.3688 0.086351 11.269 0.0664513 11.1683 0.0663894C11.0676 0.0663275 10.9679 0.0861046 10.8748 0.124591C10.7817 0.163078 10.6971 0.219521 10.6259 0.290698L6.00052 4.91603L1.37652 0.290698C1.2326 0.146774 1.03739 0.065918 0.833853 0.065918C0.630313 0.065918 0.43511 0.146774 0.291186 0.290698C0.147262 0.434622 0.0664063 0.629825 0.0664062 0.833364C0.0664062 1.0369 0.147262 1.23211 0.291186 1.37603L4.91652 6.00003L0.291186 10.624C0.219922 10.6953 0.163392 10.7799 0.124825 10.873C0.0862567 10.9661 0.0664062 11.0659 0.0664062 11.1667C0.0664062 11.2675 0.0862567 11.3673 0.124825 11.4604C0.163392 11.5535 0.219922 11.6381 0.291186 11.7094C0.43511 11.8533 0.630313 11.9341 0.833853 11.9341C0.934635 11.9341 1.03443 11.9143 1.12754 11.8757C1.22065 11.8372 1.30526 11.7806 1.37652 11.7094L6.00052 7.08403L10.6259 11.7094C10.7698 11.8531 10.9649 11.9338 11.1683 11.9337C11.3717 11.9335 11.5668 11.8526 11.7105 11.7087C11.8543 11.5648 11.935 11.3696 11.9348 11.1662C11.9347 10.9628 11.8538 10.7678 11.7099 10.624L7.08452 6.00003L11.7099 1.37603Z'
+                    fill='white'
+                  />
+                </svg>
+              </IconButton>
+            </Box>
+
+            {/* Дополнительный инпут для CALC (Existing Group) */}
+            {group.unit === 'calc' && (
+              <TextField
+                value={group.value}
+                onChange={(e) =>
+                  handleGroupChange(index, 'value', e.target.value)
+                }
+                placeholder='e.g. 100% - 20px'
+                size='small'
+                fullWidth
+                sx={{ ...textFieldSx, marginTop: '4px' }}
+              />
+            )}
           </Box>
         ))}
       </Box>
     );
   }
+
+  // ... (justify/align logic remains same)
 
   if (propId === 'justify-items' || propId === 'justify-self') {
     return (
