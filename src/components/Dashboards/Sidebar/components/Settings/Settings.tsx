@@ -110,7 +110,7 @@ export const Settings: React.FC = () => {
                         color="dark"
                         icon={!template.logoUrl ? WidgetIcon : undefined}
                         url={template.logoUrl}
-                        size="any"
+                        size="md"
                         tooltip={template.name}
                         onClick={() => handleTemplateClick(template)}
                         className="rounded"
