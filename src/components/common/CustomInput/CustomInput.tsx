@@ -7,13 +7,24 @@ interface CustomInputProps {
   title: string;
   value: string;
   handleChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onBlur?: (e: React.FocusEvent<HTMLInputElement>) => void;
+  onKeyDown?: (e: React.KeyboardEvent<HTMLInputElement>) => void;
   error: boolean;
   placeholder: string;
   disabled?: boolean;
 }
 
 export const CustomInput = (props: CustomInputProps) => {
-  const { title, value, handleChange, error, placeholder, disabled } = props;
+  const {
+    title,
+    value,
+    handleChange,
+    onBlur,
+    onKeyDown,
+    error,
+    placeholder,
+    disabled,
+  } = props;
   return (
     <Stack
       flexDirection={"column"}
@@ -35,6 +46,8 @@ export const CustomInput = (props: CustomInputProps) => {
         variant="outlined"
         value={value}
         onChange={handleChange}
+        onBlur={onBlur}
+        onKeyDown={onKeyDown}
         disabled={disabled}
         inputProps={{ style: { height: "34px", padding: "0 14px" } }}
         sx={

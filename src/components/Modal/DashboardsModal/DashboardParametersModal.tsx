@@ -16,7 +16,6 @@ import { store } from "@/src/store/store";
 import { getDashboardDraftParametersAction } from "@/src/store/actions/getDashboardDraftParametersAction";
 import { deleteDashboardDraftParametersAction } from "@/src/store/actions/deleteDashboardDraftParametersAction";
 import { createDashboardDraftParametersAction } from "@/src/store/actions/createDashboardDraftParametersAction";
-import SaveAsIcon from "@mui/icons-material/SaveAs";
 import { updateParameterDashboardDraftAction } from "@/src/store/actions/Dashboard/updateParameterDashboardDraftAction";
 
 export const DashboardParametersModal = ({
@@ -75,18 +74,43 @@ export const DashboardParametersModal = ({
     setLocalParameters((prev) => prev.filter((_, i) => i !== index));
   };
 
-  const isModified = (parameter: { draftId: string; name: string }) => {
-    if (!parameter.draftId) return false;
-    const original = originalParameters.find(
-      (p) => p.draftId === parameter.draftId,
-    );
-    return original?.name !== parameter.name;
+  const handleSaveParameter = (parameter: {
+    draftId: string;
+    name: string;
+  }) => {
+    if (parameter.draftId && parameter.name) {
+      const original = originalParameters.find(
+        (p) => p.draftId === parameter.draftId,
+      );
+      if (original?.name !== parameter.name) {
+        store.dispatch(
+          updateParameterDashboardDraftAction(
+            parameter.draftId,
+            parameter.name,
+          ),
+        );
+      }
+    } else if (!parameter.draftId && parameter.name && dashboardDraftId) {
+      store.dispatch(
+        createDashboardDraftParametersAction(dashboardDraftId, parameter.name),
+      );
+    }
+  };
+
+  const handleDeleteParameter = (
+    parameter: { draftId: string; name: string },
+    index: number,
+  ) => {
+    if (parameter.draftId) {
+      store.dispatch(deleteDashboardDraftParametersAction(parameter.draftId));
+    }
+    removeParameter(index);
   };
 
   return (
     <div
       className="relative z-10 bg-custom-linear-gradient mx-auto p-6 rounded-xl border border-dsl-gray-800 max-w-lg w-full"
-      style={{ width: "500px" }}
+      style={{ width: "500px", maxHeight: "50vh", overflowY: "auto" }}
     >
       <div className="flex justify-between items-center mb-6">
         <div className="font-medium">Dashboard Parameters</div>
@@ -115,49 +139,19 @@ export const DashboardParametersModal = ({
               title=""
               value={parameter.name}
               handleChange={(e) => handleNameChange(index, e.target.value)}
+              onBlur={() => handleSaveParameter(parameter)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  handleSaveParameter(parameter);
+                }
+              }}
               error={false}
               placeholder=""
             />
             <LightBlueIconButton
-              onClick={() => {
-                if (parameter.draftId) {
-                  const original = originalParameters.find(
-                    (p) => p.draftId === parameter.draftId,
-                  );
-
-                  if (original && original.name !== parameter.name) {
-                    store.dispatch(
-                      updateParameterDashboardDraftAction(
-                        parameter.draftId,
-                        parameter.name,
-                      ),
-                    );
-                  } else {
-                    store.dispatch(
-                      deleteDashboardDraftParametersAction(parameter.draftId),
-                    );
-                  }
-                } else {
-                  if (dashboardDraftId && parameter.name) {
-                    store.dispatch(
-                      createDashboardDraftParametersAction(
-                        dashboardDraftId,
-                        parameter.name,
-                      ),
-                    );
-                  }
-                }
-
-                removeParameter(index);
-              }}
+              onClick={() => handleDeleteParameter(parameter, index)}
             >
-              {isModified(parameter) ? (
-                <SaveAsIcon />
-              ) : parameter.draftId ? (
-                <CrossIcon />
-              ) : (
-                <PlusInCircle />
-              )}
+              <CrossIcon />
             </LightBlueIconButton>
           </Stack>
         ))}

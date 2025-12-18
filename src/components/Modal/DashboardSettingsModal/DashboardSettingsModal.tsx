@@ -14,7 +14,6 @@ import { CreateGroupModal } from "@/src/components/AllModals/CreateGroupModal/Cr
 import FileUI from "@/src/components/UI/File/FileUI";
 import { onImageEdit } from "@/src/helpers/file";
 import { IconButton } from "@mui/material";
-import PublicOrAutorization from "../../PublicOrAutorization/PublicOrAutorization";
 import { dashboardActions } from "@/src/store/slices/dashboard.slice";
 import { useAppSelector } from "@/src/hooks/typedAsyncThunk";
 
@@ -23,7 +22,6 @@ interface FormValues {
   description: string;
   group: any | null;
   file: any;
-  publicAccess: boolean | undefined;
 }
 
 interface DashboardSettingsModalProps {
@@ -45,7 +43,6 @@ export const DashboardSettingsModal: React.FC<DashboardSettingsModalProps> = ({
       name: "",
       description: "",
       group: null,
-      publicAccess: undefined,
     },
   );
 
@@ -75,8 +72,7 @@ export const DashboardSettingsModal: React.FC<DashboardSettingsModalProps> = ({
   const hasValuesChanged = (values: FormValues, initialValues: FormValues) => {
     return (
       initialValues.name !== values.name ||
-      initialValues.description !== values.description ||
-      initialValues.publicAccess !== publicOrAutorization
+      initialValues.description !== values.description
     );
   };
 
@@ -93,7 +89,6 @@ export const DashboardSettingsModal: React.FC<DashboardSettingsModalProps> = ({
         name: initialValues.name,
         group: "",
         description: initialValues.description ?? "",
-        publicAccess: initialValues.publicAccess,
       });
 
       if (initialValues.logoUrl) {
@@ -204,12 +199,6 @@ export const DashboardSettingsModal: React.FC<DashboardSettingsModalProps> = ({
                   }}
                 ></Select>
               </div>
-              <PublicOrAutorization
-                isColumn={true}
-                title="Dashboard"
-                publicOrAutorization={publicOrAutorization}
-                setPublicOrAutorization={setPublicOrAutorization}
-              />
               <div className="flex justify-end gap-3">
                 <div>
                   <Button onClick={close} color="secondary">
@@ -223,7 +212,6 @@ export const DashboardSettingsModal: React.FC<DashboardSettingsModalProps> = ({
                         name: initialValues?.name,
                         description: initialValues?.description,
                         group: null,
-                        publicAccess: initialValues?.publicAccess,
                       } as FormValues)
                     }
                     type="submit"

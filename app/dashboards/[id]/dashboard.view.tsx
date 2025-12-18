@@ -9,7 +9,7 @@ import { useAppSelector } from '@/src/hooks/typedAsyncThunk';
 import { dashboardActions } from '@/src/store/slices/dashboard.slice';
 import { useDispatch } from 'react-redux';
 import { Settings } from '@/src/components/Dashboards/Sidebar/components/Settings/Settings';
-import { useSearchParams } from 'next/navigation';
+import { useParams, useSearchParams } from 'next/navigation';
 
 export const DashboardView = ({ create }: { create?: boolean }) => {
   const { toolbar } = useAppSelector((state) => state.common);
@@ -20,12 +20,14 @@ export const DashboardView = ({ create }: { create?: boolean }) => {
   const [dashboardRect, setDashboardRect] = useState<DOMRect | null>(null);
   const [dashboardWidth, setDashboardWidth] = useState<number>(0);
   const [dashboardHeight, setDashboardHeight] = useState<number>(0);
+  const params = useParams<{ id: string }>();
+  const dashboardId = params?.id;
 
   useEffect(() => {
-    if (create) {
+    if (dashboardId) {
       dispatch(dashboardActions.clearWidgets());
     }
-  }, [create]);
+  }, [dashboardId]);
 
   return (
     <div className='flex h-full gap-2'>

@@ -3,9 +3,7 @@ import { DashboardWidget } from "@/src/store/slices/dashboard.slice";
 import { skipToken } from "@reduxjs/toolkit/query";
 import { useState } from "react";
 import { Rnd } from "react-rnd";
-import { SyncLoader } from "react-spinners";
 
-// ✅ Вынесен отдельный компонент, где можно безопасно вызывать хук
 export const WidgetFrame = ({
   widget,
   dashboardSessionId,
@@ -49,24 +47,10 @@ export const WidgetFrame = ({
           position: "relative",
           pointerEvents: "all",
           overflow: "hidden",
-          background: "rgba(255, 255, 255, 0.1)",
+          background: "transparent",
           borderRadius: 8,
-          border: "1px solid rgba(255, 255, 255, 0.06)",
-          transition: "box-shadow 0.3s ease",
         }}
       >
-        {isLoading && (
-          <SyncLoader
-            color="white"
-            size={5}
-            style={{
-              position: "absolute",
-              top: "50%",
-              left: "50%",
-              transform: "translate(-50%, -50%)",
-            }}
-          />
-        )}
         <iframe
           src={htmlUrl}
           onLoad={() => setIsLoading(false)}

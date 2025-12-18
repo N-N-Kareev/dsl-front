@@ -1,6 +1,6 @@
 "use client";
 
-import { CloseIcon, PlusIcon } from "@/assets/icons";
+import { PlusIcon } from "@/assets/icons";
 import {
   BigLightBlueButton,
   TypographyMontserrat500,
@@ -25,12 +25,10 @@ import { v4 as uuidv4 } from "uuid";
 const WidgetFilterTabTable = ({
   widgetDraftId,
   widgetMapping,
-  // filterWidgetMappingId,
   actualMappingIdForSettings,
 }: {
   widgetDraftId: string | undefined;
   widgetMapping: IWidgetMappings | null;
-  // filterWidgetMappingId: string | undefined;
   actualMappingIdForSettings: string;
 }) => {
   const [findWidgetMapping, setFindWidgetMapping] = useState<

@@ -1,35 +1,39 @@
-import React from 'react';
-import {SyncLoader} from "react-spinners";
-import {CircularProgress} from "@mui/material";
-import {DashboardIcon} from "@/assets/icons";
-import {TypographyMontserrat500} from "@/src/styles/muiStyledGlobal";
+import React from "react";
+import { CircularProgress } from "@mui/material";
+import { DashboardIcon } from "@/assets/icons";
+import { TypographyMontserrat500 } from "@/src/styles/muiStyledGlobal";
 import clsx from "clsx";
 
 interface RectSuccessProps {
-  width?: number
-  height?: number
-  y?: number
-  x?: number
-  widgetName?: string
-  status?: 'success' | 'error'
+  width?: number;
+  height?: number;
+  y?: number;
+  x?: number;
+  widgetName?: string;
+  status?: "success" | "error";
 }
 
-
 const RectLoading = ({
-  x = 0, width = 400, height = 400, y = 0, status = 'success', widgetName = 'Widget name'
-                     }: RectSuccessProps) => {
+  x = 0,
+  width = 400,
+  height = 400,
+  y = 0,
+  status = "success",
+  widgetName = "Widget name",
+}: RectSuccessProps) => {
   return (
-    <div className={
-      clsx(
+    <div
+      className={clsx(
         "absolute bg-custom-linear-gradient border border-solid ",
-        status === 'success' ? 'border-white' : 'border-[#EE3124]'
-      )
-    } style={{
-      left: x,
-      top: y,
-      height,
-      width
-    }}>
+        status === "success" ? "border-white" : "border-[#EE3124]",
+      )}
+      style={{
+        left: x,
+        top: y,
+        height,
+        width,
+      }}
+    >
       <div className="h-full w-full flex items-center justify-center relative">
         <svg width={0} height={0}>
           <defs>
@@ -39,11 +43,19 @@ const RectLoading = ({
             </linearGradient>
           </defs>
         </svg>
-          {status === 'success' ? <CircularProgress size={100} sx={{ 'svg circle': { stroke: 'url(#my_gradient)' } }} /> : null}
+        {status === "success" ? (
+          <CircularProgress
+            size={100}
+            sx={{ "svg circle": { stroke: "url(#my_gradient)" } }}
+          />
+        ) : null}
         <div className="left-[14px] absolute top-[14px] flex items-center gap-x-[8px]">
-          <DashboardIcon color={status === 'success' ? '#FFFFFF' : '#BA584F'}/>
+          <DashboardIcon color={status === "success" ? "#FFFFFF" : "#BA584F"} />
           <TypographyMontserrat500
-            sx={{ fontSize: '16px', color: status === 'success' ? '#FFFFFF' : '#BA584F' }}
+            sx={{
+              fontSize: "16px",
+              color: status === "success" ? "#FFFFFF" : "#BA584F",
+            }}
             noWrap
           >
             {widgetName}

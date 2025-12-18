@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useMemo } from "react";
+import React, { useState, useCallback, useMemo, useEffect } from "react";
 import { DetailedDropdown } from "@/src/components/Dashboards/Header/components/DetailedDropdown/DetailedDropdown";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import Skeleton from "react-loading-skeleton";
@@ -48,7 +48,6 @@ export const Header = ({
     createdDashboard,
     tempDashboard,
     widgetsDeleted,
-    publicAccess,
   } = useAppSelector((state) => state.dashboard);
 
   const transitionParameters = Object.fromEntries(
@@ -64,6 +63,13 @@ export const Header = ({
     },
   );
 
+  const [publicOrAutorization, setPublicOrAutorization] =
+    useState<boolean>(true);
+
+  useEffect(() => {
+    setPublicOrAutorization(!!dashboard?.publicAccess);
+  }, [dashboard]);
+
   const department = searchParams.get("departmentId");
   const [openActivities, setOpenActivities] = useState<boolean>(false);
 
@@ -77,6 +83,7 @@ export const Header = ({
   const [updateWidgetDraft] = dashboardsAPI.useUpdateWidgetDraftMutation();
   const [deleteWidgetDraft] = dashboardsAPI.useDeleteWidgetDraftMutation();
   const [getWidgetDraft] = dashboardsAPI.useGetWidgetDraftMutation();
+  const [getWidgets] = dashboardsAPI.useGetWidgetsMutation();
 
   const handleCloseModal = useCallback(() => {
     setOpenActivities(false);
@@ -94,9 +101,46 @@ export const Header = ({
     }
   }, [department, dispatch]);
 
-  const onStorageDataSaveClick = useCallback(() => {
+  const onStorageDataSaveClick = useCallback(async () => {
     dispatch(dashboardActions.setCurrentStorage(null));
-  }, [dispatch]);
+    if (tempDashboard && dashboard) {
+      await publish({
+        draftId: tempDashboard.draftId,
+        groupId: tempDashboard.groupId,
+        name: tempDashboard.name,
+        description: tempDashboard.description,
+        columns: tempDashboard.columns,
+        rows: tempDashboard.rows,
+        publicAccess: publicOrAutorization,
+        modalWidth: tempDashboard.modalWidth,
+        modalHeight: tempDashboard.modalHeight,
+      }).unwrap();
+      const updateDashboardDraft = await createDraftFromDashboard({
+        sourceId: dashboard.id,
+      }).unwrap();
+      dispatch(dashboardActions.setTempDashboard(updateDashboardDraft));
+      console.log("updateDashboardDraft", updateDashboardDraft);
+      const { content } = await getWidgetDraft({
+        dashboardId: String(updateDashboardDraft?.draftId),
+      }).unwrap();
+      const updateWidgets: DashboardWidget[] = content.map((widget) => ({
+        id: widget.sourceId,
+        x: widget.x,
+        y: widget.y,
+        w: widget.width,
+        h: widget.height,
+        name: widget.name,
+        sourceId: widget.draftId,
+        htmlRootUrl: widget.htmlRootUrl,
+        widgetTemplateId: widget.widgetTemplateId,
+        type: "INFO_BLOCK",
+        preferredWidth: 200,
+        preferredHeight: 200,
+      }));
+
+      dispatch(dashboardActions.addWidgets(updateWidgets));
+    }
+  }, [dispatch, tempDashboard, dashboardId, dashboard, publicOrAutorization]);
 
   const onDashboardCreateSaveClick = useCallback(async () => {
     if (!createdDashboard && department) {
@@ -175,7 +219,7 @@ export const Header = ({
       description: createdDashboard.description ?? dashboard.description,
       columns: createdDashboard.columns ?? dashboard.columns ?? 1,
       rows: createdDashboard.rows ?? dashboard.rows ?? 1,
-      publicAccess: publicAccess,
+      publicAccess: publicOrAutorization,
       modalWidth: createdDashboard.modalWidth ?? dashboard.modalWidth,
       modalHeight: createdDashboard.modalHeight ?? dashboard.modalHeight,
     }).unwrap();
@@ -195,7 +239,7 @@ export const Header = ({
       description: updateRes.description,
       columns: updateRes.columns || 1,
       rows: updateRes.rows || 1,
-      publicAccess: publicAccess,
+      publicAccess: publicOrAutorization,
       modalWidth: updateRes.modalWidth || 0,
       modalHeight: updateRes.modalHeight || 0,
     }).unwrap();
@@ -246,7 +290,7 @@ export const Header = ({
       rows: createdDashboard?.rows ?? dashboard.rows,
       modalWidth: createdDashboard?.modalWidth ?? dashboard.modalWidth,
       modalHeight: createdDashboard?.modalHeight ?? dashboard.modalHeight,
-      publicAccess: publicAccess,
+      publicAccess: publicOrAutorization,
     }).unwrap();
 
     for (const deleteId of widgetsDeleted) {
@@ -310,7 +354,7 @@ export const Header = ({
       rows: updateRes.rows,
       modalWidth: updateRes.modalWidth || 0,
       modalHeight: updateRes.modalHeight || 0,
-      publicAccess: publicAccess,
+      publicAccess: publicOrAutorization,
     }).unwrap();
 
     store.dispatch(
@@ -363,6 +407,8 @@ export const Header = ({
             dashboardHeight={dashboardHeight}
             setDashboardWidth={setDashboardWidth}
             setDashboardHeight={setDashboardHeight}
+            publicOrAutorization={publicOrAutorization}
+            setPublicOrAutorization={setPublicOrAutorization}
           />
         </div>
       </div>
