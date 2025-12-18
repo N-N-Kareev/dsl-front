@@ -39,16 +39,12 @@ export const Toolbar: React.FC<ToolbarProps> = ({
   return (
     <div
       className={classNames(
-        {
-          "pl-1": toolbar.order === "list",
-          "blur-sm pointer-events-none": view === "EDIT_WIDGET_DATA",
-        },
         "w-full z-20 !h-full shrink-0 flex flex-col gap-1 transition-all duration-300",
+        "pl-1",
+        view === "EDIT_WIDGET_DATA" && "blur-sm pointer-events-none",
       )}
       style={{
-        // height,
         backgroundColor: "#10161C80",
-        paddingLeft: "6px",
         paddingRight: "0px",
         maxHeight: "94.5vh",
         borderRadius: "16px",
