@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import { CrossIcon } from "@/assets/icons";
 import { Formik } from "formik";
 import { useDispatch } from "react-redux";
@@ -6,8 +6,8 @@ import { updateDashboardScaleConfigurationSchema } from "@/src/components/Dashbo
 import { appActions } from "@/src/store/slices/app.slice";
 import { Input } from "@/src/components/UI/Input/Input";
 import { Button } from "@/src/components/UI/Button/Button";
-import PublicOrAutorization from "../../PublicOrAutorization/PublicOrAutorization";
 import { SimpleMUIButton } from "@/src/styles/muiButtonStyles";
+import PublicOrAutorizationForDashboard from "../../PublicOrAutorization/PublicOrAutorizationForDashboard";
 
 interface FormValues {
   rows: number;
@@ -18,27 +18,25 @@ interface FormValues {
 
 interface DashboardGridConfigurationModalProps {
   initialValues?: FormValues;
+  publicOrAutorization: boolean;
   onSubmit?: (values: FormValues) => void;
-  dashboardWidth: number;
-  dashboardHeight: number;
   setDashboardWidth: React.Dispatch<React.SetStateAction<number>>;
   setDashboardHeight: React.Dispatch<React.SetStateAction<number>>;
+  setPublicOrAutorization: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 export const DashboardGridConfigurationModal: React.FC<
   DashboardGridConfigurationModalProps
 > = ({
-  initialValues = {} as FormValues,
   onSubmit,
-  dashboardWidth,
-  dashboardHeight,
   setDashboardWidth,
   setDashboardHeight,
+  publicOrAutorization,
+  setPublicOrAutorization,
+  initialValues = {} as FormValues,
 }) => {
   const dispatch = useDispatch();
   const close = () => {
-    console.log("close");
-
     dispatch(appActions.clearModalContent());
   };
 
@@ -48,9 +46,6 @@ export const DashboardGridConfigurationModal: React.FC<
     }
     dispatch(appActions.clearModalContent());
   };
-
-  const [publicOrAutorization, setPublicOrAutorization] =
-    useState<boolean>(true);
 
   return (
     <div className="relative z-10 bg-custom-linear-gradient mx-auto p-6 rounded-xl border border-dsl-gray-800 max-w-lg w-full">
@@ -70,11 +65,9 @@ export const DashboardGridConfigurationModal: React.FC<
               </div>
             </div>
             <div className="flex flex-col gap-6 mb-6">
-              <PublicOrAutorization
-                isColumn={false}
-                title="Dashboard"
-                publicOrAutorization={publicOrAutorization}
-                setPublicOrAutorization={setPublicOrAutorization}
+              <PublicOrAutorizationForDashboard
+                publicOrAutorizationProp={publicOrAutorization}
+                setPublicOrAutorizationProp={setPublicOrAutorization}
               />
               <Input
                 name="rows"
@@ -105,8 +98,8 @@ export const DashboardGridConfigurationModal: React.FC<
                 value={values.modalHeight}
                 onChange={(e) => {
                   const val = e.target.value;
-                  setDashboardHeight(Number(val)); // <-- твой стейт
-                  setFieldValue("modalHeight", val); // <-- передаём в Formik чтобы оно ушло в submit
+                  setDashboardHeight(Number(val));
+                  setFieldValue("modalHeight", val);
                 }}
                 placeholder="Enter height"
                 type="text"
@@ -119,8 +112,8 @@ export const DashboardGridConfigurationModal: React.FC<
                 value={values.modalWidth}
                 onChange={(e) => {
                   const val = e.target.value;
-                  setDashboardWidth(Number(val)); // <-- твой стейт
-                  setFieldValue("modalWidth", val); // <-- Formik принимает итог
+                  setDashboardWidth(Number(val));
+                  setFieldValue("modalWidth", val);
                 }}
                 placeholder="Enter width"
                 type="text"

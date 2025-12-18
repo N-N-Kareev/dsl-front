@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Button } from "../../../UI/Button/Button";
 import { CrossIcon } from "@/public/icons/Cross.icon";
-import { Box, Stack } from "@mui/system";
+import { Stack } from "@mui/system";
 import {
   BigGreyButton,
   BigLightBlueButton,
@@ -29,7 +29,6 @@ import {
   DashboardWidget,
 } from "@/src/store/slices/dashboard.slice";
 import { getWidgetTemplateById } from "@/src/requests/getWidgetTemplateById";
-import { WidgetTemplate } from "@/src/store/counter/widgetTemplatesSlice";
 import { createWidgetDraftRequest } from "@/src/requests/Mapping/createWidgetDraftRequest";
 
 const TypeOfFilterDashboardsModal = ({
@@ -55,8 +54,6 @@ const TypeOfFilterDashboardsModal = ({
     tempDashboard,
   } = useAppSelector((state) => state.dashboard);
 
-  console.log("widgetGenerator", widgetGenerator);
-
   const { data: storages } = storagesAPI.useGetAllStoragesQuery(
     { departmentId: departmentId as string },
     { skip: !departmentId },
@@ -79,7 +76,7 @@ const TypeOfFilterDashboardsModal = ({
   ]);
 
   const [name, setName] = useState("");
-  const types = ["Slider", "Buttons", "Checkbox", "Date", "Select", "Search"];
+  const types = ["Slider", "Buttons", "Checkbox", "Date", "Select", "Input"];
   const [openModal, setOpenModal] = useState(false);
   const [activeType, setActiveType] = useState<string>("Slider");
 
@@ -99,7 +96,6 @@ const TypeOfFilterDashboardsModal = ({
   const [checkboxColor, setCheckboxColor] = useState("#4170FF");
   const [icon, setIcon] = useState("");
   const [activeSelect, setActiveSelect] = useState("#4170FF");
-  console.log("icon", icon);
 
   useEffect(() => {
     if (widgetGenerator) {
@@ -353,7 +349,6 @@ const TypeOfFilterDashboardsModal = ({
       if (createWidgetGeneratorAction.fulfilled.match(result)) {
         const newGenerator = result.payload;
         const newWidget = await findFreePosition(newGenerator.widgetTemplateId);
-        console.log("newWidget", newWidget);
         if (newWidget) {
           const content = await createWidgetDraftRequest(
             tempDashboard?.draftId,
@@ -378,6 +373,7 @@ const TypeOfFilterDashboardsModal = ({
             y: content.y,
             w: content.width,
             h: content.height,
+            htmlRootUrl: content.htmlRootUrl,
           };
 
           store.dispatch(dashboardActions.addWidget(widget));
@@ -475,7 +471,7 @@ const TypeOfFilterDashboardsModal = ({
               "PROGRESS",
               "INTEGER",
             ],
-            Search: null,
+            Input: null,
           };
 
           const allowedTypes = typeFilters[activeType];

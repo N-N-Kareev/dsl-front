@@ -1,3 +1,7 @@
+import { openSnackBarAction } from "@/src/store/actions/openSnackBar";
+import { SnackType } from "@/src/store/counter/snackBarSlice";
+import { store } from "@/src/store/store";
+
 export const updateParameterDashboardDraftRequest = async (
   dashboardParameterDraftId: string,
   name: string,
@@ -28,6 +32,13 @@ export const updateParameterDashboardDraftRequest = async (
       const data = await response.json();
 
       if (response.ok) {
+        store.dispatch(
+          openSnackBarAction(
+            SnackType.success,
+            "Dashboard parameter successfully updated!",
+            true,
+          ),
+        );
         return data;
       }
     } catch (e) {

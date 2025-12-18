@@ -542,9 +542,6 @@ const WidgetTable = ({
                                       <WidgetFilterTabTable
                                         widgetDraftId={filteredWidget.sourceId}
                                         widgetMapping={widgetMappings}
-                                        // filterWidgetMappingId={
-                                        //   findWidgetMapping?.draftId
-                                        // }
                                         actualMappingIdForSettings={
                                           actualMappingIdForSettings
                                         }

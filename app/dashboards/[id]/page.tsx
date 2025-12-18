@@ -13,7 +13,6 @@ export default function Page() {
   const params = useParams<{ id: string }>();
 
   const dashboardId = params?.id as string;
-  console.log('dashboardId', dashboardId);
 
   const transitionParameters = Object.fromEntries(
     Array.from(searchParams.entries()).filter(

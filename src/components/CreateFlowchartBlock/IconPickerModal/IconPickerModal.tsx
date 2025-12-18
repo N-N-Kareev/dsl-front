@@ -1,11 +1,4 @@
 import React, { useState, useEffect } from "react";
-import {
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  Grid,
-  IconButton,
-} from "@mui/material";
 import { getAllIcons } from "@/src/helpers/getIconsHelper";
 import classNames from "classnames";
 

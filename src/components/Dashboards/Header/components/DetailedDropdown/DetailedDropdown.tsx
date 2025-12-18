@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import { DetailedIcon } from "@/assets/icons";
 import { DashboardGridConfigurationModal } from "@/src/components/Dashboards/DashboardGridConfigurationModal/DashboardGridConfigurationModal";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
@@ -17,15 +17,17 @@ import { DashboardParametersModal } from "@/src/components/Modal/DashboardsModal
 export const DetailedDropdown = ({
   create,
   dashboardRect,
-  dashboardWidth,
-  dashboardHeight,
   setDashboardWidth,
   setDashboardHeight,
+  publicOrAutorization,
+  setPublicOrAutorization,
 }: {
   create?: boolean;
-  dashboardRect: DOMRect | null;
   dashboardWidth: number;
   dashboardHeight: number;
+  dashboardRect: DOMRect | null;
+  publicOrAutorization: boolean;
+  setPublicOrAutorization: React.Dispatch<React.SetStateAction<boolean>>;
   setDashboardWidth: React.Dispatch<React.SetStateAction<number>>;
   setDashboardHeight: React.Dispatch<React.SetStateAction<number>>;
 }) => {
@@ -33,7 +35,7 @@ export const DetailedDropdown = ({
   const searchParams = useSearchParams();
 
   const router = useRouter();
-  const { createdDashboard, tempDashboard, publicAccess } = useAppSelector(
+  const { createdDashboard, tempDashboard } = useAppSelector(
     (state) => state.dashboard,
   );
   const [isOpen, setIsOpen] = React.useState<boolean>(false);
@@ -158,7 +160,6 @@ export const DetailedDropdown = ({
                   name: values.name ?? "",
                   description: values.description ?? "",
                   file: values.file ?? null,
-                  publicAccess: publicAccess,
                 });
 
                 (async (data?: any) => {
@@ -200,7 +201,6 @@ export const DetailedDropdown = ({
                   name: values.name ?? "",
                   description: values.description ?? "",
                   file: values.file ?? null,
-                  publicAccess: publicAccess,
                 });
               }
               dispatch(appActions.clearModalContent());
@@ -215,6 +215,8 @@ export const DetailedDropdown = ({
     dispatch(
       appActions.setModalContent(
         <DashboardGridConfigurationModal
+          publicOrAutorization={publicOrAutorization}
+          setPublicOrAutorization={setPublicOrAutorization}
           initialValues={
             dashboard || createdDashboard
               ? {
@@ -243,8 +245,6 @@ export const DetailedDropdown = ({
               }),
             });
           }}
-          dashboardWidth={dashboardWidth}
-          dashboardHeight={dashboardHeight}
           setDashboardWidth={setDashboardWidth}
           setDashboardHeight={setDashboardHeight}
         />,

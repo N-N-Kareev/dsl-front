@@ -2,36 +2,16 @@ import React, { useState } from "react";
 import { StorageTable } from "@/src/components/Dashboards/StorageTable/StorageTable";
 import { useAppSelector } from "@/src/hooks/typedAsyncThunk";
 import WidgetTable from "@/src/components/Dashboards/WidgetTable/WidgetTable";
-import { Box, Stack, Paper, Button } from "@mui/material";
+import { Box, Stack, Paper } from "@mui/material";
 import { TypographyMontserrat500 } from "@/src/styles/muiStyledGlobal";
 import { useAppDispatch } from "@/src/hooks/typedAsyncThunk";
-import { dashboardActions } from "@/src/store/slices/dashboard.slice";
-import { publishWidgetTemplateDraft } from "@/src/requests/Mapping/publishWidgetTemplateDraft";
 
 export const EditWidgetData: React.FC<any> = () => {
   const { currentStorage, targetWidget, widgetTemplateMappings, view } =
     useAppSelector((state) => state.dashboard);
 
-  const dispatch = useAppDispatch();
   const [draggedItem, setDraggedItem] = useState<any | null>(null);
   const [openMenu, setOpenMenu] = useState<boolean>(false);
-
-  const handleSaveData = async () => {
-    if (targetWidget && widgetTemplateMappings?.length) {
-      const widgetTemplateDraftId = widgetTemplateMappings[0]?.draftId;
-      if (widgetTemplateDraftId) {
-        await publishWidgetTemplateDraft(widgetTemplateDraftId);
-        dispatch(dashboardActions.setView("DASHBOARD"));
-      }
-    }
-  };
-
-  console.log("currentStorage", currentStorage);
-
-  const handleBack = () => {
-    dispatch(dashboardActions.setView("DASHBOARD"));
-    dispatch(dashboardActions.setCurrentStorage(null));
-  };
 
   return (
     <Stack direction="row" height="100%" gap={1} sx={{ zIndex: 1000 }}>
@@ -117,31 +97,6 @@ export const EditWidgetData: React.FC<any> = () => {
             currentStorage={currentStorage}
           />
         </Box>
-        <Stack
-          direction="row"
-          spacing={2}
-          sx={{
-            marginTop: "16px",
-            justifyContent: "flex-end",
-          }}
-        >
-          <Button
-            variant="contained"
-            color="primary"
-            onClick={handleBack}
-            sx={{ backgroundColor: "#3D3AB8" }}
-          >
-            Back
-          </Button>
-          <Button
-            variant="contained"
-            color="primary"
-            onClick={handleSaveData}
-            sx={{ backgroundColor: "#4170FF" }}
-          >
-            Save Data
-          </Button>
-        </Stack>
       </Paper>
     </Stack>
   );
