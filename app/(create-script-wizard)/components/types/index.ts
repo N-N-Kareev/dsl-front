@@ -3,7 +3,7 @@ import { AssetsResultProps, BlocksResultProps } from '@grapesjs/react';
 
 import { IconType, ImgType } from '../../utils/WidgetEditor/IWidgetTemplate';
 import { ModalProps } from '@mui/material';
-import { Component, Trait } from 'grapesjs';
+import { Component, Property, Trait } from 'grapesjs';
 
 export interface OptionType {
   value: string;
@@ -142,4 +142,31 @@ export interface TopbarProps extends React.HTMLAttributes<HTMLDivElement> {
 
 export interface StylePropertyFieldProps extends React.HTMLProps<HTMLDivElement> {
   trait: Trait;
+}
+
+export interface GridStyleFieldProps {
+  prop: Property;
+  onChange: (value: any) => void;
+  value: string;
+}
+
+export interface GridTrackGroup {
+  value: string;
+  unit: string;
+  count: string;
+  min?: string;
+  minUnit?: string;
+  max?: string;
+  maxUnit?: string;
+  id: string;
+}
+
+export interface NewGroupState {
+  value: string;
+  unit: string;
+  count: string;
+  min: string;
+  minUnit: string;
+  max: string;
+  maxUnit: string;
 }
