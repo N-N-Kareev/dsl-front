@@ -13,6 +13,10 @@ import { sanitizePath } from "@/src/helpers/basePrefix";
 import { AddSliceWidgetModal } from "@/src/components/Modal/DashboardsModal/AddSliceWidgetModal";
 import { addDashboardFile } from "@/src/requests/addDashboardFile";
 import { DashboardParametersModal } from "@/src/components/Modal/DashboardsModal/DashboardParametersModal";
+import IosShareIcon from "@mui/icons-material/IosShare";
+import { store } from "@/src/store/store";
+import { openSnackBarAction } from "@/src/store/actions/openSnackBar";
+import { SnackType } from "@/src/store/counter/snackBarSlice";
 
 export const DetailedDropdown = ({
   create,
@@ -287,6 +291,42 @@ export const DetailedDropdown = ({
     );
   };
 
+  const onShareClick = async () => {
+    try {
+      let viewPath = `/dashboard_view/${dashboardId}`;
+
+      const queryParams: Record<string, string> = {};
+      const departmentId = searchParams.get("departmentId");
+      if (departmentId) queryParams.departmentId = departmentId;
+
+      const queryString = new URLSearchParams(queryParams).toString();
+      if (queryString) {
+        viewPath += `?${queryString}`;
+      }
+
+      const sanitizedPath = sanitizePath(viewPath);
+      const fullUrl = `${window.location.protocol}//${window.location.host}${sanitizedPath}`;
+
+      await navigator.clipboard.writeText(fullUrl);
+
+      store.dispatch(
+        openSnackBarAction(
+          SnackType.success,
+          "Dashboard URL copied to clipboard!",
+          true,
+        ),
+      );
+
+      console.log("Copied URL:", fullUrl);
+    } catch (error) {
+      console.error("Failed to copy URL:", error);
+
+      store.dispatch(
+        openSnackBarAction(SnackType.error, "Failed to copy URL", true),
+      );
+    }
+  };
+
   //это пригодится для первой задачи из допника
   // const routeToDashboardParameters = () => {
   //   router.push(
@@ -356,6 +396,19 @@ export const DetailedDropdown = ({
           >
             Dashboard parameters
           </button>
+          {/* <button
+            className="py-3 !px-4 active-option w-full text-left"
+            style={{
+              display: "flex",
+              justifyContent: "start",
+              alignItems: "center",
+              gap: "6px",
+            }}
+            onClick={onShareClick}
+          >
+            Share
+            <IosShareIcon />
+          </button> */}
           {!create && (
             <button
               disabled={create}

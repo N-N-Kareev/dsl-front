@@ -43,14 +43,19 @@ export const MainLayoutWithAuth = ({ children }: MainLayoutWithAuthProps) => {
       : pathname
     : "";
 
+  const NO_AUTH_PREFIX = "/dashboard_view";
+
   useEffect(() => {
     if (
-      status === "unauthenticated" ||
-      session?.user?.error === "RefreshAccessTokenError"
+      !slicedPathname.startsWith(NO_AUTH_PREFIX) &&
+      (status === "unauthenticated" ||
+        session?.user?.error === "RefreshAccessTokenError")
     ) {
       signIn("keycloak");
+    } else if (slicedPathname.startsWith(NO_AUTH_PREFIX)) {
+      setIsLoading(false);
     }
-  }, [status]);
+  }, [status, slicedPathname, session]);
 
   useEffect(() => {
     if (user?.roleId) {
