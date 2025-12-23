@@ -317,7 +317,6 @@ export const Container: ComponentConfig = {
               { id: 'stretch', label: 'Stretch', name: '', value: 'stretch' }
             ]
           },
-          // === ДОБАВЛЕННЫЕ СВОЙСТВА ===
           {
             id: 'justify-self',
             name: 'Justify Self',

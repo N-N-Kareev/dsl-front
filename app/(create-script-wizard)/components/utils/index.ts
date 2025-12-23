@@ -61,5 +61,14 @@ export const selectSx = {
   height: '24px'
 };
 
-export const availableUnits = ['px', '%', 'fr', 'rem', 'calc', 'minmax'];
+export const availableUnits = [
+  'px',
+  '%',
+  'fr',
+  'rem',
+  'calc',
+  'minmax',
+  'auto-fit',
+  'auto-fill'
+];
 export const innerUnits = ['px', '%', 'fr', 'rem'];

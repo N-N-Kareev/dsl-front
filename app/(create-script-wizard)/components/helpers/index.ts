@@ -1,3 +1,4 @@
+// helpers/index.ts
 import { GridTrackGroup } from '../types';
 
 export const truncateText = (text: string, maxLength: number): string => {
@@ -25,6 +26,11 @@ export const splitSafe = (str: string): string[] => {
 };
 
 export const parseUnitValue = (val: string) => {
+  // Добавляем поддержку ключевых слов как юнитов
+  if (val === 'auto-fit' || val === 'auto-fill') {
+    return { val: '', unit: val };
+  }
+
   const match = val.match(/^(-?\d*\.?\d*)(\D+)?$/);
   const v = match?.[1] === '' || !match?.[1] ? '' : match[1];
   const u = match?.[2] || val;
@@ -53,10 +59,52 @@ export const parseValueToGroups = (cssValue: string): GridTrackGroup[] => {
   let currentCount = 0;
 
   const processItem = (item: string) => {
+    // Обработка repeat(auto-fit/fill, ...)
+    if (item.startsWith('repeat(')) {
+      const match = item.match(
+        /^repeat\(\s*(auto-fit|auto-fill)\s*,\s*(.+)\)$/
+      );
+      if (match) {
+        const type = match[1]; // auto-fit или auto-fill
+        const content = match[2]; // например, minmax(100px, 1fr)
+
+        // Парсим внутренности (обычно это minmax)
+        if (content.startsWith('minmax(') && content.endsWith(')')) {
+          const innerContent = content.slice(7, -1);
+          const parts = innerContent.split(',').map((s) => s.trim());
+          const minPart = parts[0] || '100px';
+          const maxPart = parts[1] || '1fr';
+          const pMin = parseUnitValue(minPart);
+          const pMax = parseUnitValue(maxPart);
+
+          return {
+            val: '',
+            unit: type, // 'auto-fit' или 'auto-fill'
+            min: pMin.val,
+            minUnit: pMin.unit,
+            max: pMax.val,
+            maxUnit: pMax.unit
+          };
+        }
+
+        // Если внутри не minmax, а просто значение (редко, но возможно)
+        const p = parseUnitValue(content);
+        return {
+          val: p.val, // Используем как min или value, но для редактора лучше minmax
+          unit: type,
+          min: p.val,
+          minUnit: p.unit,
+          max: '1',
+          maxUnit: 'fr'
+        };
+      }
+    }
+
     if (item.startsWith('calc(') && item.endsWith(')')) {
       const val = item.slice(5, -1);
       return { val, unit: 'calc' };
     }
+
     if (item.startsWith('minmax(') && item.endsWith(')')) {
       const content = item.slice(7, -1);
       const parts = content.split(',').map((s) => s.trim());
@@ -73,6 +121,7 @@ export const parseValueToGroups = (cssValue: string): GridTrackGroup[] => {
         maxUnit: pMax.unit
       };
     }
+
     const p = parseUnitValue(item);
     return { val: p.val, unit: p.unit };
   };
@@ -88,7 +137,8 @@ export const parseValueToGroups = (cssValue: string): GridTrackGroup[] => {
     if (index === 0) {
       currentVal = val;
       currentUnit = unit;
-      if (unit === 'minmax') {
+      // Инициализируем min/max для сложных типов
+      if (unit === 'minmax' || unit === 'auto-fit' || unit === 'auto-fill') {
         currentMin = min || '100';
         currentMinUnit = minUnit || 'px';
         currentMax = max || '1';
@@ -97,16 +147,21 @@ export const parseValueToGroups = (cssValue: string): GridTrackGroup[] => {
       currentCount = 1;
     } else {
       const isSameSimple =
-        unit !== 'minmax' && val === currentVal && unit === currentUnit;
-      const isSameMinmax =
-        unit === 'minmax' &&
-        currentUnit === 'minmax' &&
+        unit !== 'minmax' &&
+        unit !== 'auto-fit' &&
+        unit !== 'auto-fill' &&
+        val === currentVal &&
+        unit === currentUnit;
+
+      const isSameComplex =
+        (unit === 'minmax' || unit === 'auto-fit' || unit === 'auto-fill') &&
+        unit === currentUnit &&
         min === currentMin &&
         minUnit === currentMinUnit &&
         max === currentMax &&
         maxUnit === currentMaxUnit;
 
-      if (isSameSimple || isSameMinmax) {
+      if (isSameSimple || isSameComplex) {
         currentCount++;
       } else {
         groups.push({
@@ -121,7 +176,7 @@ export const parseValueToGroups = (cssValue: string): GridTrackGroup[] => {
         });
         currentVal = val;
         currentUnit = unit;
-        if (unit === 'minmax') {
+        if (unit === 'minmax' || unit === 'auto-fit' || unit === 'auto-fill') {
           currentMin = min || '100';
           currentMinUnit = minUnit || 'px';
           currentMax = max || '1';
@@ -145,16 +200,26 @@ export const parseValueToGroups = (cssValue: string): GridTrackGroup[] => {
   return groups;
 };
 
-// --- Хелперы для форматирования ---
-
 export const formatVal = (v: string, u: string) => {
-  if (u === 'auto' || u === 'min-content' || u === 'max-content') return u;
+  if (
+    u === 'auto' ||
+    u === 'min-content' ||
+    u === 'max-content' ||
+    u === 'auto-fit' ||
+    u === 'auto-fill'
+  )
+    return u;
   return (v || '0') + u;
 };
 
 export const groupsToCss = (currentGroups: GridTrackGroup[]) => {
   return currentGroups
     .map((g) => {
+      // Для auto-fit/fill мы игнорируем count, так как сам механизм подразумевает повторение
+      if (g.unit === 'auto-fit' || g.unit === 'auto-fill') {
+        return `repeat(${g.unit}, minmax(${formatVal(g.min!, g.minUnit!)}, ${formatVal(g.max!, g.maxUnit!)}))`;
+      }
+
       const count = parseInt(g.count) || 1;
       let valStr = '';
       if (g.unit === 'calc') {

@@ -87,7 +87,10 @@ export const GridStyleField: React.FC<GridStyleFieldProps> = ({
     const updatedGroups = [...groups];
     updatedGroups[index] = { ...updatedGroups[index], [field]: val };
 
-    if (field === 'unit' && val === 'minmax') {
+    if (
+      field === 'unit' &&
+      (val === 'minmax' || val === 'auto-fit' || val === 'auto-fill')
+    ) {
       if (!updatedGroups[index].min) {
         updatedGroups[index].min = '100';
         updatedGroups[index].minUnit = 'px';
@@ -201,11 +204,19 @@ export const GridStyleField: React.FC<GridStyleFieldProps> = ({
       sx={{
         ...selectSx,
         width:
-          !isInner && (currentUnit === 'calc' || currentUnit === 'minmax')
+          !isInner &&
+          (currentUnit === 'calc' ||
+            currentUnit === 'minmax' ||
+            currentUnit === 'auto-fit' ||
+            currentUnit === 'auto-fill')
             ? '55px'
             : '24px',
         minWidth:
-          !isInner && (currentUnit === 'calc' || currentUnit === 'minmax')
+          !isInner &&
+          (currentUnit === 'calc' ||
+            currentUnit === 'minmax' ||
+            currentUnit === 'auto-fit' ||
+            currentUnit === 'auto-fill')
             ? '55px'
             : '24px'
       }}
@@ -238,11 +249,23 @@ export const GridStyleField: React.FC<GridStyleFieldProps> = ({
 
   const renderNewRow = () => {
     const isSpecial =
-      newGroupState.unit === 'calc' || newGroupState.unit === 'minmax';
+      newGroupState.unit === 'calc' ||
+      newGroupState.unit === 'minmax' ||
+      newGroupState.unit === 'auto-fit' ||
+      newGroupState.unit === 'auto-fill';
 
     return (
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-        <Box sx={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+        {/* Верхняя строка */}
+        <Box
+          sx={{
+            display: 'flex',
+            gap: '8px',
+            alignItems: 'center',
+            position: 'relative',
+            zIndex: 2
+          }}
+        >
           <TextField
             value={isSpecial ? '' : newGroupState.value}
             onChange={(e) => updateNewGroup('value', e.target.value)}
@@ -343,16 +366,43 @@ export const GridStyleField: React.FC<GridStyleFieldProps> = ({
           />
         )}
 
+        {(newGroupState.unit === 'auto-fit' ||
+          newGroupState.unit === 'auto-fill') && (
+          <TextField
+            value={newGroupState.unit}
+            disabled={true}
+            size='small'
+            fullWidth
+            sx={{
+              ...textFieldSx,
+              marginTop: '4px',
+              '& input': {
+                textAlign: 'center',
+                color: '#aaa',
+                fontStyle: 'italic',
+                cursor: 'default'
+              }
+            }}
+          />
+        )}
+
         {newGroupState.unit === 'minmax' && (
-          <Box sx={{ display: 'flex', gap: '8px', marginTop: '4px' }}>
+          <Box
+            sx={{
+              display: 'flex',
+              gap: '8px',
+              marginTop: '24px'
+            }}
+          >
             <Box sx={{ position: 'relative' }}>
               <Typography
                 sx={{
-                  fontSize: '10px',
+                  fontSize: '12px',
                   color: '#aaa',
                   position: 'absolute',
-                  top: '-14px',
-                  left: '2px'
+                  top: '-20px',
+                  left: '2px',
+                  fontFamily: 'Montserrat, sans-serif'
                 }}
               >
                 Min
@@ -380,11 +430,12 @@ export const GridStyleField: React.FC<GridStyleFieldProps> = ({
             <Box sx={{ position: 'relative' }}>
               <Typography
                 sx={{
-                  fontSize: '10px',
+                  fontSize: '12px',
                   color: '#aaa',
                   position: 'absolute',
-                  top: '-14px',
-                  left: '2px'
+                  top: '-20px',
+                  left: '2px',
+                  fontFamily: 'Montserrat, sans-serif'
                 }}
               >
                 Max
@@ -415,105 +466,105 @@ export const GridStyleField: React.FC<GridStyleFieldProps> = ({
   };
 
   const renderExistingRow = (group: GridTrackGroup, index: number) => {
+    const isSpecial =
+      group.unit === 'calc' ||
+      group.unit === 'minmax' ||
+      group.unit === 'auto-fit' ||
+      group.unit === 'auto-fill';
+
     return (
       <Box
         key={group.id}
         sx={{ display: 'flex', flexDirection: 'column', gap: '4px' }}
       >
-        {group.unit !== 'minmax' && (
-          <Box sx={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-            <TextField
-              value={group.unit === 'calc' ? '' : group.value}
-              onChange={(e) =>
-                handleGroupChange(index, 'value', e.target.value)
-              }
-              placeholder={group.unit === 'calc' ? '' : 'Val'}
-              disabled={group.unit === 'calc'}
-              size='small'
-              sx={{
-                ...textFieldSx,
-                flex: 'none',
-                width: '133px',
-                ...(group.unit === 'calc' && {
-                  '& .MuiInputBase-root': {
-                    justifyContent: 'center',
-                    paddingRight: '0 !important'
-                  },
-                  '& input': { display: 'none' },
-                  '& .MuiInputAdornment-positionEnd': {
-                    marginLeft: 0,
-                    marginRight: 0
-                  }
-                })
-              }}
-              InputProps={{
-                endAdornment: (
-                  <InputAdornment
-                    position='end'
-                    sx={{ display: 'flex', alignItems: 'center' }}
-                  >
-                    {renderUnitSelect(group.unit, (u) =>
-                      handleGroupChange(index, 'unit', u)
-                    )}
-                    {group.unit !== 'calc' &&
-                      renderArrows((d) => handleGroupCycle(index, 'value', d))}
-                  </InputAdornment>
-                )
-              }}
-            />
+        <Box sx={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+          <TextField
+            value={isSpecial ? '' : group.value}
+            onChange={(e) => handleGroupChange(index, 'value', e.target.value)}
+            placeholder={isSpecial ? '' : 'Val'}
+            disabled={isSpecial}
+            size='small'
+            sx={{
+              ...textFieldSx,
+              flex: 'none',
+              width: '133px',
+              ...(isSpecial && {
+                '& .MuiInputBase-root': {
+                  justifyContent: 'center',
+                  paddingRight: '0 !important'
+                },
+                '& input': { display: 'none' },
+                '& .MuiInputAdornment-positionEnd': {
+                  marginLeft: 0,
+                  marginRight: 0
+                }
+              })
+            }}
+            InputProps={{
+              endAdornment: (
+                <InputAdornment
+                  position='end'
+                  sx={{ display: 'flex', alignItems: 'center' }}
+                >
+                  {renderUnitSelect(group.unit, (u) =>
+                    handleGroupChange(index, 'unit', u)
+                  )}
+                  {!isSpecial &&
+                    renderArrows((d) => handleGroupCycle(index, 'value', d))}
+                </InputAdornment>
+              )
+            }}
+          />
 
-            <TextField
-              value={group.count}
-              onChange={(e) =>
-                handleGroupChange(index, 'count', e.target.value)
-              }
-              placeholder='x'
-              size='small'
-              type='number'
-              sx={{
-                ...textFieldSx,
-                flex: 'none',
-                width: '133px',
-                '& input::-webkit-outer-spin-button, & input::-webkit-inner-spin-button':
-                  { '-webkit-appearance': 'none', margin: 0 },
-                '& input[type=number]': { '-moz-appearance': 'textfield' }
-              }}
-              InputProps={{
-                endAdornment: (
-                  <InputAdornment position='end'>
-                    {renderArrows((d) => handleGroupCycle(index, 'count', d))}
-                  </InputAdornment>
-                )
-              }}
-            />
+          <TextField
+            value={group.count}
+            onChange={(e) => handleGroupChange(index, 'count', e.target.value)}
+            placeholder='x'
+            size='small'
+            type='number'
+            sx={{
+              ...textFieldSx,
+              flex: 'none',
+              width: '133px',
+              '& input::-webkit-outer-spin-button, & input::-webkit-inner-spin-button':
+                { '-webkit-appearance': 'none', margin: 0 },
+              '& input[type=number]': { '-moz-appearance': 'textfield' }
+            }}
+            InputProps={{
+              endAdornment: (
+                <InputAdornment position='end'>
+                  {renderArrows((d) => handleGroupCycle(index, 'count', d))}
+                </InputAdornment>
+              )
+            }}
+          />
 
-            <IconButton
-              onClick={() => handleRemoveGroup(index)}
-              sx={{
-                backgroundColor: '#3D3AB8',
-                width: '36px',
-                height: '34px',
-                borderRadius: '6px',
-                flexShrink: 0,
-                '&:hover': { backgroundColor: '#302d91' }
-              }}
+          <IconButton
+            onClick={() => handleRemoveGroup(index)}
+            sx={{
+              backgroundColor: '#3D3AB8',
+              width: '36px',
+              height: '34px',
+              borderRadius: '6px',
+              flexShrink: 0,
+              '&:hover': { backgroundColor: '#302d91' }
+            }}
+          >
+            <svg
+              width='12'
+              height='12'
+              viewBox='0 0 12 12'
+              fill='none'
             >
-              <svg
-                width='12'
-                height='12'
-                viewBox='0 0 12 12'
-                fill='none'
-              >
-                <path
-                  fillRule='evenodd'
-                  clipRule='evenodd'
-                  d='M11.7099 1.37603C11.7811 1.30485 11.8377 1.22034 11.8763 1.12731C11.9149 1.03428 11.9348 0.934556 11.9348 0.833836C11.9349 0.733115 11.9151 0.633369 11.8766 0.540291C11.8381 0.447214 11.7817 0.362628 11.7105 0.291364C11.6393 0.2201 11.5548 0.163554 11.4618 0.124952C11.3688 0.086351 11.269 0.0664513 11.1683 0.0663894C11.0676 0.0663275 10.9679 0.0861046 10.8748 0.124591C10.7817 0.163078 10.6971 0.219521 10.6259 0.290698L6.00052 4.91603L1.37652 0.290698C1.2326 0.146774 1.03739 0.065918 0.833853 0.065918C0.630313 0.065918 0.43511 0.146774 0.291186 0.290698C0.147262 0.434622 0.0664063 0.629825 0.0664062 0.833364C0.0664062 1.0369 0.147262 1.23211 0.291186 1.37603L4.91652 6.00003L0.291186 10.624C0.219922 10.6953 0.163392 10.7799 0.124825 10.873C0.0862567 10.9661 0.0664062 11.0659 0.0664062 11.1667C0.0664062 11.2675 0.0862567 11.3673 0.124825 11.4604C0.163392 11.5535 0.219922 11.6381 0.291186 11.7094C0.43511 11.8533 0.630313 11.9341 0.833853 11.9341C0.934635 11.9341 1.03443 11.9143 1.12754 11.8757C1.22065 11.8372 1.30526 11.7806 1.37652 11.7094L6.00052 7.08403L10.6259 11.7094C10.7698 11.8531 10.9649 11.9338 11.1683 11.9337C11.3717 11.9335 11.5668 11.8526 11.7105 11.7087C11.8543 11.5648 11.935 11.3696 11.9348 11.1662C11.9347 10.9628 11.8538 10.7678 11.7099 10.624L7.08452 6.00003L11.7099 1.37603Z'
-                  fill='white'
-                />
-              </svg>
-            </IconButton>
-          </Box>
-        )}
+              <path
+                fillRule='evenodd'
+                clipRule='evenodd'
+                d='M11.7099 1.37603C11.7811 1.30485 11.8377 1.22034 11.8763 1.12731C11.9149 1.03428 11.9348 0.934556 11.9348 0.833836C11.9349 0.733115 11.9151 0.633369 11.8766 0.540291C11.8381 0.447214 11.7817 0.362628 11.7105 0.291364C11.6393 0.2201 11.5548 0.163554 11.4618 0.124952C11.3688 0.086351 11.269 0.0664513 11.1683 0.0663894C11.0676 0.0663275 10.9679 0.0861046 10.8748 0.124591C10.7817 0.163078 10.6971 0.219521 10.6259 0.290698L6.00052 4.91603L1.37652 0.290698C1.2326 0.146774 1.03739 0.065918 0.833853 0.065918C0.630313 0.065918 0.43511 0.146774 0.291186 0.290698C0.147262 0.434622 0.0664063 0.629825 0.0664062 0.833364C0.0664062 1.0369 0.147262 1.23211 0.291186 1.37603L4.91652 6.00003L0.291186 10.624C0.219922 10.6953 0.163392 10.7799 0.124825 10.873C0.0862567 10.9661 0.0664062 11.0659 0.0664062 11.1667C0.0664062 11.2675 0.0862567 11.3673 0.124825 11.4604C0.163392 11.5535 0.219922 11.6381 0.291186 11.7094C0.43511 11.8533 0.630313 11.9341 0.833853 11.9341C0.934635 11.9341 1.03443 11.9143 1.12754 11.8757C1.22065 11.8372 1.30526 11.7806 1.37652 11.7094L6.00052 7.08403L10.6259 11.7094C10.7698 11.8531 10.9649 11.9338 11.1683 11.9337C11.3717 11.9335 11.5668 11.8526 11.7105 11.7087C11.8543 11.5648 11.935 11.3696 11.9348 11.1662C11.9347 10.9628 11.8538 10.7678 11.7099 10.624L7.08452 6.00003L11.7099 1.37603Z'
+                fill='white'
+              />
+            </svg>
+          </IconButton>
+        </Box>
 
         {group.unit === 'calc' && (
           <TextField
@@ -526,20 +577,30 @@ export const GridStyleField: React.FC<GridStyleFieldProps> = ({
           />
         )}
 
-        {group.unit === 'minmax' && (
+        {(group.unit === 'auto-fit' || group.unit === 'auto-fill') && (
+          <TextField
+            value={group.unit}
+            disabled={true}
+            size='small'
+            fullWidth
+            sx={{
+              ...textFieldSx,
+              marginTop: '4px',
+              '& input': {
+                textAlign: 'center',
+                color: '#aaa',
+                fontStyle: 'italic',
+                cursor: 'default'
+              }
+            }}
+          />
+        )}
+
+        {(group.unit === 'minmax' ||
+          group.unit === 'auto-fit' ||
+          group.unit === 'auto-fill') && (
           <Box sx={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
             <Box sx={{ position: 'relative' }}>
-              <Typography
-                sx={{
-                  fontSize: '10px',
-                  color: '#aaa',
-                  position: 'absolute',
-                  top: '-14px',
-                  left: '2px'
-                }}
-              >
-                Min
-              </Typography>
               <TextField
                 value={group.min}
                 onChange={(e) =>
@@ -563,17 +624,6 @@ export const GridStyleField: React.FC<GridStyleFieldProps> = ({
             </Box>
 
             <Box sx={{ position: 'relative' }}>
-              <Typography
-                sx={{
-                  fontSize: '10px',
-                  color: '#aaa',
-                  position: 'absolute',
-                  top: '-14px',
-                  left: '2px'
-                }}
-              >
-                Max
-              </Typography>
               <TextField
                 value={group.max}
                 onChange={(e) =>
