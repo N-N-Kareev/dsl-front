@@ -307,7 +307,7 @@ export const Container: ComponentConfig = {
           {
             id: 'align-self',
             name: 'Align Self',
-            property: '--align-self',
+            property: 'align-self',
             type: 'radio',
             default: 'auto',
             options: [
@@ -321,7 +321,7 @@ export const Container: ComponentConfig = {
           {
             id: 'justify-self',
             name: 'Justify Self',
-            property: '--justify-self',
+            property: 'justify-self',
             type: 'radio',
             default: 'start',
             options: [
