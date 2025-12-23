@@ -246,22 +246,12 @@ export const Button: ComponentConfig = {
           {
             id: 'flex-order-type',
             name: 'Flex Order Type',
-            property: 'order-type',
+            property: 'order-type', // UI Only
             type: 'radio',
             default: '0',
             options: [
-              {
-                id: 'type1',
-                label: 'Type 1',
-                value: '',
-                name: ''
-              },
-              {
-                id: 'type2',
-                label: 'Type 2',
-                value: '',
-                name: ''
-              }
+              { id: 'type1', label: 'Type 1', name: '', value: '' },
+              { id: 'type2', label: 'Type 2', name: '', value: '' }
             ]
           },
           {
@@ -303,77 +293,131 @@ export const Button: ComponentConfig = {
           {
             id: 'align-self',
             name: 'Align Self',
-            property: '--align-self',
+            property: 'align-self',
             type: 'radio',
             default: 'auto',
             options: [
+              { id: 'start', label: 'Start', name: '', value: 'flex-start' },
+              { id: 'end', label: 'End', name: '', value: 'flex-end' },
+              { id: 'center', label: 'Center', name: '', value: 'center' },
+              { id: 'stretch', label: 'Stretch', name: '', value: 'stretch' }
+            ]
+          },
+          {
+            id: 'justify-self',
+            name: 'Justify Self',
+            property: 'justify-self',
+            type: 'radio',
+            default: 'start',
+            options: [
+              { id: 'start', label: 'Start', name: '', value: 'start' },
+              { id: 'end', label: 'End', name: '', value: 'end' },
+              { id: 'center', label: 'Center', name: '', value: 'center' },
+              { id: 'stretch', label: 'Stretch', name: '', value: 'stretch' },
+              { id: 'auto', label: 'Auto', name: '', value: 'auto' }
+            ]
+          },
+          // {
+          //   id: 'justify-items',
+          //   name: 'Justify Items',
+          //   property: '--justify-items',
+          //   type: 'radio',
+          //   default: 'stretch',
+          //   options: [
+          //     { id: 'start', label: 'Start', value: 'start', name: '' },
+          //     { id: 'end', label: 'End', value: 'end', name: '' },
+          //     { id: 'center', label: 'Center', value: 'center', name: '' },
+          //     { id: 'stretch', label: 'Stretch', value: 'stretch', name: '' },
+          //     { id: 'normal', label: 'Normal', value: 'normal', name: '' }
+          //   ]
+          // },
+          {
+            id: 'justify-content',
+            name: 'Justify Content',
+            property: 'justify-content',
+            type: 'radio',
+            default: 'stretch',
+            options: [
+              { id: 'start', label: 'Start', value: 'flex-start', name: '' },
+              { id: 'end', label: 'End', value: 'flex-end', name: '' },
+              { id: 'center', label: 'Center', value: 'center', name: '' },
               {
-                id: 'auto',
-                label: 'Auto',
-                value: 'auto',
+                id: 'space-between',
+                label: 'Space Between',
+                value: 'space-between',
                 name: ''
               },
               {
-                id: 'flex-start',
-                label: 'Start',
-                value: 'flex-start',
+                id: 'space-around',
+                label: 'Space Around',
+                value: 'space-around',
                 name: ''
               },
               {
-                id: 'center',
-                label: 'Center',
-                value: 'center',
-                name: ''
-              },
-              {
-                id: 'stretch',
-                label: 'Stretch',
-                value: 'stretch',
+                id: 'space-evenly',
+                label: 'Space Evenly',
+                value: 'space-evenly',
                 name: ''
               }
+            ]
+          },
+          {
+            id: 'align-items',
+            name: 'Align Items',
+            property: 'align-items',
+            type: 'radio',
+            default: 'stretch',
+            options: [
+              { id: 'start', label: 'Start', value: 'flex-start', name: '' },
+              { id: 'end', label: 'End', value: 'flex-end', name: '' },
+              { id: 'center', label: 'Center', value: 'center', name: '' },
+              { id: 'stretch', label: 'Stretch', value: 'stretch', name: '' },
+              { id: 'baseline', label: 'Baseline', value: 'baseline', name: '' }
             ]
           }
         ]
       },
       {
-        id: 'layout-grid',
-        name: 'Grid-Children',
-        open: false,
+        id: 'grid-parent',
+        name: 'Grid-Parent',
+        open: true,
         properties: [
           {
-            id: 'grid-column-start',
-            name: 'Start Column',
-            property: '--grid-column-start',
-            type: 'number',
-            default: 'auto'
-          }, // ПЕРЕМЕННАЯ
+            id: 'grid-template-columns',
+            name: 'Columns',
+            property: 'grid-template-columns',
+            type: 'text',
+            default: '1fr'
+          },
           {
-            id: 'grid-column-end',
-            name: 'End Column',
-            property: '--grid-column-end',
-            type: 'number',
-            default: 'auto'
-          }, // ПЕРЕМЕННАЯ
+            id: 'grid-template-rows',
+            name: 'Rows',
+            property: 'grid-template-rows',
+            type: 'text',
+            default: '1fr'
+          },
           {
-            id: 'grid-row-start',
-            name: 'Start Row',
-            property: '--grid-row-start',
+            id: 'grid-column-gap',
+            name: 'Gap Column',
+            property: 'column-gap',
             type: 'number',
-            default: 'auto'
-          }, // ПЕРЕМЕННАЯ
+            units: ['px', '%', 'rem'],
+            default: '0'
+          },
           {
-            id: 'grid-row-end',
-            name: 'End Row',
-            property: '--grid-row-end',
+            id: 'grid-row-gap',
+            name: 'Gap Row',
+            property: 'row-gap',
             type: 'number',
-            default: 'auto'
-          }, // ПЕРЕМЕННАЯ
+            units: ['px', '%', 'rem'],
+            default: '0'
+          },
           {
-            id: 'justify-self',
-            name: 'Justify-Self',
-            property: '--justify-self', // ПЕРЕМЕННАЯ
+            id: 'justify-items',
+            name: 'Justify Items',
+            property: 'justify-items',
             type: 'radio',
-            default: 'start',
+            default: 'stretch',
             options: [
               {
                 id: 'start',
@@ -388,15 +432,42 @@ export const Button: ComponentConfig = {
                 name: ''
               },
               {
+                id: 'center',
+                label: 'Center',
+                value: 'center',
+                name: ''
+              },
+              {
                 id: 'stretch',
                 label: 'Stretch',
                 value: 'stretch',
                 name: ''
               },
               {
-                id: 'auto',
-                label: 'Auto',
-                value: 'auto',
+                id: 'normal',
+                label: 'Normal',
+                value: 'normal',
+                name: ''
+              }
+            ]
+          },
+          {
+            id: 'justify-content',
+            name: 'Justify Content',
+            property: 'justify-content',
+            type: 'radio',
+            default: 'stretch',
+            options: [
+              {
+                id: 'start',
+                label: 'Start',
+                value: 'start',
+                name: ''
+              },
+              {
+                id: 'end',
+                label: 'End',
+                value: 'end',
                 name: ''
               },
               {
@@ -404,26 +475,167 @@ export const Button: ComponentConfig = {
                 label: 'Center',
                 value: 'center',
                 name: ''
+              },
+              {
+                id: 'space-between',
+                label: 'Space Between',
+                value: 'space-between',
+                name: ''
+              },
+              {
+                id: 'space-around',
+                label: 'Space Around',
+                value: 'space-around',
+                name: ''
+              },
+              {
+                id: 'space-evenly',
+                label: 'Space Evenly',
+                value: 'space-evenly',
+                name: ''
+              },
+              {
+                id: 'stretch',
+                label: 'Stretch',
+                value: 'stretch',
+                name: ''
+              }
+            ]
+          },
+          {
+            id: 'align-items',
+            name: 'Align Items',
+            property: 'align-items',
+            type: 'radio',
+            default: 'stretch',
+            options: [
+              {
+                id: 'stretch',
+                label: 'Stretch',
+                value: 'stretch',
+                name: ''
+              },
+              {
+                id: 'start',
+                label: 'Start',
+                value: 'start',
+                name: ''
+              },
+              {
+                id: 'end',
+                label: 'End',
+                value: 'end',
+                name: ''
+              },
+              {
+                id: 'center',
+                label: 'Center',
+                value: 'center',
+                name: ''
+              },
+              {
+                id: 'baseline',
+                label: 'Baseline',
+                value: 'baseline',
+                name: ''
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'layout-grid',
+        name: 'Grid-Children',
+        open: true,
+        properties: [
+          {
+            id: 'grid-column-start',
+            name: 'Start Column',
+            property: '--grid-column-start',
+            type: 'number',
+            default: 'auto',
+            units: ['%', 'px', 'rem', 'vw', 'fr']
+          },
+          {
+            id: 'grid-column-end',
+            name: 'End Column',
+            property: '--grid-column-end',
+            type: 'number',
+            default: 'auto',
+            units: ['%', 'px', 'rem', 'vw', 'fr']
+          },
+          {
+            id: 'grid-row-start',
+            name: 'Start Row',
+            property: '--grid-row-start',
+            type: 'number',
+            default: 'auto',
+            units: ['%', 'px', 'rem', 'vw', 'fr']
+          },
+          {
+            id: 'grid-row-end',
+            name: 'End Row',
+            property: '--grid-row-end',
+            type: 'number',
+            default: 'auto',
+            units: ['%', 'px', 'rem', 'vw', 'fr']
+          },
+          {
+            id: 'justify-self',
+            name: 'Justify-Self',
+            property: '--justify-self',
+            type: 'radio',
+            default: 'start',
+            options: [
+              {
+                id: 'start',
+                label: 'Start',
+                name: '',
+                value: 'start'
+              },
+              {
+                id: 'end',
+                label: 'End',
+                name: '',
+                value: 'end'
+              },
+              {
+                id: 'stretch',
+                label: 'Stretch',
+                name: '',
+                value: 'stretch'
+              },
+              {
+                id: 'center',
+                label: 'Center',
+                name: '',
+                value: 'center'
+              },
+              {
+                id: 'auto',
+                label: 'Auto',
+                name: '',
+                value: 'auto'
               }
             ]
           },
           {
             id: 'align-self',
             name: 'Align-Self',
-            property: '--align-self', // ТА ЖЕ ПЕРЕМЕННАЯ
+            property: '--align-self',
             type: 'radio',
-            default: 'auto',
+            default: 'stretch',
             options: [
               {
-                id: 'auto',
-                label: 'Auto',
-                value: 'auto',
+                id: 'start',
+                label: 'Start',
+                value: 'start',
                 name: ''
               },
               {
-                id: 'flex-start',
-                label: 'Start',
-                value: 'flex-start',
+                id: 'end',
+                label: 'End',
+                value: 'end',
                 name: ''
               },
               {
@@ -436,6 +648,12 @@ export const Button: ComponentConfig = {
                 id: 'stretch',
                 label: 'Stretch',
                 value: 'stretch',
+                name: ''
+              },
+              {
+                id: 'baseline',
+                label: 'Baseline',
+                value: 'baseline',
                 name: ''
               }
             ]

@@ -774,349 +774,6 @@ export const Row: ComponentConfig = {
   model.on('component:resize:start', () => isResizing = true);
   model.on('component:resize:end', () => { isResizing = false; updateRow(model); });
 `,
-
-  //     styles: `
-  //     .mui-row-wrapper {
-  //       /* --- CSS VARIABLES (ПРИВЯЗКА) --- */
-
-  //       /* Flex Children Vars */
-  //       --order: 0;
-  //       --flex-grow: 0;
-  //       --flex-shrink: 1;
-  //       --flex-basis: auto;
-  //       --align-self: auto;
-
-  //       /* Grid Children Vars */
-  //       --grid-column-start: auto;
-  //       --grid-column-end: auto;
-  //       --grid-row-start: auto;
-  //       --grid-row-end: auto;
-  //       --justify-self: start;
-
-  //       /* Position Vars */
-  //       --text-align: left;
-  //       --position: relative;
-  //       --top: auto;
-  //       --right: auto;
-  //       --bottom: auto;
-  //       --left: auto;
-  //       --z-index: auto;
-
-  //       /* --- ПРИМЕНЕНИЕ ПЕРЕМЕННЫХ --- */
-  //         --cell-min-size: 135px;
-  //       /* Flex & Grid Item Props */
-  //       order: var(--order);
-  //       flex-grow: var(--flex-grow);
-  //       flex-shrink: var(--flex-shrink);
-  //       flex-basis: var(--flex-basis);
-  //       align-self: var(--align-self);
-
-  //       grid-column-start: var(--grid-column-start);
-  //       grid-column-end: var(--grid-column-end);
-  //       grid-row-start: var(--grid-row-start);
-  //       grid-row-end: var(--grid-row-end);
-  //       justify-self: var(--justify-self);
-
-  //       /* Positioning */
-  //       text-align: var(--text-align);
-  //       position: var(--position);
-  //       top: var(--top);
-  //       right: var(--right);
-  //       bottom: var(--bottom);
-  //       left: var(--left);
-  //       z-index: var(--z-index);
-
-  //       /* --- ОРИГИНАЛЬНЫЕ СТИЛИ --- */
-  //       display: flex;
-  //       flex-direction: row;
-  //       flex-wrap: nowrap;
-  //       padding: 16px;
-  //       background-color: #3D3AB84D;
-  //       border: 2px solid #3D3AB8;
-  //       border-radius: 8px;
-  //       height: auto;
-  //       max-height: 100%;
-  //       overflow-y: auto !important;
-  //       min-height: 120px;
-  //       box-sizing: border-box;
-  //       box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-  //       font-family: 'Roboto', sans-serif;
-  //       /* position: relative;  <-- Удалено, так как теперь управляется переменной --position */
-  //       -webkit-overflow-scrolling: touch;
-  //       width: 100%;
-  //       overflow-x: hidden;
-  //     }
-
-  //     .mui-row-wrapper.grid-row {
-  //   display: grid;
-  //   /* Колонки считаются через CSS-переменную, которую установим из script */
-  //   grid-template-columns: repeat(auto-fit, minmax(var(--cell-min-size), 1fr));
-  //   /* flex-параметры у детей игнорируются в grid, но можно подстраховаться */
-  // }
-
-  //     .scrollable-row {
-  //       overflow-x: auto !important;
-  //       flex-wrap: nowrap !important;
-  //       width: 100% !important;
-  //     }
-  //     .non-scrollable-row {
-  //       overflow-x: hidden !important;
-  //       flex-wrap: wrap !important;
-  //       width: 100% !important;
-  //     }
-
-  //     .scrollable-row::-webkit-scrollbar, .mui-row-wrapper::-webkit-scrollbar { display: none !important; }
-  //     .scrollable-row, .mui-row-wrapper { -ms-overflow-style: none !important; scrollbar-width: none !important; }
-
-  //     .mui-column-subcolumn {
-  //       background-color: #3D3AB84D;
-  //       border: 2px solid #3D3AB8;
-  //       color: #ffffff;
-  //       padding: 16px;
-  //       border-radius: 4px;
-  //       box-sizing: border-box;
-  //       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
-  //       transition: transform 0.2s, box-shadow 0.2s;
-
-  //       flex: 1 1 0;
-  //       min-width: 135px;
-  //       min-height: 135px;
-  //       width: auto;
-  //       height: auto;
-  //       max-width: 100%;
-
-  //       aspect-ratio: 1/1;
-  //       display: flex;
-  //       align-items: center;
-  //       justify-content: center;
-  //       z-index: 1;
-  //     }
-
-  //     .mui-column-subcolumn > :not(.gjs-comp-selected):not(.gjs-resizer) {
-  //       aspect-ratio: unset !important;
-  //     }
-
-  //     .mui-column-subcolumn:hover {
-  //       transform: translateY(-2px);
-  //       box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
-  //     }
-
-  //     .gjs-resizer {
-  //       background-color: red !important;
-  //       border: 2px solid yellow !important;
-  //       z-index: 10000 !important;
-  //       width: 12px !important;
-  //       height: 12px !important;
-  //     }
-  //     `,
-  // script: `
-  //   let subcolumnCounter = 4;
-  //   let isResizing = false;
-
-  //   // ... (Функции syncAllCellsToSize, checkChildrenSize без изменений) ...
-  //   function syncAllCellsToSize(model, contentSize) {
-  //     // ... (код из вашего примера)
-  //     const allCells = model.find('.mui-column-subcolumn');
-  //     const wrapperEl = model.getEl();
-  //     let maxAllowedWidth = 2000;
-  //     if (wrapperEl) {
-  //         const style = window.getComputedStyle(wrapperEl);
-  //         maxAllowedWidth = wrapperEl.clientWidth - (parseFloat(style.paddingLeft) || 0) - (parseFloat(style.paddingRight) || 0);
-  //     }
-  //     let targetCellSize = contentSize + 32;
-  //     if (targetCellSize > maxAllowedWidth) targetCellSize = maxAllowedWidth;
-
-  //     allCells.forEach(cell => {
-  //         const el = cell.getEl();
-  //         if (!el) return;
-  //         el.style.minWidth = targetCellSize + 'px';
-  //         el.style.minHeight = targetCellSize + 'px';
-  //         el.style.maxWidth = '100%';
-  //         cell.addAttributes({ 'data-custom-min-size': targetCellSize + 'px' });
-  //         cell.setStyle({ 'min-width': targetCellSize + 'px', 'min-height': targetCellSize + 'px', 'width': 'auto', 'height': 'auto', 'max-width': '100%' });
-  //     });
-  //     setTimeout(() => updateRow(model), 50);
-  //   }
-
-  //   function checkChildrenSize(model) {
-  //     if (isResizing) return;
-  //     const cells = model.find('.mui-column-subcolumn');
-  //     let maxContentSize = 0;
-  //     const minBaseSize = 135;
-  //     cells.forEach(cell => {
-  //         const el = cell.getEl();
-  //         if (!el) return;
-  //         Array.from(el.children).forEach(child => {
-  //             if (child.classList.contains('gjs-resizer') || child.classList.contains('gjs-comp-selected')) return;
-  //             const rect = child.getBoundingClientRect();
-  //             const size = Math.max(rect.width, rect.height);
-  //             if (size > maxContentSize) maxContentSize = size;
-  //         });
-  //     });
-  //     const target = Math.max(maxContentSize, minBaseSize);
-  //     const firstCell = cells[0];
-  //     const currentSizeAttr = firstCell?.getAttributes()['data-custom-min-size'];
-  //     const currentSize = currentSizeAttr ? parseInt(currentSizeAttr) - 32 : 0;
-  //     if (Math.abs(target - currentSize) > 2) {
-  //         syncAllCellsToSize(model, target);
-  //     }
-  //   }
-
-  //   model.on('component:add', (child) => {
-  //     setTimeout(() => checkChildrenSize(model), 100);
-  //     child.on('change:style', () => {
-  //         if (child._debounce) clearTimeout(child._debounce);
-  //         child._debounce = setTimeout(() => checkChildrenSize(model), 50);
-  //     });
-  //   });
-
-  //   model.listenTo(model.components(), 'change:style', (comp) => {
-  //       if (isResizing) return;
-  //       setTimeout(() => checkChildrenSize(model), 50);
-  //   });
-
-  //   function updateRow(model) {
-  //     if (isResizing) return;
-  //     const wrapper = model.getEl();
-  //     if (!wrapper) return;
-
-  //     const subcolumns = parseInt(model.getTrait('subcolumns')?.getValue() || '4', 10);
-  //     const spacing = parseInt(model.getTrait('spacing')?.getValue() || '16', 10);
-  //     const scrollable = model.getTrait('scrollable')?.getValue() || false;
-  //     const mainAxisAlignment = model.getTrait('main-axis-alignment')?.getValue() || 'flex-start';
-  //     const crossAxisAlignment = model.getTrait('cross-axis-alignment')?.getValue() || 'stretch';
-  //     const minMax = model.getTrait('minMax')?.getValue() || 'min';
-  //     const baseCellSize = minMax === 'min' ? 135 : 270;
-
-  //     let overflowX = scrollable ? 'auto' : 'hidden';
-  //     let widthStyle = '100%';
-
-  //     wrapper.classList.toggle('scrollable-row', scrollable);
-  //     wrapper.classList.toggle('non-scrollable-row', !scrollable);
-  //      wrapper.classList.toggle('grid-row', !scrollable); // НОВОЕ: grid-режим, когда не scrollable
-
-  //     const wrapperStyle = window.getComputedStyle(wrapper);
-  //     const innerWidth =
-  //       wrapper.clientWidth -
-  //       (parseFloat(wrapperStyle.paddingLeft) || 0) -
-  //       (parseFloat(wrapperStyle.paddingRight) || 0);
-
-  //     // Минимальная ширина ячейки:
-  //     // - не меньше базовой (135/270),
-  //     // - примерно innerWidth / subcolumns, чтобы при достаточной ширине получилось нужное число колонок
-  //     let cellMinSize = baseCellSize;
-  //     if (innerWidth > 0 && subcolumns > 0) {
-  //       const target = (innerWidth - spacing * (subcolumns - 1)) / subcolumns;
-  //       cellMinSize = Math.max(baseCellSize, Math.floor(target));
-  //     }
-
-  //     // ВАЖНО: Мы сохраняем логику внутренних стилей, но не трогаем внешние (position, margin, flex-grow самого Row)
-  //     const wrapperStyles = {
-  //     gap: spacing + 'px',
-  //     'overflow-x': overflowX,
-  //     'max-height': '100%',
-  //     'overflow-y': 'auto',
-  //     'justify-content': mainAxisAlignment,
-  //     'align-items': crossAxisAlignment,
-  //     width: widthStyle,
-  //     height: 'auto',
-  //     'min-height': baseCellSize + 32 + 'px',
-  //     'flex-wrap': scrollable ? 'nowrap' : 'wrap',
-  //     '--cell-min-size': cellMinSize + 'px',
-  //   };
-
-  //   // В scrollable-режиме оставляем flex (как было),
-  //   // в не scrollable — переходим в grid
-  //   if (scrollable) {
-  //     wrapperStyles.display = 'flex';
-  //     // grid-template-columns не нужен
-  //   } else {
-  //     wrapperStyles.display = 'grid';
-  //     wrapperStyles['grid-template-columns'] =
-  //       'repeat(auto-fit, minmax(var(--cell-min-size), 1fr))';
-  //   }
-
-  //     Object.entries(wrapperStyles).forEach(([k, v]) => wrapper.style[k] = v);
-  //     model.setStyle(wrapperStyles);
-
-  //     updateSubcolumns(model, subcolumns, baseCellSize);
-  //     setTimeout(() => checkChildrenSize(model), 50);
-  //   }
-
-  //   // ... (updateSubcolumns, addSubcolumns, removeSubcolumns без изменений) ...
-  //   function updateSubcolumns(model, targetCount, baseSize) {
-  //       const current = model.find('.mui-column-subcolumn');
-  //       const diff = targetCount - current.length;
-  //       if (diff > 0) addSubcolumns(model, diff, baseSize);
-  //       else if (diff < 0) removeSubcolumns(model, -diff);
-
-  //       const wrapperEl = model.getEl();
-  //       let maxW = 2000;
-  //       if (wrapperEl) {
-  //           const style = window.getComputedStyle(wrapperEl);
-  //           maxW = wrapperEl.clientWidth - (parseFloat(style.paddingLeft) + parseFloat(style.paddingRight));
-  //       }
-
-  //       const cells = model.find('.mui-column-subcolumn');
-  //       cells.forEach(cell => {
-  //         const custom = cell.getAttributes()['data-custom-min-size'];
-  //         let size = custom ? parseInt(custom) - 32 : baseSize;
-  //         if ((size + 32) > maxW) size = maxW - 32;
-  //         const el = cell.getEl();
-  //         el.style.minWidth = (size + 32) + 'px';
-  //         el.style.minHeight = (size + 32) + 'px';
-  //         el.style.maxWidth = '100%';
-  //       });
-  //   }
-
-  //   function addSubcolumns(model, count, baseSize) {
-  //       for (let i = 0; i < count; i++) {
-  //         subcolumnCounter++;
-  //         model.append({
-  //           type: 'column-subcolumn',
-  //           tagName: 'div',
-  //           attributes: { class: 'mui-column-subcolumn', 'data-subcolumn-id': 'subcolumn-' + subcolumnCounter },
-  //           draggable: false, droppable: true, editable: true, selectable: true,
-  //           resizable: {
-  //             cr: true, bc: true, minDim: 50, maxDim: 2000,
-  //             updateTarget: (el, rect) => {
-  //               const parent = el.parentElement;
-  //               let maxWidth = 1200;
-  //               if (parent) {
-  //                  const pStyle = window.getComputedStyle(parent);
-  //                  maxWidth = parent.clientWidth - (parseFloat(pStyle.paddingLeft) || 0) - (parseFloat(pStyle.paddingRight) || 0);
-  //               }
-  //               const size = Math.max(rect.w || rect.width, rect.h || rect.height, 50);
-  //               const clamped = Math.min(size, maxWidth);
-  //               let finalSize = clamped;
-  //               const contentSize = Math.max(0, finalSize - 32);
-  //               el.style.minWidth = finalSize + 'px';
-  //               el.style.minHeight = finalSize + 'px';
-  //               el.style.maxWidth = '100%';
-  //               const editor = (window).editor;
-  //               if (editor?.getSelected()?.getEl() === el) {
-  //                 syncAllCellsToSize(model, contentSize);
-  //               }
-  //             }
-  //           }
-  //         });
-  //       }
-  //   }
-
-  //   function removeSubcolumns(model, count) {
-  //       const cells = model.find('.mui-column-subcolumn');
-  //       cells.slice(-count).forEach(c => c.remove());
-  //   }
-
-  //   if (model?.getEl()) updateRow(model);
-  //   ['subcolumns','spacing','scrollable','main-axis-alignment','cross-axis-alignment','minMax'].forEach(trait => {
-  //     const t = model.getTrait(trait);
-  //     t?.on('change', () => setTimeout(() => updateRow(model), 10));
-  //   });
-
-  //   model.on('component:resize:start', () => isResizing = true);
-  //   model.on('component:resize:end', () => { isResizing = false; updateRow(model); });
-  // `,
   styleConfig: {
     sectors: [
       {
@@ -1138,7 +795,7 @@ export const Row: ComponentConfig = {
           {
             id: 'order',
             name: 'Order',
-            property: '--order', // ПЕРЕМЕННАЯ
+            property: '--order',
             type: 'number',
             default: '0'
           },
@@ -1151,21 +808,21 @@ export const Row: ComponentConfig = {
               {
                 id: 'flex-basis',
                 name: 'Basis',
-                property: '--flex-basis', // ПЕРЕМЕННАЯ
+                property: '--flex-basis',
                 type: 'number',
                 default: 'auto'
               },
               {
                 id: 'flex-shrink',
                 name: 'Shrink',
-                property: '--flex-shrink', // ПЕРЕМЕННАЯ
+                property: '--flex-shrink',
                 type: 'number',
                 default: '1'
               },
               {
                 id: 'flex-grow',
                 name: 'Grow',
-                property: '--flex-grow', // ПЕРЕМЕННАЯ
+                property: '--flex-grow',
                 type: 'number',
                 default: '0'
               }
@@ -1174,62 +831,131 @@ export const Row: ComponentConfig = {
           {
             id: 'align-self',
             name: 'Align Self',
-            property: '--align-self', // ПЕРЕМЕННАЯ
+            property: 'align-self',
             type: 'radio',
             default: 'auto',
             options: [
-              { id: 'auto', label: 'Auto', name: '', value: 'auto' },
-              {
-                id: 'flex-start',
-                label: 'Start',
-                name: '',
-                value: 'flex-start'
-              },
+              { id: 'start', label: 'Start', name: '', value: 'flex-start' },
+              { id: 'end', label: 'End', name: '', value: 'flex-end' },
               { id: 'center', label: 'Center', name: '', value: 'center' },
               { id: 'stretch', label: 'Stretch', name: '', value: 'stretch' }
+            ]
+          },
+          {
+            id: 'justify-self',
+            name: 'Justify Self',
+            property: 'justify-self',
+            type: 'radio',
+            default: 'start',
+            options: [
+              { id: 'start', label: 'Start', name: '', value: 'start' },
+              { id: 'end', label: 'End', name: '', value: 'end' },
+              { id: 'center', label: 'Center', name: '', value: 'center' },
+              { id: 'stretch', label: 'Stretch', name: '', value: 'stretch' },
+              { id: 'auto', label: 'Auto', name: '', value: 'auto' }
+            ]
+          },
+          // {
+          //   id: 'justify-items',
+          //   name: 'Justify Items',
+          //   property: '--justify-items',
+          //   type: 'radio',
+          //   default: 'stretch',
+          //   options: [
+          //     { id: 'start', label: 'Start', value: 'start', name: '' },
+          //     { id: 'end', label: 'End', value: 'end', name: '' },
+          //     { id: 'center', label: 'Center', value: 'center', name: '' },
+          //     { id: 'stretch', label: 'Stretch', value: 'stretch', name: '' },
+          //     { id: 'normal', label: 'Normal', value: 'normal', name: '' }
+          //   ]
+          // },
+          {
+            id: 'justify-content',
+            name: 'Justify Content',
+            property: 'justify-content',
+            type: 'radio',
+            default: 'stretch',
+            options: [
+              { id: 'start', label: 'Start', value: 'flex-start', name: '' },
+              { id: 'end', label: 'End', value: 'flex-end', name: '' },
+              { id: 'center', label: 'Center', value: 'center', name: '' },
+              {
+                id: 'space-between',
+                label: 'Space Between',
+                value: 'space-between',
+                name: ''
+              },
+              {
+                id: 'space-around',
+                label: 'Space Around',
+                value: 'space-around',
+                name: ''
+              },
+              {
+                id: 'space-evenly',
+                label: 'Space Evenly',
+                value: 'space-evenly',
+                name: ''
+              }
+            ]
+          },
+          {
+            id: 'align-items',
+            name: 'Align Items',
+            property: 'align-items',
+            type: 'radio',
+            default: 'stretch',
+            options: [
+              { id: 'start', label: 'Start', value: 'flex-start', name: '' },
+              { id: 'end', label: 'End', value: 'flex-end', name: '' },
+              { id: 'center', label: 'Center', value: 'center', name: '' },
+              { id: 'stretch', label: 'Stretch', value: 'stretch', name: '' },
+              { id: 'baseline', label: 'Baseline', value: 'baseline', name: '' }
             ]
           }
         ]
       },
       {
-        id: 'layout-grid',
-        name: 'Grid-Children',
-        open: false,
+        id: 'grid-parent',
+        name: 'Grid-Parent',
+        open: true,
         properties: [
           {
-            id: 'grid-column-start',
-            name: 'Start Column',
-            property: '--grid-column-start', // ПЕРЕМЕННАЯ
-            type: 'number',
-            default: 'auto'
+            id: 'grid-template-columns',
+            name: 'Columns',
+            property: 'grid-template-columns',
+            type: 'text',
+            default: '1fr'
           },
           {
-            id: 'grid-column-end',
-            name: 'End Column',
-            property: '--grid-column-end', // ПЕРЕМЕННАЯ
-            type: 'number',
-            default: 'auto'
+            id: 'grid-template-rows',
+            name: 'Rows',
+            property: 'grid-template-rows',
+            type: 'text',
+            default: '1fr'
           },
           {
-            id: 'grid-row-start',
-            name: 'Start Row',
-            property: '--grid-row-start', // ПЕРЕМЕННАЯ
+            id: 'grid-column-gap',
+            name: 'Gap Column',
+            property: 'column-gap',
             type: 'number',
-            default: 'auto'
+            units: ['px', '%', 'rem'],
+            default: '0'
           },
           {
-            id: 'grid-row-end',
-            name: 'End Row',
-            property: '--grid-row-end', // ПЕРЕМЕННАЯ
+            id: 'grid-row-gap',
+            name: 'Gap Row',
+            property: 'row-gap',
             type: 'number',
-            default: 'auto'
+            units: ['px', '%', 'rem'],
+            default: '0'
           },
           {
-            id: 'justify-self',
-            name: 'Justify-Self',
-            property: '--justify-self', // ПЕРЕМЕННАЯ
+            id: 'justify-items',
+            name: 'Justify Items',
+            property: 'justify-items',
             type: 'radio',
-            default: 'start',
+            default: 'stretch',
             options: [
               {
                 id: 'start',
@@ -1244,15 +970,42 @@ export const Row: ComponentConfig = {
                 name: ''
               },
               {
+                id: 'center',
+                label: 'Center',
+                value: 'center',
+                name: ''
+              },
+              {
                 id: 'stretch',
                 label: 'Stretch',
                 value: 'stretch',
                 name: ''
               },
               {
-                id: 'auto',
-                label: 'Auto',
-                value: 'auto',
+                id: 'normal',
+                label: 'Normal',
+                value: 'normal',
+                name: ''
+              }
+            ]
+          },
+          {
+            id: 'justify-content',
+            name: 'Justify Content',
+            property: 'justify-content',
+            type: 'radio',
+            default: 'stretch',
+            options: [
+              {
+                id: 'start',
+                label: 'Start',
+                value: 'start',
+                name: ''
+              },
+              {
+                id: 'end',
+                label: 'End',
+                value: 'end',
                 name: ''
               },
               {
@@ -1260,26 +1013,167 @@ export const Row: ComponentConfig = {
                 label: 'Center',
                 value: 'center',
                 name: ''
+              },
+              {
+                id: 'space-between',
+                label: 'Space Between',
+                value: 'space-between',
+                name: ''
+              },
+              {
+                id: 'space-around',
+                label: 'Space Around',
+                value: 'space-around',
+                name: ''
+              },
+              {
+                id: 'space-evenly',
+                label: 'Space Evenly',
+                value: 'space-evenly',
+                name: ''
+              },
+              {
+                id: 'stretch',
+                label: 'Stretch',
+                value: 'stretch',
+                name: ''
+              }
+            ]
+          },
+          {
+            id: 'align-items',
+            name: 'Align Items',
+            property: 'align-items',
+            type: 'radio',
+            default: 'stretch',
+            options: [
+              {
+                id: 'stretch',
+                label: 'Stretch',
+                value: 'stretch',
+                name: ''
+              },
+              {
+                id: 'start',
+                label: 'Start',
+                value: 'start',
+                name: ''
+              },
+              {
+                id: 'end',
+                label: 'End',
+                value: 'end',
+                name: ''
+              },
+              {
+                id: 'center',
+                label: 'Center',
+                value: 'center',
+                name: ''
+              },
+              {
+                id: 'baseline',
+                label: 'Baseline',
+                value: 'baseline',
+                name: ''
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'layout-grid',
+        name: 'Grid-Children',
+        open: true,
+        properties: [
+          {
+            id: 'grid-column-start',
+            name: 'Start Column',
+            property: '--grid-column-start',
+            type: 'number',
+            default: 'auto',
+            units: ['%', 'px', 'rem', 'vw', 'fr']
+          },
+          {
+            id: 'grid-column-end',
+            name: 'End Column',
+            property: '--grid-column-end',
+            type: 'number',
+            default: 'auto',
+            units: ['%', 'px', 'rem', 'vw', 'fr']
+          },
+          {
+            id: 'grid-row-start',
+            name: 'Start Row',
+            property: '--grid-row-start',
+            type: 'number',
+            default: 'auto',
+            units: ['%', 'px', 'rem', 'vw', 'fr']
+          },
+          {
+            id: 'grid-row-end',
+            name: 'End Row',
+            property: '--grid-row-end',
+            type: 'number',
+            default: 'auto',
+            units: ['%', 'px', 'rem', 'vw', 'fr']
+          },
+          {
+            id: 'justify-self',
+            name: 'Justify-Self',
+            property: '--justify-self',
+            type: 'radio',
+            default: 'start',
+            options: [
+              {
+                id: 'start',
+                label: 'Start',
+                name: '',
+                value: 'start'
+              },
+              {
+                id: 'end',
+                label: 'End',
+                name: '',
+                value: 'end'
+              },
+              {
+                id: 'stretch',
+                label: 'Stretch',
+                name: '',
+                value: 'stretch'
+              },
+              {
+                id: 'center',
+                label: 'Center',
+                name: '',
+                value: 'center'
+              },
+              {
+                id: 'auto',
+                label: 'Auto',
+                name: '',
+                value: 'auto'
               }
             ]
           },
           {
             id: 'align-self',
             name: 'Align-Self',
-            property: '--align-self', // ТА ЖЕ ПЕРЕМЕННАЯ
+            property: '--align-self',
             type: 'radio',
-            default: 'auto',
+            default: 'stretch',
             options: [
               {
-                id: 'auto',
-                label: 'Auto',
-                value: 'auto',
+                id: 'start',
+                label: 'Start',
+                value: 'start',
                 name: ''
               },
               {
-                id: 'flex-start',
-                label: 'Start',
-                value: 'flex-start',
+                id: 'end',
+                label: 'End',
+                value: 'end',
                 name: ''
               },
               {
@@ -1292,6 +1186,12 @@ export const Row: ComponentConfig = {
                 id: 'stretch',
                 label: 'Stretch',
                 value: 'stretch',
+                name: ''
+              },
+              {
+                id: 'baseline',
+                label: 'Baseline',
+                value: 'baseline',
                 name: ''
               }
             ]
@@ -1300,7 +1200,7 @@ export const Row: ComponentConfig = {
       },
       {
         id: 'layout-position',
-        name: 'Position Settings',
+        name: 'Position',
         open: true,
         properties: [
           {
@@ -1309,7 +1209,6 @@ export const Row: ComponentConfig = {
             property: '--text-align', // ПЕРЕМЕННАЯ
             type: 'radio',
             default: 'left',
-            full: true,
             options: [
               {
                 id: 'left',
@@ -1337,7 +1236,6 @@ export const Row: ComponentConfig = {
             property: '--position', // ПЕРЕМЕННАЯ
             type: 'select',
             default: 'relative', // Дефолт в CSS
-            full: true,
             options: [
               {
                 id: 'static',
