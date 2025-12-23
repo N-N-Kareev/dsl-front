@@ -37,28 +37,6 @@ export const Container: ComponentConfig = {
         el.style.minWidth = '50px';
         el.style.minHeight = '50px';
         el.style.flex = '0 0 auto';
-
-        // const editor = window.editor;
-        // if (editor) {
-        //   const component = editor.getSelected();
-        //   if (component && component.getEl() === el) {
-        //     const styles = {
-        //       width: width + 'px',
-        //       height: height + 'px',
-        //       'min-width': '50px',
-        //       'min-height': '50px',
-        //       flex: '0 0 auto'
-        //     };
-
-        //     component.setStyle(styles);
-        //     component.trigger('change:style');
-
-        //     component.addAttributes({
-        //       'data-custom-width': width + 'px',
-        //       'data-custom-height': height + 'px'
-        //     });
-        //   }
-        // }
       }
     }
   },
@@ -196,8 +174,10 @@ export const Container: ComponentConfig = {
           wrapper.style.setProperty(property, initialStyles[property]);
         });
 
+
         ensureParentHeight(wrapper);
       }
+
 
       function ensureParentHeight(element) {
         let current = element;
@@ -218,9 +198,11 @@ export const Container: ComponentConfig = {
         document.documentElement.style.height = '100%';
       }
 
+
       function updateContainer(model) {
         const wrapper = model.getEl();
         if (!wrapper) return;
+
 
         const styles = model.getStyle() || {};
         
@@ -234,9 +216,11 @@ export const Container: ComponentConfig = {
            }
         });
 
+
         if (!styles.height || styles.height === '100%') {
           wrapper.style.height = '100vh';
         }
+
 
         if (!wrapper.classList.contains('resizing')) {
           const currentWidth = styles.width || wrapper.style.width;
@@ -246,12 +230,14 @@ export const Container: ComponentConfig = {
         }
       }
 
+
       model.on('loaded', () => {
         setTimeout(() => {
           initializeContainer(model);
           updateContainer(model);
         }, 100);
       });
+
 
       model.on('change:style', () => {
         setTimeout(() => updateContainer(model), 10);
@@ -298,16 +284,13 @@ export const Container: ComponentConfig = {
               {
                 id: 'flex-basis',
                 name: 'Basis',
-                // 3. ИЗМЕНЕНИЕ: Привязка к переменной
                 property: '--flex-basis',
                 type: 'number',
-                // 2. ИЗМЕНЕНИЕ: Убраны units: ['px', '%', 'auto']
                 default: 'auto'
               },
               {
                 id: 'flex-shrink',
                 name: 'Shrink',
-                // 3. ИЗМЕНЕНИЕ: Привязка к переменной
                 property: '--flex-shrink',
                 type: 'number',
                 default: '1'
@@ -324,20 +307,87 @@ export const Container: ComponentConfig = {
           {
             id: 'align-self',
             name: 'Align Self',
-            // 3. ИЗМЕНЕНИЕ: Привязка к переменной
             property: '--align-self',
             type: 'radio',
             default: 'auto',
             options: [
-              { id: 'auto', label: 'Auto', name: '', value: 'auto' },
-              {
-                id: 'flex-start',
-                label: 'Start',
-                name: '',
-                value: 'flex-start'
-              },
+              { id: 'start', label: 'Start', name: '', value: 'flex-start' },
+              { id: 'end', label: 'End', name: '', value: 'flex-end' },
               { id: 'center', label: 'Center', name: '', value: 'center' },
               { id: 'stretch', label: 'Stretch', name: '', value: 'stretch' }
+            ]
+          },
+          // === ДОБАВЛЕННЫЕ СВОЙСТВА ===
+          {
+            id: 'justify-self',
+            name: 'Justify Self',
+            property: '--justify-self',
+            type: 'radio',
+            default: 'start',
+            options: [
+              { id: 'start', label: 'Start', name: '', value: 'start' },
+              { id: 'end', label: 'End', name: '', value: 'end' },
+              { id: 'center', label: 'Center', name: '', value: 'center' },
+              { id: 'stretch', label: 'Stretch', name: '', value: 'stretch' },
+              { id: 'auto', label: 'Auto', name: '', value: 'auto' }
+            ]
+          },
+          // {
+          //   id: 'justify-items',
+          //   name: 'Justify Items',
+          //   property: '--justify-items',
+          //   type: 'radio',
+          //   default: 'stretch',
+          //   options: [
+          //     { id: 'start', label: 'Start', value: 'start', name: '' },
+          //     { id: 'end', label: 'End', value: 'end', name: '' },
+          //     { id: 'center', label: 'Center', value: 'center', name: '' },
+          //     { id: 'stretch', label: 'Stretch', value: 'stretch', name: '' },
+          //     { id: 'normal', label: 'Normal', value: 'normal', name: '' }
+          //   ]
+          // },
+          {
+            id: 'justify-content',
+            name: 'Justify Content',
+            property: 'justify-content',
+            type: 'radio',
+            default: 'stretch',
+            options: [
+              { id: 'start', label: 'Start', value: 'flex-start', name: '' },
+              { id: 'end', label: 'End', value: 'flex-end', name: '' },
+              { id: 'center', label: 'Center', value: 'center', name: '' },
+              {
+                id: 'space-between',
+                label: 'Space Between',
+                value: 'space-between',
+                name: ''
+              },
+              {
+                id: 'space-around',
+                label: 'Space Around',
+                value: 'space-around',
+                name: ''
+              },
+              {
+                id: 'space-evenly',
+                label: 'Space Evenly',
+                value: 'space-evenly',
+                name: ''
+              }
+            ]
+          },
+          {
+            id: 'align-items',
+            name: 'Align Items',
+            property: 'align-items',
+            type: 'radio',
+            default: 'stretch',
+            options: [
+              { id: 'start', label: 'Start', value: 'flex-start', name: '' },
+              { id: 'end', label: 'End', value: 'flex-end', name: '' },
+              { id: 'center', label: 'Center', value: 'center', name: '' },
+              { id: 'stretch', label: 'Stretch', value: 'stretch', name: '' },
+              { id: 'baseline', label: 'Baseline', value: 'baseline', name: '' }
             ]
           }
         ]
@@ -516,15 +566,15 @@ export const Container: ComponentConfig = {
           {
             id: 'grid-column-start',
             name: 'Start Column',
-            property: '--grid-column-start', // ПЕРЕМЕННАЯ
-            type: 'number', // Или 'text' если нужны значения типа 'span 2'
+            property: '--grid-column-start',
+            type: 'number',
             default: 'auto',
             units: ['%', 'px', 'rem', 'vw', 'fr']
           },
           {
             id: 'grid-column-end',
             name: 'End Column',
-            property: '--grid-column-end', // ПЕРЕМЕННАЯ
+            property: '--grid-column-end',
             type: 'number',
             default: 'auto',
             units: ['%', 'px', 'rem', 'vw', 'fr']
@@ -532,7 +582,7 @@ export const Container: ComponentConfig = {
           {
             id: 'grid-row-start',
             name: 'Start Row',
-            property: '--grid-row-start', // ПЕРЕМЕННАЯ
+            property: '--grid-row-start',
             type: 'number',
             default: 'auto',
             units: ['%', 'px', 'rem', 'vw', 'fr']
@@ -540,7 +590,7 @@ export const Container: ComponentConfig = {
           {
             id: 'grid-row-end',
             name: 'End Row',
-            property: '--grid-row-end', // ПЕРЕМЕННАЯ
+            property: '--grid-row-end',
             type: 'number',
             default: 'auto',
             units: ['%', 'px', 'rem', 'vw', 'fr']
@@ -548,7 +598,7 @@ export const Container: ComponentConfig = {
           {
             id: 'justify-self',
             name: 'Justify-Self',
-            property: '--justify-self', // ПЕРЕМЕННАЯ
+            property: '--justify-self',
             type: 'radio',
             default: 'start',
             options: [
@@ -563,7 +613,7 @@ export const Container: ComponentConfig = {
                 label: 'End',
                 name: '',
                 value: 'end'
-              }, // Иконка 2
+              },
               {
                 id: 'stretch',
                 label: 'Stretch',
@@ -627,13 +677,13 @@ export const Container: ComponentConfig = {
       },
       {
         id: 'layout-position',
-        name: 'Position Settings', // Имя не будет отображаться в UI
+        name: 'Position',
         open: true,
         properties: [
           {
-            id: 'text-align', // Или 'align'
+            id: 'text-align',
             name: 'Align',
-            property: '--text-align', // ПЕРЕМЕННАЯ
+            property: '--text-align',
             type: 'radio',
             default: 'left',
             options: [
@@ -660,9 +710,9 @@ export const Container: ComponentConfig = {
           {
             id: 'position',
             name: 'Position',
-            property: '--position', // ПЕРЕМЕННАЯ
+            property: '--position',
             type: 'select',
-            default: 'static',
+            default: 'relative',
             options: [
               {
                 id: 'static',
@@ -700,7 +750,7 @@ export const Container: ComponentConfig = {
           {
             id: 'top',
             name: 'Top',
-            property: '--top', // ПЕРЕМЕННАЯ
+            property: '--top',
             type: 'number',
             units: ['px', '%'],
             default: 'auto'
@@ -708,7 +758,7 @@ export const Container: ComponentConfig = {
           {
             id: 'right',
             name: 'Right',
-            property: '--right', // ПЕРЕМЕННАЯ
+            property: '--right',
             type: 'number',
             units: ['px', '%'],
             default: 'auto'
@@ -716,7 +766,7 @@ export const Container: ComponentConfig = {
           {
             id: 'left',
             name: 'Left',
-            property: '--left', // ПЕРЕМЕННАЯ
+            property: '--left',
             type: 'number',
             units: ['px', '%'],
             default: 'auto'
@@ -724,7 +774,7 @@ export const Container: ComponentConfig = {
           {
             id: 'bottom',
             name: 'Bottom',
-            property: '--bottom', // ПЕРЕМЕННАЯ
+            property: '--bottom',
             type: 'number',
             units: ['px', '%'],
             default: 'auto'
@@ -789,7 +839,7 @@ export const Container: ComponentConfig = {
             name: 'Display',
             property: 'display',
             type: 'select',
-            default: 'flex', // Значение по умолчанию
+            default: 'flex',
             options: [
               {
                 value: 'block',

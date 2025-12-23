@@ -9,6 +9,15 @@ import {
   FlexGrowShrinkIcons,
   AlignSelfIcons
 } from './icons/FlexIcons';
+
+// Импортируем иконки, которые используются в GridStyleField
+// Убедитесь, что пути импорта совпадают с вашей структурой проекта
+import {
+  AlignItemsIcons,
+  JustifyContentIcons, // Если нужно для justify-content (обычно в flex это есть)
+  JustifyItemsIcons
+} from './icons/GridIcons';
+
 import StylePropertyField from './StylePropertyField';
 
 interface FlexStyleFieldProps {
@@ -17,6 +26,30 @@ interface FlexStyleFieldProps {
   value: string;
 }
 
+// Общие стили для ToggleButton, чтобы не дублировать
+const toggleBtnSx = {
+  flex: 1,
+  border: 'none',
+  borderRadius: '6px !important',
+  backgroundColor: 'rgba(255, 255, 255, 0.1)',
+  padding: '6px',
+  height: '34px',
+  '&.Mui-selected': {
+    backgroundColor: 'rgba(65, 112, 255, 1) !important',
+    color: 'white'
+  },
+  '&:hover': {
+    backgroundColor: 'rgba(255, 255, 255, 0.2)'
+  }
+};
+
+const groupSx = {
+  display: 'flex',
+  gap: '8px',
+  width: '100%',
+  backgroundColor: 'transparent'
+};
+
 export const FlexStyleField: React.FC<FlexStyleFieldProps> = ({
   prop,
   onChange,
@@ -24,7 +57,15 @@ export const FlexStyleField: React.FC<FlexStyleFieldProps> = ({
 }) => {
   const propId = prop.getId();
 
-  if (propId === 'flex-order-type' || propId === 'align-self') {
+  // Обработка свойств с радио-кнопками (иконками)
+  if (
+    propId === 'flex-order-type' ||
+    propId === 'align-self' ||
+    propId === 'align-items' ||
+    propId === 'justify-items' ||
+    propId === 'justify-self' ||
+    propId === 'justify-content' // Часто используется во Flexbox
+  ) {
     const radioProp = prop as PropertyRadio;
 
     return (
@@ -32,48 +73,81 @@ export const FlexStyleField: React.FC<FlexStyleFieldProps> = ({
         value={value}
         exclusive
         onChange={(e, newVal) => newVal && onChange(newVal)}
-        sx={{
-          display: 'flex',
-          gap: '8px',
-          width: '100%',
-          backgroundColor: 'transparent'
-        }}
+        sx={groupSx}
       >
         {radioProp.getOptions().map((option) => {
           const optId = radioProp.getOptionId(option);
           let icon = null;
 
+          // --- Flex Specific ---
           if (propId === 'flex-order-type') {
             if (optId === '0' || optId === 'type1')
               icon = FlexOrderTypeIcons.type1;
             if (optId === '1' || optId === 'type2')
               icon = FlexOrderTypeIcons.type2;
-          } else if (propId === 'align-self') {
-            if (optId === 'auto') icon = AlignSelfIcons.auto;
-            if (optId === 'flex-start') icon = AlignSelfIcons.start;
-            if (optId === 'center') icon = AlignSelfIcons.center;
-            if (optId === 'stretch') icon = AlignSelfIcons.stretch;
+          }
+
+          // --- Alignment Props (Shared with Grid) ---
+          else if (propId === 'align-self') {
+            if (optId === 'flex-start' || optId === 'start')
+              icon = AlignItemsIcons.start;
+            if (optId === 'flex-end' || optId === 'end')
+              icon = AlignItemsIcons.end;
+            if (optId === 'center') icon = AlignItemsIcons.center;
+            if (optId === 'stretch') icon = AlignItemsIcons.stretch;
+            if (optId === 'baseline') icon = AlignItemsIcons.baseline;
+          }
+
+          // Align Items
+          else if (propId === 'align-items') {
+            if (optId === 'flex-start' || optId === 'start')
+              icon = AlignItemsIcons.start;
+            if (optId === 'flex-end' || optId === 'end')
+              icon = AlignItemsIcons.end;
+            if (optId === 'center') icon = AlignItemsIcons.center;
+            if (optId === 'stretch') icon = AlignItemsIcons.stretch;
+            if (optId === 'baseline') icon = AlignItemsIcons.baseline;
+          }
+
+          // Justify Items
+          else if (propId === 'justify-items') {
+            if (optId === 'start') icon = JustifyItemsIcons.start;
+            if (optId === 'end') icon = JustifyItemsIcons.end;
+            if (optId === 'center') icon = JustifyItemsIcons.center;
+            if (optId === 'stretch') icon = JustifyItemsIcons.stretch;
+            if (optId === 'normal' || optId === 'auto')
+              icon = JustifyItemsIcons.normal;
+          }
+
+          // Justify Self
+          else if (propId === 'justify-self') {
+            if (optId === 'start') icon = JustifyItemsIcons.start;
+            if (optId === 'end') icon = JustifyItemsIcons.end;
+            if (optId === 'center') icon = JustifyItemsIcons.center;
+            if (optId === 'stretch') icon = JustifyItemsIcons.stretch;
+            if (optId === 'auto') icon = JustifyItemsIcons.normal;
+          }
+
+          // Justify Content (на всякий случай, если он управляется здесь)
+          else if (propId === 'justify-content') {
+            if (optId === 'flex-start' || optId === 'start')
+              icon = JustifyContentIcons.start;
+            if (optId === 'flex-end' || optId === 'end')
+              icon = JustifyContentIcons.end;
+            if (optId === 'center') icon = JustifyContentIcons.center;
+            if (optId === 'space-between')
+              icon = JustifyContentIcons['space-between'];
+            if (optId === 'space-around')
+              icon = JustifyContentIcons['space-around'];
+            if (optId === 'space-evenly')
+              icon = JustifyContentIcons['space-evenly'];
           }
 
           return (
             <ToggleButton
               key={optId}
               value={optId}
-              sx={{
-                flex: 1,
-                border: 'none',
-                borderRadius: '6px !important',
-                backgroundColor: 'rgba(255, 255, 255, 0.1)',
-                padding: '6px',
-                height: '34px',
-                '&.Mui-selected': {
-                  backgroundColor: 'rgba(65, 112, 255, 1) !important',
-                  color: 'white'
-                },
-                '&:hover': {
-                  backgroundColor: 'rgba(255, 255, 255, 0.2)'
-                }
-              }}
+              sx={toggleBtnSx}
             >
               {icon || radioProp.getOptionLabel(option)}
             </ToggleButton>
@@ -83,13 +157,13 @@ export const FlexStyleField: React.FC<FlexStyleFieldProps> = ({
     );
   }
 
+  // Обработка группы Flex Grow/Shrink/Basis
   if (propId === 'flex-grow-shrink-group') {
     const compositeProp = prop as PropertyComposite;
     const subProps = compositeProp.getProperties();
 
     return (
       <div className='flex flex-col gap-[24px] w-full'>
-        {' '}
         <div className='flex gap-2 w-full'>
           {subProps.map((subProp) => {
             const subId = subProp.getId();
@@ -126,21 +200,13 @@ export const FlexStyleField: React.FC<FlexStyleFieldProps> = ({
                 selected={isSelected}
                 onClick={handleIconClick}
                 sx={{
-                  flex: 1,
-                  border: 'none',
-                  borderRadius: '6px !important',
-                  backgroundColor: 'rgba(255, 255, 255, 0.1)',
-                  height: '34px',
-                  padding: '6px',
+                  ...toggleBtnSx,
                   '&.Mui-selected': {
                     backgroundColor: 'rgba(65, 112, 255, 1) !important',
                     color: 'white',
                     '&:hover': {
                       backgroundColor: 'rgba(65, 112, 255, 0.8)'
                     }
-                  },
-                  '&:hover': {
-                    backgroundColor: 'rgba(255, 255, 255, 0.2)'
                   }
                 }}
               >

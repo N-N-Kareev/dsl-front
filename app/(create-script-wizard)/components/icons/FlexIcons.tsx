@@ -121,7 +121,29 @@ export const FlexGrowShrinkIcons = {
 };
 
 export const AlignSelfIcons = {
-  auto: (
+  end: (
+    <svg
+      width='20'
+      height='19'
+      viewBox='0 0 20 19'
+      fill='none'
+      xmlns='http://www.w3.org/2000/svg'
+    >
+      <path
+        d='M20 19H0L0 17H20V19Z'
+        fill='white'
+      />
+      <path
+        d='M20 2L0 2L0 0L20 0V2Z'
+        fill='white'
+      />
+      <path
+        d='M11 17V12V7H14V12V17H11ZM7 17V12V7H10V12V17H7Z'
+        fill='white'
+      />
+    </svg>
+  ),
+  start: (
     <svg
       width='20'
       height='19'
@@ -143,28 +165,6 @@ export const AlignSelfIcons = {
       />
     </svg>
   ),
-  start: (
-    <svg
-      width='24'
-      height='24'
-      viewBox='0 0 24 24'
-      fill='none'
-      xmlns='http://www.w3.org/2000/svg'
-    >
-      <path
-        d='M22 21H2V19H22V21Z'
-        fill='white'
-      />
-      <path
-        d='M22 4L2 4V2L22 2V4Z'
-        fill='white'
-      />
-      <path
-        d='M13 19V14V9H16V14V19H13ZM9 19V14V9H12V14V19H9Z'
-        fill='white'
-      />
-    </svg>
-  ),
   center: (
     <svg
       width='20'
@@ -182,29 +182,29 @@ export const AlignSelfIcons = {
         fill='white'
       />
       <path
-        d='M10 2L10 9.5V17H7L7 9.5L7 2H10ZM14 2V9.5L14 17H11V9.5L11 2H14Z'
+        d='M10 4L10 9.5V15H7L7 9.5L7 4H10ZM14 4L14 9.5V15H11V9.5L11 4H14Z'
         fill='white'
       />
     </svg>
   ),
   stretch: (
     <svg
-      width='20'
-      height='19'
-      viewBox='0 0 20 19'
+      width='24'
+      height='24'
+      viewBox='0 0 24 24'
       fill='none'
       xmlns='http://www.w3.org/2000/svg'
     >
       <path
-        d='M0 0L20 0V2L0 2V0Z'
+        d='M2 3L22 3V5L2 5V3Z'
         fill='white'
       />
       <path
-        d='M0 17L20 17V19L0 19V17Z'
+        d='M2 20L22 20V22L2 22V20Z'
         fill='white'
       />
       <path
-        d='M10 4L10 9.5V15H7L7 9.5L7 4H10ZM14 4L14 9.5V15H11V9.5L11 4H14Z'
+        d='M12 5L12 12.5V20H9V12.5L9 5H12ZM16 5L16 12.5V20H13V12.5L13 5H16Z'
         fill='white'
       />
     </svg>
