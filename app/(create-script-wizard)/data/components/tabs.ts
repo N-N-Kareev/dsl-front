@@ -43,6 +43,7 @@ export const Tabs: ComponentConfig = {
             attributes: { class: 'tab-pane active', 'data-tab': 'tab1' },
             components: [
               {
+                type: 'container',
                 tagName: 'div',
                 content: 'Content for Tab 1',
                 attributes: { class: 'placeholder-text' },
@@ -55,6 +56,7 @@ export const Tabs: ComponentConfig = {
             draggable: false
           },
           {
+            type: 'container',
             tagName: 'div',
             attributes: { class: 'tab-pane', 'data-tab': 'tab2' },
             components: [
@@ -289,7 +291,7 @@ export const Tabs: ComponentConfig = {
   }
 
   .tab-pane {
-    display: none;
+    display: none !important; /* Усиление */
     width: 100%;
     height: 100%;
     min-height: 150px;
@@ -299,7 +301,7 @@ export const Tabs: ComponentConfig = {
   }
 
   .tab-pane.active {
-    display: block;
+    display: block !important; /* Усиление */
   }
 
    .tabs-wrapper[data-orientation="horizontal-custom"] .tab-pane.active,
@@ -473,6 +475,7 @@ function initTabsAdvanced(model) {
             'data-tab': tabItem.id 
           },
           components: [{
+            type: 'container',
             tagName: 'div',
             content: 'Content for ' + tabItem.label,
             attributes: { class: 'placeholder-text' },
