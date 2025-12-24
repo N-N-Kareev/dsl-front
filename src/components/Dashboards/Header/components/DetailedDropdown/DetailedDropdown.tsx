@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import { DetailedIcon } from "@/assets/icons";
 import { DashboardGridConfigurationModal } from "@/src/components/Dashboards/DashboardGridConfigurationModal/DashboardGridConfigurationModal";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
@@ -13,19 +13,25 @@ import { sanitizePath } from "@/src/helpers/basePrefix";
 import { AddSliceWidgetModal } from "@/src/components/Modal/DashboardsModal/AddSliceWidgetModal";
 import { addDashboardFile } from "@/src/requests/addDashboardFile";
 import { DashboardParametersModal } from "@/src/components/Modal/DashboardsModal/DashboardParametersModal";
+import IosShareIcon from "@mui/icons-material/IosShare";
+import { store } from "@/src/store/store";
+import { openSnackBarAction } from "@/src/store/actions/openSnackBar";
+import { SnackType } from "@/src/store/counter/snackBarSlice";
 
 export const DetailedDropdown = ({
   create,
   dashboardRect,
-  dashboardWidth,
-  dashboardHeight,
   setDashboardWidth,
   setDashboardHeight,
+  publicOrAutorization,
+  setPublicOrAutorization,
 }: {
   create?: boolean;
-  dashboardRect: DOMRect | null;
   dashboardWidth: number;
   dashboardHeight: number;
+  dashboardRect: DOMRect | null;
+  publicOrAutorization: boolean;
+  setPublicOrAutorization: React.Dispatch<React.SetStateAction<boolean>>;
   setDashboardWidth: React.Dispatch<React.SetStateAction<number>>;
   setDashboardHeight: React.Dispatch<React.SetStateAction<number>>;
 }) => {
@@ -33,7 +39,7 @@ export const DetailedDropdown = ({
   const searchParams = useSearchParams();
 
   const router = useRouter();
-  const { createdDashboard, tempDashboard, publicAccess } = useAppSelector(
+  const { createdDashboard, tempDashboard } = useAppSelector(
     (state) => state.dashboard,
   );
   const [isOpen, setIsOpen] = React.useState<boolean>(false);
@@ -158,7 +164,6 @@ export const DetailedDropdown = ({
                   name: values.name ?? "",
                   description: values.description ?? "",
                   file: values.file ?? null,
-                  publicAccess: publicAccess,
                 });
 
                 (async (data?: any) => {
@@ -200,7 +205,6 @@ export const DetailedDropdown = ({
                   name: values.name ?? "",
                   description: values.description ?? "",
                   file: values.file ?? null,
-                  publicAccess: publicAccess,
                 });
               }
               dispatch(appActions.clearModalContent());
@@ -215,6 +219,8 @@ export const DetailedDropdown = ({
     dispatch(
       appActions.setModalContent(
         <DashboardGridConfigurationModal
+          publicOrAutorization={publicOrAutorization}
+          setPublicOrAutorization={setPublicOrAutorization}
           initialValues={
             dashboard || createdDashboard
               ? {
@@ -243,8 +249,6 @@ export const DetailedDropdown = ({
               }),
             });
           }}
-          dashboardWidth={dashboardWidth}
-          dashboardHeight={dashboardHeight}
           setDashboardWidth={setDashboardWidth}
           setDashboardHeight={setDashboardHeight}
         />,
@@ -285,6 +289,42 @@ export const DetailedDropdown = ({
         <DashboardParametersModal dashboardDraftId={tempDashboard?.draftId} />,
       ),
     );
+  };
+
+  const onShareClick = async () => {
+    try {
+      let viewPath = `/dashboard_view/${dashboardId}`;
+
+      const queryParams: Record<string, string> = {};
+      const departmentId = searchParams.get("departmentId");
+      if (departmentId) queryParams.departmentId = departmentId;
+
+      const queryString = new URLSearchParams(queryParams).toString();
+      if (queryString) {
+        viewPath += `?${queryString}`;
+      }
+
+      const sanitizedPath = sanitizePath(viewPath);
+      const fullUrl = `${window.location.protocol}//${window.location.host}${sanitizedPath}`;
+
+      await navigator.clipboard.writeText(fullUrl);
+
+      store.dispatch(
+        openSnackBarAction(
+          SnackType.success,
+          "Dashboard URL copied to clipboard!",
+          true,
+        ),
+      );
+
+      console.log("Copied URL:", fullUrl);
+    } catch (error) {
+      console.error("Failed to copy URL:", error);
+
+      store.dispatch(
+        openSnackBarAction(SnackType.error, "Failed to copy URL", true),
+      );
+    }
   };
 
   //это пригодится для первой задачи из допника
@@ -356,6 +396,19 @@ export const DetailedDropdown = ({
           >
             Dashboard parameters
           </button>
+          {/* <button
+            className="py-3 !px-4 active-option w-full text-left"
+            style={{
+              display: "flex",
+              justifyContent: "start",
+              alignItems: "center",
+              gap: "6px",
+            }}
+            onClick={onShareClick}
+          >
+            Share
+            <IosShareIcon />
+          </button> */}
           {!create && (
             <button
               disabled={create}

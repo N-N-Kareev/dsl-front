@@ -14,5 +14,5 @@ export interface ScriptEditorSubHeaderProps {
   isNew: boolean;
   scriptInfo: ScriptList | undefined;
   scriptDraft: ScriptDraft;
-  onBack: (() => void) | null;
+  onBack?: (() => void) | null;
 }

@@ -1,6 +1,6 @@
 import { ComponentsSection } from "@/src/components/Dashboards/Sidebar/components/Settings/Sections/ComponentsSection";
 import { FilterSection } from "@/src/components/Dashboards/Sidebar/components/Settings/Sections/FilterSection";
-import { CssSection2 } from "@/src/components/Dashboards/Sidebar/components/Settings/Sections/CssSection2";
+import { WidgetConfigurationSection } from "@/src/components/Dashboards/Sidebar/components/Settings/Sections/WidgetConfigurationSection";
 
 export const sectionOptions: any[] = [
   {
@@ -26,7 +26,7 @@ export const nameToSectionMap: Record<
   }>
 > = {
   components: (props) => ComponentsSection({ ...props }),
-  css: (props) => CssSection2({ ...props }),
+  css: (props) => WidgetConfigurationSection({ ...props }),
   filter: FilterSection,
 };
 

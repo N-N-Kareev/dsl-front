@@ -74,7 +74,6 @@ export const TabEditor: React.FC<TabEditorProps> = ({
             item.draftId,
             x,
             y,
-            undefined,
             item.name,
             item.width,
             item.height,
@@ -89,6 +88,8 @@ export const TabEditor: React.FC<TabEditorProps> = ({
         );
         element.x = x;
         element.y = y;
+
+        console.log("Creating element:", element);
 
         store.dispatch(
           createElementDraftAction({
@@ -238,14 +239,13 @@ export const TabEditor: React.FC<TabEditorProps> = ({
 
       const x = component.event.clientX;
       const y = component.event.clientY;
-
+      console.log("elemTarget", targetElem);
       store.dispatch(
         updateElementTabDraftAction(
           scriptBlockDraftId,
           draftId,
           x,
           y,
-          undefined,
           targetElem.name,
           targetElem.width,
           targetElem.height,

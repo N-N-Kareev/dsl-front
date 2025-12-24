@@ -354,7 +354,11 @@ const EditStrategyScriptWizard: React.FC<EditStrategyScriptWizardProps> = ({
           configElements.map((el, index) => (
             <Box
               key={el.id}
-              sx={{ display: "flex", alignItems: "center", gap: "10px" }}
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                marginBottom: "1px",
+              }}
             >
               <NumberCircle
                 name={(index + 1).toString()}
@@ -362,15 +366,25 @@ const EditStrategyScriptWizard: React.FC<EditStrategyScriptWizardProps> = ({
                 isPosition={false}
                 isCSSUI
               />
-              <TypographyMontserrat500 sx={{ minWidth: "140px" }}>
-                {el.name}
-              </TypographyMontserrat500>
+              <Box
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  padding: "8px 47px 9px 18px",
+                  background: "rgba(255, 255, 255, 0.15)",
+                  borderRadius: "4px",
+                  height: "34px",
+                  marginLeft: "10px",
+                  marginRight: "5px",
+                }}
+              >
+                <TypographyMontserrat500 sx={{ minWidth: "60px" }}>
+                  {el.name}
+                </TypographyMontserrat500>
+              </Box>
 
               {Object.entries(el.value).map(([key, val]) => (
-                <div
-                  key={key}
-                  className="p-2 rounded hover:bg-gray-600 flex flex-col gap-2"
-                >
+                <div key={key} className="p-0 rounded flex flex-col gap-0">
                   <RenderField
                     type={el.type}
                     keyProp={key}

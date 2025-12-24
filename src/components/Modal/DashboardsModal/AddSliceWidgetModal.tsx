@@ -11,7 +11,6 @@ import { TypographyMontserrat500 } from "@/src/styles/muiStyledGlobal";
 import { LightBlueIconButton } from "@/src/styles/muiButtonStyles";
 import { Popover } from "@mui/material";
 import { ModalItemWorking } from "../../AllModals/ProfileModal/style";
-import { useRouter } from "next/navigation";
 import TypeOfFilterDashboardsModal from "./TypeOfFilterDashboardsModal/TypeOfFilterDashboardsModal";
 import { store } from "@/src/store/store";
 import { getWidgetGeneratorsAction } from "@/src/store/actions/WidgetGenerator/getWidgetGeneratorsAction";
@@ -28,8 +27,6 @@ export const AddSliceWidgetModal = ({
     left: number;
   } | null>(null);
   const [openPopoverIndex, setOpenPopoverIndex] = useState<number | null>(null);
-
-  const router = useRouter();
 
   const handlePopoverOpen = (
     index: number,

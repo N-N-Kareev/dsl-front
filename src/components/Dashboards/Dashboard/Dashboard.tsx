@@ -1,3 +1,5 @@
+"use client";
+
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import { MemoGrid } from "@/src/components/Dashboards/Dashboard/components/Grid/MemoGrid";
 import { SyncLoader } from "react-spinners";
@@ -92,21 +94,22 @@ export const Dashboard = ({
   const [addWidgetActions] = widgetsAPI.useAddWidgetActionsMutation();
 
   const onToggleFullscreenMode = useCallback(() => {
+    const pathname = window.location.pathname;
+    const search = window.location.search;
+    const currentUrl = `${pathname}${search}`;
     if (viewDashboardId) {
       dispatch(dashboardActions.setViewDashboardId(null));
-      setTimeout(() => {
-        // dispatch(appActions.setFullscreenMode(!isFullscreenMode));
-        router.replace(
-          `${window.location.pathname}?viewMode=${!viewMode}&departmentId=${departmentId}`,
-          { scroll: true },
-        );
-      }, 400);
+      const nextUrl = `${pathname}?viewMode=${!viewMode}&departmentId=${departmentId}`;
+
+      if (currentUrl !== nextUrl) {
+        router.replace(nextUrl, { scroll: true });
+      }
     } else {
-      // dispatch(appActions.setFullscreenMode(!isFullscreenMode));
-      router.replace(
-        `${window.location.pathname}?viewMode=${!viewMode}&departmentId=${departmentId}`,
-        { scroll: true },
-      );
+      const nextUrl = `${pathname}?viewMode=${!viewMode}&departmentId=${departmentId}`;
+
+      if (currentUrl !== nextUrl) {
+        router.replace(nextUrl, { scroll: true });
+      }
     }
   }, [dispatch, viewMode, viewDashboardId]);
 
@@ -302,7 +305,8 @@ export const Dashboard = ({
           },
         );
         if (transformParameters) {
-          const fullUrl = `/dashboards/${data.data.dashboardId}?viewMode=true&departmentId=${departmentId}&${transformParameters}`;
+          const fullUrl = `/dashboard_view/${data.data.dashboardId}?departmentId=${departmentId}&${transformParameters}`;
+          dispatch(dashboardActions.clearWidgets());
           router.push(sanitizePath(fullUrl));
         }
       }

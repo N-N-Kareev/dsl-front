@@ -46,8 +46,8 @@ export const iconsStore = [
   },
   {
     id: "kbz01n7r",
-    name: "BrowserUI3Icon",
-    url: "/icons/flowchartBlock/BrowserUI3Icon.tsx",
+    name: "BrowserUI4Icon",
+    url: "/icons/flowchartBlock/BrowserUI4Icon.tsx",
   },
   {
     id: "eqm9t6wd",
@@ -126,8 +126,8 @@ export const iconsStore = [
   },
   {
     id: "z7yrtpq3",
-    name: "HealthcareIcon",
-    url: "/icons/flowchartBlock/HealthcareIcon.tsx",
+    name: "HealthCare2Icon",
+    url: "/icons/flowchartBlock/HealthCare2Icon.tsx",
   },
   {
     id: "le9mxwgv",

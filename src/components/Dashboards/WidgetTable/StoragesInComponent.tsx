@@ -39,6 +39,7 @@ const StoragesInComponent = ({
         columnName: string;
         filterConjunctionType: string;
         filterLastOnly: boolean;
+        filterByUserId: boolean;
         filters: IWidgetMappingFilter[];
         databaseId: string;
       }[]
@@ -165,6 +166,7 @@ const StoragesInComponent = ({
           existingMapping.draftId,
           existingMapping.filterConjunctionType === "OR" ? true : false,
           existingMapping.filterLastOnly,
+          existingMapping.filterByUserId,
           existingMapping.filters,
         ),
       );

@@ -16,10 +16,7 @@ interface Props {
   ui: SectionUIState;
   updateUI: (id: string, updates: Partial<SectionUIState>) => void;
   renameSection: (sectionId: string, newName: string) => void;
-  renameTab: (tabId: string, tabIndex: number, newName: string) => void;
   deleteSection: (sectionId: string) => void;
-  deleteTab: (sectionId: string, tabId: string) => void;
-  addTab: (sectionId: string) => void;
   targetSection: "CONFIGURATION" | "BLOCK";
   widgetTemplateDraftId: string;
 }
@@ -37,10 +34,7 @@ export const WidgetConfigurationSection: React.FC<Props> = ({
   ui,
   updateUI,
   renameSection,
-  renameTab,
   deleteSection,
-  deleteTab,
-  addTab,
   targetSection,
   widgetTemplateDraftId,
 }) => {

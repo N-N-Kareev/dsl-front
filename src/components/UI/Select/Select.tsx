@@ -5,7 +5,6 @@ import { AddCircleOutlineIcon, ShevronDownIcon } from "@/assets/icons";
 import classNames from "classnames";
 import { Button } from "../Button/Button";
 import clsx from "clsx";
-import { TypographyMontserrat500 } from "@/src/styles/muiStyledGlobal";
 
 export interface OptionType {
   value: string;
@@ -100,7 +99,7 @@ export const Select: React.FC<SelectProps> = ({
             className={classNames(
               "border border-dsl-gray-800 absolute left-0 top-full w-full flex flex-col pt-1 pb-2 bg-black rounded-b-md overflow-hidden z-30",
             )}
-            style={sx}
+            style={{ ...sx, maxHeight: "45vh", overflowY: "auto" }}
           >
             {options.map((option) => (
               <button

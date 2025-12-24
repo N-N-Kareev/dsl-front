@@ -6,6 +6,7 @@ export const updateWidgetDraftMapping = async (
   widgetMappingDraftId: string | undefined,
   filterConjunctionType: boolean,
   filterLastOnly: boolean | undefined,
+  filterByUserId: boolean | undefined,
   filters: any,
 ) => {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
@@ -31,6 +32,7 @@ export const updateWidgetDraftMapping = async (
             columnName,
             filterConjunctionType: filterConjunctionType ? "OR" : "AND",
             filterLastOnly,
+            filterByUserId,
             filters,
           }),
         },

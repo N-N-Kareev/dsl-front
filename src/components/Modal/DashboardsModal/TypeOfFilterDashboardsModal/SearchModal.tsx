@@ -61,6 +61,9 @@ const SearchModal = ({ searchProps }: { searchProps: SearchProps }) => {
   const handleSearchByClickOnButton = () => {
     setSearchByClickOnButton(!searchByClickOnButton);
   };
+  const handleIcon = (iconId: string) => {
+    setIcon(iconId);
+  };
 
   return (
     <Stack
@@ -255,11 +258,9 @@ const SearchModal = ({ searchProps }: { searchProps: SearchProps }) => {
       </Stack>
       <IconPickerModal
         open={isIconModalOpen}
-        // selectedId={data.icon}
-        selectedId="📦"
+        selectedId={icon}
         onClose={() => setIsIconModalOpen(false)}
-        // onSelect={(iconId) => handleChange("icon", iconId)}
-        onSelect={() => {}}
+        onSelect={(iconId) => handleIcon(iconId)}
       />
     </Stack>
   );

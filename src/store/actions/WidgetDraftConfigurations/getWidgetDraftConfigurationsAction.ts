@@ -7,8 +7,7 @@ import { getWidgetDraftConfigurations } from "../../counter/widgetDraftConfigura
 export const getWidgetDraftConfigurationsAction =
   (
     widgetDraftId: string,
-    confType: "UI" | "FILTER" | "MAPPING",
-    widgetMappingDraftId?: string,
+    confType: "UI",
   ): ThunkAction<
     void,
     RooteState,
@@ -20,7 +19,6 @@ export const getWidgetDraftConfigurationsAction =
       const data = await getWidgetDraftConfigurationRequest(
         widgetDraftId,
         confType,
-        widgetMappingDraftId,
       );
 
       if (data !== null) {

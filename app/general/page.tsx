@@ -132,7 +132,7 @@ export default function GeneralPage(): JSX.Element {
               height: '100%'
             }}
           >
-            <GeneralPageTable generalTableData={generalTableData}/>
+            <GeneralPageTable generalTableData={generalTableData} />
             <Stack
               sx={{
                 height: '100%',

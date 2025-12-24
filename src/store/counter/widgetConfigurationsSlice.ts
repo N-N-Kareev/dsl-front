@@ -1,6 +1,6 @@
 import { PayloadAction, createSlice } from "@reduxjs/toolkit";
 import { initialState } from "../initialState";
-import { ComponentType } from "@/src/components/WidgetConfigurationComponents/config/componentTypes";
+import { ComponentType } from "@/src/components/ScriptWizard/config/componentTypes";
 
 export interface Element {
   id: string;

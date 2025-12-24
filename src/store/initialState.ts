@@ -73,6 +73,8 @@ export interface State {
   widgetDraftConfigurations: WidgetConfiguration;
   widgetTemplateConfigurations: WidgetConfiguration;
   widgetTemplateDraftConfigurations: WidgetConfigurationDraft;
+  widgetTemplateMappingConfigurations: WidgetConfiguration;
+  widgetMappingDraftConfigurations: WidgetConfiguration;
 }
 
 export const initialState: State = {
@@ -116,4 +118,6 @@ export const initialState: State = {
   widgetDraftConfigurations: {} as WidgetConfiguration,
   widgetTemplateConfigurations: {} as WidgetConfiguration,
   widgetTemplateDraftConfigurations: {} as WidgetConfigurationDraft,
+  widgetTemplateMappingConfigurations: {} as WidgetConfiguration,
+  widgetMappingDraftConfigurations: {} as WidgetConfiguration,
 };

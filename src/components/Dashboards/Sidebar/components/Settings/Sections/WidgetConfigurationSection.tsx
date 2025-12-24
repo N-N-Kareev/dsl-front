@@ -11,7 +11,6 @@ import {
   AccordionDetails,
   IconButton,
   Stack,
-  Typography,
 } from "@mui/material";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import clsx from "clsx";
@@ -22,6 +21,8 @@ import { State } from "@/src/store/initialState";
 import { updateConfigurationValueWidgetDraftConfigurationsAction } from "@/src/store/actions/WidgetDraftConfigurations/updateConfigurationValueWidgetDraftConfigurationsAction";
 import { uploadFilesConfigurationsRequest } from "@/src/requests/WidgetConfigurations/uploadWidgetConfigurationsRequest";
 import { TypographyMontserrat500 } from "@/src/styles/muiStyledGlobal";
+import { getWidgetMappingDraftConfigurationsAction } from "@/src/store/actions/WidgetMappingDraftConfigurations/getWidgetMappingDraftConfigurationsAction";
+import { updateConfigurationValueWidgetMappingDraftConfigurationsAction } from "@/src/store/actions/WidgetMappingDraftConfigurations/updateConfigurationValueWidgetMappingDraftConfigurationsAction";
 
 export default function MuiCheckboxButton({
   checked,
@@ -86,7 +87,13 @@ const getUploadConfig = (fieldType: string) => {
   }
 };
 
-export const CssSection2 = ({ widgetDraftId }: { widgetDraftId: string }) => {
+export const WidgetConfigurationSection = ({
+  widgetDraftId,
+  widgetMappingDraftId,
+}: {
+  widgetDraftId: string;
+  widgetMappingDraftId?: string;
+}) => {
   const [sections, setSections] = useState<any[]>([]);
   const [values, setValues] = useState<Record<string, any>>({});
 
@@ -94,26 +101,110 @@ export const CssSection2 = ({ widgetDraftId }: { widgetDraftId: string }) => {
     (state: State) => state.widgetDraftConfigurations,
   );
 
-  console.log("widgetDraftConfigurations", widgetDraftConfigurations);
+  const widgetMappingDraftConfigurations = useSelector(
+    (state: State) => state.widgetMappingDraftConfigurations,
+  );
 
   useEffect(() => {
-    store.dispatch(getWidgetDraftConfigurationsAction(widgetDraftId, "UI"));
-  }, [widgetDraftId]);
+    if (widgetMappingDraftId) {
+      store.dispatch(
+        getWidgetMappingDraftConfigurationsAction(
+          widgetDraftId,
+          "MAPPING",
+          widgetMappingDraftId,
+        ),
+      );
+    } else {
+      store.dispatch(getWidgetDraftConfigurationsAction(widgetDraftId, "UI"));
+    }
+  }, [widgetDraftId, widgetMappingDraftId]);
+
+  // useEffect(() => {
+  //   if (!widgetDraftConfigurations?.sections) {
+  //     setSections([]);
+  //     return;
+  //   }
+
+  //   const uiSections = widgetDraftConfigurations.sections.filter(
+  //     (s: any) => s.type === "UI",
+  //   );
+  //   setSections(uiSections);
+
+  //   const initialValues: Record<string, any> = {};
+
+  //   uiSections.forEach((section) => {
+  //     section?.tabs?.[0]?.elements?.forEach((el: any) => {
+  //       switch (el.type) {
+  //         case "SELECT_MENU":
+  //         case "SELECT":
+  //         case "BUTTON":
+  //           initialValues[el.id] = el.value?.values ?? [];
+  //           break;
+  //         case "CHECKBOX":
+  //         case "TOGGLE":
+  //           initialValues[el.id] = !!el.value?.value;
+  //           break;
+  //         case "NUMBER":
+  //         case "COUNTER":
+  //         case "RANGE":
+  //         case "PROGRESS":
+  //           initialValues[el.id] =
+  //             typeof el.value?.value === "number" ? el.value.value : 0;
+  //           break;
+  //         case "COLOR":
+  //           initialValues[el.id] = el.value?.value ?? "#000000";
+  //           break;
+  //         case "LINK":
+  //           initialValues[el.id] = {
+  //             name: el.value?.name ?? "",
+  //             value: el.value?.value ?? "",
+  //           };
+  //           break;
+  //         case "TEXT":
+  //         case "PHONE":
+  //         case "EMAIL":
+  //         case "PASSWORD":
+  //         case "REDACTOR":
+  //         case "LOGIN":
+  //         case "LABEL":
+  //         case "LINES":
+  //           initialValues[el.id] = el.value?.value ?? "";
+  //           break;
+  //         case "FILE":
+  //         case "CIRCLE_IMAGE":
+  //         case "ICON":
+  //         case "VIEW_DOC":
+  //           initialValues[el.id] = el.value ?? null;
+  //           break;
+  //         case "DATE":
+  //           initialValues[el.id] = el.value ?? {};
+  //           break;
+  //         default:
+  //           initialValues[el.id] = el.value ?? null;
+  //       }
+  //     });
+  //   });
+
+  //   setValues(initialValues);
+  // }, [widgetDraftConfigurations]);
 
   useEffect(() => {
-    if (!widgetDraftConfigurations?.sections) {
+    const source = widgetMappingDraftId
+      ? widgetMappingDraftConfigurations
+      : widgetDraftConfigurations;
+
+    if (!source?.sections) {
       setSections([]);
       return;
     }
 
-    const uiSections = widgetDraftConfigurations.sections.filter(
-      (s: any) => s.type === "UI",
-    );
-    setSections(uiSections);
+    // больше НЕ фильтруем по type === "UI"
+    const rawSections = source.sections;
+    setSections(rawSections);
 
     const initialValues: Record<string, any> = {};
 
-    uiSections.forEach((section) => {
+    rawSections.forEach((section) => {
       section?.tabs?.[0]?.elements?.forEach((el: any) => {
         switch (el.type) {
           case "SELECT_MENU":
@@ -121,10 +212,12 @@ export const CssSection2 = ({ widgetDraftId }: { widgetDraftId: string }) => {
           case "BUTTON":
             initialValues[el.id] = el.value?.values ?? [];
             break;
+
           case "CHECKBOX":
           case "TOGGLE":
             initialValues[el.id] = !!el.value?.value;
             break;
+
           case "NUMBER":
           case "COUNTER":
           case "RANGE":
@@ -132,15 +225,18 @@ export const CssSection2 = ({ widgetDraftId }: { widgetDraftId: string }) => {
             initialValues[el.id] =
               typeof el.value?.value === "number" ? el.value.value : 0;
             break;
+
           case "COLOR":
             initialValues[el.id] = el.value?.value ?? "#000000";
             break;
+
           case "LINK":
             initialValues[el.id] = {
               name: el.value?.name ?? "",
               value: el.value?.value ?? "",
             };
             break;
+
           case "TEXT":
           case "PHONE":
           case "EMAIL":
@@ -151,15 +247,18 @@ export const CssSection2 = ({ widgetDraftId }: { widgetDraftId: string }) => {
           case "LINES":
             initialValues[el.id] = el.value?.value ?? "";
             break;
+
           case "FILE":
           case "CIRCLE_IMAGE":
           case "ICON":
           case "VIEW_DOC":
             initialValues[el.id] = el.value ?? null;
             break;
+
           case "DATE":
             initialValues[el.id] = el.value ?? {};
             break;
+
           default:
             initialValues[el.id] = el.value ?? null;
         }
@@ -167,7 +266,7 @@ export const CssSection2 = ({ widgetDraftId }: { widgetDraftId: string }) => {
     });
 
     setValues(initialValues);
-  }, [widgetDraftConfigurations]);
+  }, [widgetDraftConfigurations, widgetMappingDraftConfigurations]);
 
   const updateValue = (id: string, newVal: any) => {
     setValues((prev) => ({ ...prev, [id]: newVal }));
@@ -259,13 +358,24 @@ export const CssSection2 = ({ widgetDraftId }: { widgetDraftId: string }) => {
         break;
     }
 
-    store.dispatch(
-      updateConfigurationValueWidgetDraftConfigurationsAction(
-        widgetDraftId,
-        id,
-        value,
-      ),
-    );
+    if (widgetMappingDraftId) {
+      store.dispatch(
+        updateConfigurationValueWidgetMappingDraftConfigurationsAction(
+          widgetDraftId,
+          id,
+          value,
+          widgetMappingDraftId,
+        ),
+      );
+    } else {
+      store.dispatch(
+        updateConfigurationValueWidgetDraftConfigurationsAction(
+          widgetDraftId,
+          id,
+          value,
+        ),
+      );
+    }
   };
 
   const getOptions = (el: any): string[] => {
@@ -549,9 +659,9 @@ export const CssSection2 = ({ widgetDraftId }: { widgetDraftId: string }) => {
       className={clsx("flex flex-col gap-2 p-2")}
       sx={{
         width: 260,
-        height: "100vh",
+        // height: "100vh",
         overflowY: "auto",
-        paddingBottom: "250px",
+        // paddingBottom: "250px",
         scrollbarWidth: "none",
         msOverflowStyle: "none",
         "&::-webkit-scrollbar": { display: "none" },

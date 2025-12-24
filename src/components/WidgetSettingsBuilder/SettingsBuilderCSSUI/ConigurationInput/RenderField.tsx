@@ -1,11 +1,12 @@
 "use client";
 import React, { useState } from "react";
 import { TextField, Stack } from "@mui/material";
-import MuiCheckboxButton from "@/src/components/Dashboards/Sidebar/components/Settings/Sections/CssSection2";
+import MuiCheckboxButton from "@/src/components/Dashboards/Sidebar/components/Settings/Sections/WidgetConfigurationSection";
 import { ComponentType } from "@/src/components/ScriptWizard/config/componentTypes";
 import { useDispatch } from "react-redux";
 import { updateConfigurationValueWidgetTemplateConfigurationsAction } from "@/src/store/actions/WidgetTemplateConfigurations/updateConfigurationValueWidgetTemplateConfigurationsAction";
 import { store } from "@/src/store/store";
+import { updateConfigurationValueWidgetTemplateMappingConfigurationsAction } from "@/src/store/actions/WidgetTemplateMappingConfigurations/updateConfigurationValueWidgetTemplateMappingConfigurationsAction";
 
 export const RenderField: React.FC<{
   type: ComponentType;
@@ -15,8 +16,6 @@ export const RenderField: React.FC<{
   widgetTemplateId: string;
   widgetTemplateMappingId?: string;
 }> = ({ keyProp, value, elem, widgetTemplateId, widgetTemplateMappingId }) => {
-  if (!elem) return null;
-
   const elemType = elem.type;
 
   const [localValue, setLocalValue] = useState(() => {
@@ -58,6 +57,8 @@ export const RenderField: React.FC<{
     }
   });
 
+  if (!elem) return null;
+
   const customInputStyle = {
     input: { color: "#FFFFFF" },
     label: { color: "rgba(255, 255, 255, 0.7)" },
@@ -80,53 +81,93 @@ export const RenderField: React.FC<{
   const saveText = (val: string) => {
     const transformed = { value: val ?? "" };
     setLocalValue(val);
-    store.dispatch(
-      updateConfigurationValueWidgetTemplateConfigurationsAction(
-        widgetTemplateId,
-        keyProp,
-        transformed,
-        widgetTemplateMappingId,
-      ),
-    );
+    if (widgetTemplateMappingId) {
+      store.dispatch(
+        updateConfigurationValueWidgetTemplateMappingConfigurationsAction(
+          widgetTemplateId,
+          keyProp,
+          transformed,
+          widgetTemplateMappingId,
+        ),
+      );
+    } else {
+      store.dispatch(
+        updateConfigurationValueWidgetTemplateConfigurationsAction(
+          widgetTemplateId,
+          keyProp,
+          transformed,
+        ),
+      );
+    }
   };
 
   const saveNumber = (val: number) => {
     const transformed = { value: val ?? 0 };
     setLocalValue(val);
-    store.dispatch(
-      updateConfigurationValueWidgetTemplateConfigurationsAction(
-        widgetTemplateId,
-        keyProp,
-        transformed,
-        widgetTemplateMappingId,
-      ),
-    );
+    if (widgetTemplateMappingId) {
+      store.dispatch(
+        updateConfigurationValueWidgetTemplateMappingConfigurationsAction(
+          widgetTemplateId,
+          keyProp,
+          transformed,
+          widgetTemplateMappingId,
+        ),
+      );
+    } else {
+      store.dispatch(
+        updateConfigurationValueWidgetTemplateConfigurationsAction(
+          widgetTemplateId,
+          keyProp,
+          transformed,
+        ),
+      );
+    }
   };
 
   const saveColor = (val: string) => {
     const transformed = { value: val ?? "#000000" };
     setLocalValue(val);
-    store.dispatch(
-      updateConfigurationValueWidgetTemplateConfigurationsAction(
-        widgetTemplateId,
-        keyProp,
-        transformed,
-        widgetTemplateMappingId,
-      ),
-    );
+    if (widgetTemplateMappingId) {
+      store.dispatch(
+        updateConfigurationValueWidgetTemplateMappingConfigurationsAction(
+          widgetTemplateId,
+          keyProp,
+          transformed,
+          widgetTemplateMappingId,
+        ),
+      );
+    } else {
+      store.dispatch(
+        updateConfigurationValueWidgetTemplateConfigurationsAction(
+          widgetTemplateId,
+          keyProp,
+          transformed,
+        ),
+      );
+    }
   };
 
   const saveCheckbox = (val: boolean) => {
     const transformed = { value: !!val };
     setLocalValue(val);
-    store.dispatch(
-      updateConfigurationValueWidgetTemplateConfigurationsAction(
-        widgetTemplateId,
-        keyProp,
-        transformed,
-        widgetTemplateMappingId,
-      ),
-    );
+    if (widgetTemplateMappingId) {
+      store.dispatch(
+        updateConfigurationValueWidgetTemplateMappingConfigurationsAction(
+          widgetTemplateId,
+          keyProp,
+          transformed,
+          widgetTemplateMappingId,
+        ),
+      );
+    } else {
+      store.dispatch(
+        updateConfigurationValueWidgetTemplateConfigurationsAction(
+          widgetTemplateId,
+          keyProp,
+          transformed,
+        ),
+      );
+    }
   };
 
   const saveButton = (val: string) => {
@@ -142,27 +183,47 @@ export const RenderField: React.FC<{
 
     setLocalValue(val);
 
-    store.dispatch(
-      updateConfigurationValueWidgetTemplateConfigurationsAction(
-        widgetTemplateId,
-        keyProp,
-        transformed,
-        widgetTemplateMappingId,
-      ),
-    );
+    if (widgetTemplateMappingId) {
+      store.dispatch(
+        updateConfigurationValueWidgetTemplateMappingConfigurationsAction(
+          widgetTemplateId,
+          keyProp,
+          transformed,
+          widgetTemplateMappingId,
+        ),
+      );
+    } else {
+      store.dispatch(
+        updateConfigurationValueWidgetTemplateConfigurationsAction(
+          widgetTemplateId,
+          keyProp,
+          transformed,
+        ),
+      );
+    }
   };
 
   const saveLink = (val: { name: string; value: string }) => {
     const transformed = { name: val.name ?? "", value: val.value ?? "" };
     setLocalValue(val);
-    store.dispatch(
-      updateConfigurationValueWidgetTemplateConfigurationsAction(
-        widgetTemplateId,
-        keyProp,
-        transformed,
-        widgetTemplateMappingId,
-      ),
-    );
+    if (widgetTemplateMappingId) {
+      store.dispatch(
+        updateConfigurationValueWidgetTemplateMappingConfigurationsAction(
+          widgetTemplateId,
+          keyProp,
+          transformed,
+          widgetTemplateMappingId,
+        ),
+      );
+    } else {
+      store.dispatch(
+        updateConfigurationValueWidgetTemplateConfigurationsAction(
+          widgetTemplateId,
+          keyProp,
+          transformed,
+        ),
+      );
+    }
   };
 
   // ----------------------- RENDER -----------------------

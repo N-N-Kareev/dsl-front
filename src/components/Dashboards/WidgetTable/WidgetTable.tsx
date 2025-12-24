@@ -484,7 +484,16 @@ const WidgetTable = ({
                                       </button>
                                     </Stack>
                                     {widgetTemplateMapping.draftId ===
-                                      isOpenStylisation && <WidgetTabTable />}
+                                      isOpenStylisation && (
+                                      <WidgetTabTable
+                                        widgetDraftId={String(
+                                          filteredWidget.sourceId,
+                                        )}
+                                        widgetMappingDraftId={
+                                          actualMappingIdForSettings
+                                        }
+                                      />
+                                    )}
                                     <Stack
                                       direction="row"
                                       alignItems="center"
@@ -533,9 +542,6 @@ const WidgetTable = ({
                                       <WidgetFilterTabTable
                                         widgetDraftId={filteredWidget.sourceId}
                                         widgetMapping={widgetMappings}
-                                        // filterWidgetMappingId={
-                                        //   findWidgetMapping?.draftId
-                                        // }
                                         actualMappingIdForSettings={
                                           actualMappingIdForSettings
                                         }
