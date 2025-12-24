@@ -46,10 +46,6 @@ export const Container: ComponentConfig = {
     </svg>`,
   traits: [],
   styles: `
-  /* ... глобальные стили редактора ... */
-  .gjs-frame, .gjs-editor, .gjs-cv-canvas {
-    height: 100% !important;
-  }
   
   .container-wrapper {
     --order: 0;

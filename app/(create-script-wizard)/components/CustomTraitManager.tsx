@@ -30,6 +30,7 @@ import {
 
 import { ChartLayer, CustomTraitManagerProps, RoadMapMilestone } from './types';
 import { AccordionIcon } from './icons/AccordionIcon';
+import { RepeaterTrait } from '../data/components/traits/RepeaterTrait';
 
 export default function CustomTraitManager({
   traits
@@ -2415,6 +2416,13 @@ export default function CustomTraitManager({
                           />
                         </div>
                       );
+                    case 'repeater':
+                      return (
+                        <RepeaterTrait
+                          key={trait.getId()}
+                          trait={trait}
+                        />
+                      );
                     case 'switch':
                       return (
                         <div
@@ -4061,6 +4069,8 @@ export default function CustomTraitManager({
               </AccordionDetails>
             </Accordion>
           )}
+
+          {}
         </>
       )}
     </div>

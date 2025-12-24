@@ -8,17 +8,17 @@ export const Column: ComponentConfig = {
   content: {
     tagName: 'div',
     attributes: {
-      class: 'mui-column-wrapper',
+      class: 'mui-row-wrapper',
       'data-component-id': 'column',
-      'data-column-height': '300px'
+      'data-row-height': '120px'
     },
     components: [
       {
-        type: 'row-column',
+        type: 'column-subcolumn',
         tagName: 'div',
         attributes: {
-          class: 'mui-row-column',
-          'data-column-id': 'column-1'
+          class: 'mui-column-subcolumn',
+          'data-subcolumn-id': 'subcolumn-1'
         },
         draggable: false,
         droppable: true,
@@ -29,7 +29,7 @@ export const Column: ComponentConfig = {
           bc: true,
           minDim: 50,
           maxDim: 1200,
-          updateTarget: (el, rect: any) => {
+          updateTarget: (el, rect) => {
             const width = rect.width || rect.w;
             const height = rect.height || rect.h;
             const size = Math.max(width, height);
@@ -66,11 +66,11 @@ export const Column: ComponentConfig = {
         }
       },
       {
-        type: 'row-column',
+        type: 'column-subcolumn',
         tagName: 'div',
         attributes: {
-          class: 'mui-row-column',
-          'data-column-id': 'column-2'
+          class: 'mui-column-subcolumn',
+          'data-subcolumn-id': 'subcolumn-2'
         },
         draggable: false,
         droppable: true,
@@ -81,11 +81,13 @@ export const Column: ComponentConfig = {
           bc: true,
           minDim: 50,
           maxDim: 1200,
-          updateTarget: (el, rect: any) => {
+          updateTarget: (el, rect) => {
             const width = rect.width || rect.w;
             const height = rect.height || rect.h;
             const size = Math.max(width, height);
             const clampedSize = Math.max(50, Math.min(1200, size));
+
+            console.log('Resizing subcolumn to:', clampedSize + 'px');
 
             el.style.width = clampedSize + 'px';
             el.style.height = clampedSize + 'px';
@@ -118,11 +120,11 @@ export const Column: ComponentConfig = {
         }
       },
       {
-        type: 'row-column',
+        type: 'column-subcolumn',
         tagName: 'div',
         attributes: {
-          class: 'mui-row-column',
-          'data-column-id': 'column-3'
+          class: 'mui-column-subcolumn',
+          'data-subcolumn-id': 'subcolumn-3'
         },
         draggable: false,
         droppable: true,
@@ -133,16 +135,18 @@ export const Column: ComponentConfig = {
           bc: true,
           minDim: 50,
           maxDim: 1200,
-          updateTarget: (el, rect: any) => {
+          updateTarget: (el, rect) => {
             const width = rect.width || rect.w;
             const height = rect.height || rect.h;
             const size = Math.max(width, height);
             const clampedSize = Math.max(50, Math.min(1200, size));
+
             el.style.width = clampedSize + 'px';
             el.style.height = clampedSize + 'px';
             el.style.minWidth = clampedSize + 'px';
             el.style.minHeight = clampedSize + 'px';
             el.style.aspectRatio = '1/1';
+
             const editor = (window as any).editor;
             if (editor) {
               const component = editor.getSelected();
@@ -162,17 +166,19 @@ export const Column: ComponentConfig = {
                   'data-custom-width': clampedSize + 'px',
                   'data-custom-height': clampedSize + 'px'
                 });
+
+                console.log('Styles saved to model:', styles);
               }
             }
           }
         }
       },
       {
-        type: 'row-column',
+        type: 'column-subcolumn',
         tagName: 'div',
         attributes: {
-          class: 'mui-row-column',
-          'data-column-id': 'column-4'
+          class: 'mui-column-subcolumn',
+          'data-subcolumn-id': 'subcolumn-4'
         },
         draggable: false,
         droppable: true,
@@ -183,11 +189,12 @@ export const Column: ComponentConfig = {
           bc: true,
           minDim: 50,
           maxDim: 1200,
-          updateTarget: (el, rect: any) => {
+          updateTarget: (el, rect) => {
             const width = rect.width || rect.w;
             const height = rect.height || rect.h;
             const size = Math.max(width, height);
             const clampedSize = Math.max(50, Math.min(1200, size));
+
             el.style.width = clampedSize + 'px';
             el.style.height = clampedSize + 'px';
             el.style.minWidth = clampedSize + 'px';
@@ -208,10 +215,13 @@ export const Column: ComponentConfig = {
 
                 component.setStyle(styles);
                 component.trigger('change:style');
+
                 component.addAttributes({
                   'data-custom-width': clampedSize + 'px',
                   'data-custom-height': clampedSize + 'px'
                 });
+
+                console.log('Styles saved to model:', styles);
               }
             }
           }
@@ -240,10 +250,10 @@ export const Column: ComponentConfig = {
   </svg>`,
   traits: [
     {
-      id: 'columns',
-      name: 'columns',
+      id: 'subcolumns',
+      name: 'subcolumns',
       type: 'number',
-      label: 'Number of Rows',
+      label: 'Number of Cell in Row',
       min: 1,
       max: 12,
       value: 4,
@@ -257,7 +267,8 @@ export const Column: ComponentConfig = {
       min: 0,
       max: 32,
       value: 16,
-      changeProp: true
+      changeProp: true,
+      units: ['px', '%']
     },
     {
       id: 'scrollable',
@@ -289,26 +300,26 @@ export const Column: ComponentConfig = {
           value: 'flex-start',
           label: 'Start',
           icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M2 22V2H4V22H2ZM13 17V7H16V17H13ZM7 17V7H10V17H7Z" fill="white"/>
-            </svg>`,
-          id: '',
-          name: ''
-        },
-        {
-          value: 'center',
-          label: 'Center',
-          icon: `<svg width="14" height="20" viewBox="0 0 14 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M12 20V0H14V20H12ZM6 15V5H9V15H6ZM0 15V5H3V15H0Z" fill="white"/>
-            </svg>`,
+                <path d="M2 22V2H4V22H2ZM13 17V7H16V17H13ZM7 17V7H10V17H7Z" fill="white"/>
+              </svg>`,
           id: '',
           name: ''
         },
         {
           value: 'flex-end',
           label: 'End',
+          icon: `<svg width="14" height="20" viewBox="0 0 14 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 20V0H14V20H12ZM6 15V5H9V15H6ZM0 15V5H3V15H0Z" fill="white"/>
+              </svg>`,
+          id: '',
+          name: ''
+        },
+        {
+          value: 'center',
+          label: 'Center',
           icon: `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M18 20V15H15V5H18V0H20V20H18ZM0 20V0H2V5H5V15H2V20H0Z" fill="white"/>
-            </svg>`,
+                <path d="M18 20V15H15V5H18V0H20V20H18ZM0 20V0H2V5H5V15H2V20H0Z" fill="white"/>
+              </svg>`,
           id: '',
           name: ''
         },
@@ -316,8 +327,8 @@ export const Column: ComponentConfig = {
           value: 'space-between',
           label: 'Space Between',
           icon: `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M18 20V0H20V20H18ZM0 20V0H2V20H0ZM13 15V5H16V15H13ZM4 15V5H7V15H4Z" fill="white"/>
-            </svg>`,
+                <path d="M18 20V0H20V20H18ZM0 20V0H2V20H0ZM13 15V5H16V15H13ZM4 15V5H7V15H4Z" fill="white"/>
+              </svg>`,
           id: '',
           name: ''
         },
@@ -325,8 +336,8 @@ export const Column: ComponentConfig = {
           value: 'space-around',
           label: 'Space Around',
           icon: `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M18 20V0H20V20H18ZM0 20V0H2V20H0ZM11 15V10V5H14V15H11ZM6 15V10V5H9V10V15H6Z" fill="white"/>
-            </svg>`,
+                <path d="M18 20V0H20V20H18ZM0 20V0H2V20H0ZM11 15V10V5H14V15H11ZM6 15V10V5H9V10V15H6Z" fill="white"/>
+              </svg>`,
           id: '',
           name: ''
         }
@@ -344,10 +355,10 @@ export const Column: ComponentConfig = {
           value: 'flex-start',
           label: 'Start',
           icon: `<svg width="20" height="19" viewBox="0 0 20 19" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M0 0L20 0V2L0 2V0Z" fill="white"/>
-              <path d="M0 17L20 17V19L0 19V17Z" fill="white"/>
-              <path d="M9 2L9 7V12H6L6 7V2H9ZM13 2L13 7V12H10V7L10 2H13Z" fill="white"/>
-            </svg>`,
+                <path d="M0 0L20 0V2L0 2V0Z" fill="white"/>
+                <path d="M0 17L20 17V19L0 19V17Z" fill="white"/>
+                <path d="M9 2L9 7V12H6L6 7V2H9ZM13 2L13 7V12H10V7L10 2H13Z" fill="white"/>
+              </svg>`,
           id: '',
           name: ''
         },
@@ -355,10 +366,10 @@ export const Column: ComponentConfig = {
           value: 'center',
           label: 'Center',
           icon: `<svg width="20" height="19" viewBox="0 0 20 19" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M20 19H0L0 17H20V19Z" fill="white"/>
-              <path d="M20 2L0 2L0 0L20 0V2Z" fill="white"/>
-              <path d="M11 17V12V7H14V12V17H11ZM7 17V12V7H10V12V17H7Z" fill="white"/>
-            </svg>`,
+                <path d="M20 19H0L0 17H20V19Z" fill="white"/>
+                <path d="M20 2L0 2L0 0L20 0V2Z" fill="white"/>
+                <path d="M11 17V12V7H14V12V17H11ZM7 17V12V7H10V12V17H7Z" fill="white"/>
+              </svg>`,
           id: '',
           name: ''
         },
@@ -366,10 +377,10 @@ export const Column: ComponentConfig = {
           value: 'flex-end',
           label: 'End',
           icon: `<svg width="20" height="19" viewBox="0 0 20 19" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M0 0L20 0V2L0 2V0Z" fill="white"/>
-              <path d="M0 17L20 17V19L0 19V17Z" fill="white"/>
-              <path d="M10 2L10 9.5V17H7L7 9.5L7 2H10ZM14 2V9.5L14 17H11V9.5L11 2H14Z" fill="white"/>
-            </svg>`,
+                <path d="M0 0L20 0V2L0 2V0Z" fill="white"/>
+                <path d="M0 17L20 17V19L0 19V17Z" fill="white"/>
+                <path d="M10 2L10 9.5V17H7L7 9.5L7 2H10ZM14 2V9.5L14 17H11V9.5L11 2H14Z" fill="white"/>
+              </svg>`,
           id: '',
           name: ''
         },
@@ -377,10 +388,10 @@ export const Column: ComponentConfig = {
           value: 'stretch',
           label: 'Stretch',
           icon: `<svg width="20" height="19" viewBox="0 0 20 19" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M0 0L20 0V2L0 2V0Z" fill="white"/>
-              <path d="M0 17L20 17V19L0 19V17Z" fill="white"/>
-              <path d="M10 4L10 9.5V15H7L7 9.5L7 4H10ZM14 4L14 9.5V15H11V9.5L11 4H14Z" fill="white"/>
-            </svg>`,
+                <path d="M0 0L20 0V2L0 2V0Z" fill="white"/>
+                <path d="M0 17L20 17V19L0 19V17Z" fill="white"/>
+                <path d="M10 4L10 9.5V15H7L7 9.5L7 4H10ZM14 4L14 9.5V15H11V9.5L11 4H14Z" fill="white"/>
+              </svg>`,
           id: '',
           name: ''
         }
@@ -389,6 +400,284 @@ export const Column: ComponentConfig = {
       changeProp: true
     }
   ],
+  styles: `
+    .mui-row-wrapper {
+        /* --- 1. CSS Variables Initialization (Defaults) --- */
+        
+        /* Flex/Grid Child Properties */
+        --order: 0;
+        --flex-grow: 1;
+        --flex-shrink: 1;
+        --flex-basis: auto;
+        --align-self: stretch;
+        --justify-self: start;
+        
+        --grid-column-start: auto;
+        --grid-column-end: auto;
+        --grid-row-start: auto;
+        --grid-row-end: auto;
+
+        /* Positioning & Layout */
+        --position: relative; 
+        --top: auto;
+        --right: auto;
+        --bottom: auto;
+        --left: auto;
+        --z-index: auto;
+        --text-align: left;
+        
+        /* Container Display & Sizing */
+        --display: grid; 
+        
+        /* ИЗМЕНЕНИЕ ЗДЕСЬ: Дефолтная ширина 50% */
+        --width: 50%;
+        
+        --height: 100%;
+        --min-width: 50px;
+        --min-height: 120px;
+        --max-width: 100%;
+        --max-height: 100%;
+        
+        /* Grid Parent Properties */
+        --grid-template-columns: 4fr;
+        --grid-template-rows: repeat(1, 1fr);
+        --column-gap: 0;
+        --row-gap: 0;
+        --justify-items: stretch;
+        --align-items: stretch;
+        --justify-content: stretch;
+        --align-content: stretch;
+        
+        /* Flex Parent Properties */
+        --flex-direction: row; 
+        --flex-wrap: nowrap;
+
+        /* --- 2. CSS Properties Mapping --- */
+
+        /* Display & Box Model */
+        display: var(--display);
+        box-sizing: border-box;
+        width: var(--width); /* Теперь будет брать 50% по умолчанию */
+        height: var(--height);
+        min-width: var(--min-width);
+        min-height: var(--min-height);
+        max-width: var(--max-width);
+        max-height: var(--max-height);
+        padding: 16px;
+        margin: 0;
+        
+        /* Positioning */
+        position: var(--position);
+        top: var(--top);
+        right: var(--right);
+        bottom: var(--bottom);
+        left: var(--left);
+        z-index: var(--z-index);
+        
+        /* Flex/Grid Child Behavior (Self) */
+        order: var(--order);
+        flex-grow: var(--flex-grow);
+        flex-shrink: var(--flex-shrink);
+        flex-basis: var(--flex-basis);
+        align-self: var(--align-self);
+        justify-self: var(--justify-self);
+        
+        grid-column-start: var(--grid-column-start);
+        grid-column-end: var(--grid-column-end);
+        grid-row-start: var(--grid-row-start);
+        grid-row-end: var(--grid-row-end);
+
+        /* Typography */
+        text-align: var(--text-align);
+
+        /* --- 3. Container Layout Logic (Parent) --- */
+        
+        /* Grid Layout */
+        grid-template-columns: var(--grid-template-columns);
+        grid-template-rows: var(--grid-template-rows);
+        column-gap: var(--column-gap);
+        row-gap: var(--row-gap);
+        justify-items: var(--justify-items);
+        align-items: var(--align-items);     
+        justify-content: var(--justify-content); 
+        align-content: var(--align-content);
+        
+        /* Flex Layout */
+        flex-direction: var(--flex-direction);
+        flex-wrap: var(--flex-wrap);
+        
+        /* Visuals */
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        overflow-y: hidden; 
+        overflow-x: hidden;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    /* Scrollable Mode Modifiers */
+    .scrollable-row { 
+        overflow-y: auto !important; 
+        overflow-x: hidden !important;
+        flex-wrap: nowrap !important;
+        height: 100% !important; 
+        -ms-overflow-style: none !important; 
+        scrollbar-width: none !important; 
+    }
+    
+    .scrollable-row::-webkit-scrollbar { 
+        display: none !important; 
+    }
+
+    /* Children Items */
+    .mui-column-subcolumn {
+        color: #ffffff;
+        padding: 16px;
+        border-radius: 4px;
+        box-sizing: border-box;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+        transition: transform 0.2s, box-shadow 0.2s;
+        
+        /* Default Size constraints */
+        min-width: 170px;
+        min-height: 170px;
+        flex: 1 1 170px;
+        
+        display: flex; 
+        align-items: center;
+        justify-content: center;
+        z-index: 1;
+    }
+
+    .mui-column-subcolumn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+    }
+    
+    .gjs-resizer {
+        z-index: 10000 !important;
+    }
+`,
+  script: `
+    function updateRow(model) {
+        const wrapper = model.getEl();
+        if (!wrapper) return;
+
+        // 1. Читаем трейты
+        // Важно: getValue() для switch возвращает true/false
+        const subcolumns = parseInt(model.getTrait('subcolumns')?.getValue() || '4', 10);
+        const spacing = parseInt(model.getTrait('spacing')?.getValue() || '16', 10);
+        
+        // Надежное чтение булева значения
+        const scrollableTrait = model.getTrait('scrollable')?.getValue();
+        const scrollable = scrollableTrait === true || scrollableTrait === 'true';
+        
+        // 2. Читаем стили
+        const style = model.getStyle();
+        const computedStyle = getComputedStyle(wrapper);
+        const display = style['--display'] || style.display || computedStyle.display;
+        const isGrid = display === 'grid';
+
+        // 3. Синхронизация количества детей
+        updateChildCount(model, subcolumns);
+
+        // 4. Применение стилей
+        if (isGrid) {
+            wrapper.classList.add('mui-row-grid-mode');
+            wrapper.classList.remove('scrollable-row');
+            
+            // Сбрасываем overflow, если переключились с scrollable
+            wrapper.style.overflowY = ''; 
+
+            // В Grid игнорируем трейт spacing, используем CSS переменные
+            if (!style['--grid-template-columns']) {
+                wrapper.style.setProperty('--grid-template-columns', '1fr');
+            }
+            if (!style['--grid-template-rows']) {
+                wrapper.style.setProperty('--grid-template-rows', \`repeat(\${subcolumns}, 1fr)\`);
+            }
+            
+        } else {
+            // --- Flex Mode ---
+            wrapper.classList.remove('mui-row-grid-mode');
+            
+            // Применяем Spacing трейт
+            wrapper.style.gap = spacing + 'px';
+            
+            // Default Row
+            if (!style['--flex-direction']) {
+                wrapper.style.setProperty('--flex-direction', 'row');
+            }
+
+            if (scrollable) {
+                // Включен скролл
+                wrapper.classList.add('scrollable-row');
+                wrapper.style.height = '100%'; 
+                wrapper.style.overflowY = 'auto'; // Включаем скролл
+                wrapper.style.flexWrap = 'nowrap'; // Запрещаем перенос
+                
+                // Фикс высоты детей для скролла
+                model.find('.mui-column-subcolumn').forEach(item => {
+                    const el = item.getEl();
+                    if(el) {
+                        el.style.minHeight = '150px';
+                        el.style.flexShrink = '0'; // Важно: не сжимать элементы в скролле
+                    }
+                });
+            } else {
+                // Выключен скролл
+                wrapper.classList.remove('scrollable-row');
+                wrapper.style.height = '100%';
+                wrapper.style.overflowY = 'hidden'; // Убираем скролл
+                wrapper.style.flexWrap = 'nowrap'; // Или wrap, зависит от дизайна, но для row обычно wrap
+                
+                // Расчет ширины
+                updateFlexColumns(model, subcolumns, spacing);
+            }
+        }
+    }
+
+    function updateChildCount(model, count) {
+        const currentItems = model.find('.mui-column-subcolumn');
+        const diff = count - currentItems.length;
+        
+        if (diff > 0) {
+             for(let i=0; i<diff; i++) {
+                 model.append({ 
+                    type: 'column-subcolumn', 
+                    tagName: 'div', 
+                    attributes: { class: 'mui-column-subcolumn' }
+                 });
+             }
+        } else if (diff < 0) {
+             const toRemove = currentItems.slice(currentItems.length + diff);
+             toRemove.forEach(item => item.remove());
+        }
+    }
+
+    function updateFlexColumns(model, count, spacing) {
+        const widthCalc = \`calc((100% - \${(count - 1) * spacing}px) / \${count})\`;
+        
+        model.find('.mui-column-subcolumn').forEach(item => {
+             const el = item.getEl();
+             if (el) {
+                 if (!item.getStyle().width) {
+                     el.style.flex = \`0 0 \${widthCalc}\`;
+                     el.style.maxWidth = widthCalc; 
+                 }
+                 // Сбрасываем стили скролла если они были
+                 el.style.minHeight = '';
+                 el.style.flexShrink = '';
+             }
+        });
+    }
+
+    if (model.getEl()) setTimeout(() => updateRow(model), 0);
+
+    // ВАЖНО: Так как в traits стоит changeProp: true, слушаем свойства напрямую, а не attributes
+    model.on('change:subcolumns change:spacing change:scrollable', () => updateRow(model));
+    
+    model.on('change:style', () => setTimeout(() => updateRow(model), 10));
+`,
+
   styleConfig: {
     sectors: [
       {
@@ -399,7 +688,7 @@ export const Column: ComponentConfig = {
           {
             id: 'flex-order-type',
             name: 'Flex Order Type',
-            property: 'order-type', // UI Only
+            property: 'order-type',
             type: 'radio',
             default: '0',
             options: [
@@ -457,6 +746,20 @@ export const Column: ComponentConfig = {
             ]
           },
           {
+            id: 'justify-items',
+            name: 'Justify Items',
+            property: '--justify-items',
+            type: 'radio',
+            default: 'stretch',
+            options: [
+              { id: 'start', label: 'Start', value: 'start', name: '' },
+              { id: 'end', label: 'End', value: 'end', name: '' },
+              { id: 'center', label: 'Center', value: 'center', name: '' },
+              { id: 'stretch', label: 'Stretch', value: 'stretch', name: '' },
+              { id: 'normal', label: 'Normal', value: 'normal', name: '' }
+            ]
+          },
+          {
             id: 'justify-self',
             name: 'Justify Self',
             property: 'justify-self',
@@ -470,24 +773,10 @@ export const Column: ComponentConfig = {
               { id: 'auto', label: 'Auto', name: '', value: 'auto' }
             ]
           },
-          // {
-          //   id: 'justify-items',
-          //   name: 'Justify Items',
-          //   property: '--justify-items',
-          //   type: 'radio',
-          //   default: 'stretch',
-          //   options: [
-          //     { id: 'start', label: 'Start', value: 'start', name: '' },
-          //     { id: 'end', label: 'End', value: 'end', name: '' },
-          //     { id: 'center', label: 'Center', value: 'center', name: '' },
-          //     { id: 'stretch', label: 'Stretch', value: 'stretch', name: '' },
-          //     { id: 'normal', label: 'Normal', value: 'normal', name: '' }
-          //   ]
-          // },
           {
             id: 'justify-content',
             name: 'Justify Content',
-            property: 'justify-content',
+            property: '--justify-content',
             type: 'radio',
             default: 'stretch',
             options: [
@@ -517,7 +806,7 @@ export const Column: ComponentConfig = {
           {
             id: 'align-items',
             name: 'Align Items',
-            property: 'align-items',
+            property: '--align-items',
             type: 'radio',
             default: 'stretch',
             options: [
@@ -538,21 +827,21 @@ export const Column: ComponentConfig = {
           {
             id: 'grid-template-columns',
             name: 'Columns',
-            property: 'grid-template-columns',
+            property: '--grid-template-columns',
             type: 'text',
             default: '1fr'
           },
           {
             id: 'grid-template-rows',
             name: 'Rows',
-            property: 'grid-template-rows',
+            property: '--grid-template-rows',
             type: 'text',
             default: '1fr'
           },
           {
             id: 'grid-column-gap',
             name: 'Gap Column',
-            property: 'column-gap',
+            property: '--column-gap',
             type: 'number',
             units: ['px', '%', 'rem'],
             default: '0'
@@ -568,7 +857,7 @@ export const Column: ComponentConfig = {
           {
             id: 'justify-items',
             name: 'Justify Items',
-            property: 'justify-items',
+            property: '--justify-items',
             type: 'radio',
             default: 'stretch',
             options: [
@@ -607,7 +896,7 @@ export const Column: ComponentConfig = {
           {
             id: 'justify-content',
             name: 'Justify Content',
-            property: 'justify-content',
+            property: '--justify-content',
             type: 'radio',
             default: 'stretch',
             options: [
@@ -658,7 +947,7 @@ export const Column: ComponentConfig = {
           {
             id: 'align-items',
             name: 'Align Items',
-            property: 'align-items',
+            property: '--align-items',
             type: 'radio',
             default: 'stretch',
             options: [
@@ -815,13 +1104,13 @@ export const Column: ComponentConfig = {
       },
       {
         id: 'layout-position',
-        name: 'Position Settings',
+        name: 'Position',
         open: true,
         properties: [
           {
             id: 'text-align',
             name: 'Align',
-            property: '--text-align',
+            property: '--text-align', // ПЕРЕМЕННАЯ
             type: 'radio',
             default: 'left',
             options: [
@@ -848,9 +1137,9 @@ export const Column: ComponentConfig = {
           {
             id: 'position',
             name: 'Position',
-            property: '--position',
+            property: '--position', // ПЕРЕМЕННАЯ
             type: 'select',
-            default: 'relative',
+            default: 'relative', // Дефолт в CSS
             options: [
               {
                 id: 'static',
@@ -887,7 +1176,7 @@ export const Column: ComponentConfig = {
           {
             id: 'top',
             name: 'Top',
-            property: '--top',
+            property: '--top', // ПЕРЕМЕННАЯ
             type: 'number',
             units: ['px', '%'],
             default: 'auto'
@@ -895,7 +1184,7 @@ export const Column: ComponentConfig = {
           {
             id: 'right',
             name: 'Right',
-            property: '--right',
+            property: '--right', // ПЕРЕМЕННАЯ
             type: 'number',
             units: ['px', '%'],
             default: 'auto'
@@ -903,7 +1192,7 @@ export const Column: ComponentConfig = {
           {
             id: 'left',
             name: 'Left',
-            property: '--left',
+            property: '--left', // ПЕРЕМЕННАЯ
             type: 'number',
             units: ['px', '%'],
             default: 'auto'
@@ -911,7 +1200,7 @@ export const Column: ComponentConfig = {
           {
             id: 'bottom',
             name: 'Bottom',
-            property: '--bottom',
+            property: '--bottom', // ПЕРЕМЕННАЯ
             type: 'number',
             units: ['px', '%'],
             default: 'auto'
@@ -926,7 +1215,7 @@ export const Column: ComponentConfig = {
           {
             id: 'display',
             name: 'Display',
-            property: '--display',
+            property: 'display',
             type: 'select',
             default: 'grid',
             options: [
@@ -943,743 +1232,5 @@ export const Column: ComponentConfig = {
         ]
       }
     ]
-  },
-  styles: `
-  .mui-column-wrapper {
-    --order: 0;
-    --flex-grow: 0;
-    --flex-shrink: 1;
-    --flex-basis: auto;
-    --align-self: auto;
-
-    /* Grid Parent Vars */
-    --grid-template-columns: 1fr;
-    --grid-template-rows: 1fr;
-    --column-gap: 0;
-    --row-gap: 0;
-    --justify-items: stretch;
-    --justify-content: stretch;
-    --align-items: stretch;
-
-    /* Grid Children Vars */
-    --grid-column-start: auto;
-    --grid-column-end: auto;
-    --grid-row-start: auto;
-    --grid-row-end: auto;
-    --justify-self: start;
-    --align-self: stretch;
-
-    /* Position Vars */
-    --text-align: left;
-    --position: relative;
-    --top: auto;
-    --right: auto;
-    --bottom: auto;
-    --left: auto;
-    --z-index: auto;
-
-    /* Display и общие стили */
-    // --display: flex;
-    // --flex-direction: column;
-    --flex-wrap: nowrap;
-    --gap: 16px;
-    --justify-content-flex: flex-start;
-    --align-items-flex: stretch;
-
-    /* --- ПРИМЕНЕНИЕ ПЕРЕМЕННЫХ --- */
-    display: grid;
-    flex-direction: var(--flex-direction);
-    flex-wrap: var(--flex-wrap);
-    gap: var(--gap);
-    justify-content: var(--justify-content-flex, flex-start);
-    align-items: var(--align-items-flex, stretch);
-
-    /* Grid-Parent */
-    grid-template-columns: var(--grid-template-columns, 1fr);
-    grid-template-rows: var(--grid-template-rows, 1fr);
-    column-gap: var(--column-gap, 0);
-    row-gap: var(--row-gap, 0);
-    justify-items: var(--justify-items, stretch);
-    justify-content: var(--justify-content, stretch);
-    align-items: var(--align-items, stretch);
-
-    /* Grid-Children */
-    grid-column-start: var(--grid-column-start, auto);
-    grid-column-end: var(--grid-column-end, auto);
-    grid-row-start: var(--grid-row-start, auto);
-    grid-row-end: var(--grid-row-end, auto);
-    justify-self: var(--justify-self, start);
-    align-self: var(--align-self, stretch);
-
-    /* Position */
-    text-align: var(--text-align, left);
-    position: var(--position, relative);
-    top: var(--top, auto);
-    right: var(--right, auto);
-    bottom: var(--bottom, auto);
-    left: var(--left, auto);
-    z-index: var(--z-index, auto);
-
-    /* --- ОРИГИНАЛЬНЫЕ СТИЛИ (Column Specific) --- */
-    padding: 16px;
-    border-radius: 8px;
-    width: auto;
-    height: 100%;
-    max-width: 100%;
-    min-width: 120px;
-    box-sizing: border-box;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-    -webkit-overflow-scrolling: touch;
-    overflow-x: auto;
-    overflow-y: hidden;
-    /* overflow-y и flex-wrap будут управляться через классы */
   }
-
-  /* Классы для Scrollable / Non-Scrollable */
-  .scrollable-column {
-    overflow-y: auto !important;
-    flex-wrap: nowrap !important;
-    height: 100% !important;
-  }
-  .non-scrollable-column {
-    overflow-y: hidden !important;
-    flex-wrap: wrap !important;
-    height: 100% !important;
-  }
-
-  /* Скроллбары */
-  .scrollable-column::-webkit-scrollbar,
-  .mui-column-wrapper::-webkit-scrollbar {
-    display: none !important;
-  }
-  .scrollable-column,
-  .mui-column-wrapper {
-    -ms-overflow-style: none !important;
-    scrollbar-width: none !important;
-  }
-
-  .mui-row-column {
-    /* background-color: #3D3AB84D; */
-    /* border: 2px solid #3D3AB8; */
-    color: #ffffff;
-    padding: 16px;
-    border-radius: 4px;
-    box-sizing: border-box;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
-    transition: transform 0.2s, box-shadow 0.2s;
-    
-    flex: 1 1 0;
-    min-width: 135px;
-    min-height: 135px;
-    width: auto;
-    height: auto;
-    
-    aspect-ratio: 1/1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 1;
-  }
-
-  .mui-row-column:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
-  }
-
-  .gjs-resizer {
-    background-color: red !important;
-    border: 2px solid yellow !important;
-    z-index: 10000 !important;
-    width: 12px !important;
-    height: 12px !important;
-  }
-`,
-  script: `
-let columnCounter = 4;
-let isResizing = false;
-
-// --- 1. ФУНКЦИЯ ОБНОВЛЕНИЯ КОНТЕЙНЕРА ---
-function updateColumn(model) {
-  if (isResizing) return;
-
-  const wrapper = model.getEl();
-  if (!wrapper) return;
-
-  // Читаем значения из traits и стилей
-  const columns = parseInt(model.getTrait('columns')?.getValue() || '4', 10);
-  const spacing = parseInt(model.getTrait('spacing')?.getValue() || '16', 10);
-  const scrollable = model.getTrait('scrollable')?.getValue() || false;
-  const mainAxisAlignment = model.getTrait('main-axis-alignment')?.getValue() || 'flex-start';
-  const crossAxisAlignment = model.getTrait('cross-axis-alignment')?.getValue() || 'stretch';
-  const minMax = model.getTrait('minMax')?.getValue() || 'min';
-  const cellSize = minMax === 'min' ? 135 : 270;
-
-  model.addAttributes({
-    'data-column-mode': minMax,
-    'data-cell-size': cellSize
-  });
-
-  // --- ВЫЧИСЛЕНИЕ ШИРИНЫ КОНТЕЙНЕРА ---
-  let maxCellWidth = cellSize;
-  const currentRowColumns = model.find('.mui-row-column');
-  currentRowColumns.forEach(rowCol => {
-    if (rowCol && typeof rowCol.getEl === 'function') {
-      const customW = rowCol.getAttributes()['data-custom-width'];
-      const el = rowCol.getEl();
-      let w = customW ? parseInt(customW) : (el ? el.offsetWidth : cellSize);
-      if (!w || isNaN(w)) w = cellSize;
-      if (w > maxCellWidth) maxCellWidth = w;
-    }
-  });
-
-  const containerWidth = maxCellWidth + 32; // + паддинги
-
-  // --- УПРАВЛЕНИЕ overflow-y и режимом скролла ---
-  if (scrollable) {
-    wrapper.classList.add('scrollable-column');
-    wrapper.classList.remove('non-scrollable-column');
-  } else {
-    wrapper.classList.add('non-scrollable-column');
-    wrapper.classList.remove('scrollable-column');
-  }
-
-  // --- ОПРЕДЕЛЯЕМ display ---
-  const display = model.getStyle().display || 'flex';
-  const isGrid = display === 'grid';
-
-  // --- ФОРМИРУЕМ СТИЛИ В ЗАВИСИМОСТИ ОТ display ---
-  const baseStyles = {
-    'width': containerWidth + 'px',
-    'min-width': containerWidth + 'px',
-    'height': '100%',
-  };
-
-  // Переменные, которые нужно принудительно задать через setStyle,
-  // чтобы GrapesJS знал, что они изменились и мог перерисовать Inspector
-  const effectiveStyles = {
-    // Всегда:
-    'display': display,
-    'width': containerWidth + 'px',
-    'min-width': containerWidth + 'px',
-    'height': '100%',
-
-    // Из traits для flex
-    'gap': spacing + 'px',
-    'justify-content': isGrid ? 'auto' : mainAxisAlignment,
-    'align-items': isGrid ? 'auto' : crossAxisAlignment,
-    'flex-direction': 'column',
-    'flex-wrap': scrollable ? 'nowrap' : 'wrap'
-  };
-
-  // Добавляем grid-свойства, если display: grid
-  if (isGrid) {
-    effectiveStyles['grid-template-columns'] = model.getStyle()['grid-template-columns'] || '1fr';
-    effectiveStyles['grid-template-rows'] = model.getStyle()['grid-template-rows'] || '1fr';
-    effectiveStyles['column-gap'] = model.getStyle()['column-gap'] || '0';
-    effectiveStyles['row-gap'] = model.getStyle()['row-gap'] || '0';
-    effectiveStyles['justify-items'] = model.getStyle()['justify-items'] || 'stretch';
-    effectiveStyles['justify-content'] = model.getStyle()['justify-content'] || 'stretch';
-    effectiveStyles['align-items'] = model.getStyle()['align-items'] || 'stretch';
-  }
-
-  // Применяем стили к элементу
-  Object.entries(effectiveStyles).forEach(([prop, value]) => {
-    wrapper.style[prop] = value;
-  });
-
-  // Сохраняем в model
-  model.setStyle(effectiveStyles);
-
-  // --- УПРАВЛЕНИЕ ДЕТЬМИ ---
-  updateRowColumns(model, columns, cellSize);
-}
-
-// --- 2. УПРАВЛЕНИЕ ДЕТЬМИ ---
-function updateRowColumns(model, targetCount, cellSize) {
-  const currentRowColumns = model.find('.mui-row-column');
-  const currentCount = currentRowColumns.length;
-
-  if (targetCount > currentCount) {
-    addRowColumns(model, targetCount - currentCount, cellSize);
-  } else if (targetCount < currentCount) {
-    removeRowColumns(model, currentCount - targetCount);
-  }
-
-  currentRowColumns.forEach(rowCol => {
-    if (rowCol && typeof rowCol.getEl === 'function') {
-      const customWidth = rowCol.getAttributes()['data-custom-width'];
-      const customHeight = rowCol.getAttributes()['data-custom-height'];
-      if (customWidth && customHeight) {
-        updateRowColumnSize(rowCol, parseInt(customWidth), false);
-      } else {
-        updateRowColumnSize(rowCol, cellSize, true);
-      }
-    }
-  });
-}
-
-function addRowColumns(model, count, cellSize) {
-  for (let i = 0; i < count; i++) {
-    columnCounter++;
-    const newRowColumn = model.append({
-      type: 'row-column',
-      tagName: 'div',
-      attributes: {
-        class: 'mui-row-column',
-        'data-column-id': 'column-' + columnCounter
-      },
-      draggable: false,
-      droppable: true,
-      editable: true,
-      selectable: true,
-      resizable: {
-        cr: true,
-        bc: true,
-        minDim: 50,
-        maxDim: 2000,
-        updateTarget: (el, rect) => {
-          const width = rect.width || rect.w;
-          const height = rect.height || rect.h;
-
-          // Ограничиваем по ширине
-          const wrapper = el.parentElement;
-          let maxWidth = 2000;
-          if (wrapper && wrapper.offsetParent) {
-            const grandParent = wrapper.offsetParent;
-            const gpStyle = window.getComputedStyle(grandParent);
-            const gpWidth = grandParent.clientWidth;
-            const paddingGP = (parseFloat(gpStyle.paddingLeft)||0) + (parseFloat(gpStyle.paddingRight)||0);
-            const wStyle = window.getComputedStyle(wrapper);
-            const paddingWrapper = (parseFloat(wStyle.paddingLeft)||0) + (parseFloat(wStyle.paddingRight)||0);
-            maxWidth = gpWidth - paddingGP - paddingWrapper;
-          }
-
-          const size = Math.max(width, height);
-          let clampedSize = Math.min(size, maxWidth);
-          clampedSize = Math.max(50, clampedSize);
-
-          el.style.width = clampedSize + 'px';
-          el.style.height = clampedSize + 'px';
-          el.style.minWidth = clampedSize + 'px';
-          el.style.minHeight = clampedSize + 'px';
-          el.style.aspectRatio = '1/1';
-
-          const editor = window.editor;
-          if (editor) {
-            const component = editor.getSelected();
-            if (component && component.getEl() === el) {
-              const styles = {
-                width: clampedSize + 'px',
-                height: clampedSize + 'px',
-                'min-width': clampedSize + 'px',
-                'min-height': clampedSize + 'px',
-                'aspect-ratio': '1/1'
-              };
-              component.setStyle(styles);
-              component.addAttributes({
-                'data-custom-width': clampedSize + 'px',
-                'data-custom-height': clampedSize + 'px'
-              });
-
-              if (model.resizeDebounce) clearTimeout(model.resizeDebounce);
-              model.resizeDebounce = setTimeout(() => updateColumn(model), 10);
-            }
-          }
-        }
-      }
-    });
-
-    // Проверим тип newRowColumn
-    setTimeout(() => {
-      if (newRowColumn && typeof newRowColumn.getEl === 'function') {
-        updateRowColumnSize(newRowColumn, cellSize, true);
-      }
-    }, 50);
-  }
-}
-
-function removeRowColumns(model, count) {
-  const rowColumns = model.find('.mui-row-column');
-  const toRemove = rowColumns.slice(-count);
-  toRemove.forEach(rowCol => rowCol.remove());
-}
-
-function updateRowColumnSize(rowCol, cellSize, forceSave = true) {
-  // Проверяем, что rowCol — это компонент с getEl
-  if (!rowCol || typeof rowCol.getEl !== 'function') return;
-
-  const el = rowCol.getEl();
-  if (!el) return;
-
-  const styles = {
-    'width': cellSize + 'px',
-    'height': cellSize + 'px',
-    'min-width': cellSize + 'px',
-    'min-height': cellSize + 'px',
-    'aspect-ratio': '1/1',
-    'flex-shrink': '0'
-  };
-
-  // Применяем к элементу
-  Object.entries(styles).forEach(([prop, value]) => {
-    el.style[prop] = value;
-  });
-
-  // Сохраняем в компонент
-  if (forceSave) {
-    rowCol.setStyle(styles);
-  }
-}
-
-function forceSaveRowColumnSize(rowCol) {
-  if (!rowCol || typeof rowCol.getEl !== 'function') return;
-
-  const el = rowCol.getEl();
-  if (!el) return;
-
-  const computedStyle = window.getComputedStyle(el);
-  const width = parseFloat(computedStyle.width);
-  const height = parseFloat(computedStyle.height);
-
-  if (width && height) {
-    const styles = {
-      'width': width + 'px',
-      'height': height + 'px',
-      'min-width': width + 'px',
-      'min-height': height + 'px',
-      'aspect-ratio': '1/1'
-    };
-    rowCol.setStyle(styles);
-    rowCol.addAttributes({
-      'data-custom-width': width + 'px',
-      'data-custom-height': height + 'px'
-    });
-  }
-}
-
-// --- ИНИЦИАЛИЗАЦИЯ ---
-if (model && model.getEl()) {
-  updateColumn(model);
-}
-
-// --- СЛЕДИМ ЗА ИЗМЕНЕНИЯМИ ТРЕЙТОВ ---
-const traitsToWatch = ['columns', 'spacing', 'scrollable', 'main-axis-alignment', 'cross-axis-alignment', 'minMax'];
-traitsToWatch.forEach(traitName => {
-  const trait = model.getTrait(traitName);
-  if (trait) {
-    trait.on('change', () => {
-      if (traitName === 'minMax') {
-        const currentRowColumns = model.find('.mui-row-column');
-        currentRowColumns.forEach(rowCol => {
-          if (rowCol && typeof rowCol.addAttributes === 'function') {
-            rowCol.addAttributes({ 'data-custom-width': '', 'data-custom-height': '' });
-          }
-        });
-        updateColumn(model);
-      } else {
-        setTimeout(() => updateColumn(model), 10);
-      }
-    });
-  }
-});
-
-// --- СЛЕДИМ ЗА ИЗМЕНЕНИЯМИ СТИЛЕЙ (display, grid-свойства, gap и т.п.) ---
-model.on('component:styleUpdate', (comp) => {
-  if (isResizing) return;
-  // Обновляем при изменении стилей самого wrapper или его дочерних элементов
-  if (comp && comp.getEl && (comp.getEl().classList.contains('mui-column-wrapper') || comp.getEl().classList.contains('mui-row-column'))) {
-    if (model.styleDebounce) clearTimeout(model.styleDebounce);
-    model.styleDebounce = setTimeout(() => updateColumn(model), 100);
-  }
-});
-
-model.on('component:resize:start', () => { isResizing = true; });
-model.on('component:resize:end', (resizedComponent) => {
-  isResizing = false;
-  if (resizedComponent && resizedComponent.getEl && resizedComponent.getEl().classList.contains('mui-row-column')) {
-    forceSaveRowColumnSize(resizedComponent);
-    setTimeout(() => updateColumn(model), 50);
-  }
-});
-`
-
-  //   script: `
-  // let columnCounter = 4;
-  // let isResizing = false;
-
-  // // --- 1. ФУНКЦИЯ ОБНОВЛЕНИЯ КОНТЕЙНЕРА ---
-  // function updateColumn(model) {
-  //   if (isResizing) return;
-
-  //   const wrapper = model.getEl();
-  //   if (!wrapper) return;
-
-  //   const columns = parseInt(model.getTrait('columns')?.getValue() || '4', 10);
-  //   const spacing = parseInt(model.getTrait('spacing')?.getValue() || '16', 10);
-  //   const scrollable = model.getTrait('scrollable')?.getValue() || false;
-  //   const mainAxisAlignment = model.getTrait('main-axis-alignment')?.getValue() || 'flex-start';
-  //   const crossAxisAlignment = model.getTrait('cross-axis-alignment')?.getValue() || 'stretch';
-  //   const minMax = model.getTrait('minMax')?.getValue() || 'min';
-  //   const cellSize = minMax === 'min' ? 135 : 270;
-
-  //   model.addAttributes({
-  //     'data-column-mode': minMax,
-  //     'data-cell-size': cellSize
-  //   });
-
-  //   // --- ВЫЧИСЛЕНИЕ ШИРИНЫ КОНТЕЙНЕРА ---
-  //   // Ищем самую широкую ячейку
-  //   let maxCellWidth = cellSize;
-
-  //   const currentRowColumns = model.find('.mui-row-column');
-  //   currentRowColumns.forEach(rowCol => {
-  //       const customW = rowCol.getAttributes()['data-custom-width'];
-  //       const el = rowCol.getEl();
-  //       // Если элемент есть в DOM, берем его реальную ширину, иначе атрибут, иначе базу
-  //       let w = customW ? parseInt(customW) : (el ? el.offsetWidth : cellSize);
-
-  //       // Защита от 0
-  //       if (!w || isNaN(w)) w = cellSize;
-  //       if (w > maxCellWidth) maxCellWidth = w;
-  //   });
-
-  //   // Ширина контейнера = Макс.ячейка + паддинги (32px)
-  //   const containerWidth = maxCellWidth + 32;
-
-  //   // --- УПРАВЛЕНИЕ ВЫСОТОЙ И СКРОЛЛОМ ---
-  //   let overflowY = 'visible';
-
-  //   if (scrollable) {
-  //     overflowY = 'auto';
-  //     wrapper.classList.add('scrollable-column');
-  //     wrapper.classList.remove('non-scrollable-column');
-  //   } else {
-  //     wrapper.classList.add('non-scrollable-column');
-  //     wrapper.classList.remove('scrollable-column');
-  //     // overflowY = 'visible' (или hidden, по желанию)
-  //   }
-
-  //   const wrapperStyles = {
-  //     'display': 'flex',
-  //     'flex-direction': 'column',
-  //     'gap': spacing + 'px',
-  //     'overflow-y': overflowY,
-  //     'overflow-x': 'hidden',
-  //     'justify-content': mainAxisAlignment,
-  //     'align-items': crossAxisAlignment,
-
-  //     // ШИРИНА: Явно задаем ширину, чтобы flex не схлопывался
-  //     'width': containerWidth + 'px',
-  //     'min-width': containerWidth + 'px',
-
-  //     // ВЫСОТА: Всегда 100% родителя
-  //     'height': '100%',
-
-  //     'flex-wrap': 'nowrap'
-  //   };
-
-  //   Object.entries(wrapperStyles).forEach(([prop, value]) => {
-  //     wrapper.style[prop] = value;
-  //   });
-  //   model.setStyle(wrapperStyles);
-
-  //   updateRowColumns(model, columns, cellSize);
-  // }
-
-  // // --- 2. УПРАВЛЕНИЕ ДЕТЬМИ ---
-  // function updateRowColumns(model, targetCount, cellSize) {
-  //   const currentRowColumns = model.find('.mui-row-column');
-  //   const currentCount = currentRowColumns.length;
-
-  //   if (targetCount > currentCount) {
-  //     addRowColumns(model, targetCount - currentCount, cellSize);
-  //   } else if (targetCount < currentCount) {
-  //     removeRowColumns(model, currentCount - targetCount);
-  //   }
-
-  //   currentRowColumns.forEach(rowCol => {
-  //     const customWidth = rowCol.getAttributes()['data-custom-width'];
-  //     const customHeight = rowCol.getAttributes()['data-custom-height'];
-
-  //     if (customWidth && customHeight) {
-  //       updateRowColumnSize(rowCol, parseInt(customWidth), false);
-  //     } else {
-  //       updateRowColumnSize(rowCol, cellSize, true);
-  //     }
-  //   });
-  // }
-
-  // function addRowColumns(model, count, cellSize) {
-  //   for (let i = 0; i < count; i++) {
-  //     columnCounter++;
-  //     const newRowColumn = model.append({
-  //       type: 'row-column',
-  //       tagName: 'div',
-  //       attributes: {
-  //         class: 'mui-row-column',
-  //         'data-column-id': 'column-' + columnCounter
-  //       },
-  //       draggable: false, droppable: true, editable: true, selectable: true,
-  //       resizable: {
-  //         cr: true, bc: true, minDim: 50, maxDim: 2000,
-
-  //         // --- ЛОГИКА РЕСАЙЗА ---
-  //         updateTarget: (el, rect) => {
-  //           const width = rect.width || rect.w;
-  //           const height = rect.height || rect.h;
-
-  //           // 1. Ограничиваем ШИРИНУ доступным местом на экране (родитель родителя)
-  //           const wrapper = el.parentElement;
-  //           let maxWidth = 2000; // Default safe limit
-
-  //           if (wrapper && wrapper.offsetParent) {
-  //              const grandParent = wrapper.offsetParent;
-  //              const gpStyle = window.getComputedStyle(grandParent);
-  //              // Доступно места = ширина гранд-родителя - паддинги гранд-родителя - паддинги враппера
-  //              const wStyle = window.getComputedStyle(wrapper);
-
-  //              const gpWidth = grandParent.clientWidth;
-  //              const paddingGP = (parseFloat(gpStyle.paddingLeft)||0) + (parseFloat(gpStyle.paddingRight)||0);
-  //              const paddingWrapper = (parseFloat(wStyle.paddingLeft)||0) + (parseFloat(wStyle.paddingRight)||0);
-
-  //              maxWidth = gpWidth - paddingGP - paddingWrapper;
-  //           }
-
-  //           // 2. ВЫСОТА ограничена 100% высоты враппера?
-  //           // Вы сказали "контейнер не превышает 100vh".
-  //           // Если мы растянем ячейку больше 100vh, появится скролл внутри враппера (если scrollable)
-  //           // Или она вылезет (если не scrollable).
-  //           // Ограничим высоту разумным пределом (например, высотой родителя, если надо)
-
-  //           // Применяем лимиты
-  //           const size = Math.max(width, height); // Квадратная логика
-  //           let clampedSize = Math.min(size, maxWidth); // Не шире экрана
-  //           clampedSize = Math.max(50, clampedSize);
-
-  //           // Применяем стили
-  //           el.style.width = clampedSize + 'px';
-  //           el.style.height = clampedSize + 'px';
-  //           el.style.minWidth = clampedSize + 'px';
-  //           el.style.minHeight = clampedSize + 'px';
-  //           el.style.aspectRatio = '1/1';
-
-  //           const editor = (window).editor;
-  //           if (editor) {
-  //             const component = editor.getSelected();
-  //             if (component && component.getEl() === el) {
-  //               const styles = {
-  //                 width: clampedSize + 'px',
-  //                 height: clampedSize + 'px',
-  //                 'min-width': clampedSize + 'px',
-  //                 'min-height': clampedSize + 'px',
-  //                 'aspect-ratio': '1/1'
-  //               };
-
-  //               component.setStyle(styles);
-  //               component.trigger('change:style');
-  //               component.addAttributes({
-  //                 'data-custom-width': clampedSize + 'px',
-  //                 'data-custom-height': clampedSize + 'px'
-  //               });
-
-  //               // Обновляем ширину контейнера
-  //               if (model.resizeDebounce) clearTimeout(model.resizeDebounce);
-  //               model.resizeDebounce = setTimeout(() => updateColumn(model), 10);
-  //             }
-  //           }
-  //         }
-  //       }
-  //     });
-
-  //     setTimeout(() => {
-  //       updateRowColumnSize(newRowColumn, cellSize, true);
-  //     }, 50);
-  //   }
-  // }
-
-  // function removeRowColumns(model, count) {
-  //   const rowColumns = model.find('.mui-row-column');
-  //   const toRemove = rowColumns.slice(-count);
-  //   toRemove.forEach(rowCol => rowCol.remove());
-  // }
-
-  // function updateRowColumnSize(rowCol, cellSize, forceSave = true) {
-  //   const el = rowCol.getEl();
-  //   if (!el) return;
-
-  //   const styles = {
-  //     'width': cellSize + 'px',
-  //     'height': cellSize + 'px',
-  //     'min-width': cellSize + 'px',
-  //     'min-height': cellSize + 'px',
-  //     'aspect-ratio': '1/1',
-  //     'flex-shrink': '0'
-  //   };
-
-  //   Object.entries(styles).forEach(([prop, value]) => {
-  //     el.style[prop] = value;
-  //   });
-
-  //   if (forceSave) {
-  //     rowCol.setStyle(styles);
-  //   }
-  // }
-
-  // function forceSaveRowColumnSize(rowCol) {
-  //   const el = rowCol.getEl();
-  //   if (!el) return;
-  //   const computedStyle = window.getComputedStyle(el);
-  //   const width = parseFloat(computedStyle.width);
-  //   const height = parseFloat(computedStyle.height);
-  //   if (width && height) {
-  //     const styles = {
-  //       'width': width + 'px', 'height': height + 'px',
-  //       'min-width': width + 'px', 'min-height': height + 'px',
-  //       'aspect-ratio': '1/1'
-  //     };
-  //     rowCol.setStyle(styles);
-  //     rowCol.addAttributes({ 'data-custom-width': width + 'px', 'data-custom-height': height + 'px' });
-  //   }
-  // }
-
-  // // ИНИЦИАЛИЗАЦИЯ
-  // if (model && model.getEl()) {
-  //   updateColumn(model);
-  // }
-
-  // const traitsToWatch = ['columns', 'spacing', 'scrollable', 'main-axis-alignment', 'cross-axis-alignment', 'minMax'];
-  // traitsToWatch.forEach(traitName => {
-  //   const trait = model.getTrait(traitName);
-  //   if (trait) {
-  //     trait.on('change', () => {
-  //       if (traitName === 'minMax') {
-  //         const currentRowColumns = model.find('.mui-row-column');
-  //         currentRowColumns.forEach(rowCol => {
-  //           rowCol.addAttributes({ 'data-custom-width': '', 'data-custom-height': '' });
-  //         });
-  //         updateColumn(model);
-  //       } else {
-  //         setTimeout(() => updateColumn(model), 10);
-  //       }
-  //     });
-  //   }
-  // });
-
-  // model.on('component:resize:start', () => { isResizing = true; });
-  // model.on('component:resize:end', (resizedComponent) => {
-  //   isResizing = false;
-  //   if (resizedComponent && resizedComponent.getEl && resizedComponent.getEl().classList.contains('mui-row-column')) {
-  //     forceSaveRowColumnSize(resizedComponent);
-  //     setTimeout(() => updateColumn(model), 50);
-  //   }
-  // });
-
-  // model.on('component:styleUpdate', (comp) => {
-  //    if (isResizing) return;
-  //    if (comp && comp.getEl && comp.getEl().classList.contains('mui-row-column')) {
-  //        if (model.styleDebounce) clearTimeout(model.styleDebounce);
-  //        model.styleDebounce = setTimeout(() => updateColumn(model), 100);
-  //    }
-  // });
-  // `
 };

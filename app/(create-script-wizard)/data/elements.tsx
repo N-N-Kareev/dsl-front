@@ -5,7 +5,7 @@ import { Section } from './components/section';
 import { Row } from './components/row';
 import { Column } from './components/column';
 import { Grid } from './components/grid';
-import { Button } from './components/button';
+import { Button, SingleButtonConfig } from './components/button';
 import { ChoiceChips } from './components/choice-chips';
 import { Select } from './components/select';
 import { Number } from './components/number';
@@ -291,6 +291,7 @@ export function isComponentContent(
 }
 
 export const components: ComponentConfig[] = [
+  SingleButtonConfig,
   Calendar,
   Container,
   Section,
