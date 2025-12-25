@@ -44,13 +44,62 @@ export default function EditorContent() {
   });
   const codeGeneration = useCodeGeneration();
 
+  // const getEditorCode = useCallback(() => {
+  //   if (typeof window === 'undefined') {
+  //     return { html: '', css: '', js: '' };
+  //   }
+
+  //   const editor = (window as any)?.editor;
+  //   return codeGeneration.getEditorCode(editor, editorState.name);
+  // }, [codeGeneration, editorState.name]);
+
+  // Inside EditorContent component...
+
   const getEditorCode = useCallback(() => {
     if (typeof window === 'undefined') {
-      return { html: '', css: '', js: '' };
+      return { html: '', css: '', js: '', pages: [] };
     }
 
     const editor = (window as any)?.editor;
-    return codeGeneration.getEditorCode(editor, editorState.name);
+    if (!editor) return { html: '', css: '', js: '', pages: [] };
+
+    // 1. Get Global CSS/JS (shared across all pages)
+    const globalCss = editor.getCss({ avoidProtected: true });
+    const globalJs = editor.getJs();
+
+    // 2. Iterate through ALL pages to get their specific content
+    const pagesData = editor.Pages.getAll().map((page: any) => {
+      const pageId = page.getId();
+      const component = page.getMainComponent();
+
+      // Temporarily HTML generation context to specific page if needed,
+      // but usually getting the component's HTML is enough.
+      // For full page HTML (including wrapper):
+      const pageHtml = editor.getHtml({ component: component });
+
+      // Page-specific CSS (scoped to that page's wrapper/components)
+      // Note: editor.getCss() usually returns everything, so we might rely on
+      // global CSS for simplicity, or filter by page if GrapesJS is configured for scoped CSS.
+      // For standard setups, one big CSS file is common, but let's store metadata.
+
+      return {
+        id: pageId,
+        name: page.getName() || 'Untitled',
+        html: pageHtml
+        // If you need page-specific styles separate from global, it's complex in standard GrapesJS
+        // without 'gjs-css-scoped'. Usually, one global CSS file covers all pages via classes.
+      };
+    });
+
+    // 3. Return the standard format + the new pages array
+    return {
+      // Keep these for backward compatibility (usually represents the *current* page)
+      html: editor.getHtml(),
+      css: globalCss,
+      js: globalJs,
+      // Add the new array with all pages
+      pages: pagesData
+    };
   }, [codeGeneration, editorState.name]);
 
   const editorLogic = useEditorLogic({

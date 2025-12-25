@@ -310,8 +310,6 @@ export const Tabs: ComponentConfig = {
     border-radius: 0px;
     border:none;
   }
-
-
     .tabs-wrapper[data-orientation="horizontal-custom"] .tabs-content,
       .tabs-wrapper[data-orientation="vertical-custom"] .tabs-content{
     min-height: 200px;

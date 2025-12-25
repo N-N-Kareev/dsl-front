@@ -1,5 +1,4 @@
 import { useCallback } from 'react';
-
 import { store } from '@/src/store/store';
 import { updateWidgetTemplateDraft } from '@/src/store/actions/updateWidgetTemplateDraft';
 import { uploadWidgetTemplateFileRequest } from '@/src/requests/uploadWidgetTemplateFileRequest';
@@ -7,6 +6,7 @@ import { openSnackBarAction } from '@/src/store/actions/openSnackBar';
 import { SnackType } from '@/src/store/counter/snackBarSlice';
 import { sanitizePath } from '@/src/helpers/basePrefix';
 
+// 1. Обновляем интерфейс пропсов
 interface UseWidgetSaveProps {
   departmentId: string;
   widgetTemplateDraftId: string;
@@ -15,16 +15,19 @@ interface UseWidgetSaveProps {
   widgetTemplateDraft: any;
   widgetTemplateFiles: any[];
   groups: any;
-  getEditorCode: () => { html: string; css: string; js: string };
+  // UPDATE: Добавляем pages в тип возвращаемого значения
+  getEditorCode: () => {
+    html: string;
+    css: string;
+    js: string;
+    pages: Array<{ id: string; name: string; html: string }>;
+  };
   formatCode: (code: string, type: 'html' | 'css' | 'js') => string;
   setIsSaving: (saving: boolean) => void;
   router: any;
 }
 
-// Хелпер для создания всплывающего уведомления (Toast)
-// Можно вынести эту функцию в отдельный файл utils/toast.ts для переиспользования
 const showToast = (message: string, type: 'success' | 'error' = 'success') => {
-  // 1. Ищем или создаем контейнер для тостов
   let toastContainer = document.getElementById('gjs-custom-toast-container');
   if (!toastContainer) {
     toastContainer = document.createElement('div');
@@ -42,10 +45,9 @@ const showToast = (message: string, type: 'success' | 'error' = 'success') => {
     document.body.appendChild(toastContainer);
   }
 
-  // 2. Создаем элемент уведомления
   const toast = document.createElement('div');
   Object.assign(toast.style, {
-    backgroundColor: type === 'success' ? '#10161C' : '#d32f2f', // Темный для успеха, красный для ошибки
+    backgroundColor: type === 'success' ? '#10161C' : '#d32f2f',
     color: '#fff',
     padding: '16px 24px',
     borderRadius: '8px',
@@ -64,16 +66,13 @@ const showToast = (message: string, type: 'success' | 'error' = 'success') => {
   });
 
   toast.innerHTML = `<span>${message}</span>`;
-
   toastContainer.appendChild(toast);
 
-  // 3. Анимация появления
   requestAnimationFrame(() => {
     toast.style.opacity = '1';
     toast.style.transform = 'translateX(0)';
   });
 
-  // 4. Удаление через 3 секунды
   setTimeout(() => {
     toast.style.opacity = '0';
     toast.style.transform = 'translateY(20px)';
@@ -103,7 +102,6 @@ export const useWidgetSave = (props: UseWidgetSaveProps) => {
   } = props;
 
   const handleCreateWidgetTemplate = useCallback(async () => {
-    // Проверка на серверный рендеринг
     if (typeof window === 'undefined') {
       return;
     }
@@ -118,49 +116,121 @@ export const useWidgetSave = (props: UseWidgetSaveProps) => {
     setIsSaving(true);
 
     try {
-      const { html, css, js } = getEditorCode();
+      // 2. Получаем pages вместе с остальным кодом
+      const { html, css, js, pages } = getEditorCode();
 
-      if (!html || html.length < 100) {
-        throw new Error('No meaningful HTML content to save');
+      // Проверка только для первой страницы, чтобы не блокировать
+      if (!pages || pages.length === 0) {
+        if (!html || html.length < 10) throw new Error('No content to save');
       }
 
-      const formattedHtml = formatCode(html, 'html');
       const formattedCss = formatCode(css, 'css');
       const formattedJs = formatCode(js, 'js');
 
       const groupId =
         widgetTemplateDraft.groupId || groups.content?.[0]?.id || '';
 
-      if (!widgetTemplateFiles || widgetTemplateFiles.length === 0) {
-        throw new Error('No files found in Redux state');
-      }
+      const effectiveSourceId =
+        widgetTemplateDraft.sourceId || widgetTemplateDraftId;
 
-      const uploadPromises = widgetTemplateFiles.map(async (file) => {
-        let content = '';
+      // 3. Формируем список файлов для загрузки
+      // Нам нужно загрузить CSS и JS один раз (глобальные) + HTML для КАЖДОЙ страницы
 
-        if (file.contentType === 'text/html') {
-          content = formattedHtml;
-        } else if (file.contentType === 'text/javascript') {
-          content = formattedJs;
-        } else if (file.contentType === 'text/css') {
-          content = formattedCss;
-        } else {
-          return true;
-        }
+      const uploadPromises: Promise<any>[] = [];
 
-        const effectiveSourceId =
-          widgetTemplateDraft.sourceId || widgetTemplateDraftId;
-
-        await uploadWidgetTemplateFileRequest(
-          content,
+      // A. Global CSS
+      uploadPromises.push(
+        uploadWidgetTemplateFileRequest(
+          formattedCss,
           widgetTemplateDraftId,
-          file.contentType,
-          file.name,
-          file.path,
+          'text/css',
+          'style.css',
+          '/css', // путь начинается со слеша
           effectiveSourceId
+        )
+      );
+
+      // B. Global JS
+      uploadPromises.push(
+        uploadWidgetTemplateFileRequest(
+          formattedJs,
+          widgetTemplateDraftId,
+          'text/javascript',
+          'script.js',
+          '/js', // путь начинается со слеша
+          effectiveSourceId
+        )
+      );
+
+      // C. HTML Pages
+      if (pages && pages.length > 0) {
+        pages.forEach((page) => {
+          // ИСПРАВЛЕНО: Всегда используем имя страницы для имени файла
+          const safeName = page.name
+            .trim()
+            .toLowerCase()
+            .replace(/[^a-z0-9]/g, '-');
+
+          const fileName = `${safeName}.html`;
+
+          const rawHtml = formatCode(page.html, 'html');
+
+          // ИСПРАВЛЕНО: Оборачиваем HTML в полноценную структуру с подключением CSS/JS
+          // Пути ../css/style.css предполагают структуру папок: /html/page.html и /css/style.css
+          const fullPageContent = `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>${page.name}</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    ${rawHtml}
+    <script src="../js/script.js"></script>
+</body>
+</html>`;
+
+          uploadPromises.push(
+            uploadWidgetTemplateFileRequest(
+              fullPageContent,
+              widgetTemplateDraftId,
+              'text/html',
+              fileName,
+              '/html', // путь или папка для html
+              effectiveSourceId
+            )
+          );
+        });
+      } else {
+        // Fallback для старого поведения (если pages пустой) - сохраняем просто index.html
+        const formattedHtml = formatCode(html, 'html');
+
+        const fullFallbackContent = `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Widget</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    ${formattedHtml}
+    <script src="../js/script.js"></script>
+</body>
+</html>`;
+
+        uploadPromises.push(
+          uploadWidgetTemplateFileRequest(
+            fullFallbackContent,
+            widgetTemplateDraftId,
+            'text/html',
+            'index.html',
+            '/html',
+            effectiveSourceId
+          )
         );
-        return true;
-      });
+      }
 
       await Promise.all(uploadPromises);
 
@@ -175,20 +245,14 @@ export const useWidgetSave = (props: UseWidgetSaveProps) => {
         )
       );
 
-      // --- ЗАМЕНА MODAL НА TOAST ---
-      const successMessage = `Widget template успешно создан и опубликован!`;
+      const successMessage = `Widget template successfully created and published!`;
       showToast(successMessage, 'success');
 
-      // Небольшая задержка перед редиректом, чтобы пользователь увидел тост
       setTimeout(() => {
         router.push(sanitizePath(`/widgets?departmentId=${departmentId}`));
       }, 1000);
     } catch (error: any) {
-      // --- ЗАМЕНА MODAL НА TOAST ---
-      showToast(
-        `Ошибка при создании widget template: ${error.message}`,
-        'error'
-      );
+      showToast(`Error creating widget template: ${error.message}`, 'error');
     } finally {
       setIsSaving(false);
     }
