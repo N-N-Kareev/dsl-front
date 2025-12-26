@@ -558,6 +558,28 @@ export function registerComponents(editor: Editor) {
       model.addAttributes({ 'data-page-id': '' });
     }
   });
+  // Внутри useEffect или функции init, где есть доступ к переменной `editor`
+
+  editor.on('component:update:page-link', (component) => {
+    const trait = component.getTrait('page-link');
+    const pageId = trait?.getValue();
+
+    if (pageId) {
+      const page = editor.Pages.get(pageId);
+      if (page) {
+        const pageName = page.getName();
+
+        component.components(pageName);
+
+        component.addAttributes({ 'data-page-id': pageId });
+      }
+    } else {
+      const currentHref = component.getAttributes().href;
+      if (!currentHref || currentHref === '#') {
+        component.components('Link');
+      }
+    }
+  });
 
   components.forEach((config) => {
     if (registeredTypes.has(config.type)) {

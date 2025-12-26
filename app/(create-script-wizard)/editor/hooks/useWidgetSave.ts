@@ -6,7 +6,6 @@ import { openSnackBarAction } from '@/src/store/actions/openSnackBar';
 import { SnackType } from '@/src/store/counter/snackBarSlice';
 import { sanitizePath } from '@/src/helpers/basePrefix';
 
-// 1. Обновляем интерфейс пропсов
 interface UseWidgetSaveProps {
   departmentId: string;
   widgetTemplateDraftId: string;
@@ -15,7 +14,6 @@ interface UseWidgetSaveProps {
   widgetTemplateDraft: any;
   widgetTemplateFiles: any[];
   groups: any;
-  // UPDATE: Добавляем pages в тип возвращаемого значения
   getEditorCode: () => {
     html: string;
     css: string;
@@ -93,7 +91,6 @@ export const useWidgetSave = (props: UseWidgetSaveProps) => {
     name,
     description,
     widgetTemplateDraft,
-    widgetTemplateFiles,
     groups,
     getEditorCode,
     formatCode,
@@ -102,9 +99,7 @@ export const useWidgetSave = (props: UseWidgetSaveProps) => {
   } = props;
 
   const handleCreateWidgetTemplate = useCallback(async () => {
-    if (typeof window === 'undefined') {
-      return;
-    }
+    if (typeof window === 'undefined') return;
 
     if (!departmentId || !name?.trim() || !widgetTemplateDraftId) {
       store.dispatch(
@@ -116,78 +111,81 @@ export const useWidgetSave = (props: UseWidgetSaveProps) => {
     setIsSaving(true);
 
     try {
-      // 2. Получаем pages вместе с остальным кодом
       const { html, css, js, pages } = getEditorCode();
 
-      // Проверка только для первой страницы, чтобы не блокировать
-      if (!pages || pages.length === 0) {
-        if (!html || html.length < 10) throw new Error('No content to save');
+      // Проверка на наличие контента
+      if ((!pages || pages.length === 0) && (!html || html.length < 10)) {
+        throw new Error('No content to save');
       }
 
+      // Форматируем глобальные стили и скрипты
       const formattedCss = formatCode(css, 'css');
       const formattedJs = formatCode(js, 'js');
 
       const groupId =
         widgetTemplateDraft.groupId || groups.content?.[0]?.id || '';
-
       const effectiveSourceId =
         widgetTemplateDraft.sourceId || widgetTemplateDraftId;
 
-      // 3. Формируем список файлов для загрузки
-      // Нам нужно загрузить CSS и JS один раз (глобальные) + HTML для КАЖДОЙ страницы
-
       const uploadPromises: Promise<any>[] = [];
 
-      // A. Global CSS
-      uploadPromises.push(
-        uploadWidgetTemplateFileRequest(
-          formattedCss,
-          widgetTemplateDraftId,
-          'text/css',
-          'style.css',
-          '/css', // путь начинается со слеша
-          effectiveSourceId
-        )
-      );
-
-      // B. Global JS
-      uploadPromises.push(
-        uploadWidgetTemplateFileRequest(
-          formattedJs,
-          widgetTemplateDraftId,
-          'text/javascript',
-          'script.js',
-          '/js', // путь начинается со слеша
-          effectiveSourceId
-        )
-      );
-
-      // C. HTML Pages
       if (pages && pages.length > 0) {
+        // --- МНОГОСТРАНИЧНЫЙ РЕЖИМ ---
         pages.forEach((page) => {
-          // ИСПРАВЛЕНО: Всегда используем имя страницы для имени файла
+          // ИЗМЕНЕНИЕ: Убрана проверка index === 0.
+          // Теперь имя ВСЕГДА берется из названия страницы.
+          // Если имя пустое (что вряд ли), fallback на 'page-{id}'
           const safeName = page.name
-            .trim()
-            .toLowerCase()
-            .replace(/[^a-z0-9]/g, '-');
+            ? page.name
+                .trim()
+                .toLowerCase()
+                .replace(/[^a-z0-9]/g, '-')
+            : `page-${page.id}`;
 
-          const fileName = `${safeName}.html`;
+          const baseName = safeName || 'untitled-page';
 
+          const htmlFileName = `${baseName}.html`;
+          const cssFileName = `${baseName}.css`;
+          const jsFileName = `${baseName}.js`;
+
+          // 2. Создаем CSS файл для страницы
+          uploadPromises.push(
+            uploadWidgetTemplateFileRequest(
+              formattedCss,
+              widgetTemplateDraftId,
+              'text/css',
+              cssFileName,
+              '/css',
+              effectiveSourceId
+            )
+          );
+
+          // 3. Создаем JS файл для страницы
+          uploadPromises.push(
+            uploadWidgetTemplateFileRequest(
+              formattedJs,
+              widgetTemplateDraftId,
+              'text/javascript',
+              jsFileName,
+              '/js',
+              effectiveSourceId
+            )
+          );
+
+          // 4. Создаем HTML файл
           const rawHtml = formatCode(page.html, 'html');
 
-          // ИСПРАВЛЕНО: Оборачиваем HTML в полноценную структуру с подключением CSS/JS
-          // Пути ../css/style.css предполагают структуру папок: /html/page.html и /css/style.css
           const fullPageContent = `<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>${page.name}</title>
-    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/${cssFileName}">
 </head>
 <body>
     ${rawHtml}
-    <script src="../js/script.js"></script>
+    <script src="../js/${jsFileName}"></script>
 </body>
 </html>`;
 
@@ -196,15 +194,36 @@ export const useWidgetSave = (props: UseWidgetSaveProps) => {
               fullPageContent,
               widgetTemplateDraftId,
               'text/html',
-              fileName,
-              '/html', // путь или папка для html
+              htmlFileName,
+              '/html',
               effectiveSourceId
             )
           );
         });
       } else {
-        // Fallback для старого поведения (если pages пустой) - сохраняем просто index.html
+        const baseName = 'home-page';
         const formattedHtml = formatCode(html, 'html');
+        uploadPromises.push(
+          uploadWidgetTemplateFileRequest(
+            formattedCss,
+            widgetTemplateDraftId,
+            'text/css',
+            `${baseName}.css`,
+            '/css',
+            effectiveSourceId
+          )
+        );
+
+        uploadPromises.push(
+          uploadWidgetTemplateFileRequest(
+            formattedJs,
+            widgetTemplateDraftId,
+            'text/javascript',
+            `${baseName}.js`,
+            '/js',
+            effectiveSourceId
+          )
+        );
 
         const fullFallbackContent = `<!DOCTYPE html>
 <html lang="en">
@@ -212,11 +231,11 @@ export const useWidgetSave = (props: UseWidgetSaveProps) => {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Widget</title>
-    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/${baseName}.css">
 </head>
 <body>
     ${formattedHtml}
-    <script src="../js/script.js"></script>
+    <script src="../js/${baseName}.js"></script>
 </body>
 </html>`;
 
@@ -225,7 +244,7 @@ export const useWidgetSave = (props: UseWidgetSaveProps) => {
             fullFallbackContent,
             widgetTemplateDraftId,
             'text/html',
-            'index.html',
+            `${baseName}.html`,
             '/html',
             effectiveSourceId
           )
@@ -262,7 +281,6 @@ export const useWidgetSave = (props: UseWidgetSaveProps) => {
     name,
     description,
     widgetTemplateDraft,
-    widgetTemplateFiles,
     groups,
     getEditorCode,
     formatCode,

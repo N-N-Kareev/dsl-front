@@ -472,13 +472,14 @@ export const gjsOptions: EditorConfig = {
   showOffsets: true,
   undoManager: { trackSelection: true },
   selectorManager: { componentFirst: true },
-  storageManager: {
-    type: 'local',
-    autosave: true, // Включаем автосохранение
-    autoload: true, // Включаем автозагрузку
-    stepsBeforeSave: 1, // Сохранять после каждого изменения
-    id: PROJECT_ID
-  },
+  storageManager: false,
+  // storageManager: {
+  //   type: 'local',
+  //   autosave: true, // Включаем автосохранение
+  //   autoload: true, // Включаем автозагрузку
+  //   stepsBeforeSave: 1, // Сохранять после каждого изменения
+  //   id: PROJECT_ID
+  // },
   styleManager: {
     sectors: bodyStyleSectors,
     clearProperties: true
@@ -486,70 +487,70 @@ export const gjsOptions: EditorConfig = {
 
   plugins: [
     'gjs-plugin-resizable',
-    'grapesjs-tabs',
+    'grapesjs-tabs'
     // --- ДОБАВЛЕННЫЙ ПЛАГИН ДЛЯ НАСТРОЙКИ BODY ---
-    (editor) => {
-      // Ключ, куда GrapesJS сохраняет JSON компонентов
-      const storageKeyComponents = `${PROJECT_ID}components`;
+    //   (editor) => {
+    //     // Ключ, куда GrapesJS сохраняет JSON компонентов
+    //     const storageKeyComponents = `${PROJECT_ID}components`;
 
-      // Проверяем наличие данных в LocalStorage
-      const savedData = localStorage.getItem(storageKeyComponents);
+    //     // Проверяем наличие данных в LocalStorage
+    //     const savedData = localStorage.getItem(storageKeyComponents);
 
-      // Если данных нет или они пустые -> Грузим дефолтные шаблоны
-      const isStorageEmpty =
-        !savedData || savedData === '[]' || savedData === '{}';
+    //     // Если данных нет или они пустые -> Грузим дефолтные шаблоны
+    //     const isStorageEmpty =
+    //       !savedData || savedData === '[]' || savedData === '{}';
 
-      console.log(`🔍 Checking Storage Key: "${storageKeyComponents}"`);
-      console.log(
-        `Result: ${isStorageEmpty ? 'EMPTY (Loading defaults)' : 'FOUND (Kept loaded data)'}`
-      );
+    //     console.log(`🔍 Checking Storage Key: "${storageKeyComponents}"`);
+    //     console.log(
+    //       `Result: ${isStorageEmpty ? 'EMPTY (Loading defaults)' : 'FOUND (Kept loaded data)'}`
+    //     );
 
-      if (isStorageEmpty) {
-        editor.loadProjectData({
-          assets: [],
-          pages: customTemplates.map((template) => ({
-            name: template.name,
-            component: template.component || '',
-            styles: template.styles || ''
-          }))
-        });
+    //     if (isStorageEmpty) {
+    //       editor.loadProjectData({
+    //         assets: [],
+    //         pages: customTemplates.map((template) => ({
+    //           name: template.name,
+    //           component: template.component || '',
+    //           styles: template.styles || ''
+    //         }))
+    //       });
 
-        // Принудительно сохраняем начальное состояние, чтобы при F5 оно уже было
-        setTimeout(() => {
-          editor.store();
-          console.log('💾 Initial state forced saved.');
-        }, 1000);
-      }
-      editor.on('storage:store', () => {
-        console.log('GrapesJS: Auto-saved to Local Storage');
-      });
-      editor.on('load', () => {
-        editor.addStyle(`
-    .gjs-selected-parent {
-      outline: 2px solid #fa000e !important;
-      box-shadow: none !important;
-      border: none !important;
-    }
-  `);
-        const wrapper = editor.getWrapper();
-        if (wrapper) {
-          // 1. Принудительно разрешаем стилизовать Body (Wrapper) по всем свойствам
-          // По умолчанию там может быть массив разрешенных свойств или false
-          wrapper.set('stylable', true);
+    //       // Принудительно сохраняем начальное состояние, чтобы при F5 оно уже было
+    //       setTimeout(() => {
+    //         editor.store();
+    //         console.log('💾 Initial state forced saved.');
+    //       }, 1000);
+    //     }
+    //     editor.on('storage:store', () => {
+    //       console.log('GrapesJS: Auto-saved to Local Storage');
+    //     });
+    //     editor.on('load', () => {
+    //       editor.addStyle(`
+    //   .gjs-selected-parent {
+    //     outline: 2px solid #fa000e !important;
+    //     box-shadow: none !important;
+    //     border: none !important;
+    //   }
+    // `);
+    //       const wrapper = editor.getWrapper();
+    //       if (wrapper) {
+    //         // 1. Принудительно разрешаем стилизовать Body (Wrapper) по всем свойствам
+    //         // По умолчанию там может быть массив разрешенных свойств или false
+    //         wrapper.set('stylable', true);
 
-          // 2. (Опционально) Задаем дефолтные стили, если их нет,
-          // чтобы сектор Layout Mode сразу показал актуальные значения
-          const currentStyle = wrapper.getStyle();
-          if (!currentStyle.display) {
-            wrapper.addStyle({
-              display: 'block',
-              'min-height': '100vh',
-              'background-color': '#3D3AB81A'
-            });
-          }
-        }
-      });
-    }
+    //         // 2. (Опционально) Задаем дефолтные стили, если их нет,
+    //         // чтобы сектор Layout Mode сразу показал актуальные значения
+    //         const currentStyle = wrapper.getStyle();
+    //         if (!currentStyle.display) {
+    //           wrapper.addStyle({
+    //             display: 'block',
+    //             'min-height': '100vh',
+    //             'background-color': '#3D3AB81A'
+    //           });
+    //         }
+    //       }
+    //     });
+    //   }
   ],
 
   pluginsOpts: {

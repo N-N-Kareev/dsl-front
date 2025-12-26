@@ -42,19 +42,10 @@ export default function EditorContent() {
     widgetTemplateDraftId: '',
     isDraftReady: false
   });
+
   const codeGeneration = useCodeGeneration();
 
-  // const getEditorCode = useCallback(() => {
-  //   if (typeof window === 'undefined') {
-  //     return { html: '', css: '', js: '' };
-  //   }
-
-  //   const editor = (window as any)?.editor;
-  //   return codeGeneration.getEditorCode(editor, editorState.name);
-  // }, [codeGeneration, editorState.name]);
-
-  // Inside EditorContent component...
-
+  // --- UPDATED getEditorCode ---
   const getEditorCode = useCallback(() => {
     if (typeof window === 'undefined') {
       return { html: '', css: '', js: '', pages: [] };
@@ -63,44 +54,51 @@ export default function EditorContent() {
     const editor = (window as any)?.editor;
     if (!editor) return { html: '', css: '', js: '', pages: [] };
 
-    // 1. Get Global CSS/JS (shared across all pages)
+    // 1. Global CSS/JS (shared across all pages)
     const globalCss = editor.getCss({ avoidProtected: true });
     const globalJs = editor.getJs();
 
-    // 2. Iterate through ALL pages to get their specific content
+    // 2. HTML Generator for clean code
+    const htmlGenerator = editor.CodeManager.getGenerator('htmljs');
+
+    // 3. Iterate through ALL pages
     const pagesData = editor.Pages.getAll().map((page: any) => {
-      const pageId = page.getId();
       const component = page.getMainComponent();
+      const pageName = page.getName() || 'Untitled';
 
-      // Temporarily HTML generation context to specific page if needed,
-      // but usually getting the component's HTML is enough.
-      // For full page HTML (including wrapper):
-      const pageHtml = editor.getHtml({ component: component });
+      // A. Get raw HTML for this page
+      let rawPageHtml = '';
+      try {
+        rawPageHtml = htmlGenerator.build(component);
+      } catch (e) {
+        console.warn('HTML generation failed, fallback to toHTML', e);
+        rawPageHtml = component.toHTML();
+      }
 
-      // Page-specific CSS (scoped to that page's wrapper/components)
-      // Note: editor.getCss() usually returns everything, so we might rely on
-      // global CSS for simplicity, or filter by page if GrapesJS is configured for scoped CSS.
-      // For standard setups, one big CSS file is common, but let's store metadata.
+      // B. PROCESS the HTML (Apply Charts normalization, CSS variables, etc.)
+      // This ensures normalizeHTMLWithCharts runs for EVERY page
+      const { html: processedHtml } = codeGeneration.processPageContent(
+        editor,
+        component,
+        rawPageHtml,
+        pageName
+      );
 
       return {
-        id: pageId,
-        name: page.getName() || 'Untitled',
-        html: pageHtml
-        // If you need page-specific styles separate from global, it's complex in standard GrapesJS
-        // without 'gjs-css-scoped'. Usually, one global CSS file covers all pages via classes.
+        id: page.getId(),
+        name: pageName,
+        html: processedHtml // Use the processed version!
       };
     });
 
-    // 3. Return the standard format + the new pages array
     return {
-      // Keep these for backward compatibility (usually represents the *current* page)
-      html: editor.getHtml(),
+      html: editor.getHtml(), // Current view HTML (for fallback)
       css: globalCss,
       js: globalJs,
-      // Add the new array with all pages
       pages: pagesData
     };
   }, [codeGeneration, editorState.name]);
+  // -----------------------------
 
   const editorLogic = useEditorLogic({
     isDraftReady: editorState.isDraftReady,
@@ -170,9 +168,7 @@ export default function EditorContent() {
       const fileTypes = editorState.widgetTemplateFiles.map(
         (f) => f.contentType
       );
-      const missingTypes = ['text/html', 'text/css', 'text/javascript'].filter(
-        (type) => !fileTypes.includes(type)
-      );
+      // Optional: Logic for missing types
     }
   }, [editorState.widgetTemplateFiles]);
 
