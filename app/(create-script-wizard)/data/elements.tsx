@@ -46,6 +46,7 @@ import { TextRedactor } from './components/text-redactor';
 import { Grouper } from './components/grouper';
 import { Tabs } from './components/tabs';
 import { Calendar } from './components/calendar';
+import { CheckboxGroup } from './components/checkbox-group';
 interface BaseStyleProperty {
   id: string;
   name: string;
@@ -318,6 +319,7 @@ export const components: ComponentConfig[] = [
   Range,
   Radio,
   Checkbox,
+  CheckboxGroup,
   Switch,
   CircleImage,
   ButtonIcon,

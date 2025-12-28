@@ -402,7 +402,7 @@ export const SingleButtonConfig: ComponentConfig = {
             property: 'column-gap',
             type: 'number',
             units: ['px', '%', 'rem'],
-            default: '0'
+            default: '10px'
           },
           {
             id: 'grid-row-gap',
@@ -410,7 +410,7 @@ export const SingleButtonConfig: ComponentConfig = {
             property: 'row-gap',
             type: 'number',
             units: ['px', '%', 'rem'],
-            default: '0'
+            default: '10px'
           },
           {
             id: 'justify-items',
@@ -785,22 +785,6 @@ export const SingleButtonConfig: ComponentConfig = {
             default: '#2563eb'
           },
           {
-            id: 'gap-x',
-            name: 'Gap X',
-            property: '--gap-x',
-            type: 'number',
-            default: 10,
-            units: ['px', '%', 'vw']
-          },
-          {
-            id: 'gap-y',
-            name: 'Gap Y',
-            property: '--gap-y',
-            type: 'number',
-            default: 10,
-            units: ['px', '%', 'vh']
-          },
-          {
             id: 'border-width',
             name: 'Border Width',
             property: '--bw',
@@ -961,7 +945,8 @@ export const Button: ComponentConfig = {
     attributes: { class: 'button-group-container' },
     components: [
       {
-        type: 'custom-button-item' // Ссылка на single button
+        type: 'custom-button-item',
+        traits: [{ name: 'text', value: 'Enter Text' }]
       }
     ]
   },
@@ -1188,7 +1173,7 @@ export const Button: ComponentConfig = {
             property: 'column-gap',
             type: 'number',
             units: ['px', '%', 'rem'],
-            default: '0'
+            default: '10px'
           },
           {
             id: 'grid-row-gap',
@@ -1196,7 +1181,7 @@ export const Button: ComponentConfig = {
             property: 'row-gap',
             type: 'number',
             units: ['px', '%', 'rem'],
-            default: '0'
+            default: '10px'
           },
           {
             id: 'justify-items',
@@ -1638,33 +1623,4 @@ export const Button: ComponentConfig = {
       }
     ]
   }
-  // styleConfig: {
-  //   target: '.button-group-container',
-  //   sectors: [
-
-  //     // {
-  //     //   id: 'group-layout',
-  //     //   name: 'Group Layout',
-  //     //   open: true,
-  //     //   properties: [
-  //     //     {
-  //     //       id: 'gap',
-  //     //       name: 'Gap',
-  //     //       property: 'gap',
-  //     //       type: 'number',
-  //     //       default: 10,
-  //     //       units: ['px']
-  //     //     },
-  //     //     {
-  //     //       id: 'padding',
-  //     //       name: 'Padding',
-  //     //       property: 'padding',
-  //     //       type: 'number',
-  //     //       default: 10,
-  //     //       units: ['px']
-  //     //     }
-  //     //   ]
-  //     // }
-  //   ]
-  // }
 };

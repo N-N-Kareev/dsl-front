@@ -4,7 +4,7 @@ export const Checkbox: ComponentConfig = {
   id: 'single-checkbox',
   type: 'single-checkbox',
   label: 'Checkbox',
-  category: 'Main',
+  category: 'Children',
   content: {
     tagName: 'div',
     attributes: {
@@ -48,30 +48,6 @@ export const Checkbox: ComponentConfig = {
       changeProp: true,
       value: 'Check-box'
     },
-    // {
-    //   id: 'checked',
-    //   name: 'checked',
-    //   label: 'Checked',
-    //   type: 'checkbox',
-    //   changeProp: true,
-    //   value: false
-    // },
-    // {
-    //   id: 'gap-x',
-    //   name: 'gapX',
-    //   label: 'Gap X',
-    //   type: 'number',
-    //   changeProp: true,
-    //   value: 10
-    // },
-    // {
-    //   id: 'gap-y',
-    //   name: 'gapY',
-    //   label: 'Gap Y',
-    //   type: 'number',
-    //   changeProp: true,
-    //   value: 10
-    // },
     {
       id: 'label-position',
       name: 'label-position',
@@ -87,48 +63,6 @@ export const Checkbox: ComponentConfig = {
       ]
     }
   ],
-  // styles: `
-  //   @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap');
-
-  //   .checkbox-wrapper {
-  //     display: flex;
-  //     align-items: center;
-  //     width: fit-content;
-  //     padding: 10px;
-  //     box-sizing: border-box;
-  //     font-family: 'Montserrat', sans-serif;
-
-  //     /* Используем переменные для отступов */
-  //     column-gap: var(--gap-x, 10px);
-  //     row-gap: var(--gap-y, 10px);
-
-  //     /* Важно: позволяем контейнеру принимать стили */
-  //     background-color: transparent;
-  //   }
-
-  //   .checkbox-wrapper[data-position="left"] { flex-direction: row-reverse; }
-  //   .checkbox-wrapper[data-position="right"] { flex-direction: row; }
-  //   .checkbox-wrapper[data-position="top"] { flex-direction: column-reverse; align-items: flex-start; }
-  //   .checkbox-wrapper[data-position="bottom"] { flex-direction: column; align-items: flex-start; }
-
-  //   .checkbox-input {
-  //     margin: 0;
-  //     cursor: pointer;
-  //     /* Привязка к переменным */
-  //     width: var(--cb-width, 20px);
-  //     height: var(--cb-height, 20px);
-  //     border-radius: var(--cb-radius, 4px);
-  //     accent-color: var(--cb-color, #4170FF);
-  //   }
-
-  //   .checkbox-label {
-  //     cursor: pointer;
-  //     user-select: none;
-  //     /* Привязка к переменным */
-  //     font-size: var(--label-size, 14px);
-  //     color: var(--label-color, #FFFFFF);
-  //   }
-  // `,
   styles: `
     @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap');
 
@@ -274,109 +208,6 @@ export const Checkbox: ComponentConfig = {
       else initStandalone();
     }
   `,
-  // styleConfig: {
-  //   target: '.checkbox-wrapper',
-  //   sectors: [
-  //     {
-  //       id: 'container_dim',
-  //       name: 'Container',
-  //       open: true,
-  //       properties: [
-  //         {
-  //           id: 'c_width', // Уникальный ID
-  //           name: 'Width',
-  //           property: 'width', // Это стандартное CSS свойство контейнера
-  //           type: 'number',
-  //           units: ['px', '%', 'auto']
-  //         },
-  //         {
-  //           id: 'c_height', // Уникальный ID
-  //           name: 'Height',
-  //           property: 'height', // Это стандартное CSS свойство контейнера
-  //           type: 'number',
-  //           units: ['px', '%', 'auto']
-  //         },
-  //         {
-  //           id: 'c_padding',
-  //           name: 'Padding',
-  //           property: 'padding',
-  //           type: 'number',
-  //           units: ['px']
-  //         },
-  //         {
-  //           id: 'c_bg',
-  //           name: 'Background',
-  //           property: 'background-color',
-  //           type: 'color'
-  //         }
-  //       ]
-  //     },
-  //     {
-  //       id: 'checkbox_style',
-  //       name: 'Checkbox Style',
-  //       open: true,
-  //       properties: [
-  //         {
-  //           id: 'cb_width',
-  //           name: 'Size',
-  //           property: '--cb-width', // Меняем переменную на контейнере
-  //           type: 'number',
-  //           units: ['px'],
-  //           default: 20
-  //           // selector: '.checkbox-input'
-  //         },
-  //         {
-  //           id: 'cb_height',
-  //           name: 'Height',
-  //           property: '--cb-height', // Меняем переменную на контейнере
-  //           type: 'number',
-  //           units: ['px'],
-  //           default: 20
-  //           // selector: '.checkbox-input'
-  //         },
-  //         {
-  //           id: 'cb_radius',
-  //           name: 'Radius',
-  //           property: '--cb-radius', // Меняем переменную на контейнере
-  //           type: 'number',
-  //           units: ['px'],
-  //           default: 4
-  //           // selector: '.checkbox-input'
-  //         },
-  //         {
-  //           id: 'cb_color',
-  //           name: 'Color',
-  //           property: '--cb-color', // Меняем переменную на контейнере
-  //           type: 'color',
-  //           default: '#4170FF'
-  //           // selector: '.checkbox-input'
-  //         }
-  //       ]
-  //     },
-  //     {
-  //       id: 'label_style',
-  //       name: 'Label Style',
-  //       open: true,
-  //       properties: [
-  //         {
-  //           id: 'l_font_size',
-  //           name: 'Font Size',
-  //           property: '--label-size',
-  //           type: 'number',
-  //           units: ['px'],
-  //           default: 14
-  //         },
-  //         {
-  //           id: 'l_color',
-  //           name: 'Color',
-  //           property: '--label-color',
-  //           type: 'color',
-  //           default: '#FFFFFF'
-  //         }
-  //       ]
-  //     }
-  //   ]
-  // }
   styleConfig: {
     target: '.checkbox-wrapper',
     sectors: [
