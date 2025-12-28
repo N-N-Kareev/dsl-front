@@ -472,14 +472,9 @@ export const gjsOptions: EditorConfig = {
   showOffsets: true,
   undoManager: { trackSelection: true },
   selectorManager: { componentFirst: true },
+
   storageManager: false,
-  // storageManager: {
-  //   type: 'local',
-  //   autosave: true, // Включаем автосохранение
-  //   autoload: true, // Включаем автозагрузку
-  //   stepsBeforeSave: 1, // Сохранять после каждого изменения
-  //   id: PROJECT_ID
-  // },
+
   styleManager: {
     sectors: bodyStyleSectors,
     clearProperties: true
@@ -487,70 +482,50 @@ export const gjsOptions: EditorConfig = {
 
   plugins: [
     'gjs-plugin-resizable',
-    'grapesjs-tabs'
-    // --- ДОБАВЛЕННЫЙ ПЛАГИН ДЛЯ НАСТРОЙКИ BODY ---
-    //   (editor) => {
-    //     // Ключ, куда GrapesJS сохраняет JSON компонентов
-    //     const storageKeyComponents = `${PROJECT_ID}components`;
+    'grapesjs-tabs',
+    // --- ПЛАГИН ДЛЯ НАСТРОЙКИ BODY И ЗАГРУЗКИ ШАБЛОНОВ ---
+    (editor) => {
+      console.log('🔄 Loading custom templates explicitly...');
 
-    //     // Проверяем наличие данных в LocalStorage
-    //     const savedData = localStorage.getItem(storageKeyComponents);
+      // БЕЗУСЛОВНАЯ ЗАГРУЗКА: Всегда грузим только customTemplates
+      editor.loadProjectData({
+        assets: [],
+        pages: customTemplates.map((template) => ({
+          name: template.name,
+          component: template.component || '',
+          styles: template.styles || ''
+        }))
+      });
 
-    //     // Если данных нет или они пустые -> Грузим дефолтные шаблоны
-    //     const isStorageEmpty =
-    //       !savedData || savedData === '[]' || savedData === '{}';
+      // Удалены слушатели 'storage:store', так как мы не сохраняем данные
 
-    //     console.log(`🔍 Checking Storage Key: "${storageKeyComponents}"`);
-    //     console.log(
-    //       `Result: ${isStorageEmpty ? 'EMPTY (Loading defaults)' : 'FOUND (Kept loaded data)'}`
-    //     );
+      editor.on('load', () => {
+        // Добавляем стили для UI выделения
+        editor.addStyle(`
+          .gjs-selected-parent {
+            outline: 2px solid #fa000e !important;
+            box-shadow: none !important;
+            border: none !important;
+          }
+        `);
 
-    //     if (isStorageEmpty) {
-    //       editor.loadProjectData({
-    //         assets: [],
-    //         pages: customTemplates.map((template) => ({
-    //           name: template.name,
-    //           component: template.component || '',
-    //           styles: template.styles || ''
-    //         }))
-    //       });
+        const wrapper = editor.getWrapper();
+        if (wrapper) {
+          // 1. Принудительно разрешаем стилизовать Body (Wrapper)
+          wrapper.set('stylable', true);
 
-    //       // Принудительно сохраняем начальное состояние, чтобы при F5 оно уже было
-    //       setTimeout(() => {
-    //         editor.store();
-    //         console.log('💾 Initial state forced saved.');
-    //       }, 1000);
-    //     }
-    //     editor.on('storage:store', () => {
-    //       console.log('GrapesJS: Auto-saved to Local Storage');
-    //     });
-    //     editor.on('load', () => {
-    //       editor.addStyle(`
-    //   .gjs-selected-parent {
-    //     outline: 2px solid #fa000e !important;
-    //     box-shadow: none !important;
-    //     border: none !important;
-    //   }
-    // `);
-    //       const wrapper = editor.getWrapper();
-    //       if (wrapper) {
-    //         // 1. Принудительно разрешаем стилизовать Body (Wrapper) по всем свойствам
-    //         // По умолчанию там может быть массив разрешенных свойств или false
-    //         wrapper.set('stylable', true);
-
-    //         // 2. (Опционально) Задаем дефолтные стили, если их нет,
-    //         // чтобы сектор Layout Mode сразу показал актуальные значения
-    //         const currentStyle = wrapper.getStyle();
-    //         if (!currentStyle.display) {
-    //           wrapper.addStyle({
-    //             display: 'block',
-    //             'min-height': '100vh',
-    //             'background-color': '#3D3AB81A'
-    //           });
-    //         }
-    //       }
-    //     });
-    //   }
+          // 2. Задаем дефолтные стили, если их вдруг нет
+          const currentStyle = wrapper.getStyle();
+          if (!currentStyle.display) {
+            wrapper.addStyle({
+              display: 'block',
+              'min-height': '100vh',
+              'background-color': '#3D3AB81A'
+            });
+          }
+        }
+      });
+    }
   ],
 
   pluginsOpts: {
@@ -599,12 +574,12 @@ export const gjsOptions: EditorConfig = {
     body {
       background-color: #3D3AB81A;
       border: 1px solid #3D3AB899;
-      min-height: 100vh; /* Важно для кликабельности */
+      min-height: 100vh;
     }
     .gjs-dashed * {
-      outline: 3px dashed #3D3AB840  !important;
+      outline: 3px dashed #3D3AB840 !important;
       outline-offset: -1px;
-        box-shadow: inset 0 0 0 9999px #3D3AB840 !important;
+      box-shadow: inset 0 0 0 9999px #3D3AB840 !important;
     }
     .gjs-dashed *:empty {
       background-color: rgba(250, 0, 14, 0.05);
@@ -614,18 +589,15 @@ export const gjsOptions: EditorConfig = {
       outline: none !important;
     }
 
-
     .gjs-hovered:not(.gjs-selected) {
       outline: 2px solid #3D3AB8 !important; 
       outline-offset: 0;
       box-shadow: inset 0 0 0 9999px #3D3AB840 !important;
     }
 
-    /* --- ВЫБРАННЫЙ (Красный) --- */
     .gjs-selected {
       box-shadow: inset 0 0 0 9999px #FA000E1A !important;
     }
-    
     
     img.gjs-hovered, video.gjs-hovered {
        outline: 2px solid #3D3AB8 !important;
@@ -648,93 +620,62 @@ export const gjsOptions: EditorConfig = {
     }
 
     .gjs-cv-canvas .gjs-placeholder {
-  border-color: #4170ff !important; /* Цвет линии (важно использовать !important для переопределения инлайн-стилей) */
-  box-shadow: 0 0 5px rgba(65, 112, 255, 0.5); /* Добавить свечение */
-}
+      border-color: #4170ff !important;
+      box-shadow: 0 0 5px rgba(65, 112, 255, 0.5);
+    }
 
-.gjs-cv-canvas .gjs-placeholder {
-  border: none !important;
-  box-shadow: none !important;
-  opacity: 1 !important;
-}
+    .gjs-cv-canvas .gjs-placeholder {
+      border: none !important;
+      box-shadow: none !important;
+      opacity: 1 !important;
+    }
 
-.gjs-cv-canvas .gjs-placeholder-int {
-  background-color: #fa000e !important;
+    .gjs-cv-canvas .gjs-placeholder-int {
+      background-color: #fa000e !important;
+      border: 1px solid transparent !important;
+      transform: none !important;
+      width: 100% !important;
+      height: 100% !important;
+      box-shadow: 0 0 4px rgba(250, 0, 14, 0.4);
+    }
 
-  border: 1px solid transparent !important;
-  transform: none !important;
-  width: 100% !important;
-  height: 100% !important;
-  box-shadow: 0 0 4px rgba(250, 0, 14, 0.4);
-}
+    .gjs-cv-canvas .gjs-highlighter {
+      outline: 2px dashed #fa000e !important;
+      border: none !important;
+      background-color: rgba(250, 0, 14, 0.05) !important;
+      pointer-events: none !important;
+    }
+    .gjs-cv-canvas .gjs-highlighter-outline {
+      stroke: #fa000e !important;
+      fill: rgba(250, 0, 14, 0.05) !important;
+    }
 
-.gjs-cv-canvas .gjs-highlighter {
-  outline: 2px dashed #fa000e !important;
-  border: none !important;
-  background-color: rgba(250, 0, 14, 0.05) !important;
+    .gjs-cv-canvas .gjs-selected-parent {
+      outline: 2px dashed #fa000e !important;
+      outline-offset: -2px !important;
+      border: none !important;
+      box-shadow: inset 0 0 0 1px #fa000e !important;
+    }
 
-  pointer-events: none !important;
-}
-.gjs-cv-canvas .gjs-highlighter-outline {
-  stroke: #fa000e !important;
-  fill: rgba(250, 0, 14, 0.05) !important;
-}
+    .gjs-cv-canvas .gjs-highlighter-sel {
+      border: 1px solid #fa000e !important;
+      outline: 1px solid #fa000e !important;
+    }
 
-.gjs-cv-canvas .gjs-selected-parent {
-  outline: 21px dotted #fa000e !important;
-  outline-offset: -1px;
-}
+    .gjs-cv-canvas .gjs-highlighter-parent {
+      border: 1px dashed #fa000e !important;
+      outline: 1px dashed #fa000e !important;
+    }
 
-.gjs-cv-canvas .gjs-selected-parent {
-  outline: none !important;
-  border: none !important;
-}
+    .gjs-cv-canvas .gjs-sel-border {
+        border-color: #fa000e !important;
+    }
 
-.gjs-editor-cont .gjs-cv-canvas .gjs-selected-parent {
-  outline: 2px dashed #fa000e !important; /* Ваш красный цвет */
-  outline-offset: -2px !important;
-  border: none !important;
-}
-
-.gjs-editor-cont .gjs-cv-canvas .gjs-selected-parent {
-  box-shadow: inset 0 0 0 1px #fa000e !important;
-}
-
-
-.gjs-cv-canvas .gjs-highlighter-sel {
-  border: 1px solid #fa000e !important;
-  outline: 1px solid #fa000e !important;
-}
-
-.gjs-cv-canvas .gjs-highlighter-parent {
-  border: 1px dashed #fa000e !important;
-  outline: 1px dashed #fa000e !important;
-}
-
-.gjs-cv-canvas .gjs-sel-border {
-    border-color: #fa000e !important;
-}
-
-[class*="gjs-highlighter"] {
-    border-color: #fa000e !important;
-    stroke: #fa000e !important; /* Если это SVG */
-    fill: rgba(250, 0, 14, 0.05) !important;
-}
-
-    /* --- УБРАЛИ ОТКЛЮЧЕНИЕ ПОДСВЕТКИ ДЛЯ BODY --- */
-    /* Ранее вы скрывали outline для body, это мешало понять, что он выбран */
-    /* Я закомментировал этот блок, чтобы вы видели, когда Wrapper выбран */
-    
-    /* 
-    body.gjs-selected, body.gjs-hovered,
-    [data-gjs-type="wrapper"].gjs-selected,
-    [data-gjs-type="wrapper"].gjs-hovered {
-       box-shadow: none !important;
-       outline: none !important;
-    } 
-    */
-
-    
+    [class*="gjs-highlighter"] {
+        border-color: #fa000e !important;
+        stroke: #fa000e !important;
+        fill: rgba(250, 0, 14, 0.05) !important;
+    }
     `
   }
 };

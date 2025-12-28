@@ -317,20 +317,20 @@ export const SingleButtonConfig: ComponentConfig = {
               { id: 'auto', label: 'Auto', name: '', value: 'auto' }
             ]
           },
-          // {
-          //   id: 'justify-items',
-          //   name: 'Justify Items',
-          //   property: '--justify-items',
-          //   type: 'radio',
-          //   default: 'stretch',
-          //   options: [
-          //     { id: 'start', label: 'Start', value: 'start', name: '' },
-          //     { id: 'end', label: 'End', value: 'end', name: '' },
-          //     { id: 'center', label: 'Center', value: 'center', name: '' },
-          //     { id: 'stretch', label: 'Stretch', value: 'stretch', name: '' },
-          //     { id: 'normal', label: 'Normal', value: 'normal', name: '' }
-          //   ]
-          // },
+          {
+            id: 'justify-items',
+            name: 'Justify Items',
+            property: '--justify-items',
+            type: 'radio',
+            default: 'stretch',
+            options: [
+              { id: 'start', label: 'Start', value: 'start', name: '' },
+              { id: 'end', label: 'End', value: 'end', name: '' },
+              { id: 'center', label: 'Center', value: 'center', name: '' },
+              { id: 'stretch', label: 'Stretch', value: 'stretch', name: '' },
+              { id: 'normal', label: 'Normal', value: 'normal', name: '' }
+            ]
+          },
           {
             id: 'justify-content',
             name: 'Justify Content',
