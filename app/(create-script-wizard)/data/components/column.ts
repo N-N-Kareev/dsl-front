@@ -401,251 +401,194 @@ export const Column: ComponentConfig = {
     }
   ],
   styles: `
-    .mui-row-wrapper {
-        /* --- 1. CSS Variables Initialization (Defaults) --- */
+    .mui-column-wrapper {
+        /* --- 1. CSS Variables Initialization --- */
         
-        /* Flex/Grid Child Properties */
-        --order: 0;
-        --flex-grow: 1;
-        --flex-shrink: 1;
-        --flex-basis: auto;
-        --align-self: stretch;
-        --justify-self: start;
+        /* Layout Mode */
+        --display: flex;
+        --flex-direction: column;
+        --flex-wrap: wrap;
         
-        --grid-column-start: auto;
-        --grid-column-end: auto;
-        --grid-row-start: auto;
-        --grid-row-end: auto;
-
-        /* Positioning & Layout */
-        --position: relative; 
-        --top: auto;
-        --right: auto;
-        --bottom: auto;
+        /* Dimensions */
+        --width: 100%;
+        --height: 100%;
+        --min-height: 300px;
+        --gap: 16px;
+        
+        /* Grid Settings */
+        --grid-template-columns: 1fr;
+        --grid-template-rows: repeat(4, 1fr); /* Default for 3 items */
+        --column-gap:  25px;
+        --row-gap: 25px;
+        
+        /* Alignment */
+        --justify-content: flex-start;
+        --align-items: stretch;
+        --align-content: stretch;
+        --justify-items: stretch;
+        
+        /* Position */
+        --position: relative;
+        --top: auto; 
+        --right: auto; 
+        --bottom: auto; 
         --left: auto;
         --z-index: auto;
         --text-align: left;
-        
-        /* Container Display & Sizing */
-        --display: grid; 
-        
-        /* ИЗМЕНЕНИЕ ЗДЕСЬ: Дефолтная ширина 50% */
-        --width: 50%;
-        
-        --height: 100%;
-        --min-width: 50px;
-        --min-height: 120px;
-        --max-width: 100%;
-        --max-height: 100%;
-        
-        /* Grid Parent Properties */
-        --grid-template-columns: 4fr;
-        --grid-template-rows: repeat(1, 1fr);
-        --column-gap: 0;
-        --row-gap: 0;
-        --justify-items: stretch;
-        --align-items: stretch;
-        --justify-content: stretch;
-        --align-content: stretch;
-        
-        /* Flex Parent Properties */
-        --flex-direction: row; 
-        --flex-wrap: nowrap;
 
-        /* --- 2. CSS Properties Mapping --- */
 
-        /* Display & Box Model */
+        /* --- 2. Applying Variables --- */
+        
         display: var(--display);
-        box-sizing: border-box;
-        width: var(--width); /* Теперь будет брать 50% по умолчанию */
+        flex-direction: var(--flex-direction);
+        flex-wrap: var(--flex-wrap);
+        
+        width: var(--width);
         height: var(--height);
-        min-width: var(--min-width);
         min-height: var(--min-height);
-        max-width: var(--max-width);
-        max-height: var(--max-height);
-        padding: 16px;
-        margin: 0;
         
-        /* Positioning */
-        position: var(--position);
-        top: var(--top);
-        right: var(--right);
-        bottom: var(--bottom);
-        left: var(--left);
-        z-index: var(--z-index);
+        gap: var(--gap);
         
-        /* Flex/Grid Child Behavior (Self) */
-        order: var(--order);
-        flex-grow: var(--flex-grow);
-        flex-shrink: var(--flex-shrink);
-        flex-basis: var(--flex-basis);
-        align-self: var(--align-self);
-        justify-self: var(--justify-self);
-        
-        grid-column-start: var(--grid-column-start);
-        grid-column-end: var(--grid-column-end);
-        grid-row-start: var(--grid-row-start);
-        grid-row-end: var(--grid-row-end);
-
-        /* Typography */
-        text-align: var(--text-align);
-
-        /* --- 3. Container Layout Logic (Parent) --- */
-        
-        /* Grid Layout */
+        /* Grid Properties */
         grid-template-columns: var(--grid-template-columns);
         grid-template-rows: var(--grid-template-rows);
         column-gap: var(--column-gap);
         row-gap: var(--row-gap);
-        justify-items: var(--justify-items);
-        align-items: var(--align-items);     
-        justify-content: var(--justify-content); 
-        align-content: var(--align-content);
         
-        /* Flex Layout */
-        flex-direction: var(--flex-direction);
-        flex-wrap: var(--flex-wrap);
+        /* Alignment Properties */
+        justify-content: var(--justify-content);
+        align-items: var(--align-items);
+        align-content: var(--align-content);
+        justify-items: var(--justify-items);
         
         /* Visuals */
-        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-        overflow-y: hidden; 
-        overflow-x: hidden;
-        -webkit-overflow-scrolling: touch;
+        padding: 16px;
+        box-sizing: border-box;
+        position: var(--position);
+        top: var(--top); 
+        right: var(--right); 
+        bottom: var(--bottom); 
+        left: var(--left);
+        z-index: var(--z-index);
+        text-align: var(--text-align);
     }
 
-    /* Scrollable Mode Modifiers */
-    .scrollable-row { 
+
+    .mui-column-subcolumn {
+        box-sizing: border-box;
+        background-color: rgba(255, 255, 255, 0.05);
+        border: 1px dashed rgba(255, 255, 255, 0.2);
+        padding: 8px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        
+        /* Defaults which can be overridden by grid/flex parent */
+        min-width: 150px;
+        min-height: 150px;
+        transition: all 0.2s ease;
+    }
+
+
+    .scrollable-column { 
         overflow-y: auto !important; 
         overflow-x: hidden !important;
         flex-wrap: nowrap !important;
-        height: 100% !important; 
-        -ms-overflow-style: none !important; 
-        scrollbar-width: none !important; 
+        scrollbar-width: thin; 
     }
-    
-    .scrollable-row::-webkit-scrollbar { 
-        display: none !important; 
-    }
-
-    /* Children Items */
-    .mui-column-subcolumn {
-        color: #ffffff;
-        padding: 16px;
-        border-radius: 4px;
-        box-sizing: border-box;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
-        transition: transform 0.2s, box-shadow 0.2s;
-        
-        /* Default Size constraints */
-        min-width: 170px;
-        min-height: 170px;
-        flex: 1 1 170px;
-        
-        display: flex; 
-        align-items: center;
-        justify-content: center;
-        z-index: 1;
-    }
-
-    .mui-column-subcolumn:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
-    }
-    
-    .gjs-resizer {
-        z-index: 10000 !important;
-    }
-`,
+  `,
   script: `
-    function updateRow(model) {
+    function updateColumn(model) {
         const wrapper = model.getEl();
         if (!wrapper) return;
 
-        // 1. Читаем трейты
-        // Важно: getValue() для switch возвращает true/false
-        const subcolumns = parseInt(model.getTrait('subcolumns')?.getValue() || '4', 10);
+
+        // 1. Считываем настройки
+        const count = parseInt(model.getTrait('subcolumns')?.getValue() || '4', 10);
         const spacing = parseInt(model.getTrait('spacing')?.getValue() || '16', 10);
+        const scrollable = model.getTrait('scrollable')?.getValue() === true;
         
-        // Надежное чтение булева значения
-        const scrollableTrait = model.getTrait('scrollable')?.getValue();
-        const scrollable = scrollableTrait === true || scrollableTrait === 'true';
-        
-        // 2. Читаем стили
-        const style = model.getStyle();
-        const computedStyle = getComputedStyle(wrapper);
-        const display = style['--display'] || style.display || computedStyle.display;
-        const isGrid = display === 'grid';
+        // 2. Определяем режим отображения (Grid или Flex)
+        const style = getComputedStyle(wrapper);
+        // Проверяем переменную или computed style
+        const displayVar = wrapper.style.getPropertyValue('--display').trim();
+        const displayFinal = displayVar || style.display;
+        const isGrid = displayFinal === 'grid';
 
-        // 3. Синхронизация количества детей
-        updateChildCount(model, subcolumns);
 
-        // 4. Применение стилей
+        // 3. Синхронизируем количество детей
+        updateChildCount(model, count);
+
+
+        // 4. Применяем логику в зависимости от режима
         if (isGrid) {
-            wrapper.classList.add('mui-row-grid-mode');
-            wrapper.classList.remove('scrollable-row');
+            // --- GRID MODE ---
+            wrapper.classList.remove('scrollable-column');
             
-            // Сбрасываем overflow, если переключились с scrollable
-            wrapper.style.overflowY = ''; 
+            // В Grid мы доверяем CSS переменным (--grid-template-columns и т.д.)
+            // Скрипт НЕ должен задавать размеры детям, иначе Grid сломается.
+            model.find('.mui-column-subcolumn').forEach(item => {
+                const el = item.getEl();
+                if (el) {
+                    el.style.width = '';
+                    el.style.height = '';
+                    el.style.flex = '';
+                    el.style.flexBasis = '';
+                    el.style.maxWidth = '';
+                    el.style.maxHeight = '';
+                }
+            });
+            
+            // Если переменные grid еще не заданы вручную, можно задать дефолт на основе subcolumns
+            // (опционально, если хотите чтобы trait влиял на grid)
+             if (!wrapper.style.getPropertyValue('--grid-template-rows')) {
+                 // Для Column grid обычно растет вниз
+                 wrapper.style.setProperty('--grid-template-rows', \`repeat(\${count}, 1fr)\`);
+             }
 
-            // В Grid игнорируем трейт spacing, используем CSS переменные
-            if (!style['--grid-template-columns']) {
-                wrapper.style.setProperty('--grid-template-columns', '1fr');
-            }
-            if (!style['--grid-template-rows']) {
-                wrapper.style.setProperty('--grid-template-rows', \`repeat(\${subcolumns}, 1fr)\`);
-            }
-            
+
         } else {
-            // --- Flex Mode ---
-            wrapper.classList.remove('mui-row-grid-mode');
-            
-            // Применяем Spacing трейт
-            wrapper.style.gap = spacing + 'px';
-            
-            // Default Row
-            if (!style['--flex-direction']) {
-                wrapper.style.setProperty('--flex-direction', 'row');
-            }
+            // --- FLEX MODE ---
+            // Применяем Gap через переменную
+            wrapper.style.setProperty('--gap', spacing + 'px');
+
 
             if (scrollable) {
-                // Включен скролл
-                wrapper.classList.add('scrollable-row');
-                wrapper.style.height = '100%'; 
-                wrapper.style.overflowY = 'auto'; // Включаем скролл
-                wrapper.style.flexWrap = 'nowrap'; // Запрещаем перенос
+                wrapper.classList.add('scrollable-column');
+                wrapper.style.setProperty('--flex-wrap', 'nowrap');
                 
-                // Фикс высоты детей для скролла
+                // Фикс размеров для скролла
+                const isVertical = (wrapper.style.getPropertyValue('--flex-direction') || '').includes('column');
                 model.find('.mui-column-subcolumn').forEach(item => {
                     const el = item.getEl();
                     if(el) {
-                        el.style.minHeight = '150px';
-                        el.style.flexShrink = '0'; // Важно: не сжимать элементы в скролле
+                       el.style.flex = '0 0 auto';
+                       if(isVertical) el.style.minHeight = '150px'; 
+                       else el.style.minWidth = '150px';
                     }
                 });
             } else {
-                // Выключен скролл
-                wrapper.classList.remove('scrollable-row');
-                wrapper.style.height = '100%';
-                wrapper.style.overflowY = 'hidden'; // Убираем скролл
-                wrapper.style.flexWrap = 'nowrap'; // Или wrap, зависит от дизайна, но для row обычно wrap
+                wrapper.classList.remove('scrollable-column');
+                // Убеждаемся, что wrap включен (если не переопределен пользователем)
+                if (!wrapper.style.getPropertyValue('--flex-wrap')) {
+                     wrapper.style.setProperty('--flex-wrap', 'wrap');
+                }
                 
-                // Расчет ширины
-                updateFlexColumns(model, subcolumns, spacing);
+                // Рассчитываем Flex размеры
+                const flexDirection = wrapper.style.getPropertyValue('--flex-direction') || style.flexDirection;
+                const isVertical = flexDirection.includes('column');
+                updateFlexSizes(model, count, spacing, isVertical);
             }
         }
     }
 
+
     function updateChildCount(model, count) {
         const currentItems = model.find('.mui-column-subcolumn');
         const diff = count - currentItems.length;
-        
         if (diff > 0) {
              for(let i=0; i<diff; i++) {
-                 model.append({ 
-                    type: 'column-subcolumn', 
-                    tagName: 'div', 
-                    attributes: { class: 'mui-column-subcolumn' }
-                 });
+                 model.append({ type: 'column-subcolumn', tagName: 'div', attributes: { class: 'mui-column-subcolumn' }});
              }
         } else if (diff < 0) {
              const toRemove = currentItems.slice(currentItems.length + diff);
@@ -653,30 +596,36 @@ export const Column: ComponentConfig = {
         }
     }
 
-    function updateFlexColumns(model, count, spacing) {
-        const widthCalc = \`calc((100% - \${(count - 1) * spacing}px) / \${count})\`;
+
+    function updateFlexSizes(model, count, spacing, isVertical) {
+        const sizeCalc = \`calc((100% - \${(count - 1) * spacing}px) / \${count})\`;
         
         model.find('.mui-column-subcolumn').forEach(item => {
              const el = item.getEl();
              if (el) {
-                 if (!item.getStyle().width) {
-                     el.style.flex = \`0 0 \${widthCalc}\`;
-                     el.style.maxWidth = widthCalc; 
+                 el.style.flexGrow = '0';
+                 el.style.flexShrink = '0';
+                 
+                 if (isVertical) {
+                    el.style.flexBasis = sizeCalc;
+                    el.style.width = 'auto'; 
+                    el.style.height = 'auto'; // Важно сбросить
+                 } else {
+                    el.style.flexBasis = sizeCalc;
+                    el.style.height = 'auto';
+                    el.style.width = 'auto'; // Важно сбросить
                  }
-                 // Сбрасываем стили скролла если они были
-                 el.style.minHeight = '';
-                 el.style.flexShrink = '';
              }
         });
     }
 
-    if (model.getEl()) setTimeout(() => updateRow(model), 0);
 
-    // ВАЖНО: Так как в traits стоит changeProp: true, слушаем свойства напрямую, а не attributes
-    model.on('change:subcolumns change:spacing change:scrollable', () => updateRow(model));
+    if (model.getEl()) setTimeout(() => updateColumn(model), 0);
     
-    model.on('change:style', () => setTimeout(() => updateRow(model), 10));
-`,
+    // Слушаем изменение переменных стиля, трейтов и display
+    model.on('change:subcolumns change:spacing change:scrollable', () => updateColumn(model));
+    model.on('change:style:--display change:style:--flex-direction', () => setTimeout(() => updateColumn(model), 10));
+  `,
 
   styleConfig: {
     sectors: [
@@ -844,7 +793,7 @@ export const Column: ComponentConfig = {
             property: '--column-gap',
             type: 'number',
             units: ['px', '%', 'rem'],
-            default: '0'
+            default: '25px'
           },
           {
             id: 'grid-row-gap',
@@ -852,7 +801,7 @@ export const Column: ComponentConfig = {
             property: 'row-gap',
             type: 'number',
             units: ['px', '%', 'rem'],
-            default: '0'
+            default: '25px'
           },
           {
             id: 'justify-items',
