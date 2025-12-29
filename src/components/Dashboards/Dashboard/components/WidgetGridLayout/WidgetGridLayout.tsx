@@ -29,19 +29,21 @@ export const WidgetGridLayout: React.FC<Props> = ({
   const [loadingState, setLoadingState] = useState<Record<string, boolean>>({});
   const [collidingIds, setCollidingIds] = useState<Set<string>>(new Set());
   const hadCollisionRef = useRef(false);
+  const isDraggingRef = useRef(false);
 
   useEffect(() => {
     const ids = getCollidingWidgetIds(localWidgets);
     setCollidingIds(ids);
   }, [localWidgets]);
 
-  useEffect(() => {
-    setLocalWidgets(widgets.map((w) => ({ ...w })));
-    const initialLoadingState: Record<string, boolean> = {};
-    widgets.forEach((w) => {
-      initialLoadingState[w.id] = false;
-    });
-  }, [widgets]);
+  // useEffect(() => {
+  //   setLocalWidgets(widgets.map((w) => ({ ...w })));
+  //   const initialLoadingState: Record<string, boolean> = {};
+  //   widgets.forEach((w) => {
+  //     initialLoadingState[w.id] = false;
+  //   });
+  // }, [widgets]);
+
   const handleWidgetLoad = useCallback((widgetId: string) => {
     setLoadingState((prev) => {
       if (prev[widgetId] === true) return prev; // Пропускаем, если уже загружено
@@ -199,7 +201,7 @@ export const WidgetGridLayout: React.FC<Props> = ({
       const updatedWidgets = localWidgets.map((w) =>
         moved.has(w.id) ? widgetsMap[w.id] : w,
       );
-      lastMovedSet.current = moved;
+      lastMovedSet.current = new Set(moved);
       setLocalWidgets(updatedWidgets);
     }
   };
@@ -220,14 +222,32 @@ export const WidgetGridLayout: React.FC<Props> = ({
     lastMovedSet.current.clear();
   };
 
+  // useEffect(() => {
+  //   const isDifferent =
+  //     widgets.length !== localWidgets.length ||
+  //     widgets.some(
+  //       (w, i) =>
+  //         w.id !== localWidgets[i]?.id ||
+  //         w.x !== localWidgets[i]?.x ||
+  //         w.y !== localWidgets[i]?.y,
+  //     );
+
+  //   if (isDifferent) {
+  //     setLocalWidgets(widgets.map((w) => ({ ...w })));
+  //   }
+  // }, [widgets]);
+
   useEffect(() => {
+    if (isDraggingRef.current) return;
+
     const isDifferent =
       widgets.length !== localWidgets.length ||
       widgets.some(
-        (w, i) =>
-          w.id !== localWidgets[i]?.id ||
-          w.x !== localWidgets[i]?.x ||
-          w.y !== localWidgets[i]?.y,
+        (w) =>
+          w.x !== localWidgets.find((lw) => lw.id === w.id)?.x ||
+          w.y !== localWidgets.find((lw) => lw.id === w.id)?.y ||
+          w.w !== localWidgets.find((lw) => lw.id === w.id)?.w ||
+          w.h !== localWidgets.find((lw) => lw.id === w.id)?.h,
       );
 
     if (isDifferent) {
@@ -268,12 +288,13 @@ export const WidgetGridLayout: React.FC<Props> = ({
             x: widget.x,
             y: widget.y,
           }}
+          onDragStart={() => {
+            isDraggingRef.current = true;
+          }}
           onDrag={(e, d) => handleDrag(widget, d.x, d.y)}
-          onDragStop={handleDragStop}
-          onResizeStop={(e, dir, ref, delta, position) => {
-            const width = parseInt(ref.style.width, 10);
-            const height = parseInt(ref.style.height, 10);
-            handleResizeStop(widget, width, height, position.x, position.y);
+          onDragStop={() => {
+            isDraggingRef.current = false;
+            handleDragStop();
           }}
           minWidth={30} // минимальная ширина
           minHeight={30}
