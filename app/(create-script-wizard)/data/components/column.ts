@@ -401,100 +401,111 @@ export const Column: ComponentConfig = {
     }
   ],
   styles: `
-    .mui-column-wrapper {
-        /* --- 1. CSS Variables Initialization --- */
+    .mui-row-wrapper {
+      --order: 0;
+    --flex-grow: 1;
+    --flex-shrink: 1;
+    --flex-basis: auto;
+    --align-self: stretch;
+    --grid-column-start: auto;
+    --grid-column-end: auto;
+    --grid-row-start: auto;
+    --grid-row-end: auto;
+    --justify-self: start;
+    --text-align: left;
+    --position: relative; 
+    --top: auto;
+    --right: auto;
+    --bottom: auto;
+    --left: auto;
+    --z-index: auto;
+    --grid-template-columns: 1fr;
+    --grid-template-rows: 1fr;
+    --column-gap: 0;
+    --row-gap: 0;
+    --justify-items: stretch;
+    --justify-content: stretch;
+    --align-items: stretch;
+    --width: 100%;
+    --height: 100%;
+    --min-width: 50px;
+    --min-height: 50px;
+    --max-width: 100%;
+    --max-height: 100%;
+    --display: flex;
+    
+    order: var(--order);
+    flex-grow: var(--flex-grow);
+    flex-shrink: var(--flex-shrink);
+    flex-basis: var(--flex-basis);
+    align-self: var(--align-self);
+    
+    grid-column-start: var(--grid-column-start);
+    grid-column-end: var(--grid-column-end);
+    grid-row-start: var(--grid-row-start);
+    grid-row-end: var(--grid-row-end);
+    justify-self: var(--justify-self);
+    justify-items: var(--justify-items);
+    justify-content: var(--justify-content);
+    align-items: var(--align-items);
+    
+    text-align: var(--text-align);
+    position: var(--position);
+    top: var(--top);
+    right: var(--right);
+    bottom: var(--bottom);
+    left: var(--left);
+    z-index: var(--z-index);
+        display: grid;
+        flex-direction: row;
+        flex-wrap: wrap;
         
-        /* Layout Mode */
-        --display: flex;
-        --flex-direction: column;
-        --flex-wrap: wrap;
-        
-        /* Dimensions */
-        --width: 100%;
-        --height: 100%;
-        --min-height: 300px;
-        --gap: 16px;
-        
-        /* Grid Settings */
-        --grid-template-columns: 1fr;
-        --grid-template-rows: repeat(4, 1fr); /* Default for 3 items */
-        --column-gap:  25px;
-        --row-gap: 25px;
-        
-        /* Alignment */
-        --justify-content: flex-start;
-        --align-items: stretch;
-        --align-content: stretch;
-        --justify-items: stretch;
-        
-        /* Position */
-        --position: relative;
-        --top: auto; 
-        --right: auto; 
-        --bottom: auto; 
-        --left: auto;
-        --z-index: auto;
-        --text-align: left;
-
-
-        /* --- 2. Applying Variables --- */
-        
-        display: var(--display);
-        flex-direction: var(--flex-direction);
-        flex-wrap: var(--flex-wrap);
-        
-        width: var(--width);
-        height: var(--height);
-        min-height: var(--min-height);
-        
-        gap: var(--gap);
-        
-        /* Grid Properties */
-        grid-template-columns: var(--grid-template-columns);
-        grid-template-rows: var(--grid-template-rows);
-        column-gap: var(--column-gap);
-        row-gap: var(--row-gap);
-        
-        /* Alignment Properties */
-        justify-content: var(--justify-content);
-        align-items: var(--align-items);
-        align-content: var(--align-content);
-        justify-items: var(--justify-items);
-        
-        /* Visuals */
+        /* Размеры и отступы */
+        width: auto;
+        min-height: 120px;
         padding: 16px;
         box-sizing: border-box;
-        position: var(--position);
-        top: var(--top); 
-        right: var(--right); 
-        bottom: var(--bottom); 
-        left: var(--left);
-        z-index: var(--z-index);
-        text-align: var(--text-align);
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        overflow-y: hidden; 
+        overflow-x: hidden;
+        -webkit-overflow-scrolling: touch;
+        position: relative;
+        z-index: auto;
     }
 
+    .scrollable-row { 
+        overflow-x: auto !important; 
+        flex-wrap: nowrap !important;
+        width: 100% !important; 
+        -ms-overflow-style: none !important; 
+        scrollbar-width: none !important; 
+    }
+    
+    .scrollable-row::-webkit-scrollbar { 
+        display: none !important; 
+    }
 
     .mui-column-subcolumn {
+        color: #ffffff;
+        padding: 16px;
+        border-radius: 4px;
         box-sizing: border-box;
-        background-color: rgba(255, 255, 255, 0.05);
-        border: 1px dashed rgba(255, 255, 255, 0.2);
-        padding: 8px;
-        display: flex;
-        justify-content: center;
-        align-items: center;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+        transition: transform 0.2s, box-shadow 0.2s;
+
+        flex: 1 1 0; 
+        min-width: 50px;
+        min-height: 50px;
         
-        /* Defaults which can be overridden by grid/flex parent */
-        min-width: 150px;
-        min-height: 150px;
-        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1;
     }
 
-
-    .scrollable-column { 
-        overflow-y: auto !important; 
-        overflow-x: hidden !important;
-        flex-wrap: nowrap !important;
-        scrollbar-width: thin; 
+    .mui-column-subcolumn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
     }
   `,
   script: `
