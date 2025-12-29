@@ -11,9 +11,14 @@ import { SyncLoader } from "react-spinners";
 interface WidgetItemProps {
   widget: DashboardWidget;
   onWidgetLoad: (widgetId: string) => void;
+  isColliding?: boolean;
 }
 
-const WidgetItem: React.FC<WidgetItemProps> = ({ widget, onWidgetLoad }) => {
+const WidgetItem: React.FC<WidgetItemProps> = ({
+  widget,
+  onWidgetLoad,
+  isColliding,
+}) => {
   const searchParams = useSearchParams();
   const viewMode = searchParams.get("viewMode") === "true";
   const dispatch = useAppDispatch();
@@ -50,6 +55,20 @@ const WidgetItem: React.FC<WidgetItemProps> = ({ widget, onWidgetLoad }) => {
           );
         }}
         onDoubleClick={onWidgetClick(widget)}
+        // style={{
+        //   width: "100%",
+        //   height: "100%",
+        //   position: "relative",
+        //   pointerEvents: "all",
+        //   overflow: "hidden",
+        //   background: "rgba(255, 255, 255, 0.1)",
+        //   backdropFilter: !viewMode ? "blur(6px)" : "none",
+        //   WebkitBackdropFilter: !viewMode ? "blur(6px)" : "none",
+        //   borderRadius: 8,
+        //   border: "1px solid rgba(255, 255, 255, 0.06)",
+        //   boxShadow: !viewMode ? "0 0px 10px rgba(216, 216, 216, 0.18)" : "",
+        //   transition: "box-shadow 0.3s ease",
+        // }}
         style={{
           width: "100%",
           height: "100%",
@@ -57,12 +76,30 @@ const WidgetItem: React.FC<WidgetItemProps> = ({ widget, onWidgetLoad }) => {
           pointerEvents: "all",
           overflow: "hidden",
           background: "rgba(255, 255, 255, 0.1)",
-          backdropFilter: !viewMode ? "blur(6px)" : "none",
           WebkitBackdropFilter: !viewMode ? "blur(6px)" : "none",
           borderRadius: 8,
-          border: "1px solid rgba(255, 255, 255, 0.06)",
-          boxShadow: !viewMode ? "0 0px 10px rgba(216, 216, 216, 0.18)" : "",
-          transition: "box-shadow 0.3s ease",
+
+          transition: "all 0.2s ease",
+
+          border: isColliding
+            ? "1.5px solid rgba(255, 80, 80, 0.55)"
+            : "1px solid rgba(255, 255, 255, 0.06)",
+
+          boxShadow: isColliding
+            ? `
+      0 0 0 1px rgba(255, 80, 80, 0.35),
+      0 0 18px rgba(255, 80, 80, 0.45),
+      inset 0 0 8px rgba(255, 80, 80, 0.25)
+    `
+            : !viewMode
+              ? "0 0px 10px rgba(216, 216, 216, 0.18)"
+              : "none",
+
+          backdropFilter: isColliding
+            ? "blur(6px)"
+            : !viewMode
+              ? "blur(6px)"
+              : "none",
         }}
         onMouseEnter={(e) => {
           if (viewMode) return;

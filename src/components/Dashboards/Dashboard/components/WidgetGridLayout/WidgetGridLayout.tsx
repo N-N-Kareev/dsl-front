@@ -8,6 +8,9 @@ import { useSearchParams } from "next/navigation";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Rnd } from "react-rnd";
 import WidgetItem from "../WidgetItem/WidgetItem";
+import { store } from "@/src/store/store";
+import { openSnackBarAction } from "@/src/store/actions/openSnackBar";
+import { SnackType } from "@/src/store/counter/snackBarSlice";
 
 type Props = {
   widgets: DashboardWidget[];
@@ -24,6 +27,13 @@ export const WidgetGridLayout: React.FC<Props> = ({
   const searchParams = useSearchParams();
   const viewMode = searchParams.get("viewMode") === "true";
   const [loadingState, setLoadingState] = useState<Record<string, boolean>>({});
+  const [collidingIds, setCollidingIds] = useState<Set<string>>(new Set());
+  const hadCollisionRef = useRef(false);
+
+  useEffect(() => {
+    const ids = getCollidingWidgetIds(localWidgets);
+    setCollidingIds(ids);
+  }, [localWidgets]);
 
   useEffect(() => {
     setLocalWidgets(widgets.map((w) => ({ ...w })));
@@ -51,6 +61,54 @@ export const WidgetGridLayout: React.FC<Props> = ({
       onAllWidgetsLoaded?.();
     }
   }, [localWidgets, loadingState]);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      const ids = getCollidingWidgetIds(localWidgets);
+
+      if (ids.size > 0 && !hadCollisionRef.current) {
+        hadCollisionRef.current = true;
+        store.dispatch(
+          openSnackBarAction(
+            SnackType.error,
+            "Widget layout conflict detected.",
+            true,
+          ),
+        );
+      }
+
+      if (ids.size === 0) {
+        hadCollisionRef.current = false;
+      }
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [localWidgets]);
+
+  const getCollidingWidgetIds = (widgets: DashboardWidget[]): Set<string> => {
+    const result = new Set<string>();
+
+    for (let i = 0; i < widgets.length; i++) {
+      for (let j = i + 1; j < widgets.length; j++) {
+        const a = widgets[i];
+        const b = widgets[j];
+
+        const isOverlap = !(
+          a.x + a.w <= b.x ||
+          a.x >= b.x + b.w ||
+          a.y + a.h <= b.y ||
+          a.y >= b.y + b.h
+        );
+
+        if (isOverlap) {
+          result.add(a.id);
+          result.add(b.id);
+        }
+      }
+    }
+
+    return result;
+  };
 
   const isColliding = (a: DashboardWidget, b: DashboardWidget) => {
     return !(
@@ -236,7 +294,11 @@ export const WidgetGridLayout: React.FC<Props> = ({
                 }
           }
         >
-          <WidgetItem widget={widget} onWidgetLoad={handleWidgetLoad} />
+          <WidgetItem
+            widget={widget}
+            onWidgetLoad={handleWidgetLoad}
+            isColliding={collidingIds.has(widget.id)}
+          />
         </Rnd>
       ))}
     </div>
