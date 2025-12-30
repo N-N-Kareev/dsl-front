@@ -31,6 +31,7 @@ import { useCodeGeneration } from './hooks/useCodeGeneration';
 
 import 'grapesjs/dist/css/grapes.min.css';
 import CodeEditorModal from '../components/CodeEditorModal';
+import { generateWidgetJS } from './utils/codeGenerators';
 
 export default function EditorContent() {
   const dispatch = useDispatch<AppDispatch>();
@@ -45,7 +46,6 @@ export default function EditorContent() {
 
   const codeGeneration = useCodeGeneration();
 
-  // --- UPDATED getEditorCode ---
   const getEditorCode = useCallback(() => {
     if (typeof window === 'undefined') {
       return { html: '', css: '', js: '', pages: [] };
@@ -54,19 +54,18 @@ export default function EditorContent() {
     const editor = (window as any)?.editor;
     if (!editor) return { html: '', css: '', js: '', pages: [] };
 
-    // 1. Global CSS/JS (shared across all pages)
     const globalCss = editor.getCss({ avoidProtected: true });
-    const globalJs = editor.getJs();
+    const componentJs = editor.getJs();
+    const templateJs = generateWidgetJS();
 
-    // 2. HTML Generator for clean code
+    const finalJs = `${templateJs}\n\n${componentJs}`;
+
     const htmlGenerator = editor.CodeManager.getGenerator('htmljs');
 
-    // 3. Iterate through ALL pages
     const pagesData = editor.Pages.getAll().map((page: any) => {
       const component = page.getMainComponent();
       const pageName = page.getName() || 'Untitled';
 
-      // A. Get raw HTML for this page
       let rawPageHtml = '';
       try {
         rawPageHtml = htmlGenerator.build(component);
@@ -75,8 +74,6 @@ export default function EditorContent() {
         rawPageHtml = component.toHTML();
       }
 
-      // B. PROCESS the HTML (Apply Charts normalization, CSS variables, etc.)
-      // This ensures normalizeHTMLWithCharts runs for EVERY page
       const { html: processedHtml } = codeGeneration.processPageContent(
         editor,
         component,
@@ -87,18 +84,17 @@ export default function EditorContent() {
       return {
         id: page.getId(),
         name: pageName,
-        html: processedHtml // Use the processed version!
+        html: processedHtml
       };
     });
 
     return {
-      html: editor.getHtml(), // Current view HTML (for fallback)
+      html: editor.getHtml(),
       css: globalCss,
-      js: globalJs,
+      js: finalJs,
       pages: pagesData
     };
   }, [codeGeneration, editorState.name]);
-  // -----------------------------
 
   const editorLogic = useEditorLogic({
     isDraftReady: editorState.isDraftReady,
@@ -168,7 +164,6 @@ export default function EditorContent() {
       const fileTypes = editorState.widgetTemplateFiles.map(
         (f) => f.contentType
       );
-      // Optional: Logic for missing types
     }
   }, [editorState.widgetTemplateFiles]);
 
