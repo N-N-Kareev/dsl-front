@@ -1,9 +1,9 @@
 import React from 'react';
 
-const BrowserUI3Icon: React.FC = (props) => (
+const BrowserUI4Icon: React.FC = (props) => (
   <svg
-    width='60'
-    height='60'
+    width={60}
+    height={60}
     viewBox='0 0 60 60'
     fill='none'
     xmlns='http://www.w3.org/2000/svg'
@@ -83,4 +83,4 @@ const BrowserUI3Icon: React.FC = (props) => (
   </svg>
 );
 
-export default BrowserUI3Icon;
+export default BrowserUI4Icon;
