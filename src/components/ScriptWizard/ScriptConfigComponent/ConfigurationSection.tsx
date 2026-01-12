@@ -5,6 +5,7 @@ import classNames from "classnames";
 import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import CloseIcon from "@mui/icons-material/Close";
+import AddIcon from "@mui/icons-material/Add";
 
 import "grapesjs/dist/css/grapes.min.css";
 
@@ -175,9 +176,9 @@ export const ConfigurationSection: React.FC<Props> = ({
 
             <button
               onClick={() => addTab(section.draftId)}
-              className="text-white text-sm px-2"
+              className="text-white text-sm px-2 h-7 w-7 rounded-md bg-[#4170FF] hover:opacity-90 flex items-center justify-center"
             >
-              + Tab
+              <AddIcon fontSize="small" />
             </button>
           </div>
 
