@@ -214,7 +214,7 @@ export const ConfigurationSectionsComponent: React.FC<
           overflow: "auto",
           resize: mode === "SCRIPT_WIZARD" ? "vertical" : "both",
           scrollbarWidth: "none",
-          padding: "0px 10px",
+          padding: "0px ",
         }}
       >
         <div className="flex items-center justify-between h-45 px-4 py-4 sticky top-0 bg-[#2E2BA1] z-10">
