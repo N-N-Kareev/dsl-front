@@ -46,13 +46,69 @@ export default function EditorContent() {
 
   const codeGeneration = useCodeGeneration();
 
+  // const getEditorCode = useCallback(() => {
+  //   if (typeof window === 'undefined') {
+  //     return { html: '', css: '', js: '', pages: [] };
+  //   }
+
+  //   const editor = (window as any)?.editor;
+  //   if (!editor) return { html: '', css: '', js: '', pages: [] };
+
+  //   const globalCss = editor.getCss({ avoidProtected: true });
+  //   const componentJs = editor.getJs();
+  //   const templateJs = generateWidgetJS();
+
+  //   const finalJs = `${templateJs}\n\n${componentJs}`;
+
+  //   const htmlGenerator = editor.CodeManager.getGenerator('htmljs');
+
+  //   const pagesData = editor.Pages.getAll().map((page: any) => {
+  //     const component = page.getMainComponent();
+  //     const pageName = page.getName() || 'Untitled';
+
+  //     let rawPageHtml = '';
+  //     try {
+  //       rawPageHtml = htmlGenerator.build(component);
+  //     } catch (e) {
+  //       console.warn('HTML generation failed, fallback to toHTML', e);
+  //       rawPageHtml = component.toHTML();
+  //     }
+
+  //     const { html: processedHtml } = codeGeneration.processPageContent(
+  //       editor,
+  //       component,
+  //       rawPageHtml,
+  //       pageName
+  //     );
+
+  //     return {
+  //       id: page.getId(),
+  //       name: pageName,
+  //       html: processedHtml
+  //     };
+  //   });
+
+  //   return {
+  //     html: editor.getHtml(),
+  //     css: globalCss,
+  //     js: finalJs,
+  //     pages: pagesData
+  //   };
+  // }, [codeGeneration, editorState.name]);
+
   const getEditorCode = useCallback(() => {
     if (typeof window === 'undefined') {
-      return { html: '', css: '', js: '', pages: [] };
+      return { html: '', css: '', js: '', pages: [], currentPageId: '' };
     }
 
     const editor = (window as any)?.editor;
-    if (!editor) return { html: '', css: '', js: '', pages: [] };
+    if (!editor)
+      return { html: '', css: '', js: '', pages: [], currentPageId: '' };
+
+    // 1. ПОЛУЧАЕМ ID ТЕКУЩЕЙ СТРАНИЦЫ
+    // Это ключевой момент, чтобы save-функция знала, кого назвать "index"
+    const selectedPage = editor.Pages.getSelected();
+    const currentPageId = selectedPage ? selectedPage.getId() : '';
 
     const globalCss = editor.getCss({ avoidProtected: true });
     const componentJs = editor.getJs();
@@ -61,6 +117,8 @@ export default function EditorContent() {
     const finalJs = `${templateJs}\n\n${componentJs}`;
 
     const htmlGenerator = editor.CodeManager.getGenerator('htmljs');
+    // 2. Получаем генератор CSS для изоляции стилей страниц
+    const cssGenerator = editor.CodeManager.getGenerator('css');
 
     const pagesData = editor.Pages.getAll().map((page: any) => {
       const component = page.getMainComponent();
@@ -81,10 +139,19 @@ export default function EditorContent() {
         pageName
       );
 
+      // 3. Генерируем CSS конкретно для этой страницы
+      let pageCss = '';
+      try {
+        pageCss = cssGenerator.build(component);
+      } catch (e) {
+        pageCss = globalCss;
+      }
+
       return {
         id: page.getId(),
         name: pageName,
-        html: processedHtml
+        html: processedHtml,
+        css: pageCss // Добавляем CSS в объект страницы
       };
     });
 
@@ -92,7 +159,8 @@ export default function EditorContent() {
       html: editor.getHtml(),
       css: globalCss,
       js: finalJs,
-      pages: pagesData
+      pages: pagesData,
+      currentPageId: currentPageId // <--- ВОЗВРАЩАЕМ ID
     };
   }, [codeGeneration, editorState.name]);
 
