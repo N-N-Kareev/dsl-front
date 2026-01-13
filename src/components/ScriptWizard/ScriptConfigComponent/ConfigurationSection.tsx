@@ -17,7 +17,12 @@ interface Props {
   ui: SectionUIState;
   scriptBlockDraftId: string;
   updateUI: (id: string, updates: Partial<SectionUIState>) => void;
-  renameSection: (sectionId: string, newName: string, index?: number) => void;
+  renameSection: (
+    sectionId: string,
+    newName: string,
+    oldName: string,
+    index?: number,
+  ) => void;
   renameTab: (
     tabId: string,
     tabIndex: number,
@@ -66,13 +71,18 @@ export const ConfigurationSection: React.FC<Props> = ({
           <input
             autoFocus
             value={ui.editingTabValue}
-            onChange={(e) =>
+            onChange={(e) => {
               updateUI(section.draftId, {
                 editingTabValue: e.target.value,
-              })
-            }
+              });
+            }}
             onBlur={() => {
-              renameSection(section.draftId, ui.editingTabValue, section.index);
+              renameSection(
+                section.draftId,
+                ui.editingTabValue,
+                section.name,
+                section.index,
+              );
               updateUI(section.draftId, { editingHeader: false });
             }}
             onKeyDown={(e) => {
@@ -80,6 +90,7 @@ export const ConfigurationSection: React.FC<Props> = ({
                 renameSection(
                   section.draftId,
                   ui.editingTabValue,
+                  section.name,
                   section.index,
                 );
                 updateUI(section.draftId, { editingHeader: false });

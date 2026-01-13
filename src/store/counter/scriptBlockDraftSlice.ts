@@ -149,6 +149,20 @@ export const scriptBlockDraftSlice = createSlice({
         if (tab) tab.name = newName;
       });
     },
+    updateSectionNameLocal: (
+      state,
+      action: PayloadAction<{ sectionId: string; newName: string }>,
+    ) => {
+      const { sectionId, newName } = action.payload;
+
+      const section = state?.configurationSections.find(
+        (s) => s.draftId === sectionId,
+      );
+
+      if (section) {
+        section.name = newName;
+      }
+    },
   },
 });
 
@@ -170,4 +184,5 @@ export const {
   getScriptBlockDraft,
   deleteScriptBlockDraft,
   updateTabNameLocal,
+  updateSectionNameLocal,
 } = scriptBlockDraftSlice.actions;

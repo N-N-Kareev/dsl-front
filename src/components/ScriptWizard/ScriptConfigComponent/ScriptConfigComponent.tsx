@@ -132,31 +132,10 @@ export const ConfigurationSectionsComponent: React.FC<
     );
   };
 
-  // const addSection = () => {
-  //   if (!scriptBlockDraftId) return;
-  //   store.dispatch(
-  //     createSectionDraftAction(
-  //       scriptBlockDraftId,
-  //       targetSection,
-  //       sections?.length ? sections.length + 1 : 1,
-  //       "",
-  //       2,
-  //       2,
-  //     ),
-  //   );
-  // };
-
   const deleteSection = (sectionId: string) => {
     if (!scriptBlockDraftId) return;
     store.dispatch(deleteSectionDraftAction(scriptBlockDraftId, sectionId));
   };
-
-  // const addTab = (sectionId: string) => {
-  //   if (!scriptBlockDraftId) return;
-  //   store.dispatch(
-  //     createTabDraftAction(scriptBlockDraftId, sectionId, "New Tab", 1),
-  //   );
-  // };
 
   const deleteTab = (tabId: string) => {
     if (!scriptBlockDraftId) return;
@@ -185,17 +164,20 @@ export const ConfigurationSectionsComponent: React.FC<
   const renameSection = (
     sectionId: string,
     newName: string,
+    oldName: string,
     index?: number,
   ) => {
     if (!scriptBlockDraftId) return;
+    const safeName = newName.trim() || "No name";
     store.dispatch(
       updateSectionDraftAction(
         scriptBlockDraftId,
         sectionId,
         index || 2,
-        newName,
+        safeName,
         2,
         2,
+        oldName,
       ),
     );
   };
