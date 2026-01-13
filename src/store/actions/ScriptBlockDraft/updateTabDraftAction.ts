@@ -1,8 +1,9 @@
-import { PayloadAction, ThunkAction } from "@reduxjs/toolkit";
+import { AnyAction, PayloadAction, ThunkAction } from "@reduxjs/toolkit";
 import { RooteState } from "../../store";
 import {
   ScriptBlockDraft,
   updateTabDraft,
+  updateTabNameLocal,
 } from "../../counter/scriptBlockDraftSlice";
 import { updateTabDraftRequest } from "@/src/requests/ScriptBlockDraft/updateTabDraftRequest";
 
@@ -10,29 +11,26 @@ export const updateTabDraftAction =
   (
     scriptBlockDraftId: string,
     tabId: string,
-    name: string,
+    newName: string,
+    oldName: string,
     index: number,
-  ): ThunkAction<void, RooteState, unknown, PayloadAction<ScriptBlockDraft>> =>
-  async (dispatch): Promise<void | unknown> => {
-    try {
-      console.log(
-        "updateTabDraftAction",
-        scriptBlockDraftId,
-        tabId,
-        name,
-        index,
-      );
+  ): ThunkAction<void, RooteState, unknown, AnyAction> =>
+  async (dispatch) => {
+    dispatch(updateTabNameLocal({ tabId, newName }));
 
+    try {
       const data = await updateTabDraftRequest(
         scriptBlockDraftId,
         tabId,
-        name,
+        newName,
         index,
       );
-      if (data !== null) {
+
+      if (data) {
         dispatch(updateTabDraft(data));
       }
     } catch (e) {
-      return console.log(e);
+      dispatch(updateTabNameLocal({ tabId, newName: oldName }));
+      console.error(e);
     }
   };

@@ -18,7 +18,12 @@ interface Props {
   scriptBlockDraftId: string;
   updateUI: (id: string, updates: Partial<SectionUIState>) => void;
   renameSection: (sectionId: string, newName: string, index?: number) => void;
-  renameTab: (tabId: string, tabIndex: number, newName: string) => void;
+  renameTab: (
+    tabId: string,
+    tabIndex: number,
+    newName: string,
+    oldName: string,
+  ) => void;
   deleteSection: (sectionId: string) => void;
   deleteTab: (tabId: string) => void;
   addTab: (sectionId: string) => void;
@@ -125,7 +130,7 @@ export const ConfigurationSection: React.FC<Props> = ({
                     })
                   }
                   onBlur={() => {
-                    renameTab(tab.draftId, i, ui.editingTabValue);
+                    renameTab(tab.draftId, i, ui.editingTabValue, tab.name);
                     updateUI(section.draftId, {
                       editingTabIndex: null,
                       editingTabValue: "",
@@ -133,7 +138,7 @@ export const ConfigurationSection: React.FC<Props> = ({
                   }}
                   onKeyDown={(e) => {
                     if (e.key === "Enter") {
-                      renameTab(tab.draftId, i, ui.editingTabValue);
+                      renameTab(tab.draftId, i, ui.editingTabValue, tab.name);
                       updateUI(section.draftId, {
                         editingTabIndex: null,
                         editingTabValue: "",

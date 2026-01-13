@@ -138,6 +138,17 @@ export const scriptBlockDraftSlice = createSlice({
       const { payload } = action;
       return (state = payload);
     },
+    updateTabNameLocal: (
+      state,
+      action: PayloadAction<{ tabId: string; newName: string }>,
+    ) => {
+      const { tabId, newName } = action.payload;
+
+      state?.configurationSections.forEach((section) => {
+        const tab = section.tabs.find((t) => t.draftId === tabId);
+        if (tab) tab.name = newName;
+      });
+    },
   },
 });
 
@@ -158,4 +169,5 @@ export const {
   updateElementTabDraft,
   getScriptBlockDraft,
   deleteScriptBlockDraft,
+  updateTabNameLocal,
 } = scriptBlockDraftSlice.actions;

@@ -163,10 +163,22 @@ export const ConfigurationSectionsComponent: React.FC<
     store.dispatch(deleteTabDraftAction(scriptBlockDraftId, tabId));
   };
 
-  const renameTab = (tabId: string, tabIndex: number, newName: string) => {
+  const renameTab = (
+    tabId: string,
+    tabIndex: number,
+    newName: string,
+    oldName: string,
+  ) => {
     if (!scriptBlockDraftId) return;
+    const safeName = newName.trim() || "No name";
     store.dispatch(
-      updateTabDraftAction(scriptBlockDraftId, tabId, newName, tabIndex),
+      updateTabDraftAction(
+        scriptBlockDraftId,
+        tabId,
+        safeName,
+        oldName,
+        tabIndex,
+      ),
     );
   };
 
