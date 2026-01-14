@@ -17,6 +17,7 @@ export const CustomSelect: React.FC<SelectProps> = ({
   onChange = () => {},
   onRemove = () => {},
   onAddInstance = () => {},
+  canRemove = () => true,
   disabled,
   size = 'md',
   className,
@@ -145,50 +146,54 @@ export const CustomSelect: React.FC<SelectProps> = ({
                   No options available
                 </div>
               ) : (
-                options.map((option) => (
-                  <div
-                    key={option.value}
-                    className={classNames(
-                      {
-                        'px-5 py-2': extendable
-                      },
-                      'flex items-center  text-sm'
-                    )}
-                  >
-                    <button
+                options.map((option) => {
+                  // КРИТИЧНО: Проверяем, можно ли удалить этот option
+                  const isRemovable = canRemove(option);
+
+                  return (
+                    <div
+                      key={option.value}
                       className={classNames(
                         {
-                          'py-2': isSmall,
-                          'py-2 sm:py-3': isMedium
+                          'px-5 py-2': extendable
                         },
-                        ' flex px-4 sm:px-5 text-xs sm:text-sm text-white',
-                        !extendable && 'hover:bg-gray-800 active-option',
-                        'w-full text-left'
+                        'flex items-center text-sm'
                       )}
-                      type='button'
-                      key={option.value + option.label}
-                      onClick={() => onChangeSelectOption(option)}
-                      onDoubleClick={option.onDoubleClick}
                     >
-                      {option.label}
-                    </button>
-                    {extendable && (
                       <button
+                        className={classNames(
+                          {
+                            'py-2': isSmall,
+                            'py-2 sm:py-3': isMedium
+                          },
+                          'flex px-4 sm:px-5 text-xs sm:text-sm text-white',
+                          !extendable && 'hover:bg-gray-800 active-option',
+                          'w-full text-left'
+                        )}
                         type='button'
-                        onClick={() => onRemove(option)}
-                        className='ml-auto bg-[#3D3AB8] text-white p-1 rounded'
+                        key={option.value + option.label}
+                        onClick={() => onChangeSelectOption(option)}
+                        onDoubleClick={option.onDoubleClick}
                       >
-                        <CloseIcon fontSize='small' />
+                        {option.label}
                       </button>
-                    )}
-                  </div>
-                ))
+                      {/* КРИТИЧНО: Показываем кнопку удаления только если можно удалить */}
+                      {extendable && isRemovable && (
+                        <button
+                          type='button'
+                          onClick={() => onRemove(option)}
+                          className='ml-auto bg-[#3D3AB8] text-white p-1 rounded'
+                        >
+                          <CloseIcon fontSize='small' />
+                        </button>
+                      )}
+                    </div>
+                  );
+                })
               )}
             </div>
             {extendable && (
               <div className='px-4 mt-2 border-t border-gray-700 sticky bottom-0 bg-black'>
-                {' '}
-                {/* Кнопка вне прокрутки */}
                 <Button
                   type='button'
                   icon={AddCircleOutlineIcon}

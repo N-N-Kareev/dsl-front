@@ -31,6 +31,7 @@ export interface SelectProps {
   color?: 'primary' | 'secondary' | string;
   onOpen?: () => void;
   onClose?: () => void;
+  canRemove?: () => void;
   mainStyles?: React.CSSProperties;
   truncateLength?: number;
   icon?: React.ReactNode;
