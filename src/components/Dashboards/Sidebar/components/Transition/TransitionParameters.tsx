@@ -35,8 +35,6 @@ const TransitionParameters = ({
   const dispatch = useDispatch();
 
   const { dashboardParameters } = useAppSelector((state) => state.dashboard);
-  console.log("dashboardParameters", dashboardParameters);
-
   const { toolbar } = useAppSelector((state) => state.common);
 
   useEffect(() => {
@@ -127,6 +125,8 @@ const TransitionParameters = ({
           activePageId,
           isTransition,
           parametersForRequest,
+          "",
+          "",
         );
       }
       if (activeModalId) {
@@ -136,6 +136,8 @@ const TransitionParameters = ({
           activeModalId,
           isTransition,
           parametersForRequest,
+          "",
+          "",
         );
       }
     }

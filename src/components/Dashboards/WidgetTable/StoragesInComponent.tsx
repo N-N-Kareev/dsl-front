@@ -17,6 +17,7 @@ import { updateWidgetDraftMappingAction } from "@/src/store/actions/updateWidget
 import SettingsIcon from "@mui/icons-material/Settings";
 
 const StoragesInComponent = ({
+  types,
   isRequired,
   isMultiple,
   widgetDraftId,
@@ -25,6 +26,7 @@ const StoragesInComponent = ({
   actualMappingIdForSettings,
   setActualMappingIdForSettings,
 }: {
+  types: string[];
   isRequired: boolean;
   isMultiple: boolean;
   widgetDraftId: string | undefined;
@@ -133,10 +135,6 @@ const StoragesInComponent = ({
     updated[index].storage = value;
     updated[index].table = undefined;
     updated[index].column = undefined;
-    // const databaseId = storages?.content.find(
-    //   (storage) => storage.id === value.value,
-    // )?.databaseId;
-    // store.dispatch(getCurrentStorageDbAction(value.value, databaseId));
     setMappings(updated);
   };
 
@@ -195,7 +193,6 @@ const StoragesInComponent = ({
         gap="13px"
       >
         {mappings?.map((mapping, index) => {
-          const actualMapping = filterWidgetMappings?.[index];
           const tableOptions: OptionType[] =
             currentStorageDb?.tables.map((t) => ({
               label: t.name,
@@ -207,7 +204,7 @@ const StoragesInComponent = ({
           );
           const columnOptions: OptionType[] =
             currentTable?.columns
-              ?.filter((col) => col.nullable)
+              ?.filter((col) => col.nullable && types.includes(col.type))
               .map((col) => ({ label: col.name, value: col.name })) ?? [];
           return (
             <Stack
@@ -291,10 +288,6 @@ const StoragesInComponent = ({
                   onClick={() => {
                     setActualMappingIdForSettings(
                       filterWidgetMappings?.[index].draftId ?? "",
-                    );
-                    console.log(
-                      "actualMappingIdForSettings",
-                      actualMappingIdForSettings,
                     );
                   }}
                 >

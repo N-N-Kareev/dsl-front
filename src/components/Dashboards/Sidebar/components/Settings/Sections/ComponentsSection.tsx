@@ -10,10 +10,6 @@ import { createWidgetTemplateDraft } from "@/src/store/actions/createWidgetTempl
 import { useSelector } from "react-redux";
 import { State } from "@/src/store/initialState";
 import { useSearchParams } from "next/navigation";
-import { Popover, Stack } from "@mui/material";
-import { ModalItemWorking } from "@/src/components/AllModals/ProfileModal/style";
-import { TypographyMontserrat500 } from "@/src/styles/muiStyledGlobal";
-import CreateComponentDraftModal from "@/src/components/AllModals/CreateComponentDraftModal/CreateComponentDraftModal";
 import ComponentsForm from "../components/ComponentsForm";
 import { updateComponentDraft } from "@/src/store/actions/updateComponentDraft";
 import { getComponents } from "@/src/store/actions/Component/getComponents";
@@ -24,9 +20,6 @@ export const ComponentsSection: React.FC<{
 }> = ({ setComponentId, setIsScriptListOpen }) => {
   const { settings } = useAppSelector((state) => state.common.toolbar);
   const [departmentId, setDepartmentId] = useState<string>("");
-  const [openCreateComponetModal, setOpenCreateComponetModal] = useState(false);
-
-  console.log("settings", settings?.widgetTemplateId);
 
   const searchParams = useSearchParams();
 
@@ -83,28 +76,6 @@ export const ComponentsSection: React.FC<{
   }, [components]);
 
   const onOptionChange = (option: any) => setActiveOption(option);
-
-  const [openModal, setOpenModal] = useState(false);
-  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-
-  const handleCloseModal = () => {
-    setOpenModal(false);
-    setAnchorEl(null);
-  };
-
-  const handleCloseCreateComponentModal = () => {
-    setOpenCreateComponetModal(false);
-  };
-
-  const modalButtons = [
-    {
-      title: "Create component",
-      method: () => {
-        handleCloseModal();
-        setOpenCreateComponetModal(true);
-      },
-    },
-  ];
 
   const [name, setName] = useState<string>(
     components.find((component) => component.draftId === activeOption?.value)
@@ -186,58 +157,6 @@ export const ComponentsSection: React.FC<{
         handleChangeSelector={handleChangeSelector}
         setIsScriptListOpen={setIsScriptListOpen}
       />
-      <Popover
-        open={openModal}
-        anchorEl={anchorEl}
-        onClose={handleCloseModal}
-        anchorOrigin={{
-          vertical: "bottom",
-          horizontal: "left",
-        }}
-        transformOrigin={{
-          vertical: "top",
-          horizontal: "center",
-        }}
-        PaperProps={{
-          sx: {
-            backgroundColor: "transparent",
-          },
-        }}
-        sx={{
-          marginTop: "25px",
-        }}
-      >
-        <Stack
-          flexDirection={"column"}
-          sx={{
-            width: "286px",
-            padding: "12px 6px",
-            borderRadius: "10px",
-            backgroundColor: "rgba(16, 22, 28)",
-            border: "1px solid rgba(255, 255, 255, 0.15)",
-          }}
-        >
-          {modalButtons.map((item, index) => (
-            <ModalItemWorking
-              selected={false}
-              key={index}
-              onClick={item.method}
-              sx={{
-                cursor: "pointer",
-                p: "10px 0px 10px 24px",
-                textTransform: "capitalize",
-              }}
-            >
-              <TypographyMontserrat500
-                noWrap
-                sx={{ fontSize: "14px", lineHeight: 1 }}
-              >
-                {item.title}
-              </TypographyMontserrat500>
-            </ModalItemWorking>
-          ))}
-        </Stack>
-      </Popover>
     </div>
   );
 };

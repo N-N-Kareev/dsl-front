@@ -32,6 +32,7 @@ export const WidgetGridLayout: React.FC<Props> = ({
       initialLoadingState[w.id] = false;
     });
   }, [widgets]);
+
   const handleWidgetLoad = useCallback((widgetId: string) => {
     setLoadingState((prev) => {
       if (prev[widgetId] === true) return prev; // Пропускаем, если уже загружено
@@ -202,9 +203,9 @@ export const WidgetGridLayout: React.FC<Props> = ({
         height: "100%",
       }}
     >
-      {localWidgets.map((widget) => (
+      {localWidgets.map((widget, index) => (
         <Rnd
-          key={widget.id}
+          key={widget.sourceId || index}
           size={{
             width: widget.w,
             height: widget.h,

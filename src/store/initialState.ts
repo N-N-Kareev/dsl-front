@@ -17,7 +17,7 @@ import { StoragesData } from "./counter/storagesSlice";
 import { UserDraft } from "./counter/userDraftSlice";
 import { User } from "./counter/userSlice";
 import { UsersData } from "./counter/usersSlice";
-import { WidgetTemplateOne } from "./counter/widgetTemlateOneSlice";
+// import { WidgetTemplateOne } from "./counter/widgetTemlateOneSlice";
 import { WidgetTemplateDraft } from "./counter/widgetTemplateDraftSlice";
 import { WidgetTemplateFile } from "./counter/widgetTemplateFilesSlice";
 import { WidgetTemplateDraftMappings } from "./counter/widgetTemplateDraftMappingsSlice";
@@ -31,6 +31,7 @@ import { ScriptInstanceBlock } from "./counter/scriptInstanceBlockSlice";
 import { WidgetConfiguration } from "./counter/widgetConfigurationsSlice";
 import { ScriptInstanceBlockDraft } from "./counter/scriptInstanceBlockDraftSlice";
 import { WidgetConfigurationDraft } from "./counter/widgetDraftConfigurationsSlice";
+import { WidgetTemplate } from "./counter/widgetTemlateOneSlice";
 
 export interface State {
   company: Company;
@@ -40,7 +41,7 @@ export interface State {
   widgetTemplates: WidgetTemplatesData;
   scripts: ScriptsData;
   scriptLogs: LogsData;
-  widgetTemlateOne: WidgetTemplateOne;
+  widgetTemlateOne: WidgetTemplate;
   activities: ActivitieData;
   users: UsersData;
   roles: RolesData;
@@ -60,14 +61,14 @@ export interface State {
   userRole: Role;
   widgetTemplateDraftMappings: WidgetTemplateDraftMappings;
   contextMenuCoords: { x: number; y: number } | null;
-  menuTargetEl: any | null; // Добавлено для целевого элемента контекстного меню
+  menuTargetEl: any | null;
   scriptBlockDraft: ScriptBlockDraft | null;
   scriptInstances: ScriptInstances;
   scriptInstanceDraft: ScriptInstanceDraft | null;
   scriptInstanceBlock: ScriptInstanceBlock;
   scriptInstanceBlockDraft: ScriptInstanceBlockDraft;
   ioScript: IOScript;
-  valueInputScript: { id: string; value: string }[]; // Добавлено для хранения значения ввода
+  valueInputScript: { id: string; value: string }[];
   selectedElement: SelectedElementState;
   widgetConfigurations: WidgetConfiguration;
   widgetDraftConfigurations: WidgetConfiguration;
@@ -75,6 +76,7 @@ export interface State {
   widgetTemplateDraftConfigurations: WidgetConfigurationDraft;
   widgetTemplateMappingConfigurations: WidgetConfiguration;
   widgetMappingDraftConfigurations: WidgetConfiguration;
+  widgetTemplateDraftMappingConfigurations: WidgetConfigurationDraft;
 }
 
 export const initialState: State = {
@@ -85,7 +87,7 @@ export const initialState: State = {
   widgetTemplates: {} as WidgetTemplatesData,
   scripts: {} as ScriptsData,
   scriptLogs: {} as LogsData,
-  widgetTemlateOne: {} as WidgetTemplateOne,
+  widgetTemlateOne: {} as WidgetTemplate,
   activities: {} as ActivitieData,
   users: {} as UsersData,
   roles: {} as RolesData,
@@ -104,15 +106,15 @@ export const initialState: State = {
   component: {} as Component,
   userRole: {} as Role,
   widgetTemplateDraftMappings: {} as WidgetTemplateDraftMappings,
-  contextMenuCoords: null /* Добавлено для контекстного меню */,
-  menuTargetEl: null, // Добавлено для целевого элемента контекстного меню
+  contextMenuCoords: null,
+  menuTargetEl: null,
   scriptBlockDraft: {} as ScriptBlockDraft,
   scriptInstances: {} as ScriptInstances,
   scriptInstanceDraft: {} as ScriptInstanceDraft,
   scriptInstanceBlock: {} as ScriptInstanceBlock,
   scriptInstanceBlockDraft: {} as ScriptInstanceBlockDraft,
   ioScript: {} as IOScript,
-  valueInputScript: [] as { id: string; value: string }[], // Добавлено для хранения значения ввода настроек Скрипта.
+  valueInputScript: [] as { id: string; value: string }[],
   selectedElement: {} as { elementId: string; elementType: string },
   widgetConfigurations: {} as WidgetConfiguration,
   widgetDraftConfigurations: {} as WidgetConfiguration,
@@ -120,4 +122,5 @@ export const initialState: State = {
   widgetTemplateDraftConfigurations: {} as WidgetConfigurationDraft,
   widgetTemplateMappingConfigurations: {} as WidgetConfiguration,
   widgetMappingDraftConfigurations: {} as WidgetConfiguration,
+  widgetTemplateDraftMappingConfigurations: {} as WidgetConfigurationDraft,
 };

@@ -5,20 +5,17 @@ import ConigurationInput from "../ConigurationInput/ConigurationInput";
 
 const Configuration = ({
   inputs,
-  widgetTemplateId,
-  widgetTemplateMappingId,
+  widgetTemplateMappingDraftId,
 }: {
   inputs: {
     name: string;
     color: string;
     method: (e: React.ChangeEvent<HTMLInputElement>) => void;
     value: string | number | boolean;
+    element: any;
   }[];
-  widgetTemplateId: string;
-  widgetTemplateMappingId?: string;
+  widgetTemplateMappingDraftId?: string;
 }) => {
-  console.log("inputs", inputs);
-
   return (
     <Box
       sx={{
@@ -47,11 +44,9 @@ const Configuration = ({
             name={input.name}
             color={input.color}
             value={input.value}
-            method={input.method}
             el={input}
             index={index}
-            widgetTemplateId={widgetTemplateId}
-            widgetTemplateMappingId={widgetTemplateMappingId}
+            widgetTemplateMappingDraftId={widgetTemplateMappingDraftId}
           />
         ))}
       </Stack>

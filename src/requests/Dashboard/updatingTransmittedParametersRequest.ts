@@ -11,11 +11,12 @@ export const updatingTransmittedParametersRequest = async (
     dashboardParameterId: string;
     columnName: string;
   }[],
+  cssClass: string,
+  data: string,
 ) => {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
   const accessToken = sessionStorage.getItem("accessToken");
   if (!accessToken) {
-    //window.open(redirectUrl);
     return null;
   } else {
     const headers = {
@@ -33,12 +34,12 @@ export const updatingTransmittedParametersRequest = async (
             targetId,
             action,
             parameters,
-            cssClass: "",
-            data: "",
+            cssClass,
+            data,
           }),
         },
       );
-      const data = await response.json();
+      const dataResponse = await response.json();
       if (response.ok) {
         store.dispatch(
           openSnackBarAction(
@@ -47,9 +48,11 @@ export const updatingTransmittedParametersRequest = async (
             true,
           ),
         );
-        return data;
+        return dataResponse;
       } else {
-        store.dispatch(openSnackBarAction(SnackType.error, data.message, true));
+        store.dispatch(
+          openSnackBarAction(SnackType.error, dataResponse.message, true),
+        );
       }
     } catch (e) {
       return console.log(e);

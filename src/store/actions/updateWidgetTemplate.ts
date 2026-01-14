@@ -1,10 +1,10 @@
-import { PayloadAction, ThunkAction } from '@reduxjs/toolkit';
-import { RooteState } from '../store';
+import { PayloadAction, ThunkAction } from "@reduxjs/toolkit";
+import { RooteState } from "../store";
 import {
-  WidgetTemplateOne,
-  widgetTemplateUpdate
-} from '../counter/widgetTemlateOneSlice';
-import { updateWidgetTemplateRequest } from '@/src/requests/updateWidgetTemplateRequest';
+  WidgetTemplate,
+  widgetTemplateUpdate,
+} from "../counter/widgetTemlateOneSlice";
+import { updateWidgetTemplateRequest } from "@/src/requests/updateWidgetTemplateRequest";
 
 export const updateWidgetTemplate =
   (
@@ -16,8 +16,8 @@ export const updateWidgetTemplate =
     js: string,
     cssContent: string,
     cssClass: string,
-    data: string
-  ): ThunkAction<void, RooteState, unknown, PayloadAction<WidgetTemplateOne>> =>
+    data: string,
+  ): ThunkAction<void, RooteState, unknown, PayloadAction<WidgetTemplate>> =>
   async (dispatch): Promise<void | unknown> => {
     try {
       const obj = await updateWidgetTemplateRequest(
@@ -29,7 +29,7 @@ export const updateWidgetTemplate =
         js,
         cssContent,
         cssClass,
-        data
+        data,
       );
 
       if (obj !== null) {

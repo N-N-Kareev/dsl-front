@@ -22,11 +22,33 @@ import { TypographyMontserrat500 } from "@/src/styles/muiStyledGlobal";
 import { Typography } from "@mui/material";
 import { Box, Stack } from "@mui/system";
 import { useRouter, useSearchParams } from "next/navigation";
-import React, { useEffect, useState } from "react";
+import React, { Dispatch, SetStateAction, useEffect, useState } from "react";
 import { useFormContext } from "react-hook-form";
 import { useSelector } from "react-redux";
-import { Props } from "./interfaces";
 import WidgetEditorOptions from "./WidgetEditorOptions/WidgetEditorOptions";
+import { WidgetTemplateFile } from "@/src/store/counter/widgetTemplateFilesSlice";
+import { WidgetTemplateDraft } from "@/src/store/counter/widgetTemplateDraftSlice";
+
+type Props = {
+  pageName: string;
+  displaysOption: boolean;
+  setDisplaysOption: Dispatch<SetStateAction<boolean>>;
+  openMappingEditor: () => void;
+  name: string;
+  setName: Dispatch<SetStateAction<string>>;
+  description: string;
+  setDescription: Dispatch<SetStateAction<string>>;
+  htmlMap: Record<string, string>;
+  jsMap: Record<string, string>;
+  cssMap: Record<string, string>;
+  widgetTemplateId?: string;
+  widgetTemplateDraft: WidgetTemplateDraft;
+  widgetTemplateFiles: WidgetTemplateFile[];
+  departmentId: string;
+  openInfoModal: boolean;
+  setOpenInfoModal: Dispatch<SetStateAction<boolean>>;
+  isNew: boolean;
+};
 
 const WidgetEditorSubHeader = ({
   pageName,
@@ -37,15 +59,9 @@ const WidgetEditorSubHeader = ({
   setName,
   description,
   setDescription,
-  cssClass,
-  setCssClass,
-  data,
-  setData,
-  svg,
-  setSvg,
-  html,
-  js,
-  cssContent,
+  htmlMap,
+  jsMap,
+  cssMap,
   widgetTemplateId,
   widgetTemplateDraft,
   widgetTemplateFiles,
@@ -57,13 +73,14 @@ const WidgetEditorSubHeader = ({
   const [groupId, setGroupId] = useState<string>("");
   const [groupName, setGroupName] = useState<string>("");
   const [checkName, setCheckName] = useState<boolean>(false);
+  const [publicOrAutorization, setPublicOrAutorization] =
+    useState<boolean>(true);
+
   const searchParams = useSearchParams();
   const department = searchParams.get("departmentId");
-  const { push } = useRouter();
+  const router = useRouter();
   const dispatch = useAppDispatch();
-
   const { getValues } = useFormContext();
-
   const groups = useSelector((state: State) => state.groups);
 
   useEffect(() => {
@@ -76,31 +93,24 @@ const WidgetEditorSubHeader = ({
       const foundGroup = groups.content.find(
         (group) => group.id === widgetTemplateDraft.groupId,
       );
-      if (foundGroup) {
-        setGroupName(foundGroup.name);
-      }
+      if (foundGroup) setGroupName(foundGroup.name);
     }
   }, [groups, widgetTemplateDraft]);
 
-  const router = useRouter();
-
   const onDelete = async () => {
-    if (department) {
-      dispatch(
-        appActions.setModalContent(
-          <RemoveModal
-            onSuccess={async () => {
-              await deleteWidgetTemplateRequest(widgetTemplateId);
-              push(sanitizePath(`/widgets?departmentId=${department}`));
-            }}
-          />,
-        ),
-      );
-    }
-  };
+    if (!department) return;
 
-  const [publicOrAutorization, setPublicOrAutorization] =
-    useState<boolean>(true);
+    dispatch(
+      appActions.setModalContent(
+        <RemoveModal
+          onSuccess={async () => {
+            await deleteWidgetTemplateRequest(widgetTemplateId ?? null);
+            router.push(sanitizePath(`/widgets?departmentId=${department}`));
+          }}
+        />,
+      ),
+    );
+  };
 
   const handleSave = async () => {
     if (!name) {
@@ -108,71 +118,61 @@ const WidgetEditorSubHeader = ({
       store.dispatch(
         openSnackBarAction(SnackType.warning, "Enter a widget name!", true),
       );
-    } else {
-      console.log("html", html);
+      return;
+    }
 
-      await Promise.all(
-        widgetTemplateFiles.map(async (file) => {
-          if (file.contentType === "text/html") {
-            await uploadWidgetTemplateFileRequest(
-              html,
-              widgetTemplateDraft.draftId,
-              file.contentType,
-              file.name,
-              file.path,
-              widgetTemplateDraft.sourceId,
-            );
-          }
+    await Promise.all(
+      widgetTemplateFiles.map(async (file) => {
+        let content = "";
 
-          if (file.contentType === "text/javascript") {
-            await uploadWidgetTemplateFileRequest(
-              js,
-              widgetTemplateDraft.draftId,
-              file.contentType,
-              file.name,
-              file.path,
-              widgetTemplateDraft.sourceId,
-            );
-          }
-
-          if (file.contentType === "text/css") {
-            await uploadWidgetTemplateFileRequest(
-              cssContent,
-              widgetTemplateDraft.draftId,
-              file.contentType,
-              file.name,
-              file.path,
-              widgetTemplateDraft.sourceId,
-            );
-          }
-        }),
-      );
-
-      const items = getValues("items");
-
-      if (items?.length) {
-        for (const item of items) {
-          await addWidgetMapping(widgetTemplateDraft.draftId, {
-            name: item.name,
-            multiple: item.multiple,
-          });
+        if (file.contentType === "text/html") {
+          content = htmlMap[file.id] ?? "";
         }
-      }
 
-      store.dispatch(
-        updateWidgetTemplateDraft(
+        if (file.contentType === "text/javascript") {
+          content = jsMap[file.id] ?? "";
+        }
+
+        if (file.contentType === "text/css") {
+          content = cssMap[file.id] ?? "";
+        }
+
+        await uploadWidgetTemplateFileRequest(
+          content,
           widgetTemplateDraft.draftId,
-          name,
-          description,
-          departmentId,
-          groupId,
-          publicOrAutorization,
-        ),
-      );
-      setOpenInfoModal(false);
-      if (!widgetTemplateId) {
-        router.push(sanitizePath(`/widgets?departmentId=${departmentId}`));
+          file.contentType,
+          file.name,
+          file.path,
+          widgetTemplateDraft.sourceId,
+        );
+      }),
+    );
+
+    const items = getValues("items");
+    if (items?.length) {
+      for (const item of items) {
+        await addWidgetMapping(widgetTemplateDraft.draftId, {
+          name: item.name,
+          multiple: item.multiple,
+        });
       }
+    }
+
+    store.dispatch(
+      updateWidgetTemplateDraft(
+        widgetTemplateDraft.draftId,
+        name,
+        description,
+        departmentId,
+        groupId,
+        publicOrAutorization,
+      ),
+    );
+
+    setOpenInfoModal(false);
+
+    if (!widgetTemplateId) {
+      router.push(sanitizePath(`/widgets?departmentId=${departmentId}`));
     }
   };
 
@@ -222,32 +222,21 @@ const WidgetEditorSubHeader = ({
           setPublicOrAutorization={setPublicOrAutorization}
         />
       </Stack>
-      <Stack flexDirection={"row"} gap={"14px"}>
+      <Stack flexDirection="row" gap="14px">
         <SimpleMUIButton isicon>
           <CopyIcon />
         </SimpleMUIButton>
-
         <BackMUIButton
           onClick={() =>
             router.push(sanitizePath(`/widgets?departmentId=${departmentId}`))
           }
         >
-          <TypographyMontserrat500
-            sx={{
-              color: "white",
-              fontSize: "16px",
-            }}
-          >
+          <TypographyMontserrat500 sx={{ color: "white", fontSize: "16px" }}>
             Back
           </TypographyMontserrat500>
         </BackMUIButton>
         <MediumMUIButton onClick={handleSave}>
-          <TypographyMontserrat500
-            sx={{
-              color: "white",
-              fontSize: "16px",
-            }}
-          >
+          <TypographyMontserrat500 sx={{ color: "white", fontSize: "16px" }}>
             Save
           </TypographyMontserrat500>
         </MediumMUIButton>

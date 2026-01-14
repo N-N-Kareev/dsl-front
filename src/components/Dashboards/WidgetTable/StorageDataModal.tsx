@@ -27,7 +27,7 @@ const StorageDataModal = ({
         getStorageDataAction(storageId, databaseId, tableName, columnName),
       );
     }
-  }, [storageId, databaseId, tableName]);
+  }, [storageId, databaseId, tableName, columnName]);
 
   const { storageData } = useAppSelector((state) => state.dashboard);
 
@@ -36,22 +36,54 @@ const StorageDataModal = ({
   return (
     <Modal open={open} onClose={onClose}>
       <Stack
-        flexDirection={"column"}
+        flexDirection="column"
         sx={{
           position: "absolute",
           top: "50%",
           left: "50%",
           transform: "translate(-50%, -50%)",
-          width: "182px",
-          padding: "12px 6px",
-          borderRadius: "10px",
-          backgroundColor: "rgba(16, 22, 28)",
-          border: "1px solid rgba(255, 255, 255, 0.15)",
+          minWidth: "263px",
+          maxWidth: "600px",
+          minHeight: "100px",
+          maxHeight: "392px",
+          overflowY: "auto",
+          overflowX: "hidden",
+          padding: "30px 42px",
+          borderRadius: "12px",
+          background: "black",
+          border: "2.5px solid #3D3AB8",
         }}
-        gap="6px"
+        gap="3px"
+        className="custom-scroll"
+        alignItems="stretch"
       >
         {data?.map((item, index) => (
-          <TypographyMontserrat500 key={index}>{item}</TypographyMontserrat500>
+          <Stack
+            key={index}
+            alignItems="center"
+            justifyContent="center"
+            sx={{
+              height: "64px",
+              width: "100%",
+              flexShrink: 0,
+              padding: "0 12px",
+              background: "#10161C80",
+            }}
+          >
+            <TypographyMontserrat500
+              fontSize="14px"
+              color="white"
+              sx={{
+                width: "100%",
+                textAlign: "center",
+                whiteSpace: "nowrap",
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+              }}
+            >
+              {item}
+            </TypographyMontserrat500>
+          </Stack>
         ))}
       </Stack>
     </Modal>
