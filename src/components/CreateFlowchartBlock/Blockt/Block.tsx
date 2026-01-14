@@ -7,6 +7,7 @@ import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
 
 import {
   TypographyMontserrat400,
+  TypographyMontserrat500,
   TypographyMontserrat600,
 } from "@/src/styles/muiStyledGlobal";
 import {
@@ -337,20 +338,24 @@ export const Block = ({
           <div className="bg-[#3D3AB8] text-white flex items-center px-4 py-4 gap-2 rounded-t-lg relative">
             <div className="w-2 h-2 rounded-full bg-white" />
             <div
-              className="w-5 h-5 flex items-center justify-center text-[#3D3AB8] text-s font-bold"
-              style={{ marginLeft: 15 }}
+              className="w-35 h-35 flex items-center justify-center text-[#3D3AB8] text-s font-bold"
+              style={{ marginLeft: 15, width: 35, height: 35 }}
             >
               {IconComponent ? <IconComponent /> : "📦"}
             </div>
-            <Stack direction="column" alignItems="start">
-              <TypographyMontserrat600
+            <Stack
+              direction="column"
+              alignItems="start"
+              sx={{ marginLeft: "18px" }}
+            >
+              <TypographyMontserrat500
                 sx={{ fontSize: "18px" }}
                 className="text-sm font-medium"
               >
                 {scriptBlockDraft.content
                   ? scriptBlockDraft.content.title
                   : "Без названия"}
-              </TypographyMontserrat600>
+              </TypographyMontserrat500>
               <TypographyMontserrat600
                 sx={{ fontSize: "18px" }}
                 className="text-sm font-medium"
@@ -367,7 +372,7 @@ export const Block = ({
               onMouseEnter={() => setShowTooltip(true)}
               onMouseLeave={() => setShowTooltip(false)}
             >
-              <div className="w-5 h-5 flex items-center justify-center cursor-pointer ml-1">
+              {/* <div className="w-5 h-5 flex items-center justify-center cursor-pointer ml-1">
                 <InfoOutlinedIcon sx={{ fontSize: 18 }} />
               </div>
               {showTooltip && (
@@ -378,15 +383,33 @@ export const Block = ({
                       : "Описание отсутствует"}
                   </TypographyMontserrat400>
                 </div>
-              )}
+              )} */}
             </div>
 
             <div className="ml-auto flex gap-2 items-center">
               <div
+                className="relative"
+                onMouseEnter={() => setShowTooltip(true)}
+                onMouseLeave={() => setShowTooltip(false)}
+              >
+                <div className="w-5 h-5 flex items-center justify-center cursor-pointer ml-1">
+                  <InfoOutlinedIcon sx={{ fontSize: 26, color: "darkgray" }} />
+                </div>
+                {showTooltip && (
+                  <div className="absolute top-full left-1/2 -translate-x-1/2 mt-1 px-2 py-1 text-black text-xs rounded shadow whitespace-nowrap z-50">
+                    <TypographyMontserrat400>
+                      {scriptBlockDraft.content
+                        ? scriptBlockDraft.content.text
+                        : "Описание отсутствует"}
+                    </TypographyMontserrat400>
+                  </div>
+                )}
+              </div>
+              <div
                 className="w-6 h-6 flex items-center justify-center cursor-pointer"
                 // onClick={toggleSettingSidebar}
               >
-                <PlayArrowOutlinedIcon sx={{ fontSize: 24 }} />
+                <PlayArrowOutlinedIcon sx={{ fontSize: 26 }} />
               </div>
               {scriptBlockDraft.content?.configuration && (
                 <div
@@ -394,7 +417,7 @@ export const Block = ({
                   // onClick={onOpenModal}
                   onClick={openConfiguration}
                 >
-                  <SettingsOutlinedIcon sx={{ fontSize: 24 }} />
+                  <SettingsOutlinedIcon sx={{ fontSize: 26 }} />
                 </div>
               )}
               <div className="w-2 h-2 rounded-full border border-white justify-center" />
@@ -408,11 +431,14 @@ export const Block = ({
             }}
           >
             <div
-              className="flex m-2 flex-col gap-4 items-start justify-around"
-              style={{ marginRight: 20 }}
+              className="flex m-2 flex-col gap-4 items-start"
+              style={{ marginRight: 20, marginTop: 20 }}
             >
               {inputs.map((input) => (
-                <div key={input.draftId} className="flex items-center gap-4">
+                <div
+                  key={input.draftId}
+                  className="flex items-center gap-4 mb-8"
+                >
                   <div
                     className="w-2.5 h-2.5 rounded-full"
                     style={{ backgroundColor: input.color }}
@@ -423,8 +449,8 @@ export const Block = ({
                       display: "flex",
                       justifyContent: "center",
                       alignItems: "center",
-                      width: 20,
-                      height: 20,
+                      width: 25,
+                      height: 25,
                     }}
                   >
                     {input.icon ? (
@@ -447,7 +473,7 @@ export const Block = ({
                       <InfoOutlinedIcon sx={{ fontSize: 16 }} />
                     )}
                   </div>
-                  <span className="text-xs font-medium">{input.label}</span>
+                  <span className="text-l font-bold">{input.label}</span>
                 </div>
               ))}
             </div>
@@ -544,20 +570,23 @@ export const Block = ({
               />
             </div>
             <div
-              className="flex flex-col m-2 gap-4 items-end justify-around"
-              style={{ marginLeft: 20 }}
+              className="flex flex-col m-2 gap-4 items-end"
+              style={{ marginLeft: 20, marginTop: 20 }}
             >
               {outputs.map((output) => (
-                <div key={output.draftId} className="flex items-center gap-4">
-                  <span className="text-xs font-medium">{output.label}</span>
+                <div
+                  key={output.draftId}
+                  className="flex items-center gap-4 mb-8"
+                >
+                  <span className="text-l font-bold">{output.label}</span>
                   <div
                     style={{
                       color: "white",
                       display: "flex",
                       justifyContent: "center",
                       alignItems: "center",
-                      width: 20,
-                      height: 20,
+                      width: 25,
+                      height: 25,
                     }}
                   >
                     {output.icon ? (

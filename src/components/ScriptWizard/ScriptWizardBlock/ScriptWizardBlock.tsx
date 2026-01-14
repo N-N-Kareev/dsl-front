@@ -25,7 +25,10 @@ export default function ScriptWizardBlock() {
   }
 
   return (
-    <div className="flex flex-1 " style={{ maxHeight: "1800px" }}>
+    <div
+      className="flex flex-1 center overflow-auto p-4"
+      style={{ maxHeight: "100vh", maxWidth: "50vw", margin: "auto" }}
+    >
       <ConfigurationSectionsComponent
         sections={scriptBlockDraft?.configurationSections || null}
         scriptBlockDraftId={scriptBlockDraft?.draftId}

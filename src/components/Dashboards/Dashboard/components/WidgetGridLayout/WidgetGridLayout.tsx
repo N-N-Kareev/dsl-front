@@ -8,6 +8,9 @@ import { useSearchParams } from "next/navigation";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Rnd } from "react-rnd";
 import WidgetItem from "../WidgetItem/WidgetItem";
+import { store } from "@/src/store/store";
+import { openSnackBarAction } from "@/src/store/actions/openSnackBar";
+import { SnackType } from "@/src/store/counter/snackBarSlice";
 
 type Props = {
   widgets: DashboardWidget[];
@@ -24,14 +27,23 @@ export const WidgetGridLayout: React.FC<Props> = ({
   const searchParams = useSearchParams();
   const viewMode = searchParams.get("viewMode") === "true";
   const [loadingState, setLoadingState] = useState<Record<string, boolean>>({});
+  const [collidingIds, setCollidingIds] = useState<Set<string>>(new Set());
+  const hadCollisionRef = useRef(false);
+  const isDraggingRef = useRef(false);
 
   useEffect(() => {
-    setLocalWidgets(widgets.map((w) => ({ ...w })));
-    const initialLoadingState: Record<string, boolean> = {};
-    widgets.forEach((w) => {
-      initialLoadingState[w.id] = false;
-    });
-  }, [widgets]);
+    const ids = getCollidingWidgetIds(localWidgets);
+    setCollidingIds(ids);
+  }, [localWidgets]);
+
+  // useEffect(() => {
+  //   setLocalWidgets(widgets.map((w) => ({ ...w })));
+  //   const initialLoadingState: Record<string, boolean> = {};
+  //   widgets.forEach((w) => {
+  //     initialLoadingState[w.id] = false;
+  //   });
+  // }, [widgets]);
+
   const handleWidgetLoad = useCallback((widgetId: string) => {
     setLoadingState((prev) => {
       if (prev[widgetId] === true) return prev; // Пропускаем, если уже загружено
@@ -51,6 +63,54 @@ export const WidgetGridLayout: React.FC<Props> = ({
       onAllWidgetsLoaded?.();
     }
   }, [localWidgets, loadingState]);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      const ids = getCollidingWidgetIds(localWidgets);
+
+      if (ids.size > 0 && !hadCollisionRef.current) {
+        hadCollisionRef.current = true;
+        store.dispatch(
+          openSnackBarAction(
+            SnackType.error,
+            "Widget layout conflict detected.",
+            true,
+          ),
+        );
+      }
+
+      if (ids.size === 0) {
+        hadCollisionRef.current = false;
+      }
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [localWidgets]);
+
+  const getCollidingWidgetIds = (widgets: DashboardWidget[]): Set<string> => {
+    const result = new Set<string>();
+
+    for (let i = 0; i < widgets.length; i++) {
+      for (let j = i + 1; j < widgets.length; j++) {
+        const a = widgets[i];
+        const b = widgets[j];
+
+        const isOverlap = !(
+          a.x + a.w <= b.x ||
+          a.x >= b.x + b.w ||
+          a.y + a.h <= b.y ||
+          a.y >= b.y + b.h
+        );
+
+        if (isOverlap) {
+          result.add(a.id);
+          result.add(b.id);
+        }
+      }
+    }
+
+    return result;
+  };
 
   const isColliding = (a: DashboardWidget, b: DashboardWidget) => {
     return !(
@@ -141,7 +201,7 @@ export const WidgetGridLayout: React.FC<Props> = ({
       const updatedWidgets = localWidgets.map((w) =>
         moved.has(w.id) ? widgetsMap[w.id] : w,
       );
-      lastMovedSet.current = moved;
+      lastMovedSet.current = new Set(moved);
       setLocalWidgets(updatedWidgets);
     }
   };
@@ -162,14 +222,32 @@ export const WidgetGridLayout: React.FC<Props> = ({
     lastMovedSet.current.clear();
   };
 
+  // useEffect(() => {
+  //   const isDifferent =
+  //     widgets.length !== localWidgets.length ||
+  //     widgets.some(
+  //       (w, i) =>
+  //         w.id !== localWidgets[i]?.id ||
+  //         w.x !== localWidgets[i]?.x ||
+  //         w.y !== localWidgets[i]?.y,
+  //     );
+
+  //   if (isDifferent) {
+  //     setLocalWidgets(widgets.map((w) => ({ ...w })));
+  //   }
+  // }, [widgets]);
+
   useEffect(() => {
+    if (isDraggingRef.current) return;
+
     const isDifferent =
       widgets.length !== localWidgets.length ||
       widgets.some(
-        (w, i) =>
-          w.id !== localWidgets[i]?.id ||
-          w.x !== localWidgets[i]?.x ||
-          w.y !== localWidgets[i]?.y,
+        (w) =>
+          w.x !== localWidgets.find((lw) => lw.id === w.id)?.x ||
+          w.y !== localWidgets.find((lw) => lw.id === w.id)?.y ||
+          w.w !== localWidgets.find((lw) => lw.id === w.id)?.w ||
+          w.h !== localWidgets.find((lw) => lw.id === w.id)?.h,
       );
 
     if (isDifferent) {
@@ -184,14 +262,11 @@ export const WidgetGridLayout: React.FC<Props> = ({
     x: number,
     y: number,
   ) => {
-    const updated = {
-      ...widget,
-      w,
-      h,
-      x,
-      y,
-    };
-    dispatch(dashboardActions.updateWidget(updated));
+    const updatedWidget = { ...widget, w, h, x, y };
+    setLocalWidgets((prev) =>
+      prev.map((w) => (w.id === widget.id ? updatedWidget : w)),
+    );
+    dispatch(dashboardActions.updateWidget(updatedWidget));
   };
 
   return (
@@ -213,13 +288,16 @@ export const WidgetGridLayout: React.FC<Props> = ({
             x: widget.x,
             y: widget.y,
           }}
-          onDrag={(e, d) => handleDrag(widget, d.x, d.y)}
-          onDragStop={handleDragStop}
-          onResizeStop={(e, dir, ref, delta, position) => {
-            const width = parseInt(ref.style.width, 10);
-            const height = parseInt(ref.style.height, 10);
-            handleResizeStop(widget, width, height, position.x, position.y);
+          onDragStart={() => {
+            isDraggingRef.current = true;
           }}
+          onDrag={(e, d) => handleDrag(widget, d.x, d.y)}
+          onDragStop={() => {
+            isDraggingRef.current = false;
+            handleDragStop();
+          }}
+          minWidth={30} // минимальная ширина
+          minHeight={30}
           bounds="parent"
           disableDragging={viewMode}
           enableResizing={
@@ -237,7 +315,11 @@ export const WidgetGridLayout: React.FC<Props> = ({
                 }
           }
         >
-          <WidgetItem widget={widget} onWidgetLoad={handleWidgetLoad} />
+          <WidgetItem
+            widget={widget}
+            onWidgetLoad={handleWidgetLoad}
+            isColliding={collidingIds.has(widget.id)}
+          />
         </Rnd>
       ))}
     </div>

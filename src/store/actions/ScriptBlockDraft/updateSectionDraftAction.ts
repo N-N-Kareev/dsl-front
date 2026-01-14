@@ -1,8 +1,9 @@
-import { PayloadAction, ThunkAction } from "@reduxjs/toolkit";
+import { AnyAction, PayloadAction, ThunkAction } from "@reduxjs/toolkit";
 import { RooteState } from "../../store";
 import {
   ScriptBlockDraft,
   updateSectionDraft,
+  updateSectionNameLocal,
 } from "../../counter/scriptBlockDraftSlice";
 import { updateSectionDraftRequest } from "@/src/requests/ScriptBlockDraft/updateSectionDraftRequest";
 
@@ -11,17 +12,19 @@ export const updateSectionDraftAction =
     scriptBlockDraftId: string,
     sectionId: string,
     index: number,
-    name: string,
+    newName: string,
     columns: number,
     rows: number,
-  ): ThunkAction<void, RooteState, unknown, PayloadAction<ScriptBlockDraft>> =>
-  async (dispatch): Promise<void | unknown> => {
+    oldName: string,
+  ): ThunkAction<void, RooteState, unknown, AnyAction> =>
+  async (dispatch) => {
+    dispatch(updateSectionNameLocal({ sectionId, newName }));
     try {
       const data = await updateSectionDraftRequest(
         scriptBlockDraftId,
         sectionId,
         index,
-        name,
+        newName,
         columns,
         rows,
       );
@@ -29,6 +32,9 @@ export const updateSectionDraftAction =
         dispatch(updateSectionDraft(data));
       }
     } catch (e) {
-      return console.log(e);
+      dispatch(
+        updateSectionNameLocal({ sectionId, newName: oldName || "No name" }),
+      );
+      console.error(e);
     }
   };

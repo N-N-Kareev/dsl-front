@@ -138,6 +138,31 @@ export const scriptBlockDraftSlice = createSlice({
       const { payload } = action;
       return (state = payload);
     },
+    updateTabNameLocal: (
+      state,
+      action: PayloadAction<{ tabId: string; newName: string }>,
+    ) => {
+      const { tabId, newName } = action.payload;
+
+      state?.configurationSections.forEach((section) => {
+        const tab = section.tabs.find((t) => t.draftId === tabId);
+        if (tab) tab.name = newName;
+      });
+    },
+    updateSectionNameLocal: (
+      state,
+      action: PayloadAction<{ sectionId: string; newName: string }>,
+    ) => {
+      const { sectionId, newName } = action.payload;
+
+      const section = state?.configurationSections.find(
+        (s) => s.draftId === sectionId,
+      );
+
+      if (section) {
+        section.name = newName;
+      }
+    },
   },
 });
 
@@ -158,4 +183,6 @@ export const {
   updateElementTabDraft,
   getScriptBlockDraft,
   deleteScriptBlockDraft,
+  updateTabNameLocal,
+  updateSectionNameLocal,
 } = scriptBlockDraftSlice.actions;

@@ -5,6 +5,7 @@ import classNames from "classnames";
 import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import CloseIcon from "@mui/icons-material/Close";
+import AddIcon from "@mui/icons-material/Add";
 
 import "grapesjs/dist/css/grapes.min.css";
 
@@ -16,8 +17,18 @@ interface Props {
   ui: SectionUIState;
   scriptBlockDraftId: string;
   updateUI: (id: string, updates: Partial<SectionUIState>) => void;
-  renameSection: (sectionId: string, newName: string, index?: number) => void;
-  renameTab: (tabId: string, tabIndex: number, newName: string) => void;
+  renameSection: (
+    sectionId: string,
+    newName: string,
+    oldName: string,
+    index?: number,
+  ) => void;
+  renameTab: (
+    tabId: string,
+    tabIndex: number,
+    newName: string,
+    oldName: string,
+  ) => void;
   deleteSection: (sectionId: string) => void;
   deleteTab: (tabId: string) => void;
   addTab: (sectionId: string) => void;
@@ -60,13 +71,18 @@ export const ConfigurationSection: React.FC<Props> = ({
           <input
             autoFocus
             value={ui.editingTabValue}
-            onChange={(e) =>
+            onChange={(e) => {
               updateUI(section.draftId, {
                 editingTabValue: e.target.value,
-              })
-            }
+              });
+            }}
             onBlur={() => {
-              renameSection(section.draftId, ui.editingTabValue, section.index);
+              renameSection(
+                section.draftId,
+                ui.editingTabValue,
+                section.name,
+                section.index,
+              );
               updateUI(section.draftId, { editingHeader: false });
             }}
             onKeyDown={(e) => {
@@ -74,6 +90,7 @@ export const ConfigurationSection: React.FC<Props> = ({
                 renameSection(
                   section.draftId,
                   ui.editingTabValue,
+                  section.name,
                   section.index,
                 );
                 updateUI(section.draftId, { editingHeader: false });
@@ -124,7 +141,7 @@ export const ConfigurationSection: React.FC<Props> = ({
                     })
                   }
                   onBlur={() => {
-                    renameTab(tab.draftId, i, ui.editingTabValue);
+                    renameTab(tab.draftId, i, ui.editingTabValue, tab.name);
                     updateUI(section.draftId, {
                       editingTabIndex: null,
                       editingTabValue: "",
@@ -132,7 +149,7 @@ export const ConfigurationSection: React.FC<Props> = ({
                   }}
                   onKeyDown={(e) => {
                     if (e.key === "Enter") {
-                      renameTab(tab.draftId, i, ui.editingTabValue);
+                      renameTab(tab.draftId, i, ui.editingTabValue, tab.name);
                       updateUI(section.draftId, {
                         editingTabIndex: null,
                         editingTabValue: "",
@@ -175,9 +192,9 @@ export const ConfigurationSection: React.FC<Props> = ({
 
             <button
               onClick={() => addTab(section.draftId)}
-              className="text-white text-sm px-2"
+              className="text-white text-sm px-2 h-7 w-7 rounded-md bg-[#4170FF] hover:opacity-90 flex items-center justify-center"
             >
-              + Tab
+              <AddIcon fontSize="small" />
             </button>
           </div>
 

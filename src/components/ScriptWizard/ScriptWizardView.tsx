@@ -9,7 +9,6 @@ import { HTML5Backend } from "react-dnd-html5-backend";
 import { DndProvider } from "react-dnd";
 import ScriptWizardBlock from "./ScriptWizardBlock/ScriptWizardBlock";
 import { ElementsMetaValueSidebar } from "./ElementsMetaValueSidebar/ElementsMetaValueSidebar";
-import { maxHeight } from "@mui/system";
 
 export default function ScriptWizardView() {
   const scriptDraft = useSelector((state: State) => state.scriptDraft);
