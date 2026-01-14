@@ -13,7 +13,7 @@ import { createTabDraftAction } from "@/src/store/actions/ScriptBlockDraft/creat
 import { updateTabDraftAction } from "@/src/store/actions/ScriptBlockDraft/updateTabDraftAction";
 import { updateSectionDraftAction } from "@/src/store/actions/ScriptBlockDraft/updateSectionDraftAction";
 import { deleteTabDraftAction } from "@/src/store/actions/ScriptBlockDraft/deleteTabDraftAction";
-import { ConfigurationSection } from "./ConfigurationSection";
+import { ConfigurationSection, SectionUIState } from "./ConfigurationSection";
 
 interface ConfigurationSectionsSidebarProps {
   scriptBlockDraftId?: string | null;
@@ -23,14 +23,6 @@ interface ConfigurationSectionsSidebarProps {
   type: "CONFIGURATION" | "BLOCK";
   isOpen?: boolean;
   targetSection: "CONFIGURATION" | "BLOCK";
-}
-
-interface SectionUIState {
-  isExpanded: boolean;
-  activeTabIndex: number;
-  editingHeader: boolean;
-  editingTabIndex: number | null;
-  editingTabValue: string;
 }
 
 export const ConfigurationSectionsComponent: React.FC<
@@ -47,6 +39,7 @@ export const ConfigurationSectionsComponent: React.FC<
   const [sectionUIStates, setSectionUIStates] = useState<
     Record<string, SectionUIState>
   >({});
+  const containerRef = React.useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (!sections) return;
@@ -62,6 +55,7 @@ export const ConfigurationSectionsComponent: React.FC<
             editingHeader: false,
             editingTabIndex: null,
             editingTabValue: "",
+            autoHeight: 400,
           };
         }
       });
@@ -117,6 +111,11 @@ export const ConfigurationSectionsComponent: React.FC<
         2,
       ),
     );
+    setTimeout(() => {
+      containerRef.current?.lastElementChild?.scrollIntoView({
+        behavior: "smooth",
+      });
+    }, 50);
   };
 
   const addTab = (sectionId: string) => {
@@ -130,6 +129,7 @@ export const ConfigurationSectionsComponent: React.FC<
         nextTabIndex,
       ),
     );
+    updateUI(sectionId, { activeTabIndex: nextTabIndex });
   };
 
   const deleteSection = (sectionId: string) => {
@@ -139,6 +139,36 @@ export const ConfigurationSectionsComponent: React.FC<
 
   const deleteTab = (tabId: string) => {
     if (!scriptBlockDraftId) return;
+
+    // Находим секцию, где эта вкладка
+    const section = sections?.find((s) =>
+      s.tabs.some((t) => t.draftId === tabId),
+    );
+    if (!section) return;
+
+    const ui = sectionUIStates[section.draftId];
+    if (!ui) return;
+
+    // Если вкладка одна — ничего не делаем
+    if (section.tabs.length <= 1) {
+      console.log("Cannot delete the last tab");
+      return;
+    }
+
+    // Находим индекс удаляемой вкладки
+    const tabIndex = section.tabs.findIndex((t) => t.draftId === tabId);
+    if (tabIndex === -1) return;
+
+    // Определяем новый активный индекс
+    let newActiveIndex = ui.activeTabIndex;
+    if (ui.activeTabIndex >= tabIndex) {
+      newActiveIndex = Math.max(0, ui.activeTabIndex - 1);
+    }
+
+    // Сначала обновляем UI
+    updateUI(section.draftId, { activeTabIndex: newActiveIndex });
+
+    // Затем удаляем вкладку из стора
     store.dispatch(deleteTabDraftAction(scriptBlockDraftId, tabId));
   };
 
@@ -183,35 +213,26 @@ export const ConfigurationSectionsComponent: React.FC<
   };
 
   if (!isOpen && type === "CONFIGURATION") return null;
+
   return (
-    <div
-      className="relative flex-1 overflow-hidden"
-      style={{
-        maxWidth: "100%",
-        padding: "40px",
-      }}
-    >
+    <div className="relative flex-1 overflow-hidden" style={{ padding: 40 }}>
       <div
         className={classNames(
           "text-white bg-[#2E2BA1] flex-col z-50 overflow-y-auto",
           mode === "RIGHT" && "w-[26vw] h-[94vh] border-l border-white/20",
           mode === "CENTER" &&
-            "fixed top-1/2 left-1/2 w-[60vw] transform -translate-x-1/2 -translate-y-1/2 rounded-lg shadow-lg border border-white/20",
-          mode === "SCRIPT_WIZARD" &&
-            "w-full h-full overflow-y-auto rounded-lg",
+            "fixed top-1/2 left-1/2 w-[60vw] transform -translate-x-1/2 -translate-y-1/2 shadow-lg border border-white/20",
+          mode === "SCRIPT_WIZARD" && "w-full h-full overflow-y-auto",
         )}
         style={{
           borderColor: "#3D3AB8",
-          minHeight: "200px",
-          maxWidth: "100%",
-          maxHeight: "95%",
-          overflow: "auto",
-          resize: mode === "SCRIPT_WIZARD" ? "vertical" : "both",
+          // maxHeight: "95%",
+          // resize: mode === "SCRIPT_WIZARD" ? "vertical" : "both",
           scrollbarWidth: "none",
-          padding: "0px ",
+          height: "100%",
         }}
       >
-        <div className="flex items-center justify-between h-45 px-4 py-4 sticky top-0 bg-[#2E2BA1] z-10">
+        <div className="flex items-center justify-between px-4 py-4 sticky top-0 bg-[#2E2BA1] z-10">
           <h2 className="text-lg font-semibold">Configuration</h2>
           {type === "CONFIGURATION" && (
             <button onClick={onClose} className="text-white hover:opacity-70">
@@ -220,31 +241,33 @@ export const ConfigurationSectionsComponent: React.FC<
           )}
         </div>
 
-        {sections?.map((section) => {
-          const ui = sectionUIStates[section.draftId];
-          if (!ui) return null;
+        <div ref={containerRef} className="sections-container">
+          {sections?.map((section) => {
+            const ui = sectionUIStates[section.draftId];
+            if (!ui) return null;
 
-          return (
-            <ConfigurationSection
-              key={section.draftId}
-              section={section}
-              ui={ui}
-              scriptBlockDraftId={scriptBlockDraftId!}
-              updateUI={updateUI}
-              renameTab={renameTab}
-              renameSection={renameSection}
-              deleteSection={deleteSection}
-              deleteTab={deleteTab}
-              addTab={addTab}
-              targetSection={targetSection}
-            />
-          );
-        })}
+            return (
+              <ConfigurationSection
+                key={section.draftId}
+                section={section}
+                ui={ui}
+                scriptBlockDraftId={scriptBlockDraftId!}
+                updateUI={updateUI}
+                renameTab={renameTab}
+                renameSection={renameSection}
+                deleteSection={deleteSection}
+                deleteTab={deleteTab}
+                addTab={addTab}
+                targetSection={targetSection}
+              />
+            );
+          })}
+        </div>
 
         <div className="mt-4 flex justify-end">
           <button
-            className="text-white items-center bg-[#4170FF] px-1.5 py-1 rounded-ms hover:opacity-90"
-            style={{ borderRadius: 3, margin: "10px" }}
+            className="text-white bg-[#4170FF] px-2 py-1 rounded hover:opacity-90"
+            style={{ margin: 10 }}
             onClick={addSection}
           >
             <AddIcon fontSize="small" />
