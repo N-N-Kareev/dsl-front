@@ -39,23 +39,11 @@ export const MainSidebar = ({
   const [sidebarElements, setSidebarElements] = useState<
     MainSidebarElementsInteraface[]
   >([]);
-  const [dashboardsWithDepartment, setDashboardsWithDepartment] = useState<
-    DashboardsWithDepartment[]
-  >([]);
+
   useEffect(() => {
-    setSidebarElements(
-      SidebarItems(departments, dashboardsWithDepartment, role),
-    );
-  }, [departments, dashboardsWithDepartment, role]);
-  useEffect(() => {
-    if (departments) {
-      getDashboardsForDepartment(departments).then((item) => {
-        if (item) {
-          setDashboardsWithDepartment(item);
-        }
-      });
-    }
-  }, [departments]);
+    setSidebarElements(SidebarItems(departments, role));
+  }, [departments, role]);
+
   const [openDepartmentModal, setOpenDepartmentModal] =
     useState<boolean>(false);
   const [departmnetDraftId, setDepartmentDraftId] = useState<string | null>(
@@ -65,7 +53,7 @@ export const MainSidebar = ({
   const handleCloseDepartmentModal = () => {
     setOpenDepartmentModal(false);
   };
-  if (!departments && !dashboardsWithDepartment && !role) {
+  if (!departments && !role) {
     return <>loading</>;
   }
 

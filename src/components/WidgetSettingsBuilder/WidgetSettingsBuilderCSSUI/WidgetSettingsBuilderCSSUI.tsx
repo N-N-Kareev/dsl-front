@@ -92,8 +92,7 @@ const WidgetSettingsBuilderCSSUI = ({
         width: "100%",
       }}
     >
-      <SettingsBuilderCSSUI isCSSUI widgetTemplateId={widgetTemplateId} />
-
+      <SettingsBuilderCSSUI isCSSUI />
       <MediumMUIButton
         ref={buttonRef}
         onClick={(event) => {

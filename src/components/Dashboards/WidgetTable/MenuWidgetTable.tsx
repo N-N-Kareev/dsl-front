@@ -14,9 +14,7 @@ const MenuWidgetTable = ({
   openModal,
   anchorEl,
   setOpenModal,
-  widgetTemplateId,
   setOpenEditConfigurationComponents,
-  setWidgetTemplateDraftId,
   widgetMappingDraftId,
 }: {
   setOpenStorageData: React.Dispatch<React.SetStateAction<boolean>>;
@@ -25,11 +23,9 @@ const MenuWidgetTable = ({
   openModal: string;
   anchorEl: HTMLElement | null;
   setOpenModal: React.Dispatch<React.SetStateAction<string>>;
-  widgetTemplateId: string;
   setOpenEditConfigurationComponents: React.Dispatch<
     React.SetStateAction<boolean>
   >;
-  setWidgetTemplateDraftId: React.Dispatch<React.SetStateAction<string>>;
   widgetMappingDraftId: string | undefined;
 }) => {
   const modalButtons = [
@@ -56,7 +52,7 @@ const MenuWidgetTable = ({
   return (
     <Popover
       open={openModal === widgetTemplateMapping.draftId}
-      anchorEl={anchorEl}
+      // anchorEl={anchorEl}
       onClose={(e) => setOpenModal("")}
       anchorOrigin={{
         vertical: "bottom",

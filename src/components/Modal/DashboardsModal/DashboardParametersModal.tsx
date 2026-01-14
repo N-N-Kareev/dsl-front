@@ -109,7 +109,7 @@ export const DashboardParametersModal = ({
 
   return (
     <div
-      className="relative z-10 bg-custom-linear-gradient mx-auto p-6 rounded-xl border border-dsl-gray-800 max-w-lg w-full"
+      className="relative z-10 bg-custom-linear-gradient mx-auto p-6 rounded-xl border border-dsl-gray-800 max-w-lg w-full custom-scroll"
       style={{ width: "500px", maxHeight: "50vh", overflowY: "auto" }}
     >
       <div className="flex justify-between items-center mb-6">

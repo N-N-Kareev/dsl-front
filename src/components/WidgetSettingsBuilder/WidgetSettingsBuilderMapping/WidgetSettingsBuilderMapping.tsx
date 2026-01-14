@@ -12,7 +12,7 @@ import {
 } from "@mui/material";
 import { Box } from "@mui/system";
 import { ArrowRightIcon } from "@mui/x-date-pickers";
-import React, { useState } from "react";
+import React from "react";
 import SettingsBuilderCSSUI from "../SettingsBuilderCSSUI/SettingsBuilderCSSUI";
 import { useRouter } from "next/navigation";
 import { sanitizePath } from "@/src/helpers/basePrefix";
@@ -29,8 +29,8 @@ const WidgetSettingsBuilderMapping = ({
   widgetTemplateId: string;
   departmentId: string;
 }) => {
-  const [selectData, setSelectData] = useState("default");
-  const [activeMappingButton, setActiveMappingButton] = useState<string>();
+  const [activeMappingButton, setActiveMappingButton] =
+    React.useState<string>();
 
   const router = useRouter();
 
@@ -78,18 +78,66 @@ const WidgetSettingsBuilderMapping = ({
     );
   };
 
+  const handleTypesChange = (
+    mappingId: string,
+    value: string[],
+    mapping: any,
+  ) => {
+    store.dispatch(
+      updateWidgetTemplateDraftMappingsAction(
+        widgetTemplateDraftId,
+        mappingId,
+        value,
+        mapping.multiple,
+        mapping.twoWayBinding,
+        mapping.required,
+      ),
+    );
+  };
+
   const sortedMappings = Array.isArray(widgetTemplateDraftMappings?.mappings)
-    ? [...widgetTemplateDraftMappings.mappings].sort((a, b) => {
-        const nameA = a.name.toLowerCase();
-        const nameB = b.name.toLowerCase();
-        return nameA.localeCompare(nameB, undefined, {
+    ? [...widgetTemplateDraftMappings.mappings].sort((a, b) =>
+        a.name.localeCompare(b.name, undefined, {
           numeric: true,
           sensitivity: "base",
-        });
-      })
+        }),
+      )
     : [];
 
-  console.log("sortedMappings", sortedMappings);
+  const types: string[] = [
+    "INTEGER",
+    "REAL",
+    "TEXT",
+    "RICH_TEXT",
+    "TEXT_INPUT",
+    "DATE",
+    "SELECT",
+    "DASHBOARD",
+    "EXTERNAL_SELECT",
+    "STORAGE_CARD",
+    "STORAGE_CARD_LITE",
+    "BOOLEAN",
+    "FILE",
+    "BUTTON",
+    "SCRIPT",
+    "COLOR",
+    "LINK",
+    "TASK",
+    "DOCUMENT",
+    "PROGRESS",
+    "NUMBER",
+    "NUMBER_INPUT",
+    "RATING",
+    "MAIL",
+    "MAIL_INPUT",
+    "PHONE",
+    "PHONE_INPUT",
+    "PASSWORD_INPUT",
+    "LOGIN_INPUT",
+    "GRAPH",
+    "IMAGE",
+    "PANEL_DATA",
+  ];
 
   return (
     <Box
@@ -100,15 +148,10 @@ const WidgetSettingsBuilderMapping = ({
         width: "100%",
       }}
     >
-      {sortedMappings.map((mapping, index) => (
+      {sortedMappings.map((mapping: any) => (
         <Box
-          key={index}
-          sx={{
-            display: "flex",
-            flexDirection: "column",
-            gap: "17px",
-            width: "100%",
-          }}
+          key={mapping.draftId}
+          sx={{ display: "flex", flexDirection: "column", gap: "17px" }}
         >
           <Box
             sx={{
@@ -122,29 +165,23 @@ const WidgetSettingsBuilderMapping = ({
           >
             <TypographyMontserrat500>{mapping.name}</TypographyMontserrat500>
             <Select
-              value={selectData}
-              onChange={(event: SelectChangeEvent<string>) => {
-                setSelectData(event.target.value);
-              }}
+              multiple
+              value={mapping.types ?? []}
+              onChange={(event: SelectChangeEvent<string[]>) =>
+                handleTypesChange(
+                  mapping.draftId,
+                  event.target.value as string[],
+                  mapping,
+                )
+              }
               sx={{
                 color: "white",
-                width: "180px",
+                width: "220px",
                 height: "34px",
                 backgroundColor: "rgba(255, 255, 255, 0.15)",
                 border: "none",
-                "& .MuiOutlinedInput-notchedOutline": {
-                  border: "none",
-                },
-                "& .MuiOutlinedInput-root": {
-                  border: "none",
-                },
-                "& .MuiSvgIcon-root": {
-                  color: "white",
-                },
-                "&:hover .MuiOutlinedInput-notchedOutline, &:focus .MuiOutlinedInput-notchedOutline":
-                  {
-                    borderColor: "transparent",
-                  },
+                "& .MuiOutlinedInput-notchedOutline": { border: "none" },
+                "& .MuiSvgIcon-root": { color: "white" },
               }}
               MenuProps={{
                 PaperProps: {
@@ -153,22 +190,37 @@ const WidgetSettingsBuilderMapping = ({
                     color: "white",
                     borderRadius: "10px",
                     border: "1px solid rgba(255, 255, 255, 0.15)",
+                    maxHeight: "50vh",
                   },
                 },
               }}
             >
-              <MenuItem value="default">Date</MenuItem>
+              {types.map((type: any) => (
+                <MenuItem
+                  key={type}
+                  value={type}
+                  selected={mapping.types?.includes(type)}
+                  sx={{
+                    backgroundColor: mapping.types?.includes(type)
+                      ? "#3D3AB8 !important"
+                      : "transparent",
+                    "&.Mui-selected": {
+                      backgroundColor: "#3D3AB8 !important",
+                    },
+                    "&:hover": {
+                      backgroundColor: "#5A57E0 !important",
+                    },
+                  }}
+                >
+                  {type}
+                </MenuItem>
+              ))}
             </Select>
-            <Box
-              sx={{
-                display: "flex",
-                gap: "9px",
-                alignItems: "center",
-              }}
-            >
+
+            <Box sx={{ display: "flex", gap: "9px", alignItems: "center" }}>
               <Switch
                 checked={mapping.required}
-                onChange={() => {
+                onChange={() =>
                   handleToggleRequired(
                     widgetTemplateDraftId,
                     mapping.draftId,
@@ -176,21 +228,16 @@ const WidgetSettingsBuilderMapping = ({
                     mapping.multiple,
                     mapping.twoWayBinding,
                     mapping.required,
-                  );
-                }}
+                  )
+                }
               />
               <TypographyMontserrat500>Required Field</TypographyMontserrat500>
             </Box>
-            <Box
-              sx={{
-                display: "flex",
-                gap: "9px",
-                alignItems: "center",
-              }}
-            >
+
+            <Box sx={{ display: "flex", gap: "9px", alignItems: "center" }}>
               <Switch
                 checked={mapping.multiple}
-                onChange={() => {
+                onChange={() =>
                   handleToggleMultiple(
                     widgetTemplateDraftId,
                     mapping.draftId,
@@ -198,26 +245,21 @@ const WidgetSettingsBuilderMapping = ({
                     mapping.multiple,
                     mapping.twoWayBinding,
                     mapping.required,
-                  );
-                }}
+                  )
+                }
               />
               <TypographyMontserrat500>Multiple</TypographyMontserrat500>
             </Box>
-            <Box
-              sx={{
-                display: "flex",
-                gap: "26px",
-              }}
-            >
+
+            <Box sx={{ display: "flex", gap: "26px" }}>
               <MediumMUIButton
-                onClick={() => {
-                  if (widgetTemplateId && mapping.sourceId)
-                    router.push(
-                      sanitizePath(
-                        `/widget_configuration?departmentId=${departmentId}&widgetTemplateId=${widgetTemplateId}&widgetTemplateMappingId=${mapping.sourceId}`,
-                      ),
-                    );
-                }}
+                onClick={() =>
+                  router.push(
+                    sanitizePath(
+                      `/widget_configuration?departmentId=${departmentId}&widgetTemplateId=${widgetTemplateId}&widgetTemplateMappingId=${mapping.sourceId}`,
+                    ),
+                  )
+                }
               >
                 <TypographyMontserrat500
                   sx={{ color: "white", fontSize: "16px" }}
@@ -225,7 +267,8 @@ const WidgetSettingsBuilderMapping = ({
                   ADD CSS UI
                 </TypographyMontserrat500>
               </MediumMUIButton>
-              <MediumMUIButton onClick={() => {}}>
+
+              <MediumMUIButton>
                 <TypographyMontserrat500
                   sx={{ color: "white", fontSize: "16px" }}
                 >
@@ -234,13 +277,13 @@ const WidgetSettingsBuilderMapping = ({
               </MediumMUIButton>
             </Box>
             <IconButton
-              onClick={() => {
-                if (mapping.sourceId === activeMappingButton) {
-                  setActiveMappingButton("");
-                } else {
-                  setActiveMappingButton(mapping.sourceId);
-                }
-              }}
+              onClick={() =>
+                setActiveMappingButton(
+                  activeMappingButton === mapping.sourceId
+                    ? ""
+                    : mapping.sourceId,
+                )
+              }
             >
               {activeMappingButton !== mapping.sourceId ? (
                 <ArrowUpIcon />
@@ -253,8 +296,7 @@ const WidgetSettingsBuilderMapping = ({
             <Box sx={{ marginLeft: "50px" }}>
               <SettingsBuilderCSSUI
                 isCSSUI
-                widgetTemplateId={widgetTemplateId}
-                widgetTemplateMappingId={mapping.sourceId}
+                widgetTemplateMappingDraftId={mapping.draftId}
               />
             </Box>
           )}

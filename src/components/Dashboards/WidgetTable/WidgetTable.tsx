@@ -8,42 +8,24 @@ import classNames from "classnames";
 import { ShevronDownIcon } from "@/assets/icons";
 import WidgetTabTable from "./WidgetTabTable";
 import WidgetFilterTabTable from "./WidgetFilterTabTable/WidgetFilterTabTable";
-import WidgetMappingsModal from "./WidgetMappingsModal";
 import { useAppSelector } from "@/src/hooks/typedAsyncThunk";
 import { IStorageTemp } from "@/src/models/IStorage";
 import { store } from "@/src/store/store";
 import { createWidgetMappingActions } from "@/src/store/actions/createWidgetMappingActions";
 import { getWidgetTemplateMappingsAction } from "@/src/store/actions/getWidgetTemplateMappingsAction";
-import MenuWidgetTable from "./MenuWidgetTable";
-import { EditConfigurationComponents } from "../../AllModals/WidgetConfigurationModal/ConfigurationComponents/EditConfigurationComponents";
-import { publishWidgetTemplateDraft } from "@/src/requests/Mapping/publishWidgetTemplateDraft";
 import { getWidgetMappigsAction } from "@/src/store/actions/getWidgetMappigsAction";
 import StoragesInComponent from "./StoragesInComponent";
 
 const WidgetTable = ({
-  openMenu,
-  setOpenMenu,
   draggedItem,
-  setDraggedItem,
   currentStorage,
 }: {
-  openMenu: boolean;
-  setOpenMenu: React.Dispatch<React.SetStateAction<boolean>>;
   draggedItem: any;
-  setDraggedItem: React.Dispatch<any>;
   currentStorage: IStorageTemp | null;
 }) => {
   const [draggingOverIndex, setDraggingOverIndex] = useState<
     string | undefined
   >(undefined);
-  const [openStorageData, setOpenStorageData] = useState(false);
-  const [widgetDraftId, setWidgetDraftId] = useState<string>();
-  const [openEditConfigurationComponents, setOpenEditConfigurationComponents] =
-    useState<boolean>(false);
-
-  const [openModal, setOpenModal] = useState("");
-  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-  const [isWidgetMappingsOpen, setWidgetMappingsOpen] = useState(false);
   const [actualMappingIdForSettings, setActualMappingIdForSettings] =
     useState("");
 
@@ -101,7 +83,6 @@ const WidgetTable = ({
   const handleDrop = async (
     index: string | undefined,
     event: React.DragEvent<HTMLDivElement>,
-    widgetTemplateId: string,
     widgetTemplateMappingId: string,
   ) => {
     event.preventDefault();
@@ -218,7 +199,6 @@ const WidgetTable = ({
                           mapping.widgetTemplateMappingId ===
                           widgetTemplateMapping.sourceId,
                       );
-
                       const filterWidgetMappings =
                         widgetMappings?.mappings.filter(
                           (mapping) =>
@@ -294,7 +274,6 @@ const WidgetTable = ({
                               handleDrop(
                                 filteredWidget.sourceId,
                                 event,
-                                filteredWidget.widgetTemplateId,
                                 widgetTemplateMapping.sourceId,
                               )
                             }
@@ -431,6 +410,7 @@ const WidgetTable = ({
                                   setActualMappingIdForSettings={
                                     setActualMappingIdForSettings
                                   }
+                                  types={widgetTemplateMapping.types}
                                 />
                               )}
                               {actualMappingIdForSettings &&
@@ -551,41 +531,6 @@ const WidgetTable = ({
                                 )}
                             </>
                           )}
-                          {openModal === widgetTemplateMapping.draftId && (
-                            <MenuWidgetTable
-                              setOpenStorageData={setOpenStorageData}
-                              widgetTemplateMapping={widgetTemplateMapping}
-                              widgetDraftId={widgetDraftId}
-                              openModal={openModal}
-                              anchorEl={anchorEl}
-                              setOpenModal={setOpenModal}
-                              widgetTemplateId={filteredWidget.widgetTemplateId}
-                              setOpenEditConfigurationComponents={
-                                setOpenEditConfigurationComponents
-                              }
-                              widgetMappingDraftId={findWidgetMapping?.draftId}
-                              setWidgetTemplateDraftId={
-                                setWidgetTemplateDraftId
-                              }
-                            />
-                          )}
-                          <EditConfigurationComponents
-                            openModal={openEditConfigurationComponents}
-                            handleCloseModal={async () => {
-                              setOpenEditConfigurationComponents(false);
-                              await publishWidgetTemplateDraft(
-                                widgetTemplateDraftId,
-                              );
-                              store.dispatch(
-                                getWidgetTemplateMappingsAction(
-                                  filteredWidget.widgetTemplateId,
-                                  setWidgetTemplateDraftId,
-                                ),
-                              );
-                            }}
-                            draftId={""}
-                            widgetTemplateDraftId={widgetTemplateDraftId}
-                          />
                         </Box>
                       );
                     })}
@@ -595,11 +540,6 @@ const WidgetTable = ({
           </Box>
         );
       })}
-      <WidgetMappingsModal
-        open={isWidgetMappingsOpen}
-        widgetDraftId={widgetDraftId}
-        onClose={() => setWidgetMappingsOpen(false)}
-      />
     </Box>
   );
 };

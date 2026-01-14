@@ -1,20 +1,21 @@
 "use client";
 
+import React, { useEffect, useMemo, useState } from "react";
+import { Box, CircularProgress, IconButton, Skeleton } from "@mui/material";
+import { Stack } from "@mui/system";
+import { useSelector } from "react-redux";
 import { ArrowUpIcon } from "@/public/icons/ArrowUp.icon";
-import { ArrowRightIcon } from "@mui/x-date-pickers";
+import ArrowRightIcon from "@mui/icons-material/KeyboardArrowRight";
 import {
   TypographyMontserrat500,
   TypographyMontserrat600,
 } from "@/src/styles/muiStyledGlobal";
-import { Box, IconButton } from "@mui/material";
-import React, { useState, useMemo, useEffect } from "react";
-import Configuration from "./Configuration/Configuration";
-import { useSelector } from "react-redux";
 import { State } from "@/src/store/initialState";
-import { Stack } from "@mui/system";
 import { store } from "@/src/store/store";
-import { getWidgetTemplateConfigurationsAction } from "@/src/store/actions/WidgetTemplateConfigurations/getWidgetTemplateConfigurationsAction";
-import { getWidgetTemplateMappingConfigurationsAction } from "@/src/store/actions/WidgetTemplateMappingConfigurations/getWidgetTemplateMappingConfigurationsAction";
+import { getWidgetTemplateDraftConfigurationsAction } from "@/src/store/actions/WidgetTemplateDraftConfigurations/getWidgetTemplateDraftConfigurationsAction";
+import { getWidgetTemplateDraftMappingConfigurationsAction } from "@/src/store/actions/WidgetTemplateDraftMappingConfigurations/getWidgetTemplateDraftMappingConfigurationsAction";
+
+import Configuration from "./Configuration/Configuration";
 
 const STANDARD_COLORS = [
   "#FF5733",
@@ -32,89 +33,98 @@ const STANDARD_COLORS = [
 ];
 
 const getRandomColor = (usedColors: Set<string>) => {
-  const availableColors = STANDARD_COLORS.filter((c) => !usedColors.has(c));
-  if (availableColors.length === 0) {
+  const available = STANDARD_COLORS.filter((c) => !usedColors.has(c));
+  if (!available.length) {
     let color;
     do {
       color = `hsl(${Math.floor(Math.random() * 360)}, 70%, 50%)`;
     } while (usedColors.has(color));
     return color;
   }
-  const randomIndex = Math.floor(Math.random() * availableColors.length);
-  return availableColors[randomIndex];
+  return available[Math.floor(Math.random() * available.length)];
 };
 
 const SettingsBuilderCSSUI = ({
   isCSSUI,
-  widgetTemplateId,
-  widgetTemplateMappingId,
+  widgetTemplateMappingDraftId,
 }: {
   isCSSUI: boolean;
-  widgetTemplateId: string;
-  widgetTemplateMappingId?: string;
+  widgetTemplateMappingDraftId?: string;
 }) => {
-  useEffect(() => {
-    if (widgetTemplateMappingId) {
-      console.log("widgetTemplateMappingId", widgetTemplateMappingId);
+  const widgetTemplateDraft = useSelector(
+    (state: State) => state.widgetTemplateDraft,
+  );
 
+  const widgetTemplateDraftConfigurations = useSelector(
+    (state: State) => state.widgetTemplateDraftConfigurations,
+  );
+
+  const widgetTemplateDraftMappingConfigurations = useSelector(
+    (state: State) => state.widgetTemplateDraftMappingConfigurations,
+  );
+
+  useEffect(() => {
+    if (widgetTemplateMappingDraftId) {
       store.dispatch(
-        getWidgetTemplateMappingConfigurationsAction(
-          widgetTemplateId,
+        getWidgetTemplateDraftMappingConfigurationsAction(
+          widgetTemplateDraft.draftId,
           "MAPPING",
-          widgetTemplateMappingId,
+          widgetTemplateMappingDraftId,
         ),
       );
     } else {
       store.dispatch(
-        getWidgetTemplateConfigurationsAction(widgetTemplateId, "UI"),
+        getWidgetTemplateDraftConfigurationsAction(
+          widgetTemplateDraft.draftId,
+          "UI",
+        ),
       );
     }
-  }, [widgetTemplateId, widgetTemplateMappingId]);
-  const widgetTemplateConfigurations = useSelector(
-    (state: State) => state.widgetTemplateConfigurations,
-  );
+  }, [widgetTemplateDraft.draftId, widgetTemplateMappingDraftId]);
 
-  const widgetTemplateMappingConfigurations = useSelector(
-    (state: State) => state.widgetTemplateMappingConfigurations,
-  );
+  const [sections, setSections] = useState<any[]>([]);
 
-  console.log("widgetTemplateConfigurations", widgetTemplateConfigurations);
-  console.log(
-    "widgetTemplateMappingConfigurations",
-    widgetTemplateMappingConfigurations,
-  );
+  useEffect(() => {
+    const next = widgetTemplateDraftMappingConfigurations?.sections?.length
+      ? widgetTemplateDraftMappingConfigurations.sections
+      : widgetTemplateDraftConfigurations?.sections || [];
 
-  const sections =
-    widgetTemplateMappingConfigurations?.sections &&
-    widgetTemplateMappingConfigurations.sections.length > 0
-      ? widgetTemplateMappingConfigurations.sections
-      : widgetTemplateConfigurations.sections || [];
+    setSections(next);
+  }, [
+    widgetTemplateDraftMappingConfigurations.sections,
+    widgetTemplateDraftConfigurations.sections,
+  ]);
 
-  const [openSections, setOpenSections] = useState<boolean[]>(() =>
-    sections.map(() => false),
-  );
+  const [openSections, setOpenSections] = useState<boolean[]>([]);
+
+  useEffect(() => {
+    setOpenSections(sections.map(() => false));
+  }, [sections]);
 
   const toggleSection = (index: number) => {
     setOpenSections((prev) => {
-      const newState = [...prev];
-      newState[index] = !newState[index];
-      return newState;
+      const copy = [...prev];
+      copy[index] = !copy[index];
+      return copy;
     });
   };
 
   const inputs = useMemo(() => {
     const usedColors = new Set<string>();
+
     return sections.flatMap((section) =>
-      section.tabs.flatMap((tab: any) =>
-        tab.elements.map((element: any) => {
+      (section.tabs || []).flatMap((tab: any) =>
+        (tab.elements || []).map((element: any) => {
           const color = getRandomColor(usedColors);
           usedColors.add(color);
+
           return {
+            id: element.draftId,
             name: element.name,
             value: element.value,
-            color,
-            id: element.id,
             type: element.type,
+            color,
+            element,
           };
         }),
       ),
@@ -126,99 +136,110 @@ const SettingsBuilderCSSUI = ({
       sx={{
         display: "flex",
         flexDirection: "column",
-        alignItems: "start",
         gap: "24px",
       }}
     >
-      <Box
-        sx={{
-          width: "350px",
-          display: "flex",
-          flexDirection: "column",
-          borderBottomLeftRadius: "6px",
-          borderBottomRightRadius: "6px",
-          backgroundColor: "rgba(16, 22, 28, 0.5)",
-          padding: "10px 20px",
-          gap: "10px",
-        }}
-      >
-        {sections.map((section, index) => (
-          <Stack key={index}>
-            <Box
-              sx={{
-                display: "flex",
-                justifyContent: "space-between",
-                borderBottom: "1px solid rgba(255, 255, 255, 0.15)",
-                alignItems: "center",
-              }}
-            >
-              <TypographyMontserrat600
-                sx={{ color: "white", fontSize: "16px" }}
-              >
-                {section.name}
-              </TypographyMontserrat600>
-              <IconButton onClick={() => toggleSection(index)}>
-                {openSections[index] ? (
-                  <ArrowUpIcon />
-                ) : (
-                  <ArrowRightIcon sx={{ color: "white" }} />
-                )}
-              </IconButton>
-            </Box>
-
-            {openSections[index] && (
+      {sections.length === 0 ? (
+        // <Skeleton
+        //   variant="rectangular"
+        //   width={350}
+        //   height={60}
+        //   animation="pulse"
+        //   sx={{
+        //     bgcolor: "#FFFFFF26",
+        //     borderRadius: "6px",
+        //   }}
+        // />
+        <CircularProgress />
+      ) : (
+        <Box
+          sx={{
+            width: "350px",
+            backgroundColor: "rgba(16, 22, 28, 0.5)",
+            borderBottomLeftRadius: "6px",
+            borderBottomRightRadius: "6px",
+            padding: "10px 20px",
+          }}
+        >
+          {sections.map((section, index) => (
+            <Stack key={index}>
               <Box
                 sx={{
                   display: "flex",
-                  flexDirection: "column",
-                  gap: "20px",
-                  mt: 1,
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  borderBottom: "1px solid rgba(255,255,255,0.15)",
                 }}
               >
-                {section.tabs[0].elements.map((element: any) => {
-                  const inputIndex = inputs.findIndex(
-                    (i) => i.name === element.name,
-                  );
-                  const inputColor = inputs[inputIndex]?.color;
-                  return (
-                    <Box
-                      key={element.name}
-                      sx={{ display: "flex", alignItems: "center", gap: 2 }}
-                    >
+                <TypographyMontserrat600 sx={{ color: "white" }}>
+                  {section.name}
+                </TypographyMontserrat600>
+
+                <IconButton onClick={() => toggleSection(index)}>
+                  {openSections[index] ? (
+                    <ArrowUpIcon />
+                  ) : (
+                    <ArrowRightIcon sx={{ color: "white" }} />
+                  )}
+                </IconButton>
+              </Box>
+
+              {openSections[index] && (
+                <Box
+                  sx={{
+                    mt: 1,
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: 2,
+                  }}
+                >
+                  {(section.tabs?.[0]?.elements || []).map((element: any) => {
+                    const inputIndex = inputs.findIndex(
+                      (i) => i.name === element.name,
+                    );
+
+                    const color = inputs[inputIndex]?.color;
+
+                    return (
                       <Box
-                        sx={{
-                          backgroundColor: inputColor,
-                          width: "24px",
-                          height: "24px",
-                          borderRadius: "50%",
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                        }}
+                        key={element.name}
+                        sx={{ display: "flex", alignItems: "center", gap: 2 }}
                       >
-                        <TypographyMontserrat500
-                          sx={{ fontSize: "12px", color: "black" }}
+                        <Box
+                          sx={{
+                            width: 24,
+                            height: 24,
+                            borderRadius: "50%",
+                            backgroundColor: color,
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                          }}
                         >
-                          {inputIndex + 1}
+                          <TypographyMontserrat500
+                            sx={{ fontSize: 12, color: "black" }}
+                          >
+                            {inputIndex + 1}
+                          </TypographyMontserrat500>
+                        </Box>
+
+                        <TypographyMontserrat500>
+                          {element.name}
                         </TypographyMontserrat500>
                       </Box>
-                      <TypographyMontserrat500>
-                        {element.name}
-                      </TypographyMontserrat500>
-                    </Box>
-                  );
-                })}
-              </Box>
-            )}
-          </Stack>
-        ))}
-      </Box>
+                    );
+                  })}
+                </Box>
+              )}
+            </Stack>
+          ))}
+        </Box>
+      )}
 
       {isCSSUI && (
         <Configuration
           inputs={inputs}
-          widgetTemplateId={widgetTemplateId}
-          widgetTemplateMappingId={widgetTemplateMappingId}
+          widgetTemplateMappingDraftId={widgetTemplateMappingDraftId}
         />
       )}
     </Box>
