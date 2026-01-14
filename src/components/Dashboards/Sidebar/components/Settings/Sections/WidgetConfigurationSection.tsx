@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import {
   TextField,
   Select as SelectMUI,
@@ -20,9 +20,19 @@ import { useSelector } from "react-redux";
 import { State } from "@/src/store/initialState";
 import { updateConfigurationValueWidgetDraftConfigurationsAction } from "@/src/store/actions/WidgetDraftConfigurations/updateConfigurationValueWidgetDraftConfigurationsAction";
 import { uploadFilesConfigurationsRequest } from "@/src/requests/WidgetConfigurations/uploadWidgetConfigurationsRequest";
-import { TypographyMontserrat500 } from "@/src/styles/muiStyledGlobal";
+import {
+  BigLightBlueButton,
+  TypographyMontserrat500,
+} from "@/src/styles/muiStyledGlobal";
 import { getWidgetMappingDraftConfigurationsAction } from "@/src/store/actions/WidgetMappingDraftConfigurations/getWidgetMappingDraftConfigurationsAction";
 import { updateConfigurationValueWidgetMappingDraftConfigurationsAction } from "@/src/store/actions/WidgetMappingDraftConfigurations/updateConfigurationValueWidgetMappingDraftConfigurationsAction";
+import { useAppDispatch, useAppSelector } from "@/src/hooks/typedAsyncThunk";
+import {
+  dashboardActions,
+  DashboardWidget,
+} from "@/src/store/slices/dashboard.slice";
+import { dashboardsAPI } from "@/src/store/api/dashboardsAPI";
+import { useParams } from "next/navigation";
 
 export default function MuiCheckboxButton({
   checked,
@@ -73,7 +83,6 @@ export default function MuiCheckboxButton({
   );
 }
 
-// Маппинг типов файлов на assetCategory/resourceType
 const getUploadConfig = (fieldType: string) => {
   switch (fieldType) {
     case "FILE":
@@ -119,75 +128,6 @@ export const WidgetConfigurationSection = ({
     }
   }, [widgetDraftId, widgetMappingDraftId]);
 
-  // useEffect(() => {
-  //   if (!widgetDraftConfigurations?.sections) {
-  //     setSections([]);
-  //     return;
-  //   }
-
-  //   const uiSections = widgetDraftConfigurations.sections.filter(
-  //     (s: any) => s.type === "UI",
-  //   );
-  //   setSections(uiSections);
-
-  //   const initialValues: Record<string, any> = {};
-
-  //   uiSections.forEach((section) => {
-  //     section?.tabs?.[0]?.elements?.forEach((el: any) => {
-  //       switch (el.type) {
-  //         case "SELECT_MENU":
-  //         case "SELECT":
-  //         case "BUTTON":
-  //           initialValues[el.id] = el.value?.values ?? [];
-  //           break;
-  //         case "CHECKBOX":
-  //         case "TOGGLE":
-  //           initialValues[el.id] = !!el.value?.value;
-  //           break;
-  //         case "NUMBER":
-  //         case "COUNTER":
-  //         case "RANGE":
-  //         case "PROGRESS":
-  //           initialValues[el.id] =
-  //             typeof el.value?.value === "number" ? el.value.value : 0;
-  //           break;
-  //         case "COLOR":
-  //           initialValues[el.id] = el.value?.value ?? "#000000";
-  //           break;
-  //         case "LINK":
-  //           initialValues[el.id] = {
-  //             name: el.value?.name ?? "",
-  //             value: el.value?.value ?? "",
-  //           };
-  //           break;
-  //         case "TEXT":
-  //         case "PHONE":
-  //         case "EMAIL":
-  //         case "PASSWORD":
-  //         case "REDACTOR":
-  //         case "LOGIN":
-  //         case "LABEL":
-  //         case "LINES":
-  //           initialValues[el.id] = el.value?.value ?? "";
-  //           break;
-  //         case "FILE":
-  //         case "CIRCLE_IMAGE":
-  //         case "ICON":
-  //         case "VIEW_DOC":
-  //           initialValues[el.id] = el.value ?? null;
-  //           break;
-  //         case "DATE":
-  //           initialValues[el.id] = el.value ?? {};
-  //           break;
-  //         default:
-  //           initialValues[el.id] = el.value ?? null;
-  //       }
-  //     });
-  //   });
-
-  //   setValues(initialValues);
-  // }, [widgetDraftConfigurations]);
-
   useEffect(() => {
     const source = widgetMappingDraftId
       ? widgetMappingDraftConfigurations
@@ -198,7 +138,6 @@ export const WidgetConfigurationSection = ({
       return;
     }
 
-    // больше НЕ фильтруем по type === "UI"
     const rawSections = source.sections;
     setSections(rawSections);
 
@@ -272,7 +211,6 @@ export const WidgetConfigurationSection = ({
     setValues((prev) => ({ ...prev, [id]: newVal }));
   };
 
-  // ⬅⬅⬅ ОБНОВЛЕННО: добавлен rawValue
   const triggerSave = async (
     id: string,
     fieldType?: string,
@@ -615,7 +553,6 @@ export const WidgetConfigurationSection = ({
 
                 updateValue(key, file);
 
-                // ⬅⬅⬅ здесь самое важное
                 await triggerSave(el.id, el.type, file, sectionId);
               }}
             />
@@ -654,14 +591,65 @@ export const WidgetConfigurationSection = ({
     }
   };
 
+  const dispatch = useAppDispatch();
+  const [createDraftFromDashboard] =
+    dashboardsAPI.useCreateDraftFromDashboardMutation();
+  const [publish] = dashboardsAPI.usePublishDraftMutation();
+  const [getWidgetDraft] = dashboardsAPI.useGetWidgetDraftMutation();
+
+  const params = useParams<{ id: string }>();
+  const dashboardId = params?.id as string;
+
+  const { dashboard, tempDashboard } = useAppSelector(
+    (state) => state.dashboard,
+  );
+
+  const handleSaveParameters = useCallback(async () => {
+    if (tempDashboard && dashboard) {
+      await publish({
+        draftId: tempDashboard.draftId,
+        groupId: tempDashboard.groupId,
+        name: tempDashboard.name,
+        description: tempDashboard.description,
+        columns: tempDashboard.columns,
+        rows: tempDashboard.rows,
+        publicAccess: tempDashboard.publicAccess,
+        modalWidth: tempDashboard.modalWidth,
+        modalHeight: tempDashboard.modalHeight,
+      }).unwrap();
+      const updateDashboardDraft = await createDraftFromDashboard({
+        sourceId: dashboard.id,
+      }).unwrap();
+      dispatch(dashboardActions.setTempDashboard(updateDashboardDraft));
+      console.log("updateDashboardDraft", updateDashboardDraft);
+      const { content } = await getWidgetDraft({
+        dashboardId: String(updateDashboardDraft?.draftId),
+      }).unwrap();
+      const updateWidgets: DashboardWidget[] = content.map((widget) => ({
+        id: widget.sourceId,
+        x: widget.x,
+        y: widget.y,
+        w: widget.width,
+        h: widget.height,
+        name: widget.name,
+        sourceId: widget.draftId,
+        htmlRootUrl: widget.htmlRootUrl,
+        widgetTemplateId: widget.widgetTemplateId,
+        type: "INFO_BLOCK",
+        preferredWidth: 200,
+        preferredHeight: 200,
+      }));
+
+      dispatch(dashboardActions.addWidgets(updateWidgets));
+    }
+  }, [dispatch, tempDashboard, dashboardId, dashboard]);
+
   return (
     <Box
       className={clsx("flex flex-col gap-2 p-2")}
       sx={{
         width: 260,
-        // height: "100vh",
         overflowY: "auto",
-        // paddingBottom: "250px",
         scrollbarWidth: "none",
         msOverflowStyle: "none",
         "&::-webkit-scrollbar": { display: "none" },
@@ -696,6 +684,16 @@ export const WidgetConfigurationSection = ({
           </AccordionDetails>
         </Accordion>
       ))}
+      <Stack
+        width="100%"
+        flexDirection="row"
+        justifyContent="end"
+        alignItems="center"
+      >
+        <BigLightBlueButton onClick={handleSaveParameters}>
+          Save
+        </BigLightBlueButton>
+      </Stack>
     </Box>
   );
 };

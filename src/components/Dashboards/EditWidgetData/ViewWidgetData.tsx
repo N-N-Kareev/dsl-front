@@ -4,14 +4,13 @@ import { useAppSelector } from "@/src/hooks/typedAsyncThunk";
 import WidgetTable from "@/src/components/Dashboards/WidgetTable/WidgetTable";
 import { Box, Stack, Paper } from "@mui/material";
 import { TypographyMontserrat500 } from "@/src/styles/muiStyledGlobal";
-import { useAppDispatch } from "@/src/hooks/typedAsyncThunk";
 
 export const EditWidgetData: React.FC<any> = () => {
-  const { currentStorage, targetWidget, widgetTemplateMappings, view } =
-    useAppSelector((state) => state.dashboard);
+  const { currentStorage, targetWidget } = useAppSelector(
+    (state) => state.dashboard,
+  );
 
   const [draggedItem, setDraggedItem] = useState<any | null>(null);
-  const [openMenu, setOpenMenu] = useState<boolean>(false);
 
   return (
     <Stack direction="row" height="100%" gap={1} sx={{ zIndex: 1000 }}>
@@ -90,10 +89,7 @@ export const EditWidgetData: React.FC<any> = () => {
           }}
         >
           <WidgetTable
-            openMenu={openMenu}
-            setOpenMenu={setOpenMenu}
             draggedItem={draggedItem}
-            setDraggedItem={setDraggedItem}
             currentStorage={currentStorage}
           />
         </Box>

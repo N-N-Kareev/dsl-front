@@ -44,6 +44,7 @@ import { widgetTemplateDraftConfigurationsSlice } from "./counter/widgetTemplate
 import { scriptInstanceBlockDraftSlice } from "./counter/scriptInstanceBlockDraftSlice";
 import { widgetTemplateMappingConfigurationsSlice } from "./counter/widgetTemplateMappingConfigurationsSlice";
 import { widgetMappingDraftConfigurationsSlice } from "./counter/widgetMappingDraftConfigurationsSlice";
+import { widgetTemplateDraftMappingConfigurationsSlice } from "./counter/widgetTemplateDraftMappingConfigurationsSlice";
 
 export const rootReducer = combineReducers({
   company: companySlice.reducer,
@@ -94,4 +95,6 @@ export const rootReducer = combineReducers({
     widgetTemplateMappingConfigurationsSlice.reducer,
   widgetMappingDraftConfigurations:
     widgetMappingDraftConfigurationsSlice.reducer,
+  widgetTemplateDraftMappingConfigurations:
+    widgetTemplateDraftMappingConfigurationsSlice.reducer,
 });

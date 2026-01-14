@@ -113,7 +113,11 @@ const ButtonsModal = ({ buttonsProps }: { buttonsProps: ButtonsProps }) => {
             Show Header
           </TypographyMontserrat500>
           <Box paddingLeft="24px">
-            <Switch value={showHeader} onClick={handleShowHeader} />
+            <Switch
+              checked={showHeader}
+              value={showHeader}
+              onClick={handleShowHeader}
+            />
           </Box>
         </Stack>
       </Stack>
@@ -236,7 +240,11 @@ const ButtonsModal = ({ buttonsProps }: { buttonsProps: ButtonsProps }) => {
               Show All
             </TypographyMontserrat500>
             <Box paddingLeft="24px">
-              <Switch value={showAll} onClick={handleShowAll} />
+              <Switch
+                checked={showAll}
+                value={showAll}
+                onClick={handleShowAll}
+              />
             </Box>
           </Stack>
           <Stack direction="column" gap="9px">
@@ -244,7 +252,11 @@ const ButtonsModal = ({ buttonsProps }: { buttonsProps: ButtonsProps }) => {
               Multiple Choice
             </TypographyMontserrat500>
             <Box paddingLeft="24px">
-              <Switch value={multipleChoice} onClick={handleMultipleChoice} />
+              <Switch
+                checked={multipleChoice}
+                value={multipleChoice}
+                onClick={handleMultipleChoice}
+              />
             </Box>
           </Stack>
         </Stack>

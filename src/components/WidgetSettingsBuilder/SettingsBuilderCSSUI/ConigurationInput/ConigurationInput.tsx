@@ -1,5 +1,3 @@
-import { updateConfigurationValueWidgetTemplateConfigurationsAction } from "@/src/store/actions/WidgetTemplateConfigurations/updateConfigurationValueWidgetTemplateConfigurationsAction";
-import { store } from "@/src/store/store";
 import { TypographyMontserrat500 } from "@/src/styles/muiStyledGlobal";
 import { Box, Stack } from "@mui/system";
 import React from "react";
@@ -8,21 +6,17 @@ import { RenderField } from "./RenderField";
 const ConigurationInput = ({
   color,
   name,
-  method,
   value,
   index,
   el,
-  widgetTemplateId,
-  widgetTemplateMappingId,
+  widgetTemplateMappingDraftId,
 }: {
   color: string;
   name: string;
-  method: (e: React.ChangeEvent<HTMLInputElement>) => void;
   value: any;
   index: number;
   el: any | null;
-  widgetTemplateId: string;
-  widgetTemplateMappingId?: string;
+  widgetTemplateMappingDraftId?: string;
 }) => {
   if (!el) return null;
 
@@ -67,11 +61,9 @@ const ConigurationInput = ({
       <RenderField
         key={el.id}
         type={el.type}
-        keyProp={el.id}
         value={value}
-        elem={el}
-        widgetTemplateId={widgetTemplateId}
-        widgetTemplateMappingId={widgetTemplateMappingId}
+        elem={el.element}
+        widgetTemplateMappingDraftId={widgetTemplateMappingDraftId}
       />
     </Stack>
   );

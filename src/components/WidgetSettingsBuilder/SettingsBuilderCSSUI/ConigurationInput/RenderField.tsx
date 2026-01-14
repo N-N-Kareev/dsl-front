@@ -3,19 +3,21 @@ import React, { useState } from "react";
 import { TextField, Stack } from "@mui/material";
 import MuiCheckboxButton from "@/src/components/Dashboards/Sidebar/components/Settings/Sections/WidgetConfigurationSection";
 import { ComponentType } from "@/src/components/ScriptWizard/config/componentTypes";
-import { useDispatch } from "react-redux";
-import { updateConfigurationValueWidgetTemplateConfigurationsAction } from "@/src/store/actions/WidgetTemplateConfigurations/updateConfigurationValueWidgetTemplateConfigurationsAction";
 import { store } from "@/src/store/store";
-import { updateConfigurationValueWidgetTemplateMappingConfigurationsAction } from "@/src/store/actions/WidgetTemplateMappingConfigurations/updateConfigurationValueWidgetTemplateMappingConfigurationsAction";
+import { updateConfigurationValueWidgetTemplateDraftMappingConfigurationsAction } from "@/src/store/actions/WidgetTemplateDraftMappingConfigurations/updateConfigurationValueWidgetTemplateDraftMappingConfigurationsAction";
+import { useSelector } from "react-redux";
+import { State } from "@/src/store/initialState";
+import { updateElementOnTabWidgetTemplateDraftConfigurationsAction } from "@/src/store/actions/WidgetTemplateDraftConfigurations/updateElementOnTabWidgetTemplateDraftConfigurationsAction";
 
 export const RenderField: React.FC<{
   type: ComponentType;
-  keyProp: string;
   value: any;
   elem?: any | null;
-  widgetTemplateId: string;
-  widgetTemplateMappingId?: string;
-}> = ({ keyProp, value, elem, widgetTemplateId, widgetTemplateMappingId }) => {
+  widgetTemplateMappingDraftId?: string;
+}> = ({ value, elem, widgetTemplateMappingDraftId }) => {
+  const widgetTemplateDraft = useSelector(
+    (state: State) => state.widgetTemplateDraft,
+  );
   const elemType = elem.type;
 
   const [localValue, setLocalValue] = useState(() => {
@@ -46,9 +48,7 @@ export const RenderField: React.FC<{
         return value ?? { name: "", value: "" };
 
       case "BUTTON":
-        // Если values массив → показываем строку "1,2,3"
         if (Array.isArray(value?.values)) return value.values.join(",");
-        // fallback
         if (typeof value?.value === "string") return value.value;
         return "";
 
@@ -76,25 +76,34 @@ export const RenderField: React.FC<{
     },
   };
 
-  // ----------------------- SAVE FUNCTIONS -----------------------
-
   const saveText = (val: string) => {
     const transformed = { value: val ?? "" };
     setLocalValue(val);
-    if (widgetTemplateMappingId) {
+    if (widgetTemplateMappingDraftId) {
       store.dispatch(
-        updateConfigurationValueWidgetTemplateMappingConfigurationsAction(
-          widgetTemplateId,
-          keyProp,
+        updateConfigurationValueWidgetTemplateDraftMappingConfigurationsAction(
+          widgetTemplateDraft.draftId,
+          elem.draftId,
+          elem.metadata,
+          elem.name,
+          elem.x,
+          elem.y,
+          elem.width,
+          elem.height,
           transformed,
-          widgetTemplateMappingId,
         ),
       );
     } else {
       store.dispatch(
-        updateConfigurationValueWidgetTemplateConfigurationsAction(
-          widgetTemplateId,
-          keyProp,
+        updateElementOnTabWidgetTemplateDraftConfigurationsAction(
+          widgetTemplateDraft.draftId,
+          elem.draftId,
+          elem.metadata,
+          elem.name,
+          elem.x,
+          elem.y,
+          elem.width,
+          elem.height,
           transformed,
         ),
       );
@@ -104,20 +113,31 @@ export const RenderField: React.FC<{
   const saveNumber = (val: number) => {
     const transformed = { value: val ?? 0 };
     setLocalValue(val);
-    if (widgetTemplateMappingId) {
+    if (widgetTemplateMappingDraftId) {
       store.dispatch(
-        updateConfigurationValueWidgetTemplateMappingConfigurationsAction(
-          widgetTemplateId,
-          keyProp,
+        updateConfigurationValueWidgetTemplateDraftMappingConfigurationsAction(
+          widgetTemplateDraft.draftId,
+          elem.draftId,
+          elem.metadata,
+          elem.name,
+          elem.x,
+          elem.y,
+          elem.width,
+          elem.height,
           transformed,
-          widgetTemplateMappingId,
         ),
       );
     } else {
       store.dispatch(
-        updateConfigurationValueWidgetTemplateConfigurationsAction(
-          widgetTemplateId,
-          keyProp,
+        updateElementOnTabWidgetTemplateDraftConfigurationsAction(
+          widgetTemplateDraft.draftId,
+          elem.draftId,
+          elem.metadata,
+          elem.name,
+          elem.x,
+          elem.y,
+          elem.width,
+          elem.height,
           transformed,
         ),
       );
@@ -127,20 +147,31 @@ export const RenderField: React.FC<{
   const saveColor = (val: string) => {
     const transformed = { value: val ?? "#000000" };
     setLocalValue(val);
-    if (widgetTemplateMappingId) {
+    if (widgetTemplateMappingDraftId) {
       store.dispatch(
-        updateConfigurationValueWidgetTemplateMappingConfigurationsAction(
-          widgetTemplateId,
-          keyProp,
+        updateConfigurationValueWidgetTemplateDraftMappingConfigurationsAction(
+          widgetTemplateDraft.draftId,
+          elem.draftId,
+          elem.metadata,
+          elem.name,
+          elem.x,
+          elem.y,
+          elem.width,
+          elem.height,
           transformed,
-          widgetTemplateMappingId,
         ),
       );
     } else {
       store.dispatch(
-        updateConfigurationValueWidgetTemplateConfigurationsAction(
-          widgetTemplateId,
-          keyProp,
+        updateElementOnTabWidgetTemplateDraftConfigurationsAction(
+          widgetTemplateDraft.draftId,
+          elem.draftId,
+          elem.metadata,
+          elem.name,
+          elem.x,
+          elem.y,
+          elem.width,
+          elem.height,
           transformed,
         ),
       );
@@ -150,20 +181,31 @@ export const RenderField: React.FC<{
   const saveCheckbox = (val: boolean) => {
     const transformed = { value: !!val };
     setLocalValue(val);
-    if (widgetTemplateMappingId) {
+    if (widgetTemplateMappingDraftId) {
       store.dispatch(
-        updateConfigurationValueWidgetTemplateMappingConfigurationsAction(
-          widgetTemplateId,
-          keyProp,
+        updateConfigurationValueWidgetTemplateDraftMappingConfigurationsAction(
+          widgetTemplateDraft.draftId,
+          elem.draftId,
+          elem.metadata,
+          elem.name,
+          elem.x,
+          elem.y,
+          elem.width,
+          elem.height,
           transformed,
-          widgetTemplateMappingId,
         ),
       );
     } else {
       store.dispatch(
-        updateConfigurationValueWidgetTemplateConfigurationsAction(
-          widgetTemplateId,
-          keyProp,
+        updateElementOnTabWidgetTemplateDraftConfigurationsAction(
+          widgetTemplateDraft.draftId,
+          elem.draftId,
+          elem.metadata,
+          elem.name,
+          elem.x,
+          elem.y,
+          elem.width,
+          elem.height,
           transformed,
         ),
       );
@@ -171,7 +213,6 @@ export const RenderField: React.FC<{
   };
 
   const saveButton = (val: string) => {
-    // Превращаем "1,2,3" → ["1","2","3"]
     const arr = val.includes(",")
       ? val
           .split(",")
@@ -182,21 +223,31 @@ export const RenderField: React.FC<{
     const transformed = { values: arr };
 
     setLocalValue(val);
-
-    if (widgetTemplateMappingId) {
+    if (widgetTemplateMappingDraftId) {
       store.dispatch(
-        updateConfigurationValueWidgetTemplateMappingConfigurationsAction(
-          widgetTemplateId,
-          keyProp,
+        updateConfigurationValueWidgetTemplateDraftMappingConfigurationsAction(
+          widgetTemplateDraft.draftId,
+          elem.draftId,
+          elem.metadata,
+          elem.name,
+          elem.x,
+          elem.y,
+          elem.width,
+          elem.height,
           transformed,
-          widgetTemplateMappingId,
         ),
       );
     } else {
       store.dispatch(
-        updateConfigurationValueWidgetTemplateConfigurationsAction(
-          widgetTemplateId,
-          keyProp,
+        updateElementOnTabWidgetTemplateDraftConfigurationsAction(
+          widgetTemplateDraft.draftId,
+          elem.draftId,
+          elem.metadata,
+          elem.name,
+          elem.x,
+          elem.y,
+          elem.width,
+          elem.height,
           transformed,
         ),
       );
@@ -206,27 +257,36 @@ export const RenderField: React.FC<{
   const saveLink = (val: { name: string; value: string }) => {
     const transformed = { name: val.name ?? "", value: val.value ?? "" };
     setLocalValue(val);
-    if (widgetTemplateMappingId) {
+    if (widgetTemplateMappingDraftId) {
       store.dispatch(
-        updateConfigurationValueWidgetTemplateMappingConfigurationsAction(
-          widgetTemplateId,
-          keyProp,
+        updateConfigurationValueWidgetTemplateDraftMappingConfigurationsAction(
+          widgetTemplateDraft.draftId,
+          elem.draftId,
+          elem.metadata,
+          elem.name,
+          elem.x,
+          elem.y,
+          elem.width,
+          elem.height,
           transformed,
-          widgetTemplateMappingId,
         ),
       );
     } else {
       store.dispatch(
-        updateConfigurationValueWidgetTemplateConfigurationsAction(
-          widgetTemplateId,
-          keyProp,
+        updateElementOnTabWidgetTemplateDraftConfigurationsAction(
+          widgetTemplateDraft.draftId,
+          elem.draftId,
+          elem.metadata,
+          elem.name,
+          elem.x,
+          elem.y,
+          elem.width,
+          elem.height,
           transformed,
         ),
       );
     }
   };
-
-  // ----------------------- RENDER -----------------------
 
   if (elemType === "CHECKBOX" || elemType === "TOGGLE") {
     return <MuiCheckboxButton checked={!!localValue} onChange={saveCheckbox} />;

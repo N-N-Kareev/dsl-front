@@ -2,7 +2,6 @@ import { ActivitiesClock } from "@/public/icons/ActivitiesClock.icon";
 import { AddChartIcon } from "@/public/icons/AddChart.icon";
 import { AddDatabaseIcon } from "@/public/icons/AddDatabase.icon";
 import { AddWidgetIcon } from "@/public/icons/AddWidget.icon";
-import { AgreementIcon } from "@/public/icons/Agreement.icon";
 import { ChartIcon } from "@/public/icons/Chart.icon";
 import { CreateIcon } from "@/public/icons/Create.icon";
 import { DataIcon } from "@/public/icons/Data.icon";
@@ -17,7 +16,6 @@ import { LibraryIcon } from "@/public/icons/Library.icon";
 import { PeopleIcon } from "@/public/icons/People.icon";
 import { PeoplesIcon } from "@/public/icons/Peoples.icon";
 import { SettingsIcon } from "@/public/icons/Settings.icon";
-import { ShakeHandsIcon } from "@/public/icons/ShakeHands.icon";
 import { TagsIcon } from "@/public/icons/Tags.icon";
 import { TaskListIcon } from "@/public/icons/TaskList.icon";
 import { TemplatesIcon } from "@/public/icons/Templates.icon";
@@ -25,7 +23,6 @@ import { TwoDocs } from "@/public/icons/TwoDocs.icon";
 import { WidgetsIcon } from "@/public/icons/Widgets.icon";
 import { Department } from "@/src/store/counter/departmentsSlice";
 import { Role } from "@/src/store/counter/roleSlice";
-import { DashboardsWithDepartment } from "../MainSidebar";
 
 export interface SidebarElementsInteraface {
   href: string;
@@ -41,7 +38,6 @@ export interface SidebarElementsInteraface {
 
 export const SidebarItems = (
   departments?: Department[],
-  dashboardsWithDepartment?: DashboardsWithDepartment[],
   userRole?: Role,
 ): SidebarElementsInteraface[] => {
   return [
@@ -142,11 +138,6 @@ export const SidebarItems = (
             )?.access;
           })
           .map((item) => {
-            const currentDashboardWithDepartment =
-              dashboardsWithDepartment?.find(
-                (dashboardItem) => dashboardItem.departmentId === item.id,
-              );
-
             const departmentAccess =
               userRole?.name &&
               userRole?.departmentDataAccess.find(
@@ -160,24 +151,6 @@ export const SidebarItems = (
               isDepartment: true,
               deparrmentId: item.id,
               children: [
-                ...(currentDashboardWithDepartment
-                  ? currentDashboardWithDepartment?.content
-                      .filter((item) => {
-                        const access = userRole?.dashboardDataAccess.find(
-                          (access) => access.id === item.id,
-                        );
-                        return access;
-                      })
-                      .map((dashboard) => {
-                        return {
-                          href: `/viewing_dashboard_page/${dashboard.id}?departmentId=${item.id}`,
-                          icon: <AgreementIcon />,
-                          title: dashboard.name,
-                          dashboardId: dashboard.id,
-                          children: null,
-                        };
-                      })
-                  : []),
                 ...(userRole
                   ? userRole.name === "Administrator" ||
                     departmentAccess === "WRITE"
@@ -188,7 +161,6 @@ export const SidebarItems = (
                           title: "Create a script",
                           children: [],
                         },
-
                         {
                           href: `/create_widget/?departmentId=${item.id}`,
                           icon: <AddChartIcon />,

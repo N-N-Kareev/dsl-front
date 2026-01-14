@@ -1,15 +1,15 @@
-import { PayloadAction, ThunkAction } from '@reduxjs/toolkit';
-import { RooteState } from '../store';
-import { getWidgetTemplateById } from '@/src/requests/getWidgetTemplateById';
+import { PayloadAction, ThunkAction } from "@reduxjs/toolkit";
+import { RooteState } from "../store";
+import { getWidgetTemplateById } from "@/src/requests/getWidgetTemplateById";
 import {
-  WidgetTemplateOne,
-  widgetTemlateOneGet
-} from '../counter/widgetTemlateOneSlice';
+  widgetTemlateOneGet,
+  WidgetTemplate,
+} from "../counter/widgetTemlateOneSlice";
 
 export const getWidgetTemlateOne =
   (
-    widgetTemplateId: string | null
-  ): ThunkAction<void, RooteState, unknown, PayloadAction<WidgetTemplateOne>> =>
+    widgetTemplateId: string | null,
+  ): ThunkAction<void, RooteState, unknown, PayloadAction<WidgetTemplate>> =>
   async (dispatch): Promise<void | unknown> => {
     try {
       const data = await getWidgetTemplateById(widgetTemplateId);

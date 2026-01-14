@@ -97,7 +97,7 @@ export const Select: React.FC<SelectProps> = ({
         {open ? (
           <div
             className={classNames(
-              "border border-dsl-gray-800 absolute left-0 top-full w-full flex flex-col pt-1 pb-2 bg-black rounded-b-md overflow-hidden z-30",
+              "border border-dsl-gray-800 absolute left-0 top-full w-full flex flex-col pt-1 pb-2 bg-black rounded-b-md overflow-hidden z-30 custom-scroll",
             )}
             style={{ ...sx, maxHeight: "45vh", overflowY: "auto" }}
           >
