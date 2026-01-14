@@ -33,6 +33,7 @@ ${hasPieChartComponents ? `initChartComponents('pie-chart-json');` : ''}
 // Generic chart initialization function
 function initChartComponents(componentId) {
 const chartContainers = document.querySelectorAll('[data-component-id="' + componentId + '"]');
+console.warn('[Chart] Canvas not found in container');
 
 chartContainers.forEach(container => {
 const canvas = container.querySelector('canvas');

@@ -521,6 +521,7 @@ export function registerComponents(editor: Editor) {
     }
   });
 
+  // 1. Обработчик выбора компонента - обновляет список страниц в трейте
   editor.on('component:selected', (model) => {
     if (model.get('type') !== 'mui-link') return;
 
@@ -528,60 +529,252 @@ export function registerComponents(editor: Editor) {
     if (!trait) return;
 
     const pages = editor.Pages.getAll();
+    const currentPage = editor.Pages.getSelected();
 
     const options = pages.map((page: any) => {
       const name = page.getName() || page.getId();
       const id = page.getId();
-      return { id: id, name: name };
+      const isCurrent = page === currentPage;
+      const displayName = isCurrent ? `📍 ${name} (Current)` : name;
+      return { id, name: displayName };
     });
 
     trait.set('options', options);
   });
 
+  // 2. Обработчик изменения page-link - генерирует правильный URL
   editor.on('component:update:page-link', (model) => {
-    const pageId = model.getTrait('page-link')?.getValue();
+    if (model.get('type') !== 'mui-link') return;
+
+    const pageLinkTrait = model.getTrait('page-link');
     const hrefTrait = model.getTrait('href');
+    const pageId = pageLinkTrait?.getValue();
 
     if (pageId) {
-      const page = editor.Pages.get(pageId);
+      const pages = editor.Pages.getAll();
+      const page = pages.find((p: any) => p.getId() === pageId);
+      const currentPage = editor.Pages.getSelected();
+
       if (page) {
         const pageName = page.getName() || page.getId();
-        const slug = pageName.toLowerCase().trim().replace(/\s+/g, '-');
-        const finalUrl = `${slug}.html`;
+        const isCurrentPage = page === currentPage;
 
-        if (hrefTrait) hrefTrait.setValue(finalUrl);
+        let finalUrl: string;
+        if (isCurrentPage) {
+          finalUrl = 'index.html';
+        } else {
+          const slug = pageName.toLowerCase().trim().replace(/\s+/g, '-');
+          finalUrl = `${slug}.html`;
+        }
+
+        if (hrefTrait) {
+          hrefTrait.setValue(finalUrl);
+        }
 
         model.addAttributes({
           href: finalUrl,
+          'data-href': finalUrl,
           'data-page-id': pageId
         });
+
+        model.components(pageName);
       }
     } else {
-      model.addAttributes({ 'data-page-id': '' });
-    }
-  });
-  // Внутри useEffect или функции init, где есть доступ к переменной `editor`
-
-  editor.on('component:update:page-link', (component) => {
-    const trait = component.getTrait('page-link');
-    const pageId = trait?.getValue();
-
-    if (pageId) {
-      const page = editor.Pages.get(pageId);
-      if (page) {
-        const pageName = page.getName();
-
-        component.components(pageName);
-
-        component.addAttributes({ 'data-page-id': pageId });
-      }
-    } else {
-      const currentHref = component.getAttributes().href;
+      model.addAttributes({ 'data-page-id': '', 'data-href': '' });
+      const currentHref = model.getAttributes().href;
       if (!currentHref || currentHref === '#') {
-        component.components('Link');
+        model.components('Link');
       }
     }
   });
+
+  // 3. КРИТИЧНО: Обработчик переключения страниц в GrapesJS
+  editor.on('page:select', (newPage, prevPage) => {
+    // Обновляем ВСЕ mui-link компоненты на ВСЕХ страницах
+    const allPages = editor.Pages.getAll();
+
+    allPages.forEach((page: any) => {
+      const pageComponent = page.getMainComponent();
+      const allLinks = pageComponent
+        .find('*')
+        .filter((comp: any) => comp.get('type') === 'mui-link');
+
+      allLinks.forEach((linkModel: any) => {
+        const pageId = linkModel.getAttributes()['data-page-id'];
+
+        if (pageId) {
+          const targetPage = editor.Pages.get(pageId);
+
+          if (targetPage) {
+            const pageName = targetPage.getName() || targetPage.getId();
+            const isCurrentPage = targetPage === newPage;
+
+            let finalUrl: string;
+            if (isCurrentPage) {
+              finalUrl = 'index.html';
+            } else {
+              const slug = pageName.toLowerCase().trim().replace(/\s+/g, '-');
+              finalUrl = `${slug}.html`;
+            }
+
+            const hrefTrait = linkModel.getTrait('href');
+            if (hrefTrait) {
+              hrefTrait.setValue(finalUrl);
+            }
+
+            linkModel.addAttributes({
+              href: finalUrl,
+              'data-href': finalUrl
+            });
+          }
+        }
+      });
+    });
+
+    // Обновляем трейт текущего выбранного компонента (если это mui-link)
+    const selectedComponent = editor.getSelected();
+    if (selectedComponent && selectedComponent.get('type') === 'mui-link') {
+      const trait = selectedComponent.getTrait('page-link');
+      if (trait) {
+        const pages = editor.Pages.getAll();
+        const options = pages.map((page: any) => {
+          const name = page.getName() || page.getId();
+          const id = page.getId();
+          const isCurrent = page === newPage;
+          const displayName = isCurrent ? `📍 ${name} (Current)` : name;
+          return { id, name: displayName };
+        });
+        trait.set('options', options);
+      }
+    }
+  });
+
+  // 4. Обработчик добавления новой страницы
+  editor.on('page:add', (page) => {
+    setTimeout(() => {
+      // Пересчитываем все ссылки после добавления новой страницы
+      const allPages = editor.Pages.getAll();
+      const currentPage = editor.Pages.getSelected();
+
+      allPages.forEach((p: any) => {
+        const pageComponent = p.getMainComponent();
+        const allLinks = pageComponent
+          .find('*')
+          .filter((comp: any) => comp.get('type') === 'mui-link');
+
+        allLinks.forEach((linkModel: any) => {
+          const trait = linkModel.getTrait('page-link');
+          if (trait) {
+            const options = allPages.map((pg: any) => {
+              const name = pg.getName() || pg.getId();
+              const id = pg.getId();
+              const isCurrent = pg === currentPage;
+              const displayName = isCurrent ? `📍 ${name} (Current)` : name;
+              return { id, name: displayName };
+            });
+            trait.set('options', options);
+          }
+        });
+      });
+    }, 100);
+  });
+
+  // 5. Обработчик удаления страницы
+  editor.on('page:remove', (page) => {
+    const removedPageId = page.getId();
+
+    // Очищаем ссылки, которые вели на удалённую страницу
+    const allPages = editor.Pages.getAll();
+
+    allPages.forEach((p: any) => {
+      const pageComponent = p.getMainComponent();
+      const allLinks = pageComponent
+        .find('*')
+        .filter((comp: any) => comp.get('type') === 'mui-link');
+
+      allLinks.forEach((linkModel: any) => {
+        const pageId = linkModel.getAttributes()['data-page-id'];
+
+        if (pageId === removedPageId) {
+          // Сбрасываем ссылку
+          linkModel.addAttributes({
+            href: '#',
+            'data-href': '',
+            'data-page-id': ''
+          });
+
+          const pageLinkTrait = linkModel.getTrait('page-link');
+          if (pageLinkTrait) {
+            pageLinkTrait.setValue('');
+          }
+
+          linkModel.components('Link');
+        }
+      });
+    });
+  });
+
+  // // editor.on('component:selected', (model) => {
+  // //   if (model.get('type') !== 'mui-link') return;
+
+  // //   const trait = model.getTrait('page-link');
+  // //   if (!trait) return;
+
+  // //   const pages = editor.Pages.getAll();
+
+  // //   const options = pages.map((page: any) => {
+  // //     const name = page.getName() || page.getId();
+  // //     const id = page.getId();
+  // //     return { id: id, name: name };
+  // //   });
+
+  // //   trait.set('options', options);
+  // // });
+
+  // editor.on('component:update:page-link', (model) => {
+  //   const pageId = model.getTrait('page-link')?.getValue();
+  //   const hrefTrait = model.getTrait('href');
+
+  //   if (pageId) {
+  //     const page = editor.Pages.get(pageId);
+  //     if (page) {
+  //       const pageName = page.getName() || page.getId();
+  //       const slug = pageName.toLowerCase().trim().replace(/\s+/g, '-');
+  //       const finalUrl = `${slug}.html`;
+
+  //       if (hrefTrait) hrefTrait.setValue(finalUrl);
+
+  //       model.addAttributes({
+  //         href: finalUrl,
+  //         'data-page-id': pageId
+  //       });
+  //     }
+  //   } else {
+  //     model.addAttributes({ 'data-page-id': '' });
+  //   }
+  // });
+  // // Внутри useEffect или функции init, где есть доступ к переменной `editor`
+
+  // editor.on('component:update:page-link', (component) => {
+  //   const trait = component.getTrait('page-link');
+  //   const pageId = trait?.getValue();
+
+  //   if (pageId) {
+  //     const page = editor.Pages.get(pageId);
+  //     if (page) {
+  //       const pageName = page.getName();
+
+  //       component.components(pageName);
+
+  //       component.addAttributes({ 'data-page-id': pageId });
+  //     }
+  //   } else {
+  //     const currentHref = component.getAttributes().href;
+  //     if (!currentHref || currentHref === '#') {
+  //       component.components('Link');
+  //     }
+  //   }
+  // });
 
   components.forEach((config) => {
     if (registeredTypes.has(config.type)) {

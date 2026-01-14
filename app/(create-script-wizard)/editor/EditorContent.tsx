@@ -96,6 +96,75 @@ export default function EditorContent() {
   //   };
   // }, [codeGeneration, editorState.name]);
 
+  // const getEditorCode = useCallback(() => {
+  //   if (typeof window === 'undefined') {
+  //     return { html: '', css: '', js: '', pages: [], currentPageId: '' };
+  //   }
+
+  //   const editor = (window as any)?.editor;
+  //   if (!editor)
+  //     return { html: '', css: '', js: '', pages: [], currentPageId: '' };
+
+  //   // 1. ПОЛУЧАЕМ ID ТЕКУЩЕЙ СТРАНИЦЫ
+  //   // Это ключевой момент, чтобы save-функция знала, кого назвать "index"
+  //   const selectedPage = editor.Pages.getSelected();
+  //   const currentPageId = selectedPage ? selectedPage.getId() : '';
+
+  //   const globalCss = editor.getCss({ avoidProtected: true });
+  //   const componentJs = editor.getJs();
+  //   const templateJs = generateWidgetJS();
+
+  //   const finalJs = `${templateJs}\n\n${componentJs}`;
+
+  //   const htmlGenerator = editor.CodeManager.getGenerator('htmljs');
+  //   // 2. Получаем генератор CSS для изоляции стилей страниц
+  //   const cssGenerator = editor.CodeManager.getGenerator('css');
+
+  //   const pagesData = editor.Pages.getAll().map((page: any) => {
+  //     const component = page.getMainComponent();
+  //     const pageName = page.getName() || 'Untitled';
+
+  //     let rawPageHtml = '';
+  //     try {
+  //       rawPageHtml = htmlGenerator.build(component);
+  //     } catch (e) {
+  //       console.warn('HTML generation failed, fallback to toHTML', e);
+  //       rawPageHtml = component.toHTML();
+  //     }
+
+  //     const { html: processedHtml } = codeGeneration.processPageContent(
+  //       editor,
+  //       component,
+  //       rawPageHtml,
+  //       pageName
+  //     );
+
+  //     // 3. Генерируем CSS конкретно для этой страницы
+  //     let pageCss = '';
+  //     try {
+  //       pageCss = cssGenerator.build(component);
+  //     } catch (e) {
+  //       pageCss = globalCss;
+  //     }
+
+  //     return {
+  //       id: page.getId(),
+  //       name: pageName,
+  //       html: processedHtml,
+  //       css: pageCss // Добавляем CSS в объект страницы
+  //     };
+  //   });
+
+  //   return {
+  //     html: editor.getHtml(),
+  //     css: globalCss,
+  //     js: finalJs,
+  //     pages: pagesData,
+  //     currentPageId: currentPageId // <--- ВОЗВРАЩАЕМ ID
+  //   };
+  // }, [codeGeneration, editorState.name]);
+  // Внутри EditorContent.tsx
+
   const getEditorCode = useCallback(() => {
     if (typeof window === 'undefined') {
       return { html: '', css: '', js: '', pages: [], currentPageId: '' };
@@ -105,53 +174,118 @@ export default function EditorContent() {
     if (!editor)
       return { html: '', css: '', js: '', pages: [], currentPageId: '' };
 
-    // 1. ПОЛУЧАЕМ ID ТЕКУЩЕЙ СТРАНИЦЫ
-    // Это ключевой момент, чтобы save-функция знала, кого назвать "index"
     const selectedPage = editor.Pages.getSelected();
     const currentPageId = selectedPage ? selectedPage.getId() : '';
 
+    // Глобальный CSS (на случай аварийного фоллбека)
     const globalCss = editor.getCss({ avoidProtected: true });
+
     const componentJs = editor.getJs();
     const templateJs = generateWidgetJS();
-
     const finalJs = `${templateJs}\n\n${componentJs}`;
 
     const htmlGenerator = editor.CodeManager.getGenerator('htmljs');
-    // 2. Получаем генератор CSS для изоляции стилей страниц
-    const cssGenerator = editor.CodeManager.getGenerator('css');
+
+    // --- ХЕЛПЕР: Сборщик полного CSS для страницы ---
+    const getPageSpecificCss = (rootComponent: any) => {
+      const cssComposer = editor.Css;
+      const allRules = cssComposer.getAll(); // Все правила проекта
+
+      // 1. Собираем все ID и Классы, используемые на странице
+      const validSelectors = new Set<string>();
+
+      const traverse = (comp: any) => {
+        // ID
+        const id = comp.getId();
+        if (id) validSelectors.add(`#${id}`);
+
+        // Классы
+        const classes = comp.getClasses(); // Возвращает массив строк
+        classes.forEach((cls: string) => validSelectors.add(`.${cls}`));
+
+        // Рекурсия
+        comp.get('components').forEach((child: any) => traverse(child));
+      };
+
+      traverse(rootComponent);
+
+      let finalCss = '';
+
+      // 2. Фильтруем правила
+      allRules.forEach((rule: any) => {
+        const selectors = rule.get('selectors');
+        let shouldInclude = false;
+
+        // Если у правила нет селекторов (например, body {} или div {}), включаем его
+        if (selectors.length === 0) {
+          // Осторожно: иногда это пустые правила, но часто это стили тегов
+          // Проверяем matched rules вручную или просто включаем
+          // Для безопасности можно включить, если это не приватные стили GJS
+          if (rule.toCSS().trim() !== '') shouldInclude = true;
+        } else {
+          // Проверяем, есть ли хоть один селектор правила на нашей странице
+          // selectors - это коллекция моделей Selector
+          const hasMatch = selectors.some((selector: any) => {
+            const name = selector.get('name');
+            const type = selector.get('type'); // 1 = class, 2 = id
+
+            if (type === 1) return validSelectors.has(`.${name}`); // Class
+            if (type === 2) return validSelectors.has(`#${name}`); // ID
+            return false;
+          });
+
+          if (hasMatch) shouldInclude = true;
+        }
+
+        if (shouldInclude) {
+          // toCSS() автоматически включает медиа-запросы (mediaText), если они есть
+          finalCss += rule.toCSS() + '\n';
+        }
+      });
+
+      return finalCss;
+    };
 
     const pagesData = editor.Pages.getAll().map((page: any) => {
       const component = page.getMainComponent();
       const pageName = page.getName() || 'Untitled';
 
+      // --- HTML ---
       let rawPageHtml = '';
       try {
         rawPageHtml = htmlGenerator.build(component);
       } catch (e) {
-        console.warn('HTML generation failed, fallback to toHTML', e);
+        console.warn('HTML generation failed', e);
         rawPageHtml = component.toHTML();
       }
 
-      const { html: processedHtml } = codeGeneration.processPageContent(
-        editor,
-        component,
-        rawPageHtml,
-        pageName
-      );
+      // Переменные + нормализация HTML
+      const { html: processedHtml, cssVariables } =
+        codeGeneration.processPageContent(
+          editor,
+          component,
+          rawPageHtml,
+          pageName
+        );
 
-      // 3. Генерируем CSS конкретно для этой страницы
-      let pageCss = '';
+      // --- CSS (Полный сбор) ---
+      // Используем наш новый мощный хелпер вместо стандартного генератора
+      let pageFullStyles = '';
       try {
-        pageCss = cssGenerator.build(component);
+        pageFullStyles = getPageSpecificCss(component);
       } catch (e) {
-        pageCss = globalCss;
+        console.warn(`Manual CSS collection failed for ${pageName}`, e);
+        pageFullStyles = globalCss; // Fallback
       }
+
+      // Объединяем переменные и стили
+      const fullPageCss = `${cssVariables || ''}\n${pageFullStyles}`;
 
       return {
         id: page.getId(),
         name: pageName,
         html: processedHtml,
-        css: pageCss // Добавляем CSS в объект страницы
+        css: fullPageCss // Включает классы, ID, медиа-запросы
       };
     });
 
@@ -160,7 +294,7 @@ export default function EditorContent() {
       css: globalCss,
       js: finalJs,
       pages: pagesData,
-      currentPageId: currentPageId // <--- ВОЗВРАЩАЕМ ID
+      currentPageId: currentPageId
     };
   }, [codeGeneration, editorState.name]);
 
