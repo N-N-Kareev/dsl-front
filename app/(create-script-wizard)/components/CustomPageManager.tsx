@@ -75,13 +75,14 @@ export default function CustomPageManager({
   pages,
   selected,
   add,
-  select
+  select,
+  remove
 }: PagesResultProps) {
   const addNewPage = () => {
     const nextIndex = pages.length + 1;
     add({
       name: `New page ${nextIndex}`,
-      component: `<h1>Page content ${nextIndex}</h1>`
+      component: ``
     });
   };
 
@@ -136,6 +137,10 @@ export default function CustomPageManager({
           color='secondary'
           className='w-[200px]'
           truncateLength={5}
+          onRemove={(option) => {
+            const page = pages.find((p) => p.getId() === option.value);
+            if (page) remove(page);
+          }}
           extendable={{
             label: 'Add New Page',
             onClick: () => {

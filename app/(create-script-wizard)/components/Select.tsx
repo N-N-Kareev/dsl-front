@@ -1,16 +1,22 @@
+'use client';
+
 import React, { useEffect } from 'react';
 import classNames from 'classnames';
 import clsx from 'clsx';
-
+import CloseIcon from '@mui/icons-material/Close';
+import { AddCircleOutlineIcon } from '@/assets/icons';
 import { selectStyles } from './componentsConfig';
-import { OptionType, SelectProps } from './types';
+import { OptionType, SelectProps, ExtendableType } from './types';
 import { SelectIcon } from './icons/Select';
+import { Button } from '@/src/components/UI/Button/Button';
 
 export const CustomSelect: React.FC<SelectProps> = ({
   maxWidth,
   options,
   activeOption,
   onChange = () => {},
+  onRemove = () => {},
+  onAddInstance = () => {},
   disabled,
   size = 'md',
   className,
@@ -21,7 +27,8 @@ export const CustomSelect: React.FC<SelectProps> = ({
   onClose,
   icon,
   mainStyles,
-  truncateLength = 5
+  truncateLength = 5,
+  extendable
 }: SelectProps) => {
   const isSmall = size === 'sm';
   const isMedium = size === 'md';
@@ -50,7 +57,7 @@ export const CustomSelect: React.FC<SelectProps> = ({
 
   const getMaxWidth = () => {
     if (typeof maxWidth === 'string') return maxWidth;
-    return maxWidth.md;
+    return maxWidth?.md || maxWidth;
   };
 
   const truncatedLabel =
@@ -131,36 +138,74 @@ export const CustomSelect: React.FC<SelectProps> = ({
           </div>
         </button>
         {open && (
-          <div className='border border-dsl-gray-800 absolute left-0 top-full flex flex-col pt-1 pb-2 bg-black selector-scroll-drop-down-list rounded-b-md overflow-hidden w-full max-h-48 overflow-y-auto'>
-            {options.length === 0 ? (
-              <div className='px-4 sm:px-5 py-2 sm:py-3 text-xs sm:text-sm text-gray-400'>
-                No options available
-              </div>
-            ) : (
-              options.map((option) => (
-                <button
-                  className={classNames(
-                    {
-                      'py-2': isSmall,
-                      'py-2 sm:py-3': isMedium
-                    },
-                    'active-option flex px-4 sm:px-5 text-xs sm:text-sm text-white hover:bg-gray-800'
-                  )}
+          <div className='border border-dsl-gray-800 absolute left-0 top-full flex flex-col pt-1 pb-2 bg-black selector-scroll-drop-down-list rounded-b-md overflow-hidden w-full max-h-48 z-50'>
+            <div className='overflow-y-auto max-h-40 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]'>
+              {options.length === 0 ? (
+                <div className='px-4 sm:px-5 py-2 sm:py-3 text-xs sm:text-sm text-gray-400'>
+                  No options available
+                </div>
+              ) : (
+                options.map((option) => (
+                  <div
+                    key={option.value}
+                    className={classNames(
+                      {
+                        'px-5 py-2': extendable
+                      },
+                      'flex items-center  text-sm'
+                    )}
+                  >
+                    <button
+                      className={classNames(
+                        {
+                          'py-2': isSmall,
+                          'py-2 sm:py-3': isMedium
+                        },
+                        ' flex px-4 sm:px-5 text-xs sm:text-sm text-white',
+                        !extendable && 'hover:bg-gray-800 active-option',
+                        'w-full text-left'
+                      )}
+                      type='button'
+                      key={option.value + option.label}
+                      onClick={() => onChangeSelectOption(option)}
+                      onDoubleClick={option.onDoubleClick}
+                    >
+                      {option.label}
+                    </button>
+                    {extendable && (
+                      <button
+                        type='button'
+                        onClick={() => onRemove(option)}
+                        className='ml-auto bg-[#3D3AB8] text-white p-1 rounded'
+                      >
+                        <CloseIcon fontSize='small' />
+                      </button>
+                    )}
+                  </div>
+                ))
+              )}
+            </div>
+            {extendable && (
+              <div className='px-4 mt-2 border-t border-gray-700 sticky bottom-0 bg-black'>
+                {' '}
+                {/* Кнопка вне прокрутки */}
+                <Button
                   type='button'
-                  key={option.value + option.label}
-                  onClick={() => onChangeSelectOption(option)}
-                  onDoubleClick={option.onDoubleClick}
+                  icon={AddCircleOutlineIcon}
+                  size='sm'
+                  className='flex items-center justify-center w-full'
+                  onClick={extendable.onClick}
                 >
-                  {option.label}
-                </button>
-              ))
+                  {extendable.label}
+                </Button>
+              </div>
             )}
           </div>
         )}
       </div>
       {open && (
         <div
-          className='fixed left-0 top-0 w-screen h-screen'
+          className='fixed left-0 top-0 w-screen h-screen z-20'
           onClick={onCloseSelect}
         />
       )}

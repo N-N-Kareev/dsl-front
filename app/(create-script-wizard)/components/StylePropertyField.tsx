@@ -152,10 +152,17 @@ export default function StylePropertyField({
 
   const isCustomFlexField = [
     'flex-order-type',
-    'align-self',
     'flex-grow-shrink-group'
   ].includes(propId);
-  const isGridField = ['justify-self'].includes(propId);
+  const isGridField = [
+    'justify-self',
+    'justify-items',
+    'align-items',
+    'justify-content',
+    'align-self',
+    'grid-template-columns',
+    'grid-template-rows'
+  ].includes(propId);
   const isPositionField = ['text-align', 'align'].includes(propId);
   if (isPositionField) {
     inputToRender = (
@@ -699,10 +706,16 @@ export default function StylePropertyField({
     return <>{inputToRender}</>;
   }
 
+  // --- Исправление: Принудительный Full Width для Grid Template ---
+  const isFullWidth =
+    prop.isFull() ||
+    ['grid-template-columns', 'grid-template-rows'].includes(propId);
+  // -------------------------------------------------------------
+
   return (
     <div
       {...rest}
-      className={cx('px-1 mb-6 last:mb-0', prop.isFull() ? 'w-full' : 'w-1/2')}
+      className={cx('px-1 mb-6 last:mb-0', isFullWidth ? 'w-full' : 'w-1/2')}
       style={{ marginBottom: '24px', ...rest.style }}
     >
       <div className={cx('flex mb-[14px] items-center')}>

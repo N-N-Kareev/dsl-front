@@ -32,11 +32,11 @@ export const COMMAND_BUTTONS: CommandButtonConfig[] = [
     iconComponent: <FrameIcon />,
     options: {}
   },
-  {
-    id: 'core:open-js-code',
-    iconComponent: <JsCodeIcon />,
-    options: {}
-  },
+  // {
+  //   id: 'core:open-js-code',
+  //   iconComponent: <JsCodeIcon />,
+  //   options: {}
+  // },
   {
     id: 'core:fullscreen',
     iconComponent: <FullscreenIcon />,

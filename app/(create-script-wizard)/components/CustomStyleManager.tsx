@@ -19,7 +19,8 @@ export default function CustomStyleManager({
   const SPECIAL_SECTOR_IDS = [
     'flex-children',
     'layout-grid',
-    'layout-position'
+    'layout-position',
+    'grid-parent'
   ];
 
   return (
@@ -41,12 +42,11 @@ export default function CustomStyleManager({
       {sectors.map((sector) => {
         const sectorId = sector.getId();
 
-        // --- ЛОГИКА ФИЛЬТРАЦИИ ---
-
         if (activeViewMode === 'Flex') {
           if (sectorId !== 'flex-children') return null;
         } else if (activeViewMode === 'Grid') {
-          if (sectorId !== 'layout-grid') return null;
+          if (sectorId !== 'layout-grid' && sectorId !== 'grid-parent')
+            return null;
         } else if (activeViewMode === 'Position') {
           if (sectorId !== 'layout-position') return null;
         } else {
