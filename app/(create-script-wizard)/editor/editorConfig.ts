@@ -18,7 +18,7 @@ export const theme = createTheme({
 
 export const customTemplates: any[] = [
   {
-    name: 'Home Page',
+    name: 'Index',
     styles: `
       body {
         /* Используем Flow-root или Block, чтобы избежать проблем с dnd на пустой холст */

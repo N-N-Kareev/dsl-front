@@ -175,11 +175,13 @@ export const useWidgetSave = (props: UseWidgetSaveProps) => {
       };
 
       if (pages && pages.length > 0) {
-        pages.forEach((page) => {
-          const isCurrentPage = currentPageId && page.id === currentPageId;
+        const firstPageId = pages[0]?.id;
+
+        pages.forEach((page, pageIndex) => {
+          const isFirstPage = pageIndex === 0 || page.id === firstPageId;
 
           let baseName = '';
-          if (isCurrentPage) {
+          if (isFirstPage) {
             baseName = 'index';
           } else {
             baseName = page.name
@@ -198,12 +200,12 @@ export const useWidgetSave = (props: UseWidgetSaveProps) => {
           const formattedPageCss = formatCode(pageRawCss, 'css');
 
           // 1. CSS
-          if (isCurrentPage || formattedPageCss.length > 0) {
+          if (isFirstPage || formattedPageCss.length > 0) {
             uploadOrUpdate(formattedPageCss, cssFileName, 'text/css', '/css');
           }
 
           // 2. JS
-          if (isCurrentPage || formattedGlobalJs.length > 0) {
+          if (isFirstPage || formattedGlobalJs.length > 0) {
             uploadOrUpdate(
               formattedGlobalJs,
               jsFileName,
@@ -212,15 +214,12 @@ export const useWidgetSave = (props: UseWidgetSaveProps) => {
             );
           }
 
-          // 3. HTML
-          // Сначала чистим HTML от оберток
           const cleanedHtml = cleanHtmlContent(page.html);
           const formattedHtml = formatCode(cleanedHtml, 'html');
 
-          const hasCss = isCurrentPage || formattedPageCss.length > 0;
-          const hasJs = isCurrentPage || formattedGlobalJs.length > 0;
+          const hasCss = isFirstPage || formattedPageCss.length > 0;
+          const hasJs = isFirstPage || formattedGlobalJs.length > 0;
 
-          // Используем относительный путь "../" для выхода из папки /html (если файлы там лежат)
           const cssLink = hasCss
             ? `<link rel="stylesheet" href="${cssFileName}">`
             : '';
