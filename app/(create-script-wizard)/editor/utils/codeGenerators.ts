@@ -439,8 +439,8 @@ export function normalizeHTMLWithCharts(
   html: string,
   name: string,
   hasAnyChartComponents: boolean,
-  availableFiles?: Array<{ name: string; contentType: string }>, // НОВЫЙ параметр
-  cssFileName?: string, // НОВЫЙ: имя CSS файла для этой страницы
+  availableFiles?: Array<{ name: string; contentType: string }>,
+  cssFileName?: string,
   jsFileName?: string
 ): string {
   if (html.includes('<!DOCTYPE') && html.includes('<head>')) {
