@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useLayoutEffect, useState } from "react";
 import classNames from "classnames";
 import AddIcon from "@mui/icons-material/Add";
 import CloseIcon from "@mui/icons-material/Close";
@@ -39,7 +39,8 @@ export const ConfigurationSectionsComponent: React.FC<
   const [sectionUIStates, setSectionUIStates] = useState<
     Record<string, SectionUIState>
   >({});
-  const containerRef = React.useRef<HTMLDivElement | null>(null);
+  const scrollContainerRef = React.useRef<HTMLDivElement | null>(null);
+  const shouldScrollRef = React.useRef(false);
 
   useEffect(() => {
     if (!sections) return;
@@ -101,6 +102,9 @@ export const ConfigurationSectionsComponent: React.FC<
   const addSection = () => {
     if (!scriptBlockDraftId) return;
     const nextIndex = getNextIndexForSections(sections);
+
+    shouldScrollRef.current = true;
+
     store.dispatch(
       createSectionDraftAction(
         scriptBlockDraftId,
@@ -111,12 +115,24 @@ export const ConfigurationSectionsComponent: React.FC<
         2,
       ),
     );
-    setTimeout(() => {
-      containerRef.current?.lastElementChild?.scrollIntoView({
+  };
+
+  useLayoutEffect(() => {
+    if (!shouldScrollRef.current) return;
+    const el = scrollContainerRef.current;
+    if (!el) return;
+
+    // небольшая задержка, чтобы DOM точно обновился
+    const id = setTimeout(() => {
+      el.scrollTo({
+        top: el.scrollHeight,
         behavior: "smooth",
       });
-    }, 50);
-  };
+      shouldScrollRef.current = false;
+    }, 50); // 50мс — обычно достаточно
+
+    return () => clearTimeout(id);
+  }, [sections]);
 
   const addTab = (sectionId: string) => {
     if (!scriptBlockDraftId) return;
@@ -218,18 +234,19 @@ export const ConfigurationSectionsComponent: React.FC<
     <div className="relative flex-1 overflow-hidden" style={{ padding: 40 }}>
       <div
         className={classNames(
-          "text-white bg-[#2E2BA1] flex-col z-50 overflow-y-auto",
+          "text-white bg-[#2E2BA1] flex flex-col z-50 w-full h-full hide-scrollbar",
           mode === "RIGHT" && "w-[26vw] h-[94vh] border-l border-white/20",
           mode === "CENTER" &&
             "fixed top-1/2 left-1/2 w-[60vw] transform -translate-x-1/2 -translate-y-1/2 shadow-lg border border-white/20",
-          mode === "SCRIPT_WIZARD" && "w-full h-full overflow-y-auto",
+          mode === "SCRIPT_WIZARD" &&
+            "w-full h-full flex flex-col overflow-hidden",
         )}
         style={{
           borderColor: "#3D3AB8",
-          // maxHeight: "95%",
+          maxHeight: "95%",
           // resize: mode === "SCRIPT_WIZARD" ? "vertical" : "both",
-          scrollbarWidth: "none",
-          height: "100%",
+          // height: sections && sections?.length > 1 ? "100%" : "auto",
+          height: "auto",
         }}
       >
         <div className="flex items-center justify-between px-4 py-4 sticky top-0 bg-[#2E2BA1] z-10">
@@ -241,7 +258,10 @@ export const ConfigurationSectionsComponent: React.FC<
           )}
         </div>
 
-        <div ref={containerRef} className="sections-container">
+        <div
+          ref={scrollContainerRef}
+          className="sections-container flex-1 overflow-y-auto min-h-0 no-scrollbar"
+        >
           {sections?.map((section) => {
             const ui = sectionUIStates[section.draftId];
             if (!ui) return null;

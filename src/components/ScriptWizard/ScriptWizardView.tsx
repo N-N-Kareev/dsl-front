@@ -18,17 +18,17 @@ export default function ScriptWizardView() {
 
   return (
     <DndProvider backend={HTML5Backend}>
-      <div className="flex flex-row h-full shrink overflow-auto">
-        <div className="flex flex-col w-full">
+      <div className="flex flex-row h-full shrink overflow-hidden min-h-0">
+        <div className="flex flex-col w-full overflow-hidden">
           <ScriptWizardSubHeader
             name={scriptDraft.name || ""}
             scriptDraft={scriptDraft}
           />
-          <div className="overflow-auto">
+          <div className="flex flex-1 overflow-hidden min-h-0">
             <ScriptWizardBlock />
           </div>
         </div>
-        <div className="flex flex-row h-full shrink">
+        <div className="flex flex-row h-full shrink min-h-0">
           <ComponentsSidebar />
           {selectedElementId ? <ElementsMetaValueSidebar /> : null}
         </div>

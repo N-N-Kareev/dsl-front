@@ -4,6 +4,14 @@ body {
   @apply text-white;
 }
 
+.no-scrollbar {
+  scrollbar-width: none; /* Firefox */
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Opera */
+}
+
 textarea::-webkit-scrollbar {
   width: 6px;
 }
