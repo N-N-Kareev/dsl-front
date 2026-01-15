@@ -438,7 +438,8 @@ function fetchAndProcess(componentName, filters = []) {
 export function normalizeHTMLWithCharts(
   html: string,
   name: string,
-  hasAnyChartComponents: boolean
+  hasAnyChartComponents: boolean,
+  availableFiles?: Array<{ name: string; contentType: string }> // НОВЫЙ параметр
 ): string {
   if (html.includes('<!DOCTYPE') && html.includes('<head>')) {
     return html;
@@ -451,7 +452,7 @@ export function normalizeHTMLWithCharts(
       bodyContent = bodyMatch[1];
     }
   }
-
+  const hasWzJs = availableFiles?.some((f) => f.name === 'wz.js') || false;
   const hasPasswordComponent = /password-input-container/.test(bodyContent);
   const hasTextInputComponent = /text-input-container/.test(bodyContent);
   const hasTabsComponents = /tabs-wrapper/.test(bodyContent);
@@ -1321,6 +1322,8 @@ if (document.readyState === 'loading') {
 })();
 </script>`
     : '';
+
+  const wzJsTag = hasWzJs ? '<script src="wz.js"></script>' : '';
 
   return `<!DOCTYPE html>
 <html lang="en">

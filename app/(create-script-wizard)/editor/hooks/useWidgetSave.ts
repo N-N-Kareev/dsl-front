@@ -5,6 +5,7 @@ import { uploadWidgetTemplateFileRequest } from '@/src/requests/uploadWidgetTemp
 import { openSnackBarAction } from '@/src/store/actions/openSnackBar';
 import { SnackType } from '@/src/store/counter/snackBarSlice';
 import { sanitizePath } from '@/src/helpers/basePrefix';
+import { normalizeHTMLWithCharts } from '../utils/codeGenerators';
 
 interface UseWidgetSaveProps {
   departmentId: string;
@@ -27,7 +28,6 @@ interface UseWidgetSaveProps {
 }
 
 const showToast = (message: string, type: 'success' | 'error' = 'success') => {
-  // ... ваш код тоста (без изменений) ...
   let toastContainer = document.getElementById('gjs-custom-toast-container');
   if (!toastContainer) {
     toastContainer = document.createElement('div');
@@ -141,8 +141,6 @@ export const useWidgetSave = (props: UseWidgetSaveProps) => {
       ) => {
         const existingFile = findExistingFile(fileName);
         const path = existingFile ? existingFile.path : defaultPath;
-        // Если файл существует - true (обновляем), если нет - false (создаем)
-        const replace = !!existingFile;
 
         uploadPromises.push(
           uploadWidgetTemplateFileRequest(
@@ -156,15 +154,12 @@ export const useWidgetSave = (props: UseWidgetSaveProps) => {
         );
       };
 
-      // --- Хелпер для очистки HTML от лишних тегов (html, head, body) ---
       const cleanHtmlContent = (rawHtml: string) => {
         if (!rawHtml) return '';
-        // Если код содержит тег <html или <body, значит это полный документ
         if (rawHtml.includes('<html') || rawHtml.includes('<body')) {
           try {
             const parser = new DOMParser();
             const doc = parser.parseFromString(rawHtml, 'text/html');
-            // Возвращаем только то, что внутри body
             return doc.body.innerHTML;
           } catch (e) {
             console.warn('Failed to parse HTML, returning raw', e);
@@ -214,30 +209,29 @@ export const useWidgetSave = (props: UseWidgetSaveProps) => {
             );
           }
 
+          // 3. HTML
           const cleanedHtml = cleanHtmlContent(page.html);
           const formattedHtml = formatCode(cleanedHtml, 'html');
 
-          const hasCss = isFirstPage || formattedPageCss.length > 0;
-          const hasJs = isFirstPage || formattedGlobalJs.length > 0;
+          // КРИТИЧНО: Проверяем наличие компонентов графиков
+          const hasChartComponents =
+            formattedHtml.includes('data-component-id="chart"') ||
+            formattedHtml.includes('data-component-id="bar-chart"') ||
+            formattedHtml.includes('data-component-id="pie-chart-json"');
 
-          const cssLink = hasCss
-            ? `<link rel="stylesheet" href="${cssFileName}">`
-            : '';
-          const jsScript = hasJs ? `<script src="${jsFileName}"></script>` : '';
+          // КРИТИЧНО: Используем normalizeHTMLWithCharts
+          const fullPageContent = normalizeHTMLWithCharts(
+            formattedHtml,
+            page.name,
+            hasChartComponents,
+            widgetTemplateFiles // Передаём список файлов для проверки wz.js
+          );
 
-          const fullPageContent = `<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>${page.name}</title>
-    ${cssLink}
-</head>
-<body>
-    ${formattedHtml}
-    ${jsScript}
-</body>
-</html>`;
+          console.log(`📄 Generated HTML for ${htmlFileName}:`, {
+            hasCharts: hasChartComponents,
+            hasWzJs: widgetTemplateFiles?.some((f) => f.name === 'wz.js'),
+            contentLength: fullPageContent.length
+          });
 
           uploadOrUpdate(fullPageContent, htmlFileName, 'text/html', '/html');
         });

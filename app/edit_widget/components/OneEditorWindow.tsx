@@ -31,7 +31,8 @@ export const OneEditorWindow = ({
   jsMap,
   setHtmlMap,
   setCssMap,
-  setJsMap
+  setJsMap,
+  previewUrl // КРИТИЧНО: Добавляем prop для preview URL
 }: {
   setEditorMode: Dispatch<SetStateAction<string>>;
   editorMode: string;
@@ -45,6 +46,7 @@ export const OneEditorWindow = ({
   setHtmlMap: Dispatch<SetStateAction<Record<string, string>>>;
   setCssMap: Dispatch<SetStateAction<Record<string, string>>>;
   setJsMap: Dispatch<SetStateAction<Record<string, string>>>;
+  previewUrl?: string; // КРИТИЧНО: Новый prop
 }) => {
   const currentFileId = editorMode !== 'Visualization' ? editorMode : null;
 
@@ -120,43 +122,76 @@ export const OneEditorWindow = ({
                 Widget code
               </TypographyMontserrat500>
             </Stack>
+
+            {/* TABS WITH SCROLL */}
             <Stack
               flexDirection='row'
               sx={{
-                height: '34px',
-                padding: '4px 4px 0 4px',
-                gap: '4px'
+                height: '40px',
+                padding: '4px 4px 4px 4px',
+                gap: '4px',
+                width: '100%',
+                overflowX: 'auto',
+                whiteSpace: 'nowrap',
+                '&::-webkit-scrollbar': { height: '4px' },
+                '&::-webkit-scrollbar-track': {
+                  background: 'transparent'
+                },
+                '&::-webkit-scrollbar-thumb': {
+                  background: '#444',
+                  borderRadius: '4px'
+                },
+                '&::-webkit-scrollbar-thumb:hover': { background: '#666' }
               }}
             >
-              {widgetTemplateFiles.map((file) => (
-                <TabMUIButton
+              {widgetTemplateFiles?.map((file) => (
+                <Box
                   key={file.id}
-                  selected={editorMode === file.id}
-                  onClick={() => {
-                    setEditorMode(file.id);
-                    setEditorType(file.contentType);
-                  }}
+                  sx={{ flexShrink: 0 }}
                 >
-                  {file.contentType === 'text/html' && <HtmlIcon />}
-                  {file.contentType === 'text/javascript' && <JavascriptIcon />}
-                  {file.contentType === 'text/css' && <CssIcon />}
-                  <TypographyMontserrat500 fontSize='14px'>
-                    {file.name}
-                  </TypographyMontserrat500>
-                </TabMUIButton>
+                  <TabMUIButton
+                    selected={editorMode === file.id}
+                    onClick={() => {
+                      setEditorMode(file.id);
+                      setEditorType(file.contentType);
+                    }}
+                  >
+                    {file.contentType === 'text/html' && <HtmlIcon />}
+                    {file.contentType === 'text/javascript' && (
+                      <JavascriptIcon />
+                    )}
+                    {file.contentType === 'text/css' && <CssIcon />}
+                    <TypographyMontserrat500
+                      sx={{ fontSize: '14px', whiteSpace: 'nowrap' }}
+                    >
+                      {file.name}
+                    </TypographyMontserrat500>
+                  </TabMUIButton>
+                </Box>
               ))}
 
-              <TabMUIButton
-                selected={editorMode === 'Visualization'}
-                onClick={() => {
-                  setEditorMode('Visualization');
-                  setEditorType('Visualization');
+              <Box
+                sx={{
+                  flexShrink: 0,
+                  position: 'sticky',
+                  right: 0,
+                  zIndex: 2,
+                  backgroundColor: '#10161C',
+                  borderLeft: '1px solid #FFFFFF26'
                 }}
               >
-                <TypographyMontserrat500 fontSize='14px'>
-                  Visualization
-                </TypographyMontserrat500>
-              </TabMUIButton>
+                <TabMUIButton
+                  selected={editorMode === 'Visualization'}
+                  onClick={() => {
+                    setEditorMode('Visualization');
+                    setEditorType('Visualization');
+                  }}
+                >
+                  <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
+                    Visualization
+                  </TypographyMontserrat500>
+                </TabMUIButton>
+              </Box>
             </Stack>
 
             <Stack
@@ -175,25 +210,30 @@ export const OneEditorWindow = ({
                 }}
               >
                 {editorMode === 'Visualization' ? (
-                  <CodeMirrorComponent
-                    key='Visualization'
-                    fileId='Visualization'
-                    language='Visualization'
-                    tiled={false}
-                    editorType='Visualization'
-                    codeInFile=''
-                    setHtmlContent={() => {}}
-                    setCssContent={() => {}}
-                    setJsContent={() => {}}
-                    visualistation={widgetTemplateDraft.htmlRootUrl}
-                    widgetTemplateDraft={widgetTemplateDraft}
-                    widgetTemplateFiles={widgetTemplateFiles}
-                  />
+                  // КРИТИЧНО: Используем previewUrl вместо htmlRootUrl
+                  <Box
+                    sx={{
+                      width: '100%',
+                      height: '100%',
+                      backgroundColor: '#10161C',
+                      borderRadius: '6px'
+                    }}
+                  >
+                    <iframe
+                      height='100%'
+                      width='100%'
+                      src={previewUrl || widgetTemplateDraft.htmlRootUrl}
+                      style={{ border: 'none' }}
+                      title='Widget Preview'
+                    />
+                  </Box>
                 ) : currentFileId ? (
                   <CodeMirrorComponent
                     key={currentFileId}
                     fileId={currentFileId}
-                    visualistation={widgetTemplateDraft.htmlRootUrl}
+                    visualistation={
+                      previewUrl || widgetTemplateDraft.htmlRootUrl
+                    }
                     language={editorType}
                     editorType={editorType}
                     tiled={false}
