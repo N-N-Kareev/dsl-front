@@ -14,6 +14,7 @@ import { updateTabDraftAction } from "@/src/store/actions/ScriptBlockDraft/updat
 import { updateSectionDraftAction } from "@/src/store/actions/ScriptBlockDraft/updateSectionDraftAction";
 import { deleteTabDraftAction } from "@/src/store/actions/ScriptBlockDraft/deleteTabDraftAction";
 import { ConfigurationSection, SectionUIState } from "./ConfigurationSection";
+import { useSearchParams } from "next/navigation";
 
 interface ConfigurationSectionsSidebarProps {
   scriptBlockDraftId?: string | null;
@@ -39,6 +40,7 @@ export const ConfigurationSectionsComponent: React.FC<
   const [sectionUIStates, setSectionUIStates] = useState<
     Record<string, SectionUIState>
   >({});
+  const blockMode = useSearchParams().get("block");
   const scrollContainerRef = React.useRef<HTMLDivElement | null>(null);
   const shouldScrollRef = React.useRef(false);
 
@@ -133,6 +135,23 @@ export const ConfigurationSectionsComponent: React.FC<
 
     return () => clearTimeout(id);
   }, [sections]);
+
+  useEffect(() => {
+    if (blockMode === "create" && sections?.length === 0) {
+      if (!scriptBlockDraftId) return;
+      const nextIndex = getNextIndexForSections(sections);
+      store.dispatch(
+        createSectionDraftAction(
+          scriptBlockDraftId,
+          targetSection,
+          nextIndex,
+          "Home",
+          2,
+          2,
+        ),
+      );
+    }
+  }, []);
 
   const addTab = (sectionId: string) => {
     if (!scriptBlockDraftId) return;
