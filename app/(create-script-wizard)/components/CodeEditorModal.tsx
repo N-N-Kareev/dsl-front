@@ -1,31 +1,37 @@
 import React, { useState, useEffect } from 'react';
 import { useEditorMaybe } from '@grapesjs/react';
 import Dialog from '@mui/material/Dialog';
-import DialogTitle from '@mui/material/DialogTitle';
 import DialogContent from '@mui/material/DialogContent';
 import DialogActions from '@mui/material/DialogActions';
 import Button from '@mui/material/Button';
-import Tabs from '@mui/material/Tabs';
-import Tab from '@mui/material/Tab';
+import { Grid } from '@mui/material';
+import { Stack, Box } from '@mui/system';
+
+import CssIcon from '@/public/icons/widgetEditor/Css.icon';
+import HtmlIcon from '@/public/icons/widgetEditor/Html.icon';
+import JavascriptIcon from '@/public/icons/widgetEditor/Javascript.icon';
+import CodeMirrorComponentTiled from '@/src/components/CodeMirror/CodeMirrorComponentTiled';
+import { TabMUIButton } from '@/src/styles/muiButtonStyles';
+import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import {
   html as htmlBeautify,
   css as cssBeautify,
   js as jsBeautify
 } from 'js-beautify';
 
-import CodeMirrorComponent from '@/src/components/CodeMirror/CodeMirrorComponent';
-
 interface CodeEditorModalProps {
   open: boolean;
   onClose: () => void;
 }
+
+type TabType = 'html' | 'css' | 'js';
 
 export default function CodeEditorModal({
   open,
   onClose
 }: CodeEditorModalProps) {
   const editor = useEditorMaybe();
-  const [activeTab, setActiveTab] = useState(0);
+  const [activeTab, setActiveTab] = useState<TabType>('html');
 
   const [htmlContent, setHtmlContent] = useState('');
   const [cssContent, setCssContent] = useState('');
@@ -45,7 +51,6 @@ export default function CodeEditorModal({
     wrap_attributes_indent_size: 2,
     selector_separator_newline: true,
     newline_between_rules: true,
-
     unformatted: [],
     extra_liners: [
       'head',
@@ -63,115 +68,176 @@ export default function CodeEditorModal({
 
   useEffect(() => {
     if (open && editor) {
-      // 1. HTML
-      let rawHtml = editor.getHtml();
-      // Передаем настройки
-      const formattedHtml = htmlBeautify(rawHtml, beautifyOptions);
-      setHtmlContent(formattedHtml);
+      const rawHtml = editor.getHtml();
+      setHtmlContent(htmlBeautify(rawHtml, beautifyOptions));
 
       const rawCss = editor.getCss() || '';
-      const formattedCss = cssBeautify(rawCss, beautifyOptions);
-      setCssContent(formattedCss);
+      setCssContent(cssBeautify(rawCss, beautifyOptions));
 
       const rawJs = editor.getJs() || '';
-      const formattedJs = jsBeautify(rawJs, beautifyOptions);
-      setJsContent(formattedJs);
+      setJsContent(jsBeautify(rawJs, beautifyOptions));
     }
   }, [open, editor]);
 
   const handleSave = () => {
     if (!editor) return;
-
     editor.setComponents(htmlContent);
     editor.setStyle(cssContent);
-
+    // editor.setJs(jsContent);
     onClose();
   };
 
-  if (!editor) return null;
-
-  const getEditorConfig = () => {
+  const getCurrentEditorProps = () => {
     switch (activeTab) {
-      case 0:
-        return { type: 'text/html', content: htmlContent };
-      case 1:
-        return { type: 'text/css', content: cssContent };
-      case 2:
-        return { type: 'text/javascript', content: jsContent };
+      case 'html':
+        return {
+          language: 'HTML',
+          editorType: 'text/html',
+          content: htmlContent,
+          setter: setHtmlContent
+        };
+      case 'css':
+        return {
+          language: 'CSS',
+          editorType: 'text/css',
+          content: cssContent,
+          setter: setCssContent
+        };
+      case 'js':
+        return {
+          language: 'JavaScript',
+          editorType: 'text/javascript',
+          content: jsContent,
+          setter: setJsContent
+        };
       default:
-        return { type: 'text/html', content: '' };
+        return {
+          language: 'HTML',
+          editorType: 'text/html',
+          content: htmlContent,
+          setter: setHtmlContent
+        };
     }
   };
 
-  const { type, content } = getEditorConfig();
+  const currentProps = getCurrentEditorProps();
+
+  if (!editor) return null;
 
   return (
     <Dialog
       open={open}
       onClose={onClose}
-      maxWidth='lg'
+      maxWidth={false}
       fullWidth
       PaperProps={{
         sx: {
-          backgroundColor: '#1e1e1e',
+          backgroundColor: '#10161C',
           color: 'white',
-          height: '85vh',
+          height: '90vh', // Высота модалки
+          width: '95vw',
+          maxWidth: '1600px',
           display: 'flex',
-          flexDirection: 'column'
+          flexDirection: 'column',
+          borderRadius: '8px',
+          border: '1px solid rgba(255,255,255,0.1)'
         }
       }}
     >
-      <DialogTitle
+      <DialogContent
         sx={{
-          borderBottom: '1px solid rgba(255,255,255,0.1)',
-          p: 0,
-          minHeight: '48px'
+          p: 2,
+          flex: 1, // Растягиваем контент на всю высоту Dialog
+          display: 'flex', // Важно для вложенных элементов с height: 100%
+          flexDirection: 'column',
+          overflow: 'hidden',
+          backgroundColor: '#0d1117'
         }}
       >
-        <Tabs
-          value={activeTab}
-          onChange={(_, v) => setActiveTab(v)}
+        <Grid
           sx={{
-            minHeight: '48px',
-            '& .MuiTab-root': {
-              color: 'rgba(255,255,255,0.6)',
-              textTransform: 'none',
-              minHeight: '48px',
-              fontWeight: 500
-            },
-            '& .Mui-selected': { color: '#fff' },
-            '& .MuiTabs-indicator': { backgroundColor: '#4170FF' }
+            display: 'grid',
+            gridTemplateRows: '34px 1fr', // 34px на табы, остальное редактору
+            width: '100%',
+            height: '100%', // Занимаем всю высоту DialogContent
+            gap: '4px'
           }}
         >
-          <Tab label='HTML' />
-          <Tab label='CSS' />
-          <Tab label='JS' />
-        </Tabs>
-      </DialogTitle>
+          {/* Панель вкладок */}
+          <Stack
+            flexDirection={'row'}
+            gap={'2px'}
+          >
+            <TabMUIButton
+              selected={activeTab === 'html'}
+              onClick={() => setActiveTab('html')}
+            >
+              <HtmlIcon />
+              <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
+                HTML Code
+              </TypographyMontserrat500>
+            </TabMUIButton>
 
-      <DialogContent
-        sx={{ p: 0, flex: 1, overflow: 'hidden', backgroundColor: '#0d1117' }}
-      >
-        <CodeMirrorComponent
-          language={
-            activeTab === 2 ? 'javascript' : activeTab === 1 ? 'css' : 'html'
-          }
-          editorType={type}
-          codeInFile={content} // Сюда теперь приходит отформатированный код
-          tiled={false}
-          fixedHeight='700px'
-          setJsContent={setJsContent}
-          setCssContent={setCssContent}
-          setHtmlContent={setHtmlContent}
-          visualistation=''
-        />
+            <TabMUIButton
+              selected={activeTab === 'css'}
+              onClick={() => setActiveTab('css')}
+            >
+              <CssIcon />
+              <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
+                CSS Code
+              </TypographyMontserrat500>
+            </TabMUIButton>
+
+            <TabMUIButton
+              selected={activeTab === 'js'}
+              onClick={() => setActiveTab('js')}
+            >
+              <JavascriptIcon />
+              <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
+                JavaScript Code
+              </TypographyMontserrat500>
+            </TabMUIButton>
+          </Stack>
+
+          <Box
+            sx={{
+              height: '100%',
+              width: '100%',
+              overflow: 'hidden',
+              position: 'relative',
+              '& .cm-theme, & .cm-editor': {
+                height: '100% !important',
+                maxHeight: '100% !important'
+              },
+              '& .cm-scroller': {
+                overflow: 'auto !important',
+                height: '100% !important',
+                paddingBottom: '20px'
+              },
+              '& > div': {
+                height: '100%'
+              }
+            }}
+          >
+            <CodeMirrorComponentTiled
+              key={activeTab}
+              language={currentProps.language}
+              editorType={currentProps.editorType}
+              codeInFile={currentProps.content}
+              setHtmlContent={activeTab === 'html' ? setHtmlContent : () => {}}
+              setCssContent={activeTab === 'css' ? setCssContent : () => {}}
+              setJsContent={activeTab === 'js' ? setJsContent : () => {}}
+              visualistation={''}
+            />
+          </Box>
+        </Grid>
       </DialogContent>
 
       <DialogActions
         sx={{
-          borderTop: '1px solid rgba(255,255,255,0.1)',
+          // borderTop: '1px solid rgba(255,255,255,0.1)',
           p: 2,
-          backgroundColor: '#1e1e1e'
+          backgroundColor: 'rgba(16, 22, 28, 0.5)'
         }}
       >
         <Button
@@ -190,10 +256,11 @@ export default function CodeEditorModal({
           sx={{
             backgroundColor: '#4170FF',
             textTransform: 'none',
+            color: '#fff',
             '&:hover': { backgroundColor: '#3560db' }
           }}
         >
-          Save Changes
+          Save
         </Button>
       </DialogActions>
     </Dialog>

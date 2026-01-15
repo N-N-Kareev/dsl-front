@@ -30,6 +30,7 @@ import {
 
 import { ChartLayer, CustomTraitManagerProps, RoadMapMilestone } from './types';
 import { AccordionIcon } from './icons/AccordionIcon';
+import { RepeaterTrait } from '../data/components/traits/RepeaterTrait';
 
 export default function CustomTraitManager({
   traits
@@ -54,6 +55,15 @@ export default function CustomTraitManager({
   const addLayerTrait = traits.find((t) => t.getName() === 'add-layer');
   const removeLayerTrait = traits.find((t) => t.getName() === 'remove-layer');
 
+  const selectOptions = chartData.map((l, idx) => ({
+    value: String(idx), // CustomSelect обычно ожидает value как string
+    label: l.name || `Layer ${idx + 1}`,
+    // Можно добавить исходный индекс, если нужно
+    originalIndex: idx
+  }));
+
+  // 2. Определение текущего выбранного элемента
+  const activeOption = selectOptions[selectedLayerIndex] || null;
   const parseUnitValue = (value: string) => {
     if (!value || typeof value !== 'string')
       return { numericValue: '', unitValue: 'px' };
@@ -2406,6 +2416,13 @@ export default function CustomTraitManager({
                           />
                         </div>
                       );
+                    case 'repeater':
+                      return (
+                        <RepeaterTrait
+                          key={trait.getId()}
+                          trait={trait}
+                        />
+                      );
                     case 'switch':
                       return (
                         <div
@@ -3442,7 +3459,7 @@ export default function CustomTraitManager({
                     >
                       Choice Layer
                     </Typography>
-                    <Select
+                    {/* <Select
                       value={selectedLayerIndex}
                       onChange={(e) => setSelectedLayerIndex(e.target.value)}
                       sx={{
@@ -3471,7 +3488,26 @@ export default function CustomTraitManager({
                           {layer.name || `Layer ${index + 1}`}
                         </MenuItem>
                       ))}
-                    </Select>
+                    </Select> */}
+                    <CustomSelect
+                      // Передаем подготовленные опции
+                      options={selectOptions}
+                      // Передаем текущий выбранный объект
+                      activeOption={activeOption}
+                      // Обработчик изменений
+                      onChange={(option) => {
+                        // Преобразуем строковое value обратно в число для вашего стейта
+                        setSelectedLayerIndex(Number(option.value));
+                      }}
+                      // Настройки внешнего вида под ваш дизайн
+                      placeholder='Choice Layer'
+                      size='sm' // Или "md", если нужна высота 44px (в MUI было 34px, значит "sm" ближе)
+                      color='secondary' // Полупрозрачный фон (как было rgba(255, 255, 255, 0.1))
+                      className='w-full' // width: 100%
+                      // Если нужно отключить
+                      disabled={chartData.length === 0}
+                      maxWidth={''}
+                    />
                   </FormControl>
 
                   <Box
@@ -4010,57 +4046,31 @@ export default function CustomTraitManager({
                       >
                         Choice Layer
                       </span>
-                      <Select
-                        value={selectedLayerIndex}
-                        onChange={(e) =>
-                          setSelectedLayerIndex(Number(e.target.value))
-                        }
-                        displayEmpty
-                        sx={{
-                          width: '100%',
-                          height: '34px',
-                          color: '#fff',
-                          backgroundColor: 'rgba(255, 255, 255, 0.1)',
-                          borderRadius: '6px',
-                          '& .MuiSelect-icon': { color: '#fff' },
-                          '& .MuiOutlinedInput-notchedOutline': {
-                            border: 'none'
-                          },
-                          '&:hover .MuiOutlinedInput-notchedOutline': {
-                            border: 'none'
-                          },
-                          '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-                            border: 'none'
-                          }
+                      <CustomSelect
+                        options={selectOptions}
+                        activeOption={activeOption}
+                        // Обработчик изменений
+                        onChange={(option) => {
+                          // Преобразуем строковое value обратно в число для вашего стейта
+                          setSelectedLayerIndex(Number(option.value));
                         }}
-                        renderValue={(selected) => {
-                          if (selected === '' && selected !== 0)
-                            return (
-                              <span style={{ color: '#aaa' }}>
-                                Choice Layer
-                              </span>
-                            );
-                          return (
-                            chartData[selected]?.name || `Layer ${selected + 1}`
-                          );
-                        }}
-                      >
-                        {chartData.map((l, idx) => (
-                          <MenuItem
-                            key={l.id}
-                            value={idx}
-                            sx={{ fontFamily: 'Montserrat', fontSize: '14px' }}
-                          >
-                            {l.name}
-                          </MenuItem>
-                        ))}
-                      </Select>
+                        // Настройки внешнего вида под ваш дизайн
+                        placeholder='Choice Layer'
+                        size='sm' // Или "md", если нужна высота 44px (в MUI было 34px, значит "sm" ближе)
+                        color='secondary' // Полупрозрачный фон (как было rgba(255, 255, 255, 0.1))
+                        className='w-full' // width: 100%
+                        // Если нужно отключить
+                        disabled={chartData.length === 0}
+                        maxWidth={''}
+                      />
                     </Box>
                   </Box>
                 </Box>
               </AccordionDetails>
             </Accordion>
           )}
+
+          {}
         </>
       )}
     </div>

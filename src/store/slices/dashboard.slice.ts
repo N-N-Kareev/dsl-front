@@ -32,6 +32,7 @@ export interface DashboardWidget {
   sourceId?: string;
   widgetId?: string;
   htmlRootUrl?: string;
+  fileVersion?: string;
 }
 
 type CREATED_DASH = Pick<

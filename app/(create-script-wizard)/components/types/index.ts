@@ -3,7 +3,7 @@ import { AssetsResultProps, BlocksResultProps } from '@grapesjs/react';
 
 import { IconType, ImgType } from '../../utils/WidgetEditor/IWidgetTemplate';
 import { ModalProps } from '@mui/material';
-import { Component, Trait } from 'grapesjs';
+import { Component, Property, Trait } from 'grapesjs';
 
 export interface OptionType {
   value: string;
@@ -31,9 +31,13 @@ export interface SelectProps {
   color?: 'primary' | 'secondary' | string;
   onOpen?: () => void;
   onClose?: () => void;
+  canRemove?: () => void;
   mainStyles?: React.CSSProperties;
   truncateLength?: number;
   icon?: React.ReactNode;
+  onRename?: (newValue: string) => void;
+  onRemove?: (option: any) => void;
+  onAddInstance?: () => void;
 }
 
 export interface CommandButtonConfig {
@@ -84,8 +88,10 @@ export type DragRect = {
   pointerInside: boolean;
 };
 
-export interface CustomModalProps
-  extends Omit<ModalProps, 'title' | 'children'> {
+export interface CustomModalProps extends Omit<
+  ModalProps,
+  'title' | 'children'
+> {
   open: boolean;
   title: React.ReactNode;
   children?: React.ReactNode;
@@ -119,8 +125,7 @@ export type RoadMapMilestone = {
   status: string;
 };
 
-export declare interface LayerItemProps
-  extends React.HTMLProps<HTMLDivElement> {
+export declare interface LayerItemProps extends React.HTMLProps<HTMLDivElement> {
   component: Component;
   level: number;
   draggingCmp?: Component;
@@ -136,7 +141,33 @@ export interface TopbarProps extends React.HTMLAttributes<HTMLDivElement> {
   widgetDescription?: string;
 }
 
-export interface StylePropertyFieldProps
-  extends React.HTMLProps<HTMLDivElement> {
+export interface StylePropertyFieldProps extends React.HTMLProps<HTMLDivElement> {
   trait: Trait;
+}
+
+export interface GridStyleFieldProps {
+  prop: Property;
+  onChange: (value: any) => void;
+  value: string;
+}
+
+export interface GridTrackGroup {
+  value: string;
+  unit: string;
+  count: string;
+  min?: string;
+  minUnit?: string;
+  max?: string;
+  maxUnit?: string;
+  id: string;
+}
+
+export interface NewGroupState {
+  value: string;
+  unit: string;
+  count: string;
+  min: string;
+  minUnit: string;
+  max: string;
+  maxUnit: string;
 }

@@ -31,6 +31,7 @@ import { useCodeGeneration } from './hooks/useCodeGeneration';
 
 import 'grapesjs/dist/css/grapes.min.css';
 import CodeEditorModal from '../components/CodeEditorModal';
+import { generateWidgetJS } from './utils/codeGenerators';
 
 export default function EditorContent() {
   const dispatch = useDispatch<AppDispatch>();
@@ -42,15 +43,121 @@ export default function EditorContent() {
     widgetTemplateDraftId: '',
     isDraftReady: false
   });
+
   const codeGeneration = useCodeGeneration();
 
   const getEditorCode = useCallback(() => {
     if (typeof window === 'undefined') {
-      return { html: '', css: '', js: '' };
+      return { html: '', css: '', js: '', pages: [], currentPageId: '' };
     }
 
     const editor = (window as any)?.editor;
-    return codeGeneration.getEditorCode(editor, editorState.name);
+    if (!editor)
+      return { html: '', css: '', js: '', pages: [], currentPageId: '' };
+
+    const selectedPage = editor.Pages.getSelected();
+    const currentPageId = selectedPage ? selectedPage.getId() : '';
+
+    const globalCss = editor.getCss({ avoidProtected: true });
+
+    const componentJs = editor.getJs();
+    const templateJs = generateWidgetJS();
+    const finalJs = `${templateJs}\n\n${componentJs}`;
+
+    const htmlGenerator = editor.CodeManager.getGenerator('htmljs');
+
+    const getPageSpecificCss = (rootComponent: any) => {
+      const cssComposer = editor.Css;
+      const allRules = cssComposer.getAll();
+
+      const validSelectors = new Set<string>();
+
+      const traverse = (comp: any) => {
+        const id = comp.getId();
+        if (id) validSelectors.add(`#${id}`);
+
+        const classes = comp.getClasses(); // Возвращает массив строк
+        classes.forEach((cls: string) => validSelectors.add(`.${cls}`));
+
+        comp.get('components').forEach((child: any) => traverse(child));
+      };
+
+      traverse(rootComponent);
+
+      let finalCss = '';
+
+      allRules.forEach((rule: any) => {
+        const selectors = rule.get('selectors');
+        let shouldInclude = false;
+
+        if (selectors.length === 0) {
+          if (rule.toCSS().trim() !== '') shouldInclude = true;
+        } else {
+          const hasMatch = selectors.some((selector: any) => {
+            const name = selector.get('name');
+            const type = selector.get('type'); // 1 = class, 2 = id
+
+            if (type === 1) return validSelectors.has(`.${name}`); // Class
+            if (type === 2) return validSelectors.has(`#${name}`); // ID
+            return false;
+          });
+
+          if (hasMatch) shouldInclude = true;
+        }
+
+        if (shouldInclude) {
+          finalCss += rule.toCSS() + '\n';
+        }
+      });
+
+      return finalCss;
+    };
+
+    const pagesData = editor.Pages.getAll().map((page: any) => {
+      const component = page.getMainComponent();
+      const pageName = page.getName() || 'Untitled';
+
+      let rawPageHtml = '';
+      try {
+        rawPageHtml = htmlGenerator.build(component);
+      } catch (e) {
+        console.warn('HTML generation failed', e);
+        rawPageHtml = component.toHTML();
+      }
+
+      const { html: processedHtml, cssVariables } =
+        codeGeneration.processPageContent(
+          editor,
+          component,
+          rawPageHtml,
+          pageName
+        );
+
+      let pageFullStyles = '';
+      try {
+        pageFullStyles = getPageSpecificCss(component);
+      } catch (e) {
+        console.warn(`Manual CSS collection failed for ${pageName}`, e);
+        pageFullStyles = globalCss;
+      }
+
+      const fullPageCss = `${cssVariables || ''}\n${pageFullStyles}`;
+
+      return {
+        id: page.getId(),
+        name: pageName,
+        html: processedHtml,
+        css: fullPageCss
+      };
+    });
+
+    return {
+      html: editor.getHtml(),
+      css: globalCss,
+      js: finalJs,
+      pages: pagesData,
+      currentPageId: currentPageId
+    };
   }, [codeGeneration, editorState.name]);
 
   const editorLogic = useEditorLogic({
@@ -120,9 +227,6 @@ export default function EditorContent() {
     if (editorState.widgetTemplateFiles) {
       const fileTypes = editorState.widgetTemplateFiles.map(
         (f) => f.contentType
-      );
-      const missingTypes = ['text/html', 'text/css', 'text/javascript'].filter(
-        (type) => !fileTypes.includes(type)
       );
     }
   }, [editorState.widgetTemplateFiles]);

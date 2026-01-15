@@ -22,7 +22,7 @@ import { Menu } from "@mui/material";
 import { useParams, useSearchParams } from "next/navigation";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useCounter } from "usehooks-ts";
-import ManualBlockCanvas from "../ManualBlockCanvas/ManualBlockCanvas";
+// import ManualBlockCanvas from "../ManualBlockCanvas/ManualBlockCanvas";
 // import WidgetTemplateGrid from "../WidgetTemplateGrid/WidgetTemplateGrid";
 import { WidgetGridLayout } from "../WidgetGridLayout/WidgetGridLayout";
 
@@ -120,7 +120,7 @@ const Grid: React.FC<ICanvasGridProps> = ({
   // const [coordsDrop, setCoordsDrop] = useState<{ x: number; y: number } | null>(
   //   null,
   // );
-  const [showGrid, setShowGrid] = useState(true);
+  // const [showGrid, setShowGrid] = useState(true);
   const [coordsHover, setCoordsHover] = useState<any>(null);
   const { count, increment } = useCounter(0);
   const cellSize = 1;
@@ -528,7 +528,7 @@ const Grid: React.FC<ICanvasGridProps> = ({
 
   return (
     <>
-      {toolbar.isOpen ? (
+      {/* {toolbar.isOpen ? (
         <button
           onClick={() => setShowGrid((prev) => !prev)}
           style={{
@@ -546,108 +546,102 @@ const Grid: React.FC<ICanvasGridProps> = ({
         >
           {showGrid ? "Show Grid" : "Hide Grid"}
         </button>
-      ) : null}
+      ) : null} */}
 
-      {showGrid ? (
-        <div
-          // onClick={() => setCoordsMenu(null)}
-          // onMouseUp={handleMouseUpWidgetMove}
-          ref={gridRef}
-          onDragOver={(e) => e.preventDefault()}
-          onDrop={handleDrop}
-          style={{
-            position: "relative",
-            width,
-            height,
-            backgroundSize: `${cellSize}px ${cellSize}px`,
-          }}
-        >
-          <WidgetGridLayout
-            widgets={widgets}
-            onAllWidgetsLoaded={onAllWidgetsLoaded}
-          />
-          {contextMenuCoords && (
-            <Menu
-              onClose={() => {
-                dispatch(dashboardActions.setContextMenuCoords(null));
-                setShowPopup(undefined);
-                setSwitchDashboard(undefined);
-              }}
-              open
-              anchorReference="anchorPosition"
-              anchorPosition={{
-                left: contextMenuCoords.x,
-                top: contextMenuCoords.y,
-              }}
-              sx={{
-                "& .MuiPaper-root": {
-                  backgroundColor: "#10161C",
-                  borderRadius: "10px",
-                  border: "1px solid white",
-                  width: "250px",
-                  pt: "0",
-                },
-              }}
-              elevation={0}
+      {/* {showGrid ? ( */}
+      <div
+        // onClick={() => setCoordsMenu(null)}
+        // onMouseUp={handleMouseUpWidgetMove}
+        ref={gridRef}
+        onDragOver={(e) => e.preventDefault()}
+        onDrop={handleDrop}
+        style={{
+          position: "relative",
+          width,
+          height,
+          backgroundSize: `${cellSize}px ${cellSize}px`,
+        }}
+      >
+        <WidgetGridLayout
+          widgets={widgets}
+          onAllWidgetsLoaded={onAllWidgetsLoaded}
+        />
+        {contextMenuCoords && (
+          <Menu
+            onClose={() => {
+              dispatch(dashboardActions.setContextMenuCoords(null));
+              setShowPopup(undefined);
+              setSwitchDashboard(undefined);
+            }}
+            open
+            anchorReference="anchorPosition"
+            anchorPosition={{
+              left: contextMenuCoords.x,
+              top: contextMenuCoords.y,
+            }}
+            sx={{
+              "& .MuiPaper-root": {
+                backgroundColor: "#10161C",
+                borderRadius: "10px",
+                border: "1px solid white",
+                width: "250px",
+                pt: "0",
+              },
+            }}
+            elevation={0}
+          >
+            <OptionsMenuItem onClick={onRemoveWidget} sx={{ height: "40px" }}>
+              <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
+                Delete
+              </TypographyMontserrat500>
+            </OptionsMenuItem>
+            <OptionsMenuItem sx={{ height: "40px" }}>
+              <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
+                Connect to Flowchart
+              </TypographyMontserrat500>
+            </OptionsMenuItem>
+            <OptionsMenuItem onClick={onStorageConnect} sx={{ height: "40px" }}>
+              <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
+                Connect to Storage
+              </TypographyMontserrat500>
+            </OptionsMenuItem>
+            <OptionsMenuItem onClick={onOpenComponents} sx={{ height: "40px" }}>
+              <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
+                Components
+              </TypographyMontserrat500>
+            </OptionsMenuItem>
+            <OptionsMenuItem
+              onClick={onOpenTransitionToPageOrModal}
+              sx={{ height: "40px" }}
             >
-              <OptionsMenuItem onClick={onRemoveWidget} sx={{ height: "40px" }}>
-                <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
-                  Delete
-                </TypographyMontserrat500>
-              </OptionsMenuItem>
-              <OptionsMenuItem sx={{ height: "40px" }}>
-                <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
-                  Connect to Flowchart
-                </TypographyMontserrat500>
-              </OptionsMenuItem>
-              <OptionsMenuItem
-                onClick={onStorageConnect}
-                sx={{ height: "40px" }}
-              >
-                <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
-                  Connect to Storage
-                </TypographyMontserrat500>
-              </OptionsMenuItem>
-              <OptionsMenuItem
-                onClick={onOpenComponents}
-                sx={{ height: "40px" }}
-              >
-                <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
-                  Components
-                </TypographyMontserrat500>
-              </OptionsMenuItem>
-              <OptionsMenuItem
-                onClick={onOpenTransitionToPageOrModal}
-                sx={{ height: "40px" }}
-              >
-                <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
-                  Transition to Page/Modal
-                </TypographyMontserrat500>
-              </OptionsMenuItem>
-              <OptionsMenuItem
-                onClick={onOpenMappingMode}
-                sx={{ height: "40px" }}
-              >
-                <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
-                  Mapping
-                </TypographyMontserrat500>
-              </OptionsMenuItem>
-            </Menu>
-          )}
+              <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
+                Transition to Page/Modal
+              </TypographyMontserrat500>
+            </OptionsMenuItem>
+            <OptionsMenuItem
+              onClick={onOpenMappingMode}
+              sx={{ height: "40px" }}
+            >
+              <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
+                Mapping
+              </TypographyMontserrat500>
+            </OptionsMenuItem>
+          </Menu>
+        )}
 
-          {coordsHover && (
-            <RectLoading
-              height={coordsHover.height}
-              width={coordsHover.width}
-              status={coordsHover.status}
-              x={coordsHover.x}
-              y={coordsHover.y}
-            />
-          )}
-        </div>
-      ) : (
+        {coordsHover && (
+          <RectLoading
+            height={coordsHover.height}
+            width={coordsHover.width}
+            status={coordsHover.status}
+            x={coordsHover.x}
+            y={coordsHover.y}
+          />
+        )}
+      </div>
+      {/* ) : (
         <ManualBlockCanvas />
-      )}
+       )} */}
     </>
   );
 };

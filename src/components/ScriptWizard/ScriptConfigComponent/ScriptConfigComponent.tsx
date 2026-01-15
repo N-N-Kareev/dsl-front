@@ -132,58 +132,52 @@ export const ConfigurationSectionsComponent: React.FC<
     );
   };
 
-  // const addSection = () => {
-  //   if (!scriptBlockDraftId) return;
-  //   store.dispatch(
-  //     createSectionDraftAction(
-  //       scriptBlockDraftId,
-  //       targetSection,
-  //       sections?.length ? sections.length + 1 : 1,
-  //       "",
-  //       2,
-  //       2,
-  //     ),
-  //   );
-  // };
-
   const deleteSection = (sectionId: string) => {
     if (!scriptBlockDraftId) return;
     store.dispatch(deleteSectionDraftAction(scriptBlockDraftId, sectionId));
   };
-
-  // const addTab = (sectionId: string) => {
-  //   if (!scriptBlockDraftId) return;
-  //   store.dispatch(
-  //     createTabDraftAction(scriptBlockDraftId, sectionId, "New Tab", 1),
-  //   );
-  // };
 
   const deleteTab = (tabId: string) => {
     if (!scriptBlockDraftId) return;
     store.dispatch(deleteTabDraftAction(scriptBlockDraftId, tabId));
   };
 
-  const renameTab = (tabId: string, tabIndex: number, newName: string) => {
+  const renameTab = (
+    tabId: string,
+    tabIndex: number,
+    newName: string,
+    oldName: string,
+  ) => {
     if (!scriptBlockDraftId) return;
+    const safeName = newName.trim() || "No name";
     store.dispatch(
-      updateTabDraftAction(scriptBlockDraftId, tabId, newName, tabIndex),
+      updateTabDraftAction(
+        scriptBlockDraftId,
+        tabId,
+        safeName,
+        oldName,
+        tabIndex,
+      ),
     );
   };
 
   const renameSection = (
     sectionId: string,
     newName: string,
+    oldName: string,
     index?: number,
   ) => {
     if (!scriptBlockDraftId) return;
+    const safeName = newName.trim() || "No name";
     store.dispatch(
       updateSectionDraftAction(
         scriptBlockDraftId,
         sectionId,
         index || 2,
-        newName,
+        safeName,
         2,
         2,
+        oldName,
       ),
     );
   };
@@ -214,7 +208,7 @@ export const ConfigurationSectionsComponent: React.FC<
           overflow: "auto",
           resize: mode === "SCRIPT_WIZARD" ? "vertical" : "both",
           scrollbarWidth: "none",
-          padding: "0px 10px",
+          padding: "0px ",
         }}
       >
         <div className="flex items-center justify-between h-45 px-4 py-4 sticky top-0 bg-[#2E2BA1] z-10">

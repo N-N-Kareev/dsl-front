@@ -72,36 +72,27 @@ export const WidgetsSection: React.FC = () => {
 
   return (
     <div className={classNames("flex flex-col gap-6 pt-6 pb-6")}>
-      <h3
-        className="text-center font-semibold text-xs"
-        style={{ marginRight: isOrderGrid ? "13px" : "" }}
-      >
-        Widgets
-      </h3>
-
-      <div
-        className={classNames("items-center flex gap-1 justify-end")}
-        style={{ marginRight: isOrderGrid ? "14px" : "" }}
-      >
-        <div
-        // style={{ marginRight: isOrderGrid ? "6px" : "" }}
-        >
-          <Button
-            onClick={() => onOrderChange("grid")}
-            fitContent
-            size="sm"
-            icon={GridIcon}
-            color={isOrderGrid ? "primary" : "dark"}
-          />
-        </div>
-        <div>
-          <Button
-            onClick={() => onOrderChange("list")}
-            fitContent
-            size="sm"
-            icon={ListIcon}
-            color={isOrderList ? "primary" : "dark"}
-          />
+      <div className="flex flex-col gap-6 pt-6 pb-6 pr-2">
+        <h3 className="text-center font-semibold text-xs">Widgets</h3>
+        <div className="flex items-center gap-1 justify-end">
+          <div>
+            <Button
+              onClick={() => onOrderChange("grid")}
+              fitContent
+              size="sm"
+              icon={GridIcon}
+              color={isOrderGrid ? "primary" : "dark"}
+            />
+          </div>
+          <div>
+            <Button
+              onClick={() => onOrderChange("list")}
+              fitContent
+              size="sm"
+              icon={ListIcon}
+              color={isOrderList ? "primary" : "dark"}
+            />
+          </div>
         </div>
       </div>
       <div className="flex flex-col gap-1" style={{ marginRight: 0 }}>
@@ -116,10 +107,9 @@ export const WidgetsSection: React.FC = () => {
                 >
                   <div
                     className={classNames(
-                      {
-                        "flex-col items-center ": isOrderList,
-                        "grid grid-cols-3 gap-0.2": isOrderGrid,
-                      },
+                      isOrderList
+                        ? "flex flex-col items-start gap-1"
+                        : "grid grid-cols-3 gap-1",
                       "justify-start overflow-y-auto",
                     )}
                     style={{
@@ -143,17 +133,10 @@ export const WidgetsSection: React.FC = () => {
                         .map((widget, i) => (
                           <div
                             key={i}
-                            className={classNames(
-                              "flex items-center gap-1 w-full justify-start basis-8",
-                              {
-                                "flex flex-row items-center": isOrderList,
-                              },
-                            )}
+                            className="flex items-center gap-1 w-full justify-start"
                             style={{
-                              margin: "2px",
                               backgroundColor: isOrderList ? "#10161C80" : "",
                               borderRadius: "10px",
-                              marginLeft: isOrderList ? "2px" : "8px",
                             }}
                             onDragStart={() => onDragStart(widget)}
                             onDragEnd={onDragEnd}

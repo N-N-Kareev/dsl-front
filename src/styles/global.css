@@ -205,3 +205,22 @@ body.gjs-hovered,
 .gjs-sp-content {
   background: none !important;
 }
+
+.gjs-dashed * {
+  /* Задаем цвет и стиль обводки */
+  outline: 1px dashed rgba(250, 0, 14, 0.5) !important;
+
+  /* Смещаем обводку внутрь, чтобы она не расширяла блоки */
+  outline-offset: -1px;
+}
+
+/* Опционально: убираем обводку с самого контейнера враппера, чтобы не было рамки вокруг всего сайта */
+.gjs-dashed .gjs-editor-cont {
+  outline: none !important;
+}
+
+/* Опционально: подсветка пустых элементов, чтобы их было лучше видно */
+.gjs-dashed *:empty {
+  background-color: rgba(250, 0, 14, 0.05); /* Легкая заливка того же цвета */
+  min-height: 20px; /* Чтобы пустой блок был хоть как-то виден */
+}
