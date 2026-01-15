@@ -439,7 +439,9 @@ export function normalizeHTMLWithCharts(
   html: string,
   name: string,
   hasAnyChartComponents: boolean,
-  availableFiles?: Array<{ name: string; contentType: string }> // НОВЫЙ параметр
+  availableFiles?: Array<{ name: string; contentType: string }>, // НОВЫЙ параметр
+  cssFileName?: string, // НОВЫЙ: имя CSS файла для этой страницы
+  jsFileName?: string
 ): string {
   if (html.includes('<!DOCTYPE') && html.includes('<head>')) {
     return html;
@@ -452,6 +454,10 @@ export function normalizeHTMLWithCharts(
       bodyContent = bodyMatch[1];
     }
   }
+
+  const finalCssFileName = cssFileName || 'index.css';
+  const finalJsFileName = jsFileName || 'index.js';
+
   const hasWzJs = availableFiles?.some((f) => f.name === 'wz.js') || false;
   const hasPasswordComponent = /password-input-container/.test(bodyContent);
   const hasTextInputComponent = /text-input-container/.test(bodyContent);
@@ -1331,10 +1337,10 @@ if (document.readyState === 'loading') {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${name}</title>
-  <link rel="stylesheet" href="index.css">
-  <script src="wz.js"></script>
+    <link rel="stylesheet" href="${finalCssFileName}">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-  <script src="index.js"></script>
+    <script src="${finalJsFileName}"></script>
+      <script src="wz.js"></script>
 </head>
 <style>
   body { 
@@ -1354,6 +1360,9 @@ ${passwordScript}
 ${textInputScript}
 ${numberScript}
 ${tableScript}
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script src="${finalJsFileName}"></script>
+      <script src="wz.js"></script>
 </html>`;
 }
 
