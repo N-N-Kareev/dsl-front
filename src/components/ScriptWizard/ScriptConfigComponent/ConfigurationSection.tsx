@@ -12,6 +12,15 @@ import "grapesjs/dist/css/grapes.min.css";
 import { BlockSection } from "@/src/store/counter/scriptBlockDraftSlice";
 import { TabEditor } from "../TabEditor/TabEditor";
 
+export interface SectionUIState {
+  isExpanded: boolean;
+  activeTabIndex: number;
+  editingHeader: boolean;
+  editingTabIndex: number | null;
+  editingTabValue: string;
+  autoHeight?: number;
+}
+
 interface Props {
   section: BlockSection;
   ui: SectionUIState;
@@ -35,14 +44,6 @@ interface Props {
   targetSection: "CONFIGURATION" | "BLOCK";
 }
 
-export interface SectionUIState {
-  isExpanded: boolean;
-  activeTabIndex: number;
-  editingHeader: boolean;
-  editingTabIndex: number | null;
-  editingTabValue: string;
-}
-
 export const ConfigurationSection: React.FC<Props> = ({
   section,
   ui,
@@ -55,13 +56,31 @@ export const ConfigurationSection: React.FC<Props> = ({
   addTab,
   targetSection,
 }) => {
+  React.useEffect(() => {
+    const tab = section.tabs[ui.activeTabIndex];
+
+    if (!tab || !tab.elements?.length) {
+      if (ui.autoHeight !== 400) {
+        updateUI(section.draftId, { autoHeight: 400 });
+      }
+      return;
+    }
+
+    const bottoms = tab.elements.map((el) => el.y + el.height * 50);
+
+    const maxBottom = Math.max(...bottoms);
+
+    const needed = Math.min(800, Math.max(400, maxBottom + 40));
+
+    if (ui.autoHeight !== needed) {
+      updateUI(section.draftId, { autoHeight: needed });
+    }
+  }, [section.tabs, ui.activeTabIndex]);
+
   return (
     <div
-      key={section.draftId}
       className="flex mt-5 flex-col border"
-      style={{
-        borderColor: "#3D3AB8",
-      }}
+      style={{ borderColor: "#3D3AB8", position: "relative" }}
     >
       <div
         className="flex justify-between items-center px-4 py-2 border-b"
@@ -71,11 +90,9 @@ export const ConfigurationSection: React.FC<Props> = ({
           <input
             autoFocus
             value={ui.editingTabValue}
-            onChange={(e) => {
-              updateUI(section.draftId, {
-                editingTabValue: e.target.value,
-              });
-            }}
+            onChange={(e) =>
+              updateUI(section.draftId, { editingTabValue: e.target.value })
+            }
             onBlur={() => {
               renameSection(
                 section.draftId,
@@ -161,7 +178,7 @@ export const ConfigurationSection: React.FC<Props> = ({
                 <div
                   key={tab.draftId}
                   className={classNames(
-                    "flex items-center gap-1 px-3 py-1 cursor-pointer text-sm whitespace-nowrap mb-0 rounded-t-md",
+                    "flex items-center gap-1 px-3 py-1 cursor-pointer text-sm whitespace-nowrap rounded-t-md",
                     ui.activeTabIndex === i
                       ? "bg-[#5D5AE0] text-white"
                       : "bg-transparent text-white",
@@ -180,7 +197,6 @@ export const ConfigurationSection: React.FC<Props> = ({
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
-                      console.log("Deleting tab 0 :", tab.draftId);
                       deleteTab(tab.draftId);
                     }}
                   >
@@ -199,15 +215,22 @@ export const ConfigurationSection: React.FC<Props> = ({
           </div>
 
           <div
-            className="overflow-hidden mt-2 p-4 resize"
+            className="overflow-hidden mt-2 resize"
             style={{
-              resize: "vertical",
+              height: ui.autoHeight ?? 400,
+              maxHeight: 700,
+              minHeight: 400,
               borderColor: "#3D3AB8",
               borderTopWidth: "1px",
               position: "relative",
               display: "flex",
               flexDirection: "column",
-              padding: "0px",
+              padding: 0,
+              resize: "vertical",
+            }}
+            onMouseUp={(e) => {
+              const h = (e.currentTarget as HTMLDivElement).offsetHeight;
+              updateUI(section.draftId, { autoHeight: h });
             }}
           >
             <TabEditor
@@ -216,22 +239,18 @@ export const ConfigurationSection: React.FC<Props> = ({
               tabId={section.tabs[ui.activeTabIndex]?.draftId}
               targetSection={targetSection}
             />
+
             <div
-              className="mt-4 flex justify-end"
               style={{
                 position: "absolute",
-                bottom: "10px",
-                right: "10px",
+                bottom: 10,
+                right: 10,
+                zIndex: 50,
               }}
             >
               <button
-                className="w-8 h-8 flex items-center justify-center text-white bg-[#4170FF] rounded hover:opacity-90"
+                className="w-8 h-8 flex items-center justify-center text-white bg-[#563dff] rounded hover:opacity-90"
                 title="Remove section"
-                style={{
-                  backgroundColor: "#563dff",
-                  zIndex: 10,
-                  margin: "10px",
-                }}
                 onClick={() => deleteSection(section.draftId)}
               >
                 <CloseIcon className="text-white" fontSize="small" />
