@@ -15,6 +15,8 @@ import { updateSectionDraftAction } from "@/src/store/actions/ScriptBlockDraft/u
 import { deleteTabDraftAction } from "@/src/store/actions/ScriptBlockDraft/deleteTabDraftAction";
 import { ConfigurationSection, SectionUIState } from "./ConfigurationSection";
 import { useSearchParams } from "next/navigation";
+import { openSnackBarAction } from "@/src/store/actions/openSnackBar";
+import { SnackType } from "@/src/store/counter/snackBarSlice";
 
 interface ConfigurationSectionsSidebarProps {
   scriptBlockDraftId?: string | null;
@@ -169,6 +171,16 @@ export const ConfigurationSectionsComponent: React.FC<
 
   const deleteSection = (sectionId: string) => {
     if (!scriptBlockDraftId) return;
+    if (sections && sections.length <= 1) {
+      store.dispatch(
+        openSnackBarAction(
+          SnackType.error,
+          "Cannot delete the last section",
+          true,
+        ),
+      );
+      return;
+    }
     store.dispatch(deleteSectionDraftAction(scriptBlockDraftId, sectionId));
   };
 
@@ -186,7 +198,14 @@ export const ConfigurationSectionsComponent: React.FC<
 
     // Если вкладка одна — ничего не делаем
     if (section.tabs.length <= 1) {
-      console.log("Cannot delete the last tab");
+      store.dispatch(
+        openSnackBarAction(
+          SnackType.error,
+          "Cannot delete the last tab in a section",
+          true,
+        ),
+      );
+      return;
       return;
     }
 
