@@ -9,6 +9,7 @@ import { getCodeFromWidgetTemplateFile } from "@/src/requests/getCodeFromWidgetT
 import { useSearchParams } from "next/navigation";
 import React, { useState, useEffect, useMemo } from "react";
 import { SyncLoader } from "react-spinners";
+import { fetchApiKey } from "@/src/requests/getApiKey";
 
 interface WidgetItemProps {
   widget: DashboardWidget;
@@ -41,6 +42,7 @@ const generatePreviewUrl = (
   widgetId: string,
   sessionId: string,
   widgetTemplateId: string,
+  apiKey: string | null,
 ) => {
   if (!html) return "";
 
@@ -94,7 +96,7 @@ const generatePreviewUrl = (
   `;
 
   const wzJs = `
-    <script src="https://app.wizquant.com/lowcode/dashboard-service/api/v1/static/wz.js?widgetTemplateId=${widgetTemplateId}&widgetId=${widgetId}&sessionId=${sessionId}"></script>
+    <script src="https://app.wizquant.com/lowcode/dashboard-service/api/v1/static/wz.js?widgetTemplateId=${widgetTemplateId}&widgetId=${widgetId}&sessionId=${sessionId}&apiKey=${apiKey}"></script>
   `;
 
   const source = `
@@ -310,6 +312,17 @@ const WidgetItem: React.FC<WidgetItemProps> = ({
     [jsMap, activeJsId],
   );
 
+  const [apiKey, setApiKey] = useState<string | null>(null);
+
+  useEffect(() => {
+    const fetchApiKeyAsync = async () => {
+      const fetchedApiKey = await fetchApiKey();
+      setApiKey(fetchedApiKey);
+    };
+
+    fetchApiKeyAsync();
+  }, []);
+
   // Генерируем preview URL
   useEffect(() => {
     if (!htmlCombined) {
@@ -324,6 +337,7 @@ const WidgetItem: React.FC<WidgetItemProps> = ({
       widget.id,
       dashboard?.sessionId || "",
       widget.widgetTemplateId,
+      apiKey,
     );
 
     console.log(`🔗 [Widget ${widget.id}] Generated blob URL`);
