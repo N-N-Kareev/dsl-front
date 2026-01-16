@@ -7,7 +7,7 @@ import {
 import { getPublishedWidgetTemplateFilesRequest } from "@/src/requests/getWidgetTemplateFilesRequest";
 import { getCodeFromWidgetTemplateFile } from "@/src/requests/getCodeFromWidgetTemplateFile";
 import { useSearchParams } from "next/navigation";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { SyncLoader } from "react-spinners";
 
 interface WidgetItemProps {
@@ -33,84 +33,103 @@ const extractFileVersion = (htmlRootUrl: string): string | null => {
   }
 };
 
-// Генерация blob URL с навигационным скриптом
+// Генерация blob URL с навигацией и wz.js
 const generatePreviewUrl = (
   html: string,
   css: string,
   js: string,
   widgetId: string,
   sessionId: string,
+  widgetTemplateId: string,
 ) => {
   if (!html) return "";
-  let finalHtml = html;
 
-  // Удаляем существующие ссылки на CSS/JS
-  finalHtml = finalHtml.replace(/<link[^>]+href="[^"]+\.css"[^>]*>/gi, "");
-  finalHtml = finalHtml.replace(
-    /<script[^>]+src="[^"]+\.js"[^>]*><\/script>/gi,
-    "",
-  );
-
-  // Внедряем CSS
-  if (css && css.trim().length > 0) {
-    const styleTag = `<style>\n${css}\n</style>`;
-    if (finalHtml.includes("</head>")) {
-      finalHtml = finalHtml.replace("</head>", `${styleTag}\n</head>`);
-    } else {
-      finalHtml = `${styleTag}\n${finalHtml}`;
-    }
-  }
-
-  // Внедряем JS
-  if (js && js.trim().length > 0) {
-    const scriptTag = `<script>\n${js}\n</script>`;
-    if (finalHtml.includes("</body>")) {
-      finalHtml = finalHtml.replace("</body>", `${scriptTag}\n</body>`);
-    } else {
-      finalHtml = `${finalHtml}\n${scriptTag}`;
-    }
-  }
-
-  // КРИТИЧНО: Внедряем навигационный скрипт
+  // КРИТИЧНО: Скрипт для навигации и внедрения wz.js
   const navigationScript = `
     <script>
-      // Передаём параметры виджета в window для доступа из кода виджета
       window.widgetId = "${widgetId}";
       window.sessionId = "${sessionId}";
-      
+      window.widgetTemplateId = "${widgetTemplateId}";
+
+      // Слушаем команды от родительского окна (для внедрения wz.js)
+      window.addEventListener('message', function(event) {
+        if (event.data?.type === 'INJECT_WZ_JS' && event.data?.wzJsUrl) {
+          if (document.querySelector('script[src*="wz.js"]')) {
+            console.log('✅ wz.js already loaded');
+            return;
+          }
+
+          const script = document.createElement('script');
+          script.src = event.data.wzJsUrl;
+          script.async = true;
+          script.onload = () => console.log('✅ wz.js loaded successfully');
+          script.onerror = () => console.error('❌ Failed to load wz.js');
+          document.head.appendChild(script);
+        }
+      });
+
+      // Перехватываем клики по ссылкам для навигации между страницами
       document.addEventListener('click', function(e) {
         const link = e.target.closest('a');
         if (link) {
           const target = link.getAttribute('data-href') || link.getAttribute('href');
           
-          if (target && (target.endsWith('.html') || !target.startsWith('http'))) {
+          if (target && (target.endsWith('.html') || (!target.startsWith('http') && !target.startsWith('#')))) {
             e.preventDefault();
-            console.log('📤 Navigation request from widget ${widgetId}:', target);
+            e.stopPropagation();
+            
             window.parent.postMessage({ 
               type: 'NAVIGATE_TO_FILE', 
               target: target,
               widgetId: "${widgetId}"
             }, '*');
+            
+            console.log('📤 Navigation request sent:', target);
           }
         }
-      });
+      }, true);
       
-      console.log('✅ Navigation script loaded for widget:', window.widgetId);
+      console.log('✅ Widget navigation script loaded');
     </script>
   `;
 
-  if (finalHtml.includes("</body>")) {
-    finalHtml = finalHtml.replace("</body>", `${navigationScript}\n</body>`);
-  } else {
-    finalHtml += navigationScript;
-  }
+  const wzJs = `
+    <script src="https://app.wizquant.com/lowcode/dashboard-service/api/v1/static/wz.js?widgetTemplateId=${widgetTemplateId}&widgetId=${widgetId}&sessionId=${sessionId}"></script>
+  `;
 
-  // Обеспечиваем HTML структуру
-  if (!finalHtml.includes("<html") && !finalHtml.includes("<!DOCTYPE")) {
-    finalHtml = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"></head><body>${finalHtml}</body></html>`;
-  }
+  const source = `
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+      <meta charset="UTF-8" />
+      <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <style>
+        body { margin: 0; padding: 20px; font-family: sans-serif; }
+        ${css}
+      </style>
+      ${wzJs}
+    </head>
+    <body>
+      ${html}
+      ${navigationScript}
+      <script>
+        try {
+          if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', function () {
+              ${js}
+            });
+          } else {
+            (function () { ${js} })();
+          }
+        } catch (e) {
+          console.error('JS execution error:', e);
+        }
+      </script>
+    </body>
+    </html>
+  `;
 
-  const blob = new Blob([finalHtml], { type: "text/html" });
+  const blob = new Blob([source], { type: "text/html" });
   return URL.createObjectURL(blob);
 };
 
@@ -125,19 +144,19 @@ const WidgetItem: React.FC<WidgetItemProps> = ({
   const { dashboard } = useAppSelector((state) => state.dashboard);
 
   const [isLoading, setIsLoading] = useState(true);
-  const [currentUrl, setCurrentUrl] = useState<string>("");
-  const [loadError, setLoadError] = useState<string>("");
-  const [currentFileId, setCurrentFileId] = useState<string>("");
+  const [previewUrl, setPreviewUrl] = useState("");
 
-  // ЛОКАЛЬНОЕ состояние для файлов ЭТОГО виджета
+  const [htmlMap, setHtmlMap] = useState<Record<string, string>>({});
+  const [cssMap, setCssMap] = useState<Record<string, string>>({});
+  const [jsMap, setJsMap] = useState<Record<string, string>>({});
+
+  const [activeHtmlId, setActiveHtmlId] = useState<string | null>(null);
+  const [activeCssId, setActiveCssId] = useState<string | null>(null);
+  const [activeJsId, setActiveJsId] = useState<string | null>(null);
+
   const [widgetFiles, setWidgetFiles] = useState<WidgetFile[]>([]);
 
-  // Контент текущей страницы
-  const [htmlContent, setHtmlContent] = useState<string>("");
-  const [cssContent, setCssContent] = useState<string>("");
-  const [jsContent, setJsContent] = useState<string>("");
-
-  // ЗАГРУЖАЕМ ФАЙЛЫ с извлечением fileVersion
+  // Загружаем список файлов виджета
   useEffect(() => {
     const loadWidgetFiles = async () => {
       if (!widget.widgetTemplateId || !widget.htmlRootUrl) return;
@@ -152,157 +171,177 @@ const WidgetItem: React.FC<WidgetItemProps> = ({
         return;
       }
 
-      console.log(
-        `📦 [Widget ${widget.id}] Loading files for template:`,
-        widget.widgetTemplateId,
-      );
-      console.log(`📌 [Widget ${widget.id}] FileVersion:`, fileVersion);
-
       const files = await getPublishedWidgetTemplateFilesRequest(
         widget.widgetTemplateId,
         fileVersion,
       );
 
       if (files?.content) {
-        console.log(`✅ [Widget ${widget.id}] Files loaded:`, files.content);
-        setWidgetFiles(files.content); // ← ЛОКАЛЬНОЕ состояние
+        console.log(
+          `✅ [Widget ${widget.id}] Files loaded (${files.content.length} files)`,
+        );
+        setWidgetFiles(files.content);
       }
     };
 
     loadWidgetFiles();
   }, [widget.widgetTemplateId, widget.htmlRootUrl, widget.id]);
 
-  // 1. Выбираем дефолтный файл для отображения
+  // Загружаем контент файлов
   useEffect(() => {
-    if (!widgetFiles || widgetFiles.length === 0) return;
-    if (currentFileId) return;
+    if (!widgetFiles?.length) return;
 
-    const priorityFile = widgetFiles.find(
-      (f) => f.name === "index.html" || f.name === "home-page.html",
-    );
+    widgetFiles.forEach((file) => {
+      const setter =
+        file.contentType === "text/html"
+          ? setHtmlMap
+          : file.contentType === "text/css"
+            ? setCssMap
+            : file.contentType === "text/javascript"
+              ? setJsMap
+              : null;
 
-    if (priorityFile) {
-      setCurrentFileId(priorityFile.id);
-    } else {
-      const firstHtml = widgetFiles.find((f) => f.contentType === "text/html");
-      if (firstHtml) setCurrentFileId(firstHtml.id);
-    }
-  }, [widgetFiles, currentFileId]);
-
-  // 2. Загружаем контент текущего файла (HTML + CSS + JS)
-  useEffect(() => {
-    if (!currentFileId || !widgetFiles || widgetFiles.length === 0) return;
-
-    const loadFileContent = async () => {
-      const htmlFile = widgetFiles.find((f) => f.id === currentFileId);
-      if (!htmlFile) return;
-
-      console.log(`📄 [Widget ${widget.id}] Loading file:`, htmlFile.name);
-
-      setHtmlContent("");
-      setCssContent("");
-      setJsContent("");
-      setIsLoading(true);
-
-      // Загружаем HTML
-      await getCodeFromWidgetTemplateFile(htmlFile.id, setHtmlContent);
-
-      // Ищем соответствующий CSS и JS по имени
-      const baseName =
-        htmlFile.name.substring(0, htmlFile.name.lastIndexOf(".")) ||
-        htmlFile.name;
-
-      const cssFile = widgetFiles.find(
-        (f) => f.name === `${baseName}.css` && f.contentType === "text/css",
-      );
-      if (cssFile) {
-        await getCodeFromWidgetTemplateFile(cssFile.id, setCssContent);
+      if (setter) {
+        getCodeFromWidgetTemplateFile(file.id, (code) => {
+          setter((prev) => ({
+            ...prev,
+            [file.id]: code as string,
+          }));
+        });
       }
 
-      const jsFile = widgetFiles.find(
-        (f) =>
-          f.name === `${baseName}.js` && f.contentType === "text/javascript",
-      );
-      if (jsFile) {
-        await getCodeFromWidgetTemplateFile(jsFile.id, setJsContent);
+      // Устанавливаем активные файлы по умолчанию
+      if (file.contentType === "text/html" && !activeHtmlId) {
+        if (file.name === "index.html") {
+          setActiveHtmlId(file.id);
+        } else if (!activeHtmlId) {
+          setActiveHtmlId(file.id);
+        }
       }
-    };
+      if (file.contentType === "text/css" && !activeCssId)
+        setActiveCssId(file.id);
+      if (file.contentType === "text/javascript" && !activeJsId)
+        setActiveJsId(file.id);
+    });
+  }, [widgetFiles]);
 
-    loadFileContent();
-  }, [currentFileId, widgetFiles, widget.id]);
-
-  // 3. Генерируем blob URL когда контент загружен
+  // Обработчик навигации между страницами
   useEffect(() => {
-    if (!htmlContent) return;
-
-    const url = generatePreviewUrl(
-      htmlContent,
-      cssContent,
-      jsContent,
-      widget.id,
-      dashboard?.sessionId || "",
-    );
-
-    console.log(`🔗 [Widget ${widget.id}] Generated blob URL`);
-    setCurrentUrl(url);
-    setLoadError("");
-
-    return () => {
-      if (url) URL.revokeObjectURL(url);
-    };
-  }, [htmlContent, cssContent, jsContent, widget.id, dashboard?.sessionId]);
-
-  // 4. Обработчик навигации от iframe (только для ЭТОГО виджета)
-  useEffect(() => {
-    const handleNavigationMessage = (event: MessageEvent) => {
-      // Проверяем, что сообщение для ЭТОГО виджета
+    const handleMessage = (event: MessageEvent) => {
       if (
         event.data?.type === "NAVIGATE_TO_FILE" &&
         event.data?.widgetId === widget.id &&
-        event.data?.target &&
-        widgetFiles.length > 0
+        widgetFiles
       ) {
         const target = event.data.target;
-
-        console.log(`🔍 [Widget ${widget.id}] Navigation request:`, target);
         console.log(
-          `  - Available files:`,
-          widgetFiles.map((f) => ({ name: f.name, id: f.id })),
+          `📥 [Widget ${widget.id}] Navigation message received:`,
+          target,
         );
 
-        // Извлекаем имя файла из пути
-        let filename = target;
-        if (filename.includes("/")) {
-          filename = filename.split("/").pop();
-        }
-
-        // Ищем файл
         let foundFile = widgetFiles.find(
-          (f) => f.id === filename || f.name === filename,
+          (f) => f.id === target || f.name === target,
         );
 
         if (
           !foundFile &&
-          typeof filename === "string" &&
-          !filename.endsWith(".html")
+          typeof target === "string" &&
+          !target.endsWith(".html")
         ) {
-          foundFile = widgetFiles.find((f) => f.name === `${filename}.html`);
-          console.log("  - Trying with .html extension:", `${filename}.html`);
+          foundFile = widgetFiles.find(
+            (f) => f.name === `${target}.html` || f.name === target,
+          );
         }
 
         if (foundFile && foundFile.contentType === "text/html") {
-          console.log(`✅ [Widget ${widget.id}] Found file:`, foundFile.name);
-          setCurrentFileId(foundFile.id);
+          console.log(
+            `✅ [Widget ${widget.id}] Navigating to:`,
+            foundFile.name,
+          );
+
+          setActiveHtmlId(foundFile.id);
+
+          const baseName =
+            foundFile.name.substring(0, foundFile.name.lastIndexOf(".")) ||
+            foundFile.name;
+
+          const cssFile = widgetFiles.find(
+            (f) => f.name === `${baseName}.css` && f.contentType === "text/css",
+          );
+          const jsFile = widgetFiles.find(
+            (f) =>
+              f.name === `${baseName}.js` &&
+              f.contentType === "text/javascript",
+          );
+
+          if (cssFile) setActiveCssId(cssFile.id);
+          if (jsFile) setActiveJsId(jsFile.id);
         } else {
-          console.warn(`❌ [Widget ${widget.id}] File not found:`, target);
-          setLoadError(`File not found: ${target}`);
+          console.warn(
+            `⚠️ [Widget ${widget.id}] Navigation failed: File not found for target:`,
+            target,
+          );
         }
       }
     };
 
-    window.addEventListener("message", handleNavigationMessage);
-    return () => window.removeEventListener("message", handleNavigationMessage);
+    window.addEventListener("message", handleMessage);
+    console.log(`👂 [Widget ${widget.id}] Message listener attached`);
+
+    return () => {
+      window.removeEventListener("message", handleMessage);
+      console.log(`🔇 [Widget ${widget.id}] Message listener removed`);
+    };
   }, [widgetFiles, widget.id]);
+
+  // Комбинируем контент для превью
+  const htmlCombined = useMemo(
+    () => (activeHtmlId ? htmlMap[activeHtmlId] || "" : ""),
+    [htmlMap, activeHtmlId],
+  );
+
+  const cssCombined = useMemo(
+    () => (activeCssId ? cssMap[activeCssId] || "" : ""),
+    [cssMap, activeCssId],
+  );
+
+  const jsCombined = useMemo(
+    () => (activeJsId ? jsMap[activeJsId] || "" : ""),
+    [jsMap, activeJsId],
+  );
+
+  // Генерируем preview URL
+  useEffect(() => {
+    if (!htmlCombined) {
+      setPreviewUrl("");
+      return;
+    }
+
+    const url = generatePreviewUrl(
+      htmlCombined,
+      cssCombined,
+      jsCombined,
+      widget.id,
+      dashboard?.sessionId || "",
+      widget.widgetTemplateId,
+    );
+
+    console.log(`🔗 [Widget ${widget.id}] Generated blob URL`);
+    setPreviewUrl(url);
+    setIsLoading(false);
+    onWidgetLoad(widget.id);
+
+    return () => {
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [
+    htmlCombined,
+    cssCombined,
+    jsCombined,
+    widget.id,
+    dashboard?.sessionId,
+    widget.widgetTemplateId,
+  ]);
 
   const onWidgetClick = (widget: DashboardWidget) => async () => {
     dispatch(appActions.setToolbarIsOpen(false));
@@ -315,115 +354,82 @@ const WidgetItem: React.FC<WidgetItemProps> = ({
   };
 
   return (
-    <>
-      <div
-        onContextMenu={(e) => {
-          e.preventDefault();
-          dispatch(dashboardActions.setMenuTargetEl(widget));
-          dispatch(
-            dashboardActions.setContextMenuCoords({
-              x: e.clientX,
-              y: e.clientY,
-            }),
-          );
-        }}
-        onDoubleClick={onWidgetClick(widget)}
-        style={{
-          width: "100%",
-          height: "100%",
-          position: "relative",
-          pointerEvents: "all",
-          overflow: "hidden",
-          background: "rgba(255, 255, 255, 0.1)",
-          WebkitBackdropFilter: !viewMode ? "blur(6px)" : "none",
-          borderRadius: 8,
-          transition: "all 0.2s ease",
-          border: isColliding
-            ? "1.5px solid rgba(255, 80, 80, 0.55)"
-            : "1px solid rgba(255, 255, 255, 0.06)",
-          boxShadow: isColliding
-            ? `0 0 0 1px rgba(255, 80, 80, 0.35), 0 0 18px rgba(255, 80, 80, 0.45), inset 0 0 8px rgba(255, 80, 80, 0.25)`
-            : !viewMode
-              ? "0 0px 10px rgba(216, 216, 216, 0.18)"
-              : "none",
-          backdropFilter: isColliding
+    <div
+      onContextMenu={(e) => {
+        e.preventDefault();
+        dispatch(dashboardActions.setMenuTargetEl(widget));
+        dispatch(
+          dashboardActions.setContextMenuCoords({
+            x: e.clientX,
+            y: e.clientY,
+          }),
+        );
+      }}
+      onDoubleClick={onWidgetClick(widget)}
+      style={{
+        width: "100%",
+        height: "100%",
+        position: "relative",
+        pointerEvents: "all",
+        overflow: "hidden",
+        background: "rgba(255, 255, 255, 0.1)",
+        WebkitBackdropFilter: !viewMode ? "blur(6px)" : "none",
+        borderRadius: 8,
+        transition: "all 0.2s ease",
+        border: isColliding
+          ? "1.5px solid rgba(255, 80, 80, 0.55)"
+          : "1px solid rgba(255, 255, 255, 0.06)",
+        boxShadow: isColliding
+          ? `0 0 0 1px rgba(255, 80, 80, 0.35), 0 0 18px rgba(255, 80, 80, 0.45), inset 0 0 8px rgba(255, 80, 80, 0.25)`
+          : !viewMode
+            ? "0 0px 10px rgba(216, 216, 216, 0.18)"
+            : "none",
+        backdropFilter: isColliding
+          ? "blur(6px)"
+          : !viewMode
             ? "blur(6px)"
-            : !viewMode
-              ? "blur(6px)"
-              : "none",
-        }}
-        onMouseEnter={(e) => {
-          if (viewMode || isColliding) return;
-          e.currentTarget.style.boxShadow =
-            "8px 8px 20px rgba(207, 200, 200, 0.15)";
-        }}
-        onMouseLeave={(e) => {
-          if (viewMode || isColliding) return;
-          e.currentTarget.style.boxShadow = "0 4px 10px rgba(0,0,0,0.1)";
-        }}
-      >
-        {isLoading && !loadError && (
-          <SyncLoader
-            color="white"
-            size={5}
-            style={{
-              position: "absolute",
-              top: "50%",
-              left: "50%",
-              transform: "translate(-50%, -50%)",
-              zIndex: 10,
-            }}
-          />
-        )}
-
-        {loadError && (
-          <div
-            style={{
-              position: "absolute",
-              top: "50%",
-              left: "50%",
-              transform: "translate(-50%, -50%)",
-              color: "#ff6b6b",
-              textAlign: "center",
-              zIndex: 10,
-            }}
-          >
-            <div style={{ fontSize: "48px", marginBottom: "10px" }}>⚠️</div>
-            <div style={{ fontSize: "16px" }}>Page not found</div>
-            <div style={{ fontSize: "12px", marginTop: "5px", opacity: 0.7 }}>
-              {loadError}
-            </div>
-          </div>
-        )}
-
-        {currentUrl && (
-          <iframe
-            key={currentUrl}
-            src={currentUrl}
-            onLoad={() => {
-              setIsLoading(false);
-              setLoadError("");
-              onWidgetLoad(widget.id);
-            }}
-            onError={(e) => {
-              console.error(`❌ [Widget ${widget.id}] Iframe loading error`);
-              setIsLoading(false);
-              setLoadError(`Failed to load widget`);
-            }}
-            width="100%"
-            style={{
-              opacity: isLoading || loadError ? 0 : 1,
-              width: "100%",
-              height: "100%",
-              border: "none",
-              borderRadius: 8,
-              pointerEvents: viewMode ? "auto" : "none",
-              transition: "opacity 0.2s ease-in-out",
-            }}
-          />
-        )}
-      </div>
-    </>
+            : "none",
+      }}
+      onMouseEnter={(e) => {
+        if (viewMode) return;
+        e.currentTarget.style.boxShadow =
+          "8px 8px 20px rgba(207, 200, 200, 0.15)";
+      }}
+      onMouseLeave={(e) => {
+        if (viewMode) return;
+        e.currentTarget.style.boxShadow = "0 4px 10px rgba(0,0,0,0.1)";
+      }}
+    >
+      {isLoading && (
+        <SyncLoader
+          color="white"
+          size={5}
+          style={{
+            position: "absolute",
+            top: "50%",
+            left: "50%",
+            transform: "translate(-50%, -50%)",
+            zIndex: 10,
+          }}
+        />
+      )}
+      {previewUrl && (
+        <iframe
+          key={previewUrl}
+          src={previewUrl}
+          width="100%"
+          style={{
+            opacity: isLoading ? 0 : 1,
+            width: "100%",
+            height: "100%",
+            border: "none",
+            borderRadius: 8,
+            pointerEvents: viewMode ? "auto" : "none",
+            transition: "opacity 0.3s ease-in-out",
+          }}
+        />
+      )}
+    </div>
   );
 };
 

@@ -438,7 +438,10 @@ function fetchAndProcess(componentName, filters = []) {
 export function normalizeHTMLWithCharts(
   html: string,
   name: string,
-  hasAnyChartComponents: boolean
+  hasAnyChartComponents: boolean,
+  availableFiles?: Array<{ name: string; contentType: string }>,
+  cssFileName?: string,
+  jsFileName?: string
 ): string {
   if (html.includes('<!DOCTYPE') && html.includes('<head>')) {
     return html;
@@ -452,6 +455,10 @@ export function normalizeHTMLWithCharts(
     }
   }
 
+  const finalCssFileName = cssFileName || 'index.css';
+  const finalJsFileName = jsFileName || 'index.js';
+
+  const hasWzJs = availableFiles?.some((f) => f.name === 'wz.js') || false;
   const hasPasswordComponent = /password-input-container/.test(bodyContent);
   const hasTextInputComponent = /text-input-container/.test(bodyContent);
   const hasTabsComponents = /tabs-wrapper/.test(bodyContent);
@@ -1322,16 +1329,18 @@ if (document.readyState === 'loading') {
 </script>`
     : '';
 
+  const wzJsTag = hasWzJs ? '<script src="wz.js"></script>' : '';
+
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${name}</title>
-  <link rel="stylesheet" href="index.css">
-  <script src="wz.js"></script>
+    <link rel="stylesheet" href="${finalCssFileName}">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-  <script src="index.js"></script>
+    <script src="${finalJsFileName}"></script>
+      <script src="wz.js"></script>
 </head>
 <style>
   body { 
@@ -1351,6 +1360,56 @@ ${passwordScript}
 ${textInputScript}
 ${numberScript}
 ${tableScript}
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script src="${finalJsFileName}"></script>
+      <script src="wz.js"></script>
+      <script>
+  // Слушаем команды от родительского окна
+  window.addEventListener('message', function(event) {
+    // Внедрение wz.js
+    if (event.data?.type === 'INJECT_WZ_JS' && event.data?.wzJsUrl) {
+      // Проверяем, не загружен ли уже wz.js
+      if (document.querySelector('script[src*="wz.js"]')) {
+        console.log('✅ wz.js already loaded');
+        return;
+      }
+
+      const script = document.createElement('script');
+      script.src = event.data.wzJsUrl;
+      script.async = true;
+      script.onload = () => {
+        console.log('✅ wz.js loaded successfully');
+      };
+      script.onerror = () => {
+        console.error('❌ Failed to load wz.js');
+      };
+      document.head.appendChild(script);
+    }
+  });
+
+  // Навигация по ссылкам
+  document.addEventListener('click', function(e) {
+    const link = e.target.closest('a');
+    if (link) {
+      const target = link.getAttribute('data-href') || link.getAttribute('href');
+      
+      if (target && (target.endsWith('.html') || (!target.startsWith('http') && !target.startsWith('#')))) {
+        e.preventDefault();
+        const widgetId = new URLSearchParams(window.location.search).get('widgetId');
+        console.log('📤 Navigation request from widget:', target);
+        
+        window.parent.postMessage({
+          type: 'NAVIGATE_TO_FILE',
+          target: target,
+          widgetId: widgetId
+        }, '*');
+      }
+    }
+  });
+  
+  console.log('✅ Widget navigation script loaded');
+</script>
+
 </html>`;
 }
 

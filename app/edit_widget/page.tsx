@@ -1,129 +1,140 @@
 'use client';
 
 import MappingEditor from '@/app/edit_widget/components/MappingEditor';
-import CssIcon from '@/public/icons/widgetEditor/Css.icon';
-import HtmlIcon from '@/public/icons/widgetEditor/Html.icon';
-import JavascriptIcon from '@/public/icons/widgetEditor/Javascript.icon';
-import { INode } from '@/src/components';
 import WidgetEditorSubHeader from '@/src/components/AllSubHeaders/WidgetEditorSubHeader/WidgetEditorSubHeader';
-import CodeMirrorComponent from '@/src/components/CodeMirror/CodeMirrorComponent';
-import { SideBarRedactor } from '@/src/components/SideBarRedactor/SideBarRedactor';
 import WidgetSettingsBuilder from '@/src/components/WidgetSettingsBuilder/WidgetSettingsBuilder';
 import { getCodeFromWidgetTemplateFile } from '@/src/requests/getCodeFromWidgetTemplateFile';
 import { createWidgetTemplateDraft } from '@/src/store/actions/createWidgetTemplateDraft';
 import { getGroupsAction } from '@/src/store/actions/getGroupsAction';
 import { getWidgetTemplateFiles } from '@/src/store/actions/getWidgetTemplateFiles';
 import { widgetTemplateDraftReset } from '@/src/store/counter/widgetTemplateDraftSlice';
-import {
-  addWidgetTemplateFiles,
-  removeWidgetTemplateFiles,
-  setWidgetTemplateFiles
-} from '@/src/store/counter/widgetTemplateFilesSlice';
 import { State } from '@/src/store/initialState';
 import { store } from '@/src/store/store';
-import { TabMUIButton } from '@/src/styles/muiButtonStyles';
-import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
-import { EAssetResourceType } from '@/types/apiTypes';
-import { Grid, MenuItem, Select } from '@mui/material';
-import { Box, Stack } from '@mui/system';
+import { Box } from '@mui/system';
 import { useSearchParams } from 'next/navigation';
-import { useEffect, useState, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { getWidgetTemplateDraftMappingsAction } from '@/src/store/actions/getWidgetTemplateDraftMappingsAction';
 import { getWidgetTemplateConfigurationsAction } from '@/src/store/actions/WidgetTemplateConfigurations/getWidgetTemplateConfigurationsAction';
+import { OneEditorWindow } from './components/OneEditorWindow';
+import { MultipleEditorWindows } from './components/MultipleEditorWindows';
+import { fetchApiKey } from '@/src/requests/getApiKey';
 
-const generatePreviewUrl = (html: string, css: string, js: string) => {
+const generatePreviewUrl = (
+  html: string,
+  css: string,
+  js: string,
+  widgetTemplateId: string,
+  apiKey: string | null
+) => {
   if (!html) return '';
-  let finalHtml = html;
 
-  // Remove existing CSS/JS links to avoid conflicts
-  finalHtml = finalHtml.replace(/<link[^>]+href="[^"]+\.css"[^>]*>/gi, '');
-  finalHtml = finalHtml.replace(
-    /<script[^>]+src="[^"]+\.js"[^>]*><\/script>/gi,
-    ''
-  );
-
-  // Inject CSS
-  if (css && css.trim().length > 0) {
-    const styleTag = `<style>\n${css}\n</style>`;
-    if (finalHtml.includes('</head>')) {
-      finalHtml = finalHtml.replace('</head>', `${styleTag}\n</head>`);
-    } else {
-      finalHtml = `${styleTag}\n${finalHtml}`;
-    }
-  }
-
-  // Inject JS
-  if (js && js.trim().length > 0) {
-    const scriptTag = `<script>\n${js}\n</script>`;
-    if (finalHtml.includes('</body>')) {
-      finalHtml = finalHtml.replace('</body>', `${scriptTag}\n</body>`);
-    } else {
-      finalHtml = `${finalHtml}\n${scriptTag}`;
-    }
-  }
+  // КРИТИЧНО: Скрипт для перехвата кликов по ссылкам и навигации
   const navigationScript = `
     <script>
+      // Перехватываем клики по ссылкам для навигации между страницами
       document.addEventListener('click', function(e) {
         const link = e.target.closest('a');
         if (link) {
-          // Check for data-filename first, then data-page-link/id
-          const target = link.getAttribute('data-href')
+          // Проверяем атрибут data-href для навигации между страницами
+          const target = link.getAttribute('data-href');
           
           if (target) {
             e.preventDefault();
-            window.parent.postMessage({ type: 'NAVIGATE_TO_FILE', target: target }, '*');
+            e.stopPropagation();
+            
+            // Отправляем сообщение родительскому окну
+            window.parent.postMessage({ 
+              type: 'NAVIGATE_TO_FILE', 
+              target: target 
+            }, '*');
+            
+            console.log('📤 Navigation request sent:', target);
           }
         }
-      });
+      }, true); // true = capturing phase для более надёжного перехвата
     </script>
   `;
 
-  if (finalHtml.includes('</body>')) {
-    finalHtml = finalHtml.replace('</body>', `${navigationScript}\n</body>`);
-  } else {
-    finalHtml += navigationScript;
-  }
+  const wzJs = `
+    <script src="https://app.wizquant.com/lowcode/dashboard-service/api/v1/static/wz.js?widgetTemplateId=${widgetTemplateId}&apiKey=${apiKey}"></script>
+  `;
 
-  // Ensure HTML structure
-  if (!finalHtml.includes('<html') && !finalHtml.includes('<!DOCTYPE')) {
-    finalHtml = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"></head><body>${finalHtml}</body></html>`;
-  }
+  const source = `
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+      <meta charset="UTF-8" />
+      <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <style>
+        body { margin: 0; padding: 20px; font-family: sans-serif; }
+        ${css}
+      </style>
+      ${wzJs}
+    </head>
+    <body>
+      ${html}
+      ${navigationScript}
+      <script>
+        try {
+          if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', function () {
+              ${js}
+            });
+          } else {
+            (function () { ${js} })();
+          }
+        } catch (e) {
+          console.error('JS execution error:', e);
+        }
+      </script>
+    </body>
+    </html>
+  `;
 
-  const blob = new Blob([finalHtml], { type: 'text/html' });
+  const blob = new Blob([source], { type: 'text/html' });
   return URL.createObjectURL(blob);
 };
 
 export default function EditWidget() {
   const dispatch = useDispatch();
-
-  const [jsContent, setJsContent] = useState<string>('');
-  const [cssContent, setCssContent] = useState<string>('');
-  const [htmlContent, setHtmlContent] = useState<string>('');
-
-  const [activeCode, setActiveCode] = useState<string>('');
-  const [previewFileId, setPreviewFileId] = useState<string>('');
-
-  const [displaysOption, setDisplaysOption] = useState<boolean>(false);
-  const [editorMode, setEditorMode] = useState<string>('Visualization');
-  const [editorType, setEditorType] = useState<string>('');
-  const [modeMapping, setModeMapping] = useState<boolean>(false);
-
-  const [name, setName] = useState<string>('');
-  const [description, setDescription] = useState<string>('');
-  const [cssClass, setCssClass] = useState<string>('');
-  const [data, setData] = useState<string>('');
-  const [svg, setSvg] = useState<string>('');
-
-  const [widgetTemplateId, setWidgetTemplateId] = useState<string>('');
-  const [departmentId, setDepartmentId] = useState<string>('');
-  const [openInfoModal, setOpenInfoModal] = useState<boolean>(false);
-  const [previewUrl, setPreviewUrl] = useState<string>('');
-
   const searchParams = useSearchParams();
+
+  const [displaysOption, setDisplaysOption] = useState(false);
+  const [editorMode, setEditorMode] = useState<string>('Visualization');
+  const [editorType, setEditorType] = useState<string>('Visualization');
+  const [modeMapping, setModeMapping] = useState(false);
+  const [name, setName] = useState('');
+  const [description, setDescription] = useState('');
+
+  const [widgetTemplateId, setWidgetTemplateId] = useState('');
+  const [departmentId, setDepartmentId] = useState('');
+  const [openInfoModal, setOpenInfoModal] = useState(false);
+  const [previewUrl, setPreviewUrl] = useState('');
+
+  const [htmlMap, setHtmlMap] = useState<Record<string, string>>({});
+  const [cssMap, setCssMap] = useState<Record<string, string>>({});
+  const [jsMap, setJsMap] = useState<Record<string, string>>({});
+
+  const [activeHtmlId, setActiveHtmlId] = useState<string | null>(null);
+  const [activeCssId, setActiveCssId] = useState<string | null>(null);
+  const [activeJsId, setActiveJsId] = useState<string | null>(null);
+
   const methods = useForm({ defaultValues: { items: [] } });
-  const componentList = useSelector((state: State) => state.componentList);
+
+  const widgetTemplateFiles = useSelector(
+    (state: State) => state.widgetTemplateFiles
+  );
+  const widgetTemplateDraft = useSelector(
+    (state: State) => state.widgetTemplateDraft
+  );
+  const widgetTemplateConfigurations = useSelector(
+    (state: State) => state.widgetTemplateConfigurations
+  );
+  const widgetTemplateDraftMappings = useSelector(
+    (state: State) => state.widgetTemplateDraftMappings
+  );
 
   useEffect(() => {
     const widgetId = searchParams.get('widgetTemplateId');
@@ -144,17 +155,13 @@ export default function EditWidget() {
     }
   }, [departmentId]);
 
-  const widgetTemplateDraft = useSelector(
-    (state: State) => state.widgetTemplateDraft
-  );
-
   useEffect(() => {
     if (widgetTemplateDraft.draftId) {
       store.dispatch(
         getWidgetTemplateDraftMappingsAction(widgetTemplateDraft.draftId)
       );
     }
-  }, [widgetTemplateDraft, componentList]);
+  }, [widgetTemplateDraft.draftId]);
 
   useEffect(() => {
     if (widgetTemplateDraft.name) {
@@ -174,163 +181,236 @@ export default function EditWidget() {
     }
   }, [widgetTemplateDraft]);
 
-  const widgetTemplateFiles = useSelector(
-    (state: State) => state.widgetTemplateFiles
-  );
-
-  // Защита от удаления активного файла и сброс редактора/превью
+  // Загрузка контента файлов
   useEffect(() => {
-    if (!widgetTemplateFiles) return;
+    if (!widgetTemplateFiles?.length) return;
 
-    // 1. Проверяем, существует ли текущий файл редактора
-    if (editorMode !== 'Visualization') {
-      const currentFileExists = widgetTemplateFiles.find(
-        (f) => f.id === editorMode
-      );
-      if (!currentFileExists) {
-        // Если файл удалили, переключаемся на визуализацию или первый доступный файл
-        setEditorMode('Visualization');
-        setEditorType('Visualization');
-        setActiveCode('');
+    widgetTemplateFiles.forEach((file) => {
+      const setter =
+        file.contentType === 'text/html'
+          ? setHtmlMap
+          : file.contentType === 'text/css'
+            ? setCssMap
+            : file.contentType === 'text/javascript'
+              ? setJsMap
+              : null;
+
+      if (setter) {
+        getCodeFromWidgetTemplateFile(file.id, (code) => {
+          setter((prev) => ({
+            ...prev,
+            [file.id]: code as string
+          }));
+        });
+      }
+
+      // Устанавливаем активные файлы по умолчанию
+      if (file.contentType === 'text/html' && !activeHtmlId) {
+        // Приоритет для index.html
+        if (file.name === 'index.html') {
+          setActiveHtmlId(file.id);
+        } else if (!activeHtmlId) {
+          setActiveHtmlId(file.id);
+        }
+      }
+      if (file.contentType === 'text/css' && !activeCssId)
+        setActiveCssId(file.id);
+      if (file.contentType === 'text/javascript' && !activeJsId)
+        setActiveJsId(file.id);
+    });
+
+    if (editorMode === 'Visualization') {
+      const first = widgetTemplateFiles[0];
+      if (first) {
+        setEditorMode(first.id);
+        setEditorType(first.contentType);
       }
     }
+  }, [widgetTemplateFiles]);
 
-    // 2. Проверяем, существует ли текущий файл превью
-    if (previewFileId) {
-      const previewFileExists = widgetTemplateFiles.find(
-        (f) => f.id === previewFileId
-      );
-      if (!previewFileExists) {
-        setPreviewFileId(''); // Это запустит эффект №1 для выбора нового дефолтного файла
-        setHtmlContent('');
-        setCssContent('');
-        setJsContent('');
-      }
-    }
-  }, [widgetTemplateFiles, editorMode, previewFileId]);
+  // КРИТИЧНО: Обработчик навигации между страницами
+  // useEffect(() => {
+  //   const handleMessage = (event: MessageEvent) => {
+  //     // Проверка типа сообщения
+  //     if (event.data?.type === 'NAVIGATE_TO_FILE' && widgetTemplateFiles) {
+  //       const target = event.data.target;
+  //       console.log('📥 Navigation message received:', target);
 
-  // 1. Дефолтный файл для превью
-  useEffect(() => {
-    if (!widgetTemplateFiles || widgetTemplateFiles.length === 0) return;
-    if (previewFileId) return;
-    const priorityFile = widgetTemplateFiles.find(
-      (f) => f.name === 'index.html' || f.name === 'home-page.html'
-    );
-    if (priorityFile) {
-      setPreviewFileId(priorityFile.id);
-    } else {
-      const firstHtml = widgetTemplateFiles.find(
-        (f) => f.contentType === 'text/html'
-      );
-      if (firstHtml) setPreviewFileId(firstHtml.id);
-    }
-  }, [widgetTemplateFiles, previewFileId]);
+  //       // Ищем файл по имени или ID
+  //       let foundFile = widgetTemplateFiles.find(
+  //         (f) => f.id === target || f.name === target
+  //       );
 
-  // 2. Загрузка контента для превью
-  useEffect(() => {
-    if (!previewFileId || !widgetTemplateFiles) return;
-    const loadPreviewData = async () => {
-      const htmlFile = widgetTemplateFiles.find((f) => f.id === previewFileId);
-      if (!htmlFile) return;
-      setHtmlContent('');
-      setCssContent('');
-      setJsContent('');
-      await getCodeFromWidgetTemplateFile(htmlFile.id, setHtmlContent);
-      const baseName =
-        htmlFile.name.substring(0, htmlFile.name.lastIndexOf('.')) ||
-        htmlFile.name;
-      const cssFile = widgetTemplateFiles.find(
-        (f) => f.name === `${baseName}.css` && f.contentType === 'text/css'
-      );
-      if (cssFile)
-        await getCodeFromWidgetTemplateFile(cssFile.id, setCssContent);
-      const jsFile = widgetTemplateFiles.find(
-        (f) =>
-          f.name === `${baseName}.js` && f.contentType === 'text/javascript'
-      );
-      if (jsFile) await getCodeFromWidgetTemplateFile(jsFile.id, setJsContent);
-    };
-    loadPreviewData();
-  }, [previewFileId, widgetTemplateFiles]);
+  //       // Если передан slug без расширения (например, "about-page"), добавляем .html
+  //       if (
+  //         !foundFile &&
+  //         typeof target === 'string' &&
+  //         !target.endsWith('.html')
+  //       ) {
+  //         foundFile = widgetTemplateFiles.find(
+  //           (f) => f.name === ${target}.html || f.name === target
+  //         );
+  //       }
 
-  // 3. Blob URL Generation
-  useEffect(() => {
-    const url = generatePreviewUrl(htmlContent, cssContent, jsContent);
-    setPreviewUrl(url);
-    return () => URL.revokeObjectURL(url);
-  }, [htmlContent, cssContent, jsContent]);
+  //       if (foundFile && foundFile.contentType === 'text/html') {
+  //         console.log('✅ Navigating to:', foundFile.name);
 
-  // 4. Handle Navigation Messages from Iframe
+  //         // КРИТИЧНО: Обновляем активный HTML файл для превью
+  //         setActiveHtmlId(foundFile.id);
+
+  //         // Находим соответствующие CSS и JS файлы
+  //         const baseName =
+  //           foundFile.name.substring(0, foundFile.name.lastIndexOf('.')) ||
+  //           foundFile.name;
+
+  //         const cssFile = widgetTemplateFiles.find(
+  //           (f) => f.name === ${baseName}.css && f.contentType === 'text/css'
+  //         );
+  //         const jsFile = widgetTemplateFiles.find(
+  //           (f) =>
+  //             f.name === ${baseName}.js && f.contentType === 'text/javascript'
+  //         );
+
+  //         if (cssFile) setActiveCssId(cssFile.id);
+  //         if (jsFile) setActiveJsId(jsFile.id);
+  //       } else {
+  //         console.warn(
+  //           '⚠️ Navigation failed: File not found for target:',
+  //           target
+  //         );
+  //       }
+  //     }
+  //   };
+
+  //   window.addEventListener('message', handleMessage);
+  //   console.log('👂 Message listener attached');
+
+  //   return () => {
+  //     window.removeEventListener('message', handleMessage);
+  //     console.log('🔇 Message listener removed');
+  //   };
+  // }, [widgetTemplateFiles, activeHtmlId]);
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
+      // Проверка типа сообщения
       if (event.data?.type === 'NAVIGATE_TO_FILE' && widgetTemplateFiles) {
         const target = event.data.target;
+        console.log('📥 Navigation message received:', target);
 
-        // Try to find by ID, Name, or check if 'home-page' is implied
+        // Ищем файл по имени или ID
         let foundFile = widgetTemplateFiles.find(
           (f) => f.id === target || f.name === target
         );
 
-        // Extra logic: if just "about-page" is passed, try "about-page.html"
+        // Если передан slug без расширения (например, "about-page"), добавляем .html
         if (
           !foundFile &&
           typeof target === 'string' &&
           !target.endsWith('.html')
         ) {
           foundFile = widgetTemplateFiles.find(
-            (f) => f.name === `${target}.html`
+            (f) => f.name === `${target}.html` || f.name === target
           );
         }
 
         if (foundFile && foundFile.contentType === 'text/html') {
-          setPreviewFileId(foundFile.id);
+          console.log('✅ Navigating to:', foundFile.name);
+
+          // КРИТИЧНО: Обновляем активный HTML файл для превью
+          setActiveHtmlId(foundFile.id);
+
+          // Находим соответствующие CSS и JS файлы
+          const baseName =
+            foundFile.name.substring(0, foundFile.name.lastIndexOf('.')) ||
+            foundFile.name;
+
+          const cssFile = widgetTemplateFiles.find(
+            (f) => f.name === `${baseName}.css` && f.contentType === 'text/css'
+          );
+          const jsFile = widgetTemplateFiles.find(
+            (f) =>
+              f.name === `${baseName}.js` && f.contentType === 'text/javascript'
+          );
+
+          if (cssFile) setActiveCssId(cssFile.id);
+          if (jsFile) setActiveJsId(jsFile.id);
         } else {
-          console.warn('Navigation failed: File not found for target:', target);
+          console.warn(
+            '⚠️ Navigation failed: File not found for target:',
+            target
+          );
         }
       }
     };
 
     window.addEventListener('message', handleMessage);
-    return () => window.removeEventListener('message', handleMessage);
-  }, [widgetTemplateFiles]);
+    console.log('👂 Message listener attached');
+
+    return () => {
+      window.removeEventListener('message', handleMessage);
+      console.log('🔇 Message listener removed');
+    };
+  }, [widgetTemplateFiles, activeHtmlId]);
+
+  // Комбинируем контент для превью на основе активных файлов
+  const htmlCombined = useMemo(
+    () => (activeHtmlId ? htmlMap[activeHtmlId] || '' : ''),
+    [htmlMap, activeHtmlId]
+  );
+
+  const cssCombined = useMemo(
+    () => (activeCssId ? cssMap[activeCssId] || '' : ''),
+    [cssMap, activeCssId]
+  );
+
+  const jsCombined = useMemo(
+    () => (activeJsId ? jsMap[activeJsId] || '' : ''),
+    [jsMap, activeJsId]
+  );
+
+  const [apiKey, setApiKey] = useState<string | null>(null);
 
   useEffect(() => {
-    if (editorMode === 'Visualization' || !widgetTemplateFiles) return;
-    const activeFile = widgetTemplateFiles.find((f) => f.id === editorMode);
+    const fetchApiKeyAsync = async () => {
+      const fetchedApiKey = await fetchApiKey();
+      setApiKey(fetchedApiKey);
+    };
 
-    if (activeFile) {
-      getCodeFromWidgetTemplateFile(activeFile.id, setActiveCode);
-    } else {
-      setActiveCode('');
+    fetchApiKeyAsync();
+  }, []);
+
+  // Генерация preview URL
+  useEffect(() => {
+    if (!htmlCombined) {
+      setPreviewUrl('');
+      return;
     }
-  }, [editorMode, widgetTemplateFiles]);
+
+    const url = generatePreviewUrl(
+      htmlCombined,
+      cssCombined,
+      jsCombined,
+      widgetTemplateDraft.sourceId,
+      apiKey
+    );
+    setPreviewUrl(url);
+
+    return () => {
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [htmlCombined, cssCombined, jsCombined, apiKey]);
 
   useEffect(() => {
     return () => {
       dispatch(widgetTemplateDraftReset());
     };
-  }, []);
+  }, [dispatch]);
 
   useEffect(() => {
     store.dispatch(
       getWidgetTemplateConfigurationsAction(widgetTemplateId, 'UI')
     );
-  }, [widgetTemplateId, widgetTemplateDraft]);
-
-  const widgetTemplateConfigurations = useSelector(
-    (state: State) => state.widgetTemplateConfigurations
-  );
-  const widgetTemplateDraftMappings = useSelector(
-    (state: State) => state.widgetTemplateDraftMappings
-  );
-
-  const filesToSave = useMemo(() => {
-    if (editorMode === 'Visualization' || !widgetTemplateFiles) {
-      return widgetTemplateFiles;
-    }
-    const currentFile = widgetTemplateFiles.find((f) => f.id === editorMode);
-    return currentFile ? [currentFile] : [];
-  }, [widgetTemplateFiles, editorMode]);
+  }, [widgetTemplateId, widgetTemplateDraft.draftId]);
 
   return (
     <FormProvider {...methods}>
@@ -342,24 +422,18 @@ export default function EditWidget() {
           setName={setName}
           description={description}
           setDescription={setDescription}
-          cssClass={cssClass}
-          setCssClass={setCssClass}
-          data={data}
-          setData={setData}
           displaysOption={displaysOption}
           setDisplaysOption={setDisplaysOption}
-          svg={svg}
-          setSvg={setSvg}
-          html={editorType === 'text/html' ? activeCode : ''}
-          js={editorType === 'text/javascript' ? activeCode : ''}
-          cssContent={editorType === 'text/css' ? activeCode : ''}
           widgetTemplateId={widgetTemplateId}
-          widgetTemplateFiles={filesToSave}
+          widgetTemplateFiles={widgetTemplateFiles}
           widgetTemplateDraft={widgetTemplateDraft}
           departmentId={departmentId}
           openInfoModal={openInfoModal}
           setOpenInfoModal={setOpenInfoModal}
           isNew={false}
+          htmlMap={htmlMap}
+          cssMap={cssMap}
+          jsMap={jsMap}
         />
 
         {((widgetTemplateConfigurations?.sections?.length ?? 0) > 0 ||
@@ -371,255 +445,42 @@ export default function EditWidget() {
           />
         )}
 
-        {modeMapping ? (
-          <MappingEditor close={() => setModeMapping(false)} />
-        ) : null}
+        {modeMapping && <MappingEditor close={() => setModeMapping(false)} />}
 
         {displaysOption ? (
-          <Box sx={{ p: 4 }}>Old Tiled Mode</Box>
+          <MultipleEditorWindows
+            widgetTemplateFiles={widgetTemplateFiles}
+            widgetTemplateDraft={widgetTemplateDraft}
+            htmlMap={htmlMap}
+            cssMap={cssMap}
+            jsMap={jsMap}
+            activeHtmlId={activeHtmlId}
+            activeCssId={activeCssId}
+            activeJsId={activeJsId}
+            setHtmlMap={setHtmlMap}
+            setCssMap={setCssMap}
+            setJsMap={setJsMap}
+            setActiveHtmlId={setActiveHtmlId}
+            setActiveCssId={setActiveCssId}
+            setActiveJsId={setActiveJsId}
+            previewUrl={previewUrl}
+          />
         ) : (
-          <Box
-            sx={{
-              display: 'flex',
-              justifyContent: 'left',
-              margin: '0 40px 40px 40px',
-              backgroundColor: '#10161C80',
-              borderRadius: '6px',
-              width: 'calc(100% - 80px)',
-              height: '100%',
-              overflow: 'hidden'
-            }}
-          >
-            <Grid
-              sx={{
-                display: 'inline-grid',
-                width: '100%',
-                gridTemplateColumns: '1fr 5fr'
-              }}
-            >
-              <Box sx={{ position: 'relative' }}>
-                <SideBarRedactor
-                  setCurrentId={setEditorMode}
-                  currentId={editorMode}
-                  handleFileInputChange={() => void 0}
-                  assetList={(widgetTemplateFiles as INode[]) || []}
-                  instanceInfo={{
-                    draftId: widgetTemplateDraft.draftId,
-                    sourceId: widgetTemplateDraft.sourceId,
-                    type: EAssetResourceType.WIDGET_TEMPLATE
-                  }}
-                  addItemToList={(item) =>
-                    store.dispatch(addWidgetTemplateFiles(item))
-                  }
-                  removeItemsFromList={(itemsIds) =>
-                    store.dispatch(removeWidgetTemplateFiles(itemsIds))
-                  }
-                  setAssetList={(newList) =>
-                    store.dispatch(setWidgetTemplateFiles(newList))
-                  }
-                />
-              </Box>
-              <Box sx={{ height: '100%' }}>
-                <Grid
-                  sx={{
-                    height: '100%',
-                    gridTemplateRows: '52px 38px 1fr',
-                    display: 'grid'
-                  }}
-                >
-                  <Stack
-                    flexDirection={'row'}
-                    sx={{ padding: '0 12px', alignItems: 'center' }}
-                  >
-                    <TypographyMontserrat500 fontSize={'16px'}>
-                      Widget code
-                    </TypographyMontserrat500>
-                  </Stack>
-
-                  {/* TABS WITH SCROLL */}
-                  <Stack
-                    flexDirection={'row'}
-                    sx={{
-                      height: '40px',
-                      padding: '4px 4px 4px 4px',
-                      gap: '4px',
-                      width: '100%',
-                      overflowX: 'auto',
-                      whiteSpace: 'nowrap',
-                      '&::-webkit-scrollbar': { height: '4px' },
-                      '&::-webkit-scrollbar-track': {
-                        background: 'transparent'
-                      },
-                      '&::-webkit-scrollbar-thumb': {
-                        background: '#444',
-                        borderRadius: '4px'
-                      },
-                      '&::-webkit-scrollbar-thumb:hover': { background: '#666' }
-                    }}
-                  >
-                    {widgetTemplateFiles?.map((file) => (
-                      <Box
-                        key={file.id}
-                        sx={{ flexShrink: 0 }}
-                      >
-                        <TabMUIButton
-                          selected={editorMode === file.id}
-                          onClick={() => {
-                            setEditorMode(file.id);
-                            setEditorType(file.contentType);
-                          }}
-                        >
-                          {file.contentType === 'text/html' ? (
-                            <HtmlIcon />
-                          ) : null}
-                          {file.contentType === 'text/javascript' ? (
-                            <JavascriptIcon />
-                          ) : null}
-                          {file.contentType === 'text/css' ? <CssIcon /> : null}
-                          <TypographyMontserrat500
-                            sx={{ fontSize: '14px', whiteSpace: 'nowrap' }}
-                          >
-                            {file.name}
-                          </TypographyMontserrat500>
-                        </TabMUIButton>
-                      </Box>
-                    ))}
-                    <Box
-                      sx={{
-                        flexShrink: 0,
-                        position: 'sticky',
-                        right: 0,
-                        zIndex: 2,
-                        backgroundColor: '#10161C',
-                        borderLeft: '1px solid #FFFFFF26'
-                      }}
-                    >
-                      <TabMUIButton
-                        selected={editorMode === 'Visualization'}
-                        onClick={() => {
-                          setEditorMode('Visualization');
-                          setEditorType('Visualization');
-                        }}
-                      >
-                        <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
-                          Visualization
-                        </TypographyMontserrat500>
-                      </TabMUIButton>
-                    </Box>
-                  </Stack>
-
-                  <Stack
-                    sx={{
-                      borderTop: '1px solid #FFFFFF26',
-                      width: 'calc(100%)',
-                      padding: '20px'
-                    }}
-                  >
-                    <Box
-                      sx={{
-                        width: '100%',
-                        height: '100%',
-                        backgroundColor: '#10161C',
-                        borderRadius: '6px'
-                      }}
-                    >
-                      {editorMode === 'Visualization' ? (
-                        <Box
-                          sx={{
-                            display: 'flex',
-                            flexDirection: 'column',
-                            height: '100%'
-                          }}
-                        >
-                          <Box
-                            sx={{
-                              padding: '10px 15px',
-                              backgroundColor: '#182029',
-                              borderBottom: '1px solid #333',
-                              display: 'flex',
-                              alignItems: 'center',
-                              gap: 2
-                            }}
-                          >
-                            <TypographyMontserrat500
-                              sx={{ color: '#aaa', fontSize: '14px' }}
-                            >
-                              Preview Page:
-                            </TypographyMontserrat500>
-                            <Select
-                              value={previewFileId || ''}
-                              onChange={(e) => setPreviewFileId(e.target.value)}
-                              size='small'
-                              sx={{
-                                backgroundColor: '#232a34',
-                                color: '#fff',
-                                minWidth: '220px',
-                                height: '32px',
-                                '.MuiSelect-icon': { color: '#888' },
-                                '.MuiOutlinedInput-notchedOutline': {
-                                  borderColor: '#444'
-                                }
-                              }}
-                            >
-                              {widgetTemplateFiles
-                                ?.filter((f) => f.contentType === 'text/html')
-                                .map((file) => (
-                                  <MenuItem
-                                    key={file.id}
-                                    value={file.id}
-                                  >
-                                    {file.name}
-                                  </MenuItem>
-                                ))}
-                            </Select>
-                          </Box>
-                          <Box
-                            sx={{
-                              width: '100%',
-                              height: '100%',
-                              backgroundColor: '#10161C',
-                              borderRadius: '6px'
-                            }}
-                          >
-                            <iframe
-                              height={'100%'}
-                              width={'100%'}
-                              src={
-                                previewUrl || widgetTemplateDraft.htmlRootUrl
-                              }
-                              style={{ border: 'none' }}
-                            />
-                          </Box>
-                        </Box>
-                      ) : (
-                        <CodeMirrorComponent
-                          visualistation={
-                            previewUrl || widgetTemplateDraft.htmlRootUrl
-                          }
-                          language={editorMode}
-                          editorType={editorType}
-                          tiled={false}
-                          codeInFile={activeCode}
-                          setJsContent={(val) => {
-                            if (editorType === 'text/javascript')
-                              setActiveCode(val);
-                          }}
-                          setCssContent={(val) => {
-                            if (editorType === 'text/css') setActiveCode(val);
-                          }}
-                          setHtmlContent={(val) => {
-                            if (editorType === 'text/html') setActiveCode(val);
-                          }}
-                          widgetTemplateDraft={widgetTemplateDraft}
-                          widgetTemplateFiles={widgetTemplateFiles}
-                        />
-                      )}
-                    </Box>
-                  </Stack>
-                </Grid>
-              </Box>
-            </Grid>
-          </Box>
+          <OneEditorWindow
+            setEditorMode={setEditorMode}
+            editorMode={editorMode}
+            widgetTemplateFiles={widgetTemplateFiles}
+            widgetTemplateDraft={widgetTemplateDraft}
+            setEditorType={setEditorType}
+            editorType={editorType}
+            htmlMap={htmlMap}
+            cssMap={cssMap}
+            jsMap={jsMap}
+            setHtmlMap={setHtmlMap}
+            setCssMap={setCssMap}
+            setJsMap={setJsMap}
+            previewUrl={previewUrl}
+          />
         )}
       </Box>
     </FormProvider>
