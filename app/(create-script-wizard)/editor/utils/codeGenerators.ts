@@ -1363,6 +1363,53 @@ ${tableScript}
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
     <script src="${finalJsFileName}"></script>
       <script src="wz.js"></script>
+      <script>
+  // Слушаем команды от родительского окна
+  window.addEventListener('message', function(event) {
+    // Внедрение wz.js
+    if (event.data?.type === 'INJECT_WZ_JS' && event.data?.wzJsUrl) {
+      // Проверяем, не загружен ли уже wz.js
+      if (document.querySelector('script[src*="wz.js"]')) {
+        console.log('✅ wz.js already loaded');
+        return;
+      }
+
+      const script = document.createElement('script');
+      script.src = event.data.wzJsUrl;
+      script.async = true;
+      script.onload = () => {
+        console.log('✅ wz.js loaded successfully');
+      };
+      script.onerror = () => {
+        console.error('❌ Failed to load wz.js');
+      };
+      document.head.appendChild(script);
+    }
+  });
+
+  // Навигация по ссылкам
+  document.addEventListener('click', function(e) {
+    const link = e.target.closest('a');
+    if (link) {
+      const target = link.getAttribute('data-href') || link.getAttribute('href');
+      
+      if (target && (target.endsWith('.html') || (!target.startsWith('http') && !target.startsWith('#')))) {
+        e.preventDefault();
+        const widgetId = new URLSearchParams(window.location.search).get('widgetId');
+        console.log('📤 Navigation request from widget:', target);
+        
+        window.parent.postMessage({
+          type: 'NAVIGATE_TO_FILE',
+          target: target,
+          widgetId: widgetId
+        }, '*');
+      }
+    }
+  });
+  
+  console.log('✅ Widget navigation script loaded');
+</script>
+
 </html>`;
 }
 
