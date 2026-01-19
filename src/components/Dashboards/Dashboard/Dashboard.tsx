@@ -56,6 +56,7 @@ export const Dashboard = ({
   );
 
   const gridWrapperRef = useRef<HTMLDivElement>(null);
+  const wsRef = useRef<WebSocket | null>(null);
   const [gridWidth, setGridWidth] = useState<number>(0);
   const [gridHeight, setGridHeight] = useState<number>(0);
   const [isLoaded, setIsLoaded] = useState<boolean>(false);
@@ -84,7 +85,7 @@ export const Dashboard = ({
 
   const transitionParameters = Object.fromEntries(
     Array.from(searchParams.entries()).filter(
-      ([key, value]) => key !== "viewMode" && key !== "departmentId",
+      ([key]) => key !== "viewMode" && key !== "departmentId",
     ),
   );
   const { data: dashboard } = dashboardsAPI.useGetDashboardByIdQuery({
@@ -94,28 +95,21 @@ export const Dashboard = ({
   const [addWidgetActions] = widgetsAPI.useAddWidgetActionsMutation();
 
   const onToggleFullscreenMode = useCallback(() => {
-    const pathname = window.location.pathname;
-    const search = window.location.search;
-    const currentUrl = `${pathname}${search}`;
     if (viewDashboardId) {
       dispatch(dashboardActions.setViewDashboardId(null));
-      const nextUrl = `${pathname}?viewMode=${!viewMode}&departmentId=${departmentId}`;
-
-      if (currentUrl !== nextUrl) {
-        router.replace(nextUrl, { scroll: true });
-      }
-    } else {
-      const nextUrl = `${pathname}?viewMode=${!viewMode}&departmentId=${departmentId}`;
-
-      if (currentUrl !== nextUrl) {
-        router.replace(nextUrl, { scroll: true });
-      }
     }
-  }, [dispatch, viewMode, viewDashboardId]);
+
+    const nextUrl = `${window.location.pathname}?viewMode=${!viewMode}&departmentId=${departmentId}`;
+    const currentUrl = `${window.location.pathname}${window.location.search}`;
+
+    if (currentUrl !== nextUrl) {
+      router.replace(nextUrl, { scroll: true });
+    }
+  }, [dispatch, viewMode, viewDashboardId, departmentId, router]);
 
   const onExtendedToolbar = useCallback(() => {
-    if (toolbar.extended) dispatch(appActions.setToolbarExtended(false));
-  }, [dispatch, toolbar.extended]);
+    dispatch(appActions.setToolbarExtended(false));
+  }, [dispatch]);
 
   const onStorage = useCallback(() => toggleStorage(), [toggleStorage]);
 
@@ -175,6 +169,89 @@ export const Dashboard = ({
       }
     },
     [addWidgetActions, activeEl, dispatch, seeShowPopup, toggleWidget],
+  );
+
+  const switchDashboard = useCallback(
+    async (data: {
+      type: "OPEN_DASHBOARD";
+      target: "DASHBOARD";
+      data: {
+        dashboardId: string;
+        mappingValues: {
+          columnName: string;
+          dashboardParameterId: string;
+          mappingValueString: string;
+        }[];
+      };
+      sourceWidgetId: string;
+    }) => {
+      if (data.data.mappingValues && data.data.dashboardId) {
+        const anotherDashboardParameters = await getDashboardParameters(
+          data.data.dashboardId,
+        );
+        const transformParameters = data.data.mappingValues.map(
+          (mappingValue) => {
+            const foundParameter = anotherDashboardParameters.content.find(
+              (parameter: { id: string; name: string }) =>
+                parameter.id === mappingValue.dashboardParameterId,
+            );
+            return new URLSearchParams({
+              [foundParameter.name]: JSON.stringify({
+                columnName: mappingValue.columnName,
+                mappingValueString: mappingValue.mappingValueString,
+              }),
+            });
+          },
+        );
+        if (transformParameters) {
+          const fullUrl = `/dashboard_view/${data.data.dashboardId}?departmentId=${departmentId}&${transformParameters}`;
+          dispatch(dashboardActions.clearWidgets());
+          router.push(sanitizePath(fullUrl));
+        }
+      }
+    },
+    [departmentId, dispatch, router],
+  );
+
+  const showPopupDashboard = useCallback(
+    async (data: {
+      type: "POPUP_DASHBOARD";
+      target: "DASHBOARD";
+      data: {
+        dashboardId: string;
+        mappingValues: {
+          columnName: string;
+          dashboardParameterId: string;
+          mappingValueString: string;
+        }[];
+      };
+      sourceWidgetId: string;
+    }) => {
+      if (data.data.mappingValues && data.data.dashboardId) {
+        const anotherDashboardParameters = await getDashboardParameters(
+          data.data.dashboardId,
+        );
+        const transformParameters = data.data.mappingValues.map(
+          (mappingValue) => {
+            const foundParameter = anotherDashboardParameters.content.find(
+              (parameter: { id: string; name: string }) =>
+                parameter.id === mappingValue.dashboardParameterId,
+            );
+            return new URLSearchParams({
+              [foundParameter.name]: JSON.stringify({
+                columnName: mappingValue.columnName,
+                mappingValueString: mappingValue.mappingValueString,
+              }),
+            });
+          },
+        );
+        if (transformParameters) {
+          setTargetDashboardId(data.data.dashboardId);
+          setTargetDashboardParameters(transformParameters);
+        }
+      }
+    },
+    [],
   );
 
   useEffect(() => {
@@ -272,94 +349,18 @@ export const Dashboard = ({
     }
   }, [dashboardId, dashboard, tempDashboard, viewDashboardId]);
 
-  const switchDashboard = async (data: {
-    type: "OPEN_DASHBOARD";
-    target: "DASHBOARD";
-    data: {
-      dashboardId: string;
-      mappingValues: {
-        columnName: string;
-        dashboardParameterId: string;
-        mappingValueString: string;
-      }[];
-    };
-    sourceWidgetId: string;
-  }) => {
-    if (data.data.mappingValues) {
-      if (data.data.dashboardId) {
-        const anotherDashboardParameters = await getDashboardParameters(
-          data.data.dashboardId,
-        );
-        const transformParameters = data.data.mappingValues.map(
-          (mappingValue) => {
-            const foundParameter = anotherDashboardParameters.content.find(
-              (parameter: { id: string; name: string }) =>
-                parameter.id === mappingValue.dashboardParameterId,
-            );
-            return new URLSearchParams({
-              [foundParameter.name]: JSON.stringify({
-                columnName: mappingValue.columnName,
-                mappingValueString: mappingValue.mappingValueString,
-              }),
-            });
-          },
-        );
-        if (transformParameters) {
-          const fullUrl = `/dashboard_view/${data.data.dashboardId}?departmentId=${departmentId}&${transformParameters}`;
-          dispatch(dashboardActions.clearWidgets());
-          router.push(sanitizePath(fullUrl));
-        }
-      }
-    }
-  };
-
-  const showPopupDashboard = async (data: {
-    type: "POPUP_DASHBOARD";
-    target: "DASHBOARD";
-    data: {
-      dashboardId: string;
-      mappingValues: {
-        columnName: string;
-        dashboardParameterId: string;
-        mappingValueString: string;
-      }[];
-    };
-    sourceWidgetId: string;
-  }) => {
-    if (data.data.mappingValues) {
-      if (data.data.dashboardId) {
-        const anotherDashboardParameters = await getDashboardParameters(
-          data.data.dashboardId,
-        );
-        const transformParameters = data.data.mappingValues.map(
-          (mappingValue) => {
-            const foundParameter = anotherDashboardParameters.content.find(
-              (parameter: { id: string; name: string }) =>
-                parameter.id === mappingValue.dashboardParameterId,
-            );
-            return new URLSearchParams({
-              [foundParameter.name]: JSON.stringify({
-                columnName: mappingValue.columnName,
-                mappingValueString: mappingValue.mappingValueString,
-              }),
-            });
-          },
-        );
-        if (transformParameters) {
-          setTargetDashboardId(data.data.dashboardId);
-          setTargetDashboardParameters(transformParameters);
-        }
-      }
-    }
-  };
-
   useEffect(() => {
     function connectWebSocket() {
-      if (dashboard?.sessionId && apiKey) {
-        const url = `${process.env.NEXT_PUBLIC_SOCKET_URL}/ws/dashboard_sessions/${dashboard?.sessionId}/dashboard`;
-        const ws = new WebSocket(url);
+      if (wsRef.current) {
+        wsRef.current.close();
+      }
 
-        ws.onopen = function () {
+      if (dashboard?.sessionId && apiKey) {
+        const url = `${process.env.NEXT_PUBLIC_SOCKET_URL}/ws/dashboard_sessions/${dashboard.sessionId}/dashboard`;
+        const ws = new WebSocket(url);
+        wsRef.current = ws;
+
+        ws.onopen = () => {
           ws.send(
             JSON.stringify({
               type: "AUTH",
@@ -368,7 +369,7 @@ export const Dashboard = ({
           );
         };
 
-        ws.onmessage = function (message) {
+        ws.onmessage = (message) => {
           const messageData = JSON.parse(message.data);
 
           switch (messageData.type) {
@@ -385,33 +386,39 @@ export const Dashboard = ({
           }
         };
 
-        ws.onerror = function (err) {
+        ws.onerror = (err) => {
           console.error("WebSocket error:", err);
           ws.close();
         };
 
-        ws.onclose = function () {
+        ws.onclose = () => {
           console.log("Socket closed. Reconnecting in 3 sec");
           setTimeout(connectWebSocket, 3000);
         };
-
-        return ws;
       }
     }
 
-    const ws = connectWebSocket();
+    connectWebSocket();
 
     return () => {
-      ws?.close();
+      if (wsRef.current) {
+        wsRef.current.close();
+        wsRef.current = null;
+      }
     };
-  }, [dashboard?.sessionId, apiKey]);
+  }, [dashboard?.sessionId, apiKey, switchDashboard, showPopupDashboard]);
 
   useEffect(() => {
     if (dashboard) {
       setDashboardWidth(dashboard.modalWidth);
       setDashboardHeight(dashboard.modalHeight);
     }
-  }, [dashboard?.modalWidth, dashboard?.modalHeight]);
+  }, [
+    dashboard?.modalWidth,
+    dashboard?.modalHeight,
+    setDashboardWidth,
+    setDashboardHeight,
+  ]);
 
   return (
     <div className="relative h-full bg-opacity-50">

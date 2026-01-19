@@ -64,6 +64,7 @@ export const useCodeGeneration = () => {
   /**
    * Processes a single page's content.
    * - Collects CSS variables used in this page.
+   * - Collects canvas components for JS generation.
    * - Checks for charts.
    * - Normalizes HTML (adds chart attributes, etc.).
    */
@@ -79,17 +80,25 @@ export const useCodeGeneration = () => {
       collectCSSVariables(rootComponent, cssVariables);
       const variablesBlock = generateCSSVariablesBlock(cssVariables, editor);
 
-      // 2. Check for Chart components
+      // 2. Collect Canvas Components (for JS mapping)
       const canvasComponents: CanvasComponent[] = [];
       collectCanvasComponents(rootComponent, canvasComponents);
+
+      console.log(
+        '🎨 [CodeGen] Collected canvas components:',
+        canvasComponents
+      );
+
+      // 3. Check for Chart components
       const { hasAny } = hasChartComponents(canvasComponents);
 
-      // 3. Normalize HTML (Inject chart attributes, etc.)
+      // 4. Normalize HTML (Inject chart attributes, etc.)
       const finalHtml = normalizeHTMLWithCharts(rawHtml, name, hasAny);
 
       return {
         html: finalHtml,
-        cssVariables: variablesBlock
+        cssVariables: variablesBlock,
+        canvasComponents // Возвращаем компоненты для JS генерации
       };
     },
     [collectCSSVariables, generateCSSVariablesBlock]
@@ -118,24 +127,33 @@ export const useCodeGeneration = () => {
 
         // Use the shared processing logic for the current editor view
         const wrapper = editor.getWrapper();
-        // Fallback to rawHtml if wrapper is missing (should not happen in valid state)
+
         if (!wrapper) {
+          console.warn('⚠️ No wrapper found, returning raw code');
           return { html: rawHtml, css: rawCss, js: '' };
         }
 
-        const { html: finalHtml, cssVariables } = processPageContent(
-          editor,
-          wrapper,
-          rawHtml,
-          name
-        );
+        const {
+          html: finalHtml,
+          cssVariables,
+          canvasComponents
+        } = processPageContent(editor, wrapper, rawHtml, name);
 
         const fullCss = cssVariables + rawCss;
-        const js = generateWidgetJS();
+
+        // Передаём canvasComponents в generateWidgetJS
+        const js = generateWidgetJS(canvasComponents);
+
+        console.log('✅ [CodeGen] Generated code:', {
+          htmlLength: finalHtml.length,
+          cssLength: fullCss.length,
+          jsLength: js.length,
+          componentsCount: canvasComponents.length
+        });
 
         return { html: finalHtml, css: fullCss, js };
       } catch (error) {
-        console.error('Error generating editor code:', error);
+        console.error('❌ Error generating editor code:', error);
         return { html: '', css: '', js: '' };
       }
     },
@@ -309,7 +327,7 @@ export const useCodeGeneration = () => {
 
   return {
     getEditorCode,
-    processPageContent, // <--- EXPORTED NEW FUNCTION
+    processPageContent,
     collectCSSVariables,
     generateCSSVariablesBlock,
     formatCode,
@@ -382,6 +400,40 @@ export const useCodeGeneration = () => {
 //     []
 //   );
 
+//   /**
+//    * Processes a single page's content.
+//    * - Collects CSS variables used in this page.
+//    * - Checks for charts.
+//    * - Normalizes HTML (adds chart attributes, etc.).
+//    */
+//   const processPageContent = useCallback(
+//     (
+//       editor: Editor,
+//       rootComponent: Component,
+//       rawHtml: string,
+//       name: string
+//     ) => {
+//       // 1. Collect CSS Variables specific to this page component tree
+//       const cssVariables = new Set<string>();
+//       collectCSSVariables(rootComponent, cssVariables);
+//       const variablesBlock = generateCSSVariablesBlock(cssVariables, editor);
+
+//       // 2. Check for Chart components
+//       const canvasComponents: CanvasComponent[] = [];
+//       collectCanvasComponents(rootComponent, canvasComponents);
+//       const { hasAny } = hasChartComponents(canvasComponents);
+
+//       // 3. Normalize HTML (Inject chart attributes, etc.)
+//       const finalHtml = normalizeHTMLWithCharts(rawHtml, name, hasAny);
+
+//       return {
+//         html: finalHtml,
+//         cssVariables: variablesBlock
+//       };
+//     },
+//     [collectCSSVariables, generateCSSVariablesBlock]
+//   );
+
 //   const getEditorCode = useCallback(
 //     (editor: Editor, name: string) => {
 //       if (!editor) {
@@ -390,36 +442,35 @@ export const useCodeGeneration = () => {
 //       }
 
 //       try {
-//         const html = editor.getHtml();
-
+//         // Run any preparation commands
 //         if (editor.runCommand) {
 //           editor.runCommand('save-chart-attributes');
 //         }
 
-//         const css =
+//         const rawHtml = editor.getHtml();
+//         const rawCss =
 //           editor.getCss({
 //             avoidProtected: true,
 //             json: false,
 //             clearStyles: false
 //           }) || '';
 
-//         const cssVariables = new Set<string>();
-//         editor.getComponents().forEach((comp: Component) => {
-//           collectCSSVariables(comp, cssVariables);
-//         });
+//         // Use the shared processing logic for the current editor view
+//         const wrapper = editor.getWrapper();
+//         // Fallback to rawHtml if wrapper is missing (should not happen in valid state)
+//         if (!wrapper) {
+//           return { html: rawHtml, css: rawCss, js: '' };
+//         }
 
-//         const variablesBlock = generateCSSVariablesBlock(cssVariables, editor);
-//         const fullCss = variablesBlock + css;
+//         const { html: finalHtml, cssVariables } = processPageContent(
+//           editor,
+//           wrapper,
+//           rawHtml,
+//           name
+//         );
 
-//         const canvasComponents: CanvasComponent[] = [];
-//         editor.getComponents().forEach((comp: Component) => {
-//           collectCanvasComponents(comp, canvasComponents);
-//         });
-
-//         const { hasAny } = hasChartComponents(canvasComponents);
+//         const fullCss = cssVariables + rawCss;
 //         const js = generateWidgetJS();
-
-//         const finalHtml = normalizeHTMLWithCharts(html, name, hasAny);
 
 //         return { html: finalHtml, css: fullCss, js };
 //       } catch (error) {
@@ -427,7 +478,7 @@ export const useCodeGeneration = () => {
 //         return { html: '', css: '', js: '' };
 //       }
 //     },
-//     [collectCSSVariables, generateCSSVariablesBlock]
+//     [processPageContent]
 //   );
 
 //   const formatCSS = useCallback((css: string): string => {
@@ -597,6 +648,7 @@ export const useCodeGeneration = () => {
 
 //   return {
 //     getEditorCode,
+//     processPageContent, // <--- EXPORTED NEW FUNCTION
 //     collectCSSVariables,
 //     generateCSSVariablesBlock,
 //     formatCode,

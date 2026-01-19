@@ -504,17 +504,21 @@ export const useWidgetSave = (props: UseWidgetSaveProps) => {
 //             formattedHtml.includes('data-component-id="bar-chart"') ||
 //             formattedHtml.includes('data-component-id="pie-chart-json"');
 
-//           // КРИТИЧНО: Используем normalizeHTMLWithCharts
+//           // КРИТИЧНО: Используем normalizeHTMLWithCharts с правильными именами файлов
 //           const fullPageContent = normalizeHTMLWithCharts(
 //             formattedHtml,
 //             page.name,
 //             hasChartComponents,
-//             widgetTemplateFiles // Передаём список файлов для проверки wz.js
+//             widgetTemplateFiles,
+//             cssFileName, // НОВЫЙ параметр: имя CSS файла для этой страницы
+//             jsFileName // НОВЫЙ параметр: имя JS файла для этой страницы
 //           );
 
 //           console.log(`📄 Generated HTML for ${htmlFileName}:`, {
 //             hasCharts: hasChartComponents,
 //             hasWzJs: widgetTemplateFiles?.some((f) => f.name === 'wz.js'),
+//             cssFile: cssFileName,
+//             jsFile: jsFileName,
 //             contentLength: fullPageContent.length
 //           });
 
