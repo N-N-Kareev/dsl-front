@@ -33,7 +33,8 @@ export const mappableTypes = [
   'table',
   'counter',
   'text-redactor',
-  'tabs'
+  'tabs',
+  'th'
 ];
 
 export function generateChartJS(
@@ -529,6 +530,11 @@ function fetchAndProcess(wzComponentName, filters) {
         if (!response || !response[0]) return;
         
         var content = response[0].content;
+        
+        // ✅ КРИТИЧНО: Получаем информацию о Storage и колонке
+        var storageId = response[0].storageId;
+        var columnName = response[0].columnName || response[0].label || null;
+        
         if (!content || content.length === 0) {
             clearComponent(mapping);
             return;
@@ -538,7 +544,49 @@ function fetchAndProcess(wzComponentName, filters) {
             return Array.isArray(row) ? row : [row];
         });
         
-        updateComponent(mapping, processedData);
+        // ✅ Для th компонентов добавляем columnName
+        if (mapping.type === 'th') {
+            // Если columnName не пришёл в response, пытаемся получить из Storage
+            if (!columnName && storageId) {
+                WZ.getStorage(storageId, function(storage) {
+                    if (storage && storage.columns) {
+                        // Ищем колонку по wzComponentName (обычно это ID или имя колонки)
+                        var column = storage.columns.find(function(col) {
+                            return col.id === wzComponentName || col.name === wzComponentName;
+                        });
+                        
+                        columnName = column ? column.name : wzComponentName;
+                    } else {
+                        columnName = wzComponentName;
+                    }
+                    
+                    var extendedMapping = {
+                        selector: mapping.selector,
+                        containerSelector: mapping.containerSelector,
+                        type: mapping.type,
+                        id: mapping.id,
+                        columnName: columnName
+                    };
+                    
+                    console.log('📋 [Fetch] Extended mapping for TH:', extendedMapping);
+                    updateComponent(extendedMapping, processedData);
+                });
+                return;
+            }
+            
+            var extendedMapping = {
+                selector: mapping.selector,
+                containerSelector: mapping.containerSelector,
+                type: mapping.type,
+                id: mapping.id,
+                columnName: columnName || wzComponentName
+            };
+            
+            console.log('📋 [Fetch] Extended mapping for TH:', extendedMapping);
+            updateComponent(extendedMapping, processedData);
+        } else {
+            updateComponent(mapping, processedData);
+        }
     });
 }
 
@@ -549,8 +597,16 @@ function updateComponent(mapping, data) {
     
     var handler = componentHandlers[mapping.type] || componentHandlers['default'];
     
+    // ✅ КРИТИЧНО: Передаём config с columnName для th
+    var config = {};
+    
+    if (mapping.type === 'th') {
+        config.columnName = mapping.columnName;
+        console.log('📋 [Update] Config for TH:', config);
+    }
+    
     try {
-        handler(element, data, mapping);
+        handler(element, data, config);
     } catch (error) {
         console.error('❌ [Update] Handler error:', error);
     }
@@ -1580,100 +1636,57 @@ export function collectCanvasComponents(
   components: CanvasComponent[]
 ): void {
   const componentType = comp.get('type') || 'component';
+  const tagName = comp.get('tagName')?.toLowerCase();
+  const componentId = comp.getId();
 
-  if (mappableTypes.includes(componentType)) {
+  // ✅ НОВАЯ ЛОГИКА: Проверяем или по type, или по tagName
+  const isMappable = mappableTypes.includes(componentType) || tagName === 'th';
+
+  if (isMappable) {
     const rawAttributes = comp.getAttributes() || {};
-    const componentId = comp.getId();
-
-    // ✅ КРИТИЧНО: Логируем ДО очистки
-    if (rawAttributes['data-tabs']) {
-      console.log('📦 [Collect] BEFORE clean data-tabs:');
-      console.log('   Type:', typeof rawAttributes['data-tabs']);
-      console.log('   Value:', rawAttributes['data-tabs']);
-      console.log('   Length:', String(rawAttributes['data-tabs']).length);
-    }
-
-    // ✅ КРИТИЧНО: Очищаем атрибуты от переносов строк
     const cleanAttributes: Record<string, any> = {};
+
     Object.keys(rawAttributes).forEach((key) => {
       const value = rawAttributes[key];
 
-      // ✅ Дополнительное логирование для data-tabs
-      if (key === 'data-tabs') {
-        console.log('🔍 [Type Check] data-tabs:');
-        console.log('   typeof value:', typeof value);
-        console.log('   isString:', typeof value === 'string');
-        console.log('   isObject:', typeof value === 'object');
-        console.log('   Raw value:', value);
-      }
-
       if (typeof value === 'string') {
-        // Строковое значение - очищаем от управляющих символов
-        const cleaned = value
-          .replace(/[\r\n\t\f\v]/g, '') // Убираем управляющие символы
-          .replace(/\s{2,}/g, ' ') // Схлопываем множественные пробелы
-          .trim(); // Убираем крайние пробелы
-
-        cleanAttributes[key] = cleaned;
-
-        // ✅ Логируем если значение изменилось
-        if (value !== cleaned && key === 'data-tabs') {
-          console.log('🧹 [Cleaned] data-tabs changed:');
-          console.log('   Before:', value.substring(0, 100));
-          console.log('   After:', cleaned.substring(0, 100));
-        }
-      } else if (typeof value === 'object' && value !== null) {
-        // ✅ НОВОЕ: Если значение - объект, сериализуем и очищаем
-        const stringified = JSON.stringify(value);
-        const cleaned = stringified
+        cleanAttributes[key] = value
           .replace(/[\r\n\t\f\v]/g, '')
           .replace(/\s{2,}/g, ' ')
           .trim();
-
-        cleanAttributes[key] = cleaned;
-
-        console.log('🔄 [Object->String] Converted object to string:');
-        console.log('   Key:', key);
-        console.log('   Object:', value);
-        console.log('   String:', cleaned.substring(0, 100));
+      } else if (typeof value === 'object' && value !== null) {
+        const stringified = JSON.stringify(value);
+        cleanAttributes[key] = stringified
+          .replace(/[\r\n\t\f\v]/g, '')
+          .replace(/\s{2,}/g, ' ')
+          .trim();
       } else {
-        // Другие типы (number, boolean) - оставляем как есть
         cleanAttributes[key] = value;
       }
     });
 
-    // ✅ КРИТИЧНО: Логируем ПОСЛЕ очистки
-    if (cleanAttributes['data-tabs']) {
-      console.log('✅ [Collect] AFTER clean data-tabs:');
-      console.log('   Type:', typeof cleanAttributes['data-tabs']);
-      console.log('   Value:', cleanAttributes['data-tabs']);
-      console.log('   Length:', String(cleanAttributes['data-tabs']).length);
-      console.log(
-        '   Has newlines:',
-        /[\r\n]/.test(String(cleanAttributes['data-tabs']))
-      );
-    }
+    // ✅ КРИТИЧНО: Для TH устанавливаем type = 'th'
+    const finalType = tagName === 'th' ? 'th' : componentType.toLowerCase();
 
     components.push({
       id: componentId,
-      type: componentType.toLowerCase(),
-      tagName: (comp.get('tagName') || 'span').toLowerCase(),
+      type: finalType,
+      tagName: (tagName || 'span').toLowerCase(),
       selector: `#${componentId}`,
-      componentId: componentType,
+      componentId: finalType,
       traits: comp.get('traits')?.map((t: any) => t.get('name')) || [],
       attributes: cleanAttributes,
       classes: comp.get('classes')?.map((c: any) => c.getName()) || []
     });
 
     console.log('✅ [Collect] Added component:', {
-      type: componentType,
+      type: finalType,
       id: componentId,
       selector: `#${componentId}`,
-      hasDataTabs: !!cleanAttributes['data-tabs']
+      tagName: tagName
     });
   }
 
-  // Рекурсия
   comp.get('components')?.forEach((child: Component) => {
     collectCanvasComponents(child, components);
   });

@@ -536,6 +536,201 @@ export const HANDLER_TEMPLATES = {
     
     console.log('✅ [Tabs] Charts reinitialized');
   }, 200);
+}`,
+  th: `function(element, data, config) {
+  if (!element || !data || data.length === 0) return;
+  console.log('📊 [TH] Processing column mapping for', data.length, 'rows');
+  
+  var th = element.tagName === 'TH' ? element : element.closest('th');
+  if (!th) {
+    console.warn('⚠️ [TH] TH element not found');
+    return;
+  }
+  
+  var table = th.closest('table');
+  if (!table) {
+    console.warn('⚠️ [TH] Table not found');
+    return;
+  }
+  
+  var thead = table.querySelector('thead');
+  var tbody = table.querySelector('tbody');
+  
+  if (!thead || !tbody) {
+    console.warn('⚠️ [TH] thead or tbody not found');
+    return;
+  }
+  
+  // Определяем индекс колонки
+  var headerRow = th.parentElement;
+  var headerCells = Array.from(headerRow.children);
+  var columnIndex = headerCells.indexOf(th);
+  
+  console.log('📍 [TH] Column index:', columnIndex);
+  
+  // ✅ КРИТИЧНО: Получаем название колонки из config (название из Storage)
+  var columnName = config && config.columnName ? config.columnName : null;
+  
+  // ✅ КРИТИЧНО: Обновляем заголовок колонки названием из Storage
+  if (columnName) {
+    var thContentSpan = th.querySelector('.th-content span');
+    
+    if (thContentSpan) {
+      // Структура: <th><div class="th-content"><span>Text</span><button>...</button></div></th>
+      thContentSpan.textContent = columnName;
+      console.log('✅ [TH] Updated header via span:', columnName);
+    } else {
+      // Структура: <th>Text <button class="sort-btn">...</button></th>
+      var sortBtn = th.querySelector('.sort-btn');
+      
+      if (sortBtn) {
+        // Ищем и обновляем текстовый узел
+        var updated = false;
+        th.childNodes.forEach(function(node) {
+          if (node.nodeType === 3) { // Text node
+            node.textContent = columnName + ' ';
+            updated = true;
+          }
+        });
+        
+        // Если текстового узла нет, создаём его
+        if (!updated) {
+          var textNode = document.createTextNode(columnName + ' ');
+          th.insertBefore(textNode, sortBtn);
+        }
+      } else {
+        // Простая структура: <th>Text</th>
+        th.textContent = columnName;
+      }
+      
+      console.log('✅ [TH] Updated header via text node:', columnName);
+    }
+  } else {
+    console.warn('⚠️ [TH] No column name provided in config');
+  }
+  
+  // ✅ Заполняем ячейки колонки данными
+  var rows = Array.from(tbody.querySelectorAll('tr'));
+  var firstRowCells = rows.length > 0 ? rows[0].querySelectorAll('td') : [];
+  var columnCount = firstRowCells.length;
+  
+  console.log('📊 [TH] Rows:', rows.length, ', Data rows:', data.length, ', Columns:', columnCount);
+  
+  data.forEach(function(row, dataIndex) {
+    var value = '';
+    
+    // Извлекаем значение из данных
+    if (Array.isArray(row)) {
+      var cellData = row[0];
+      if (typeof cellData === 'object' && cellData !== null) {
+        value = cellData.values ? cellData.values[0] : (cellData.value || Object.values(cellData)[0] || '');
+      } else {
+        value = cellData != null ? String(cellData) : '';
+      }
+    } else if (typeof row === 'object' && row !== null) {
+      value = row.values ? row.values[0] : (row.value || Object.values(row)[0] || '');
+    } else {
+      value = row != null ? String(row) : '';
+    }
+    
+    // Если строка существует - обновляем ячейку
+    if (dataIndex < rows.length) {
+      var targetRow = rows[dataIndex];
+      var cells = targetRow.querySelectorAll('td');
+      
+      if (cells[columnIndex]) {
+        cells[columnIndex].textContent = value;
+        console.log('✅ [TH] Updated row', dataIndex, ':', value);
+      }
+    } 
+    // Если строки нет - создаём новую
+    else {
+      var newRow = document.createElement('tr');
+      
+      for (var i = 0; i < columnCount; i++) {
+        var newCell = document.createElement('td');
+        
+        if (i === columnIndex) {
+          newCell.textContent = value;
+        } else {
+          if (rows.length > 0) {
+            var lastRow = rows[rows.length - 1];
+            var lastCells = lastRow.querySelectorAll('td');
+            newCell.textContent = lastCells[i] ? lastCells[i].textContent : '-';
+          } else {
+            newCell.textContent = '-';
+          }
+        }
+        
+        newRow.appendChild(newCell);
+      }
+      
+      tbody.appendChild(newRow);
+      rows.push(newRow);
+      
+      console.log('➕ [TH] Added row', dataIndex);
+    }
+  });
+  
+  // ✅ Очищаем лишние ячейки если данных меньше
+  if (data.length < rows.length) {
+    console.log('🧹 [TH] Clearing excess cells from row', data.length);
+    
+    for (var i = data.length; i < rows.length; i++) {
+      var cells = rows[i].querySelectorAll('td');
+      if (cells[columnIndex]) {
+        cells[columnIndex].textContent = '-';
+      }
+    }
+  }
+  
+  // Переинициализируем сортировку
+  if (typeof initTableSortStandalone === 'function') {
+    setTimeout(function() {
+      initTableSortStandalone();
+      console.log('✅ [TH] Sort reinitialized');
+    }, 50);
+  }
+  
+  console.log('✅ [TH] Column', columnIndex, 'mapping complete with name:', columnName);
+}`,
+  table: `function(element, data, config) {
+  if (!element || !data || data.length === 0) return;
+  console.log('📊 [Table] Processing table mapping for', data.length, 'rows');
+  
+  // Находим wrapper и заголовок таблицы
+  var wrapper = element.classList && element.classList.contains('table-wrapper') 
+    ? element 
+    : element.querySelector('.table-wrapper');
+    
+  if (!wrapper) {
+    wrapper = element.closest('.table-wrapper');
+  }
+  
+  if (!wrapper) {
+    console.warn('⚠️ [Table] Table wrapper not found');
+    return;
+  }
+  
+  var tableHeader = wrapper.querySelector('.table-header');
+  
+  // ✅ Обновляем заголовок таблицы первым значением из данных
+  if (tableHeader && data.length > 0) {
+    var firstValue = Array.isArray(data[0]) ? data[0][0] : data[0];
+    
+    if (typeof firstValue === 'object' && firstValue !== null) {
+      var headerText = firstValue.values 
+        ? firstValue.values[0] 
+        : (firstValue.value || firstValue.name || Object.values(firstValue)[0] || 'Table');
+    } else {
+      var headerText = firstValue != null ? String(firstValue) : 'Table';
+    }
+    
+    tableHeader.textContent = headerText;
+    console.log('✅ [Table] Updated table header:', headerText);
+  }
+  
+  console.log('✅ [Table] Table mapping complete');
 }`
 };
 
