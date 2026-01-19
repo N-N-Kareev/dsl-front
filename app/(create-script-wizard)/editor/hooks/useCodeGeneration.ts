@@ -287,7 +287,34 @@ export const useCodeGeneration = () => {
     if (!js || js.trim() === '') return js;
 
     try {
-      return js
+      // ✅ КРИТИЧНО: Защищаем JSON строки от форматирования
+      const jsonPlaceholders: Map<string, string> = new Map();
+      let placeholderIndex = 0;
+
+      // Сохраняем все строки с JSON (внутри двойных и одинарных кавычек)
+      const protectedJs = js.replace(
+        /"([^"\\]|\\.)*"|'([^'\\]|\\.)*'/g,
+        (match) => {
+          // Проверяем содержимое строки (убираем кавычки)
+          const content = match.slice(1, -1);
+
+          // Если строка содержит JSON (начинается с [ или { или содержит много {})
+          if (
+            content.startsWith('[') ||
+            content.startsWith('{') ||
+            (content.includes('{') && content.includes('}'))
+          ) {
+            const placeholder = `__JSON_PLACEHOLDER_${placeholderIndex}__`;
+            jsonPlaceholders.set(placeholder, match);
+            placeholderIndex++;
+            return placeholder;
+          }
+          return match;
+        }
+      );
+
+      // Форматируем код БЕЗ JSON строк
+      const formatted = protectedJs
         .replace(/{/g, ' {\n')
         .replace(/}/g, '\n}\n')
         .replace(/;/g, ';\n')
@@ -311,6 +338,19 @@ export const useCodeGeneration = () => {
         .filter((line) => line !== '')
         .join('\n')
         .trim();
+
+      // ✅ КРИТИЧНО: Восстанавливаем JSON строки на их места
+      let result = formatted;
+      jsonPlaceholders.forEach((original, placeholder) => {
+        result = result.replace(placeholder, original);
+      });
+
+      console.log(
+        '🔧 [formatJS] Protected JSON strings:',
+        jsonPlaceholders.size
+      );
+
+      return result;
     } catch (error) {
       console.warn('Failed to format JS, returning original:', error);
       return js;

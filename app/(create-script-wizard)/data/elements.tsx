@@ -47,6 +47,7 @@ import { Grouper } from './components/grouper';
 import { Tabs } from './components/tabs';
 import { Calendar } from './components/calendar';
 import { CheckboxGroup } from './components/checkbox-group';
+import { mappableTypes } from '../editor/utils/codeGenerators';
 
 interface BaseStyleProperty {
   id: string;
@@ -360,29 +361,6 @@ const executeScript = (model: any, script: any, context = model.view.el) => {
 export function registerComponents(editor: Editor) {
   const registeredTypes = new Set();
 
-  // ✅ Список компонентов для WZ маппинга
-  const WZ_MAPPABLE_TYPES = [
-    'label-text',
-    'text-input',
-    'button',
-    'number',
-    'select',
-    'email',
-    'phone',
-    'password',
-    'checkbox',
-    'checkbox-group',
-    'radio',
-    'switch',
-    'range',
-    'chart',
-    'pie-chart',
-    'bar-chart',
-    'table',
-    'counter',
-    'text-redactor'
-  ];
-
   const updateStyleTarget = (
     componentId: string,
     selector: string,
@@ -458,7 +436,7 @@ export function registerComponents(editor: Editor) {
     const attributes = model.getAttributes();
 
     // Проверяем что это компонент для WZ маппинга
-    if (WZ_MAPPABLE_TYPES.includes(componentType)) {
+    if (mappableTypes.includes(componentType)) {
       // ✅ Добавляем data-component-type вместо data-component-id
       if (!attributes['data-component-type']) {
         model.addAttributes({
@@ -871,12 +849,34 @@ export function registerComponents(editor: Editor) {
             });
           });
 
+          // traits.forEach((trait) => {
+          //   if (trait.changeProp) {
+          //     this.on(`change:${trait.name}`, () => {
+          //       const attrName = `data-${trait.name.replace(/([A-Z])/g, '-$1').toLowerCase()}`;
+          //       const traitValue = this.getTrait(trait.name)?.getValue();
+          //       this.addAttributes({ [attrName]: traitValue });
+          //       executeScript(this, config.script, editor);
+          //       this.view?.render();
+          //     });
+          //   }
+          // });
+
           traits.forEach((trait) => {
             if (trait.changeProp) {
               this.on(`change:${trait.name}`, () => {
                 const attrName = `data-${trait.name.replace(/([A-Z])/g, '-$1').toLowerCase()}`;
                 const traitValue = this.getTrait(trait.name)?.getValue();
-                this.addAttributes({ [attrName]: traitValue });
+
+                // ✅ КРИТИЧНО: Очищаем строковые значения от переносов строк
+                let cleanedValue = traitValue;
+                if (typeof traitValue === 'string') {
+                  cleanedValue = traitValue
+                    .replace(/[\r\n\t\f\v]/g, '')
+                    .replace(/\s{2,}/g, ' ')
+                    .trim();
+                }
+
+                this.addAttributes({ [attrName]: cleanedValue });
                 executeScript(this, config.script, editor);
                 this.view?.render();
               });
@@ -916,7 +916,6 @@ export function registerComponents(editor: Editor) {
 
   console.log(
     '✅ [WZ] Component registration complete. WZ-mappable types:',
-    WZ_MAPPABLE_TYPES
+    mappableTypes
   );
 }
-
