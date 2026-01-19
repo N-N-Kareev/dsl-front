@@ -1464,14 +1464,19 @@ if (document.readyState === 'loading') {
         } catch (error) { console.error(error); }
     });
   }
+  window.renderChart = renderChart;
+  window.renderBarChart = renderBarChart;
+  window.renderPieCharts = renderPieCharts;
+  window.initChartComponents = initChartComponents;
+  window.initBarChartComponents = initBarChartComponents;
+  window.initPieChartComponents = initPieChartComponents;
+  window.safeDecode = safeDecode;
 
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', initializeCharts); } 
   else { initializeCharts(); }
 })();
 </script>`
     : '';
-
-  const wzJsTag = hasWzJs ? '<script src="wz.js"></script>' : '';
 
   const cleanedBody = bodyContent
     .replace(/<script>[\s\S]*?var props = \{[\s\S]*?\};[\s\S]*?<\/script>/g, '')
