@@ -715,7 +715,9 @@ export const specialTypes = [
   'thead',
   'tbody',
   // 'icon'
-  'checkbox-label'
+  'checkbox-label',
+  'chart-axis-x',
+  'chart-axis-y'
 ];
 
 export const zoomOptions = [

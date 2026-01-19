@@ -733,185 +733,152 @@ export const HANDLER_TEMPLATES = {
   console.log('✅ [Table] Table mapping complete');
 }`,
   chart: `function(element, data, config) {
-  if (!element || !data || data.length === 0) return;
-  console.log('📊 [Chart] Processing', data.length, 'rows');
-  
-  var container = element.parentElement;
-  if (!container) {
-    console.warn('⚠️ [Chart] Parent container not found');
-    return;
-  }
-  
-  var isOriginal = !element.hasAttribute('data-cloned');
-  
-  // ✅ КРИТИЧНО: Если строк больше одной - клонируем chart
-  if (isOriginal && data.length > 1) {
-    console.log('📋 [Chart] Creating', data.length, 'chart clones');
+    if (!element || !data || data.length === 0) return;
     
-    // Удаляем существующие клоны
-    var existingClones = container.querySelectorAll('[data-cloned="true"]');
-    existingClones.forEach(function(clone) {
-      // ✅ Уничтожаем Chart.js instance у клона
-      var cloneCanvas = clone.querySelector('canvas');
-      if (cloneCanvas && cloneCanvas.chartInstance) {
-        cloneCanvas.chartInstance.destroy();
-      }
-      clone.remove();
-    });
+    var axis = config.axis; // 'X' или 'Y'
     
-    var clones = [];
+    console.log('📊 [Chart] Processing axis:', axis, 'with', data.length, 'points');
+    console.log('📊 [Chart] Element ID:', element.id);
+    console.log('📊 [Chart] Sample data:', data.slice(0, 3));
     
-    data.forEach(function(row, index) {
-      // Извлекаем значение из строки
-      var value = '';
-      if (Array.isArray(row)) {
-        var cellData = row[0];
-        if (typeof cellData === 'object' && cellData !== null) {
-          value = cellData.values ? cellData.values[0] : (cellData.value || Object.values(cellData)[0] || '');
-        } else {
-          value = cellData != null ? String(cellData) : '';
-        }
-      } else if (typeof row === 'object' && row !== null) {
-        value = row.values ? row.values[0] : (row.value || Object.values(row)[0] || '');
-      } else {
-        value = row != null ? String(row) : '';
-      }
-      
-      // Клонируем chart container
-      var clone = element.cloneNode(true);
-      clone.setAttribute('data-cloned', 'true');
-      clone.setAttribute('data-row-index', index);
-      clone.removeAttribute('id');
-      
-      // Копируем стили
-      copyAllStyles(element, clone);
-      
-      // ✅ КРИТИЧНО: Обновляем data-title атрибут
-      clone.setAttribute('data-title', value);
-      
-      // ✅ Обновляем заголовок если есть .chart-title
-      var chartTitle = clone.querySelector('.chart-title');
-      if (chartTitle) {
-        chartTitle.textContent = value;
-      }
-      
-      // ✅ КРИТИЧНО: Удаляем canvas из клона и создаём новый
-      var oldCanvas = clone.querySelector('canvas');
-      if (oldCanvas) {
-        var newCanvas = document.createElement('canvas');
-        newCanvas.setAttribute('data-chart-element', 'true');
-        newCanvas.className = oldCanvas.className || 'chart-canvas';
-        
-        // Заменяем старый canvas на новый
-        oldCanvas.parentNode.replaceChild(newCanvas, oldCanvas);
-      }
-      
-      clones.push(clone);
-    });
-    
-    // Прячем оригинал
-    element.style.display = 'none';
-    element.setAttribute('data-template', 'true');
-    
-    // Вставляем клоны
-    clones.forEach(function(clone) {
-      container.insertBefore(clone, element.nextSibling);
-    });
-    
-    // ✅ КРИТИЧНО: Инициализируем Chart.js для каждого клона
-    setTimeout(function() {
-      clones.forEach(function(clone, idx) {
-        var canvas = clone.querySelector('canvas');
-        if (!canvas) {
-          console.warn('⚠️ [Chart] Canvas not found in clone', idx);
-          return;
-        }
-        
-        var chartType = clone.getAttribute('data-chart-type') || 'line';
-        var title = clone.getAttribute('data-title') || 'Chart';
-        var subTitle = clone.getAttribute('data-sub-title') || '';
-        var infoText = clone.getAttribute('data-info-text') || '';
-        var chartDataAttr = clone.getAttribute('data-chart-data');
-        
-        try {
-          var chartData = JSON.parse(window.safeDecode ? window.safeDecode(chartDataAttr) : chartDataAttr);
-          
-          if (chartData && chartData.length > 0) {
-            // ✅ Вызываем renderChart из глобального scope
-            if (typeof window.renderChart === 'function') {
-              window.renderChart(canvas, chartData, chartType, title, subTitle, infoText, clone);
-              console.log('✅ [Chart] Initialized clone', idx, 'with title:', title);
-            } else {
-              console.warn('⚠️ [Chart] renderChart function not found');
-            }
-          }
-        } catch (error) {
-          console.error('❌ [Chart] Error initializing clone', idx, ':', error);
-        }
-      });
-    }, 150);
-    
-    console.log('✅ [Chart] Created', clones.length, 'clones');
-  } 
-  // ✅ Если строка одна - обновляем оригинальный chart
-  else if (isOriginal && data.length === 1) {
-    element.style.display = '';
-    element.removeAttribute('data-template');
-    
-    // Извлекаем значение
-    var value = '';
-    var row = data[0];
-    
-    if (Array.isArray(row)) {
-      var cellData = row[0];
-      if (typeof cellData === 'object' && cellData !== null) {
-        value = cellData.values ? cellData.values[0] : (cellData.value || Object.values(cellData)[0] || '');
-      } else {
-        value = cellData != null ? String(cellData) : '';
-      }
-    } else if (typeof row === 'object' && row !== null) {
-      value = row.values ? row.values[0] : (row.value || Object.values(row)[0] || '');
+    // ✅ КРИТИЧНО: Проверяем что storage существует
+    if (!element.chartDataStorage) {
+      element.chartDataStorage = { X: null, Y: null };
+      console.log('🆕 [Chart] Created NEW chartDataStorage for element:', element.id);
     } else {
-      value = row != null ? String(row) : '';
+      console.log('♻️ [Chart] REUSING chartDataStorage for element:', element.id);
+      console.log('♻️ [Chart] Previous storage state:', {
+        X: element.chartDataStorage.X ? 'exists (' + element.chartDataStorage.X.length + ' items)' : 'null',
+        Y: element.chartDataStorage.Y ? 'exists (' + element.chartDataStorage.Y.length + ' items)' : 'null'
+      });
     }
     
-    // Обновляем заголовок
-    var chartTitle = element.querySelector('.chart-title');
-    if (chartTitle) {
-      chartTitle.textContent = value;
+    // Сохраняем данные для конкретной оси
+    if (axis === 'X' || axis === 'Y') {
+      element.chartDataStorage[axis] = data;
+      console.log('✅ [Chart] Saved', axis, 'axis data to storage');
+      console.log('✅ [Chart] Storage reference:', element.chartDataStorage);
     }
     
-    // Обновляем атрибут
-    element.setAttribute('data-title', value);
+    console.log('📊 [Chart] Current storage after save:', {
+      X: element.chartDataStorage.X ? element.chartDataStorage.X.length + ' points' : 'not set',
+      Y: element.chartDataStorage.Y ? element.chartDataStorage.Y.length + ' points' : 'not set',
+      storageObject: element.chartDataStorage
+    });
     
-    // ✅ Переинициализируем chart
-    var canvas = element.querySelector('canvas');
-    if (canvas) {
-      // Уничтожаем старый instance
-      if (canvas.chartInstance) {
-        canvas.chartInstance.destroy();
-      }
-      
-      var chartType = element.getAttribute('data-chart-type') || 'line';
-      var subTitle = element.getAttribute('data-sub-title') || '';
-      var infoText = element.getAttribute('data-info-text') || '';
-      var chartDataAttr = element.getAttribute('data-chart-data');
-      
-      try {
-        var chartData = JSON.parse(window.safeDecode ? window.safeDecode(chartDataAttr) : chartDataAttr);
+    // Проверяем наличие обеих осей
+    if (!element.chartDataStorage.X || !element.chartDataStorage.Y) {
+      console.log('⏳ [Chart] Waiting for both X and Y data...');
+      console.log('⏳ [Chart] Missing:', !element.chartDataStorage.X ? 'X' : 'Y');
+      return;
+    }
+    
+    console.log('🎉 [Chart] BOTH AXES READY! Proceeding to render...');
+    
+    // Парсим данные
+    function parseAxisData(rawData) {
+      return rawData.map(function(row) {
+        var val = Array.isArray(row) ? row[0] : row;
+        if (val == null || val === '') return null;
         
-        if (chartData && chartData.length > 0 && typeof window.renderChart === 'function') {
-          window.renderChart(canvas, chartData, chartType, value, subTitle, infoText, element);
-          console.log('✅ [Chart] Reinitialized with title:', value);
-        }
-      } catch (error) {
-        console.error('❌ [Chart] Error reinitializing:', error);
-      }
+        var num = Number(String(val).replace(',', '.'));
+        return Number.isFinite(num) ? num : String(val);
+      }).filter(function(v) { return v !== null; });
     }
-  }
-  
-  console.log('✅ [Chart] Processing complete');
-}`
+    
+    var xData = parseAxisData(element.chartDataStorage.X);
+    var yData = parseAxisData(element.chartDataStorage.Y);
+    
+    console.log('📊 [Chart] Parsed X:', xData.slice(0, 3));
+    console.log('📊 [Chart] Parsed Y:', yData.slice(0, 3));
+    console.log('📊 [Chart] Total:', { X: xData.length, Y: yData.length });
+    
+    if (!xData.length || !yData.length) {
+      console.warn('⚠️ [Chart] Empty data after parsing');
+      return;
+    }
+    
+    // ✅ КРИТИЧНО: Создаём точки с X как label и Y как value
+    var points = xData.map(function(x, i) {
+      return {
+        label: String(x),      // X → label (горизонтальная ось)
+        value: yData[i] || 0,  // Y → value (вертикальная ось)
+        color: '#4170FF'
+      };
+    });
+    
+    console.log('📊 [Chart] Created', points.length, 'points');
+    console.log('📊 [Chart] First 3 points:', points.slice(0, 3));
+    
+    var canvas = element.querySelector('canvas');
+    if (!canvas) {
+      console.warn('⚠️ [Chart] Canvas not found in element:', element);
+      console.warn('⚠️ [Chart] Element children:', element.children);
+      return;
+    }
+    
+    console.log('✅ [Chart] Canvas found:', canvas);
+    
+    var chartType = element.getAttribute('data-chart-type') || 'line';
+    var title = element.getAttribute('data-title') || 'Chart';
+    var subTitle = element.getAttribute('data-sub-title') || '';
+    var infoText = element.getAttribute('data-info-text') || '';
+    
+    // Уничтожаем старый instance
+    if (canvas.chartInstance) {
+      canvas.chartInstance.destroy();
+      console.log('🗑️ [Chart] Destroyed old instance');
+    }
+    
+    // Создаём chart data
+    var chartData = [{
+      id: 'layer-1',
+      name: 'Data',
+      color: '#4170FF',
+      points: points
+    }];
+    
+    console.log('📋 [Chart] Chart data prepared:', chartData);
+    console.log('📋 [Chart] Rendering with type:', chartType);
+    
+    try {
+      if (typeof window.renderChart === 'function') {
+        window.renderChart(canvas, chartData, chartType, title, subTitle, infoText, element);
+        console.log('✅ [Chart] renderChart called successfully');
+      } else {
+        console.error('❌ [Chart] renderChart not found');
+        console.error('❌ [Chart] Available window properties with "chart":', 
+          Object.keys(window).filter(function(k) { return k.toLowerCase().includes('chart'); })
+        );
+      }
+    } catch (error) {
+      console.error('❌ [Chart] Render error:', error);
+      console.error('❌ [Chart] Error stack:', error.stack);
+    }
+  }`,
+  'chart-axis-x': `function(element, data, config) {
+    console.log('📊 [Chart-X] Received X axis data:', data.length, 'points');
+    console.log('📊 [Chart-X] Sample data:', data.slice(0, 3));
+    
+    var chartHandler = componentHandlers['chart'];
+    if (chartHandler) {
+      chartHandler(element, data, { axis: 'X' });
+    } else {
+      console.error('❌ [Chart-X] Chart handler not found');
+    }
+  }`,
+
+  'chart-axis-y': `function(element, data, config) {
+    console.log('📊 [Chart-Y] Received Y axis data:', data.length, 'points');
+    console.log('📊 [Chart-Y] Sample data:', data.slice(0, 3));
+    
+    var chartHandler = componentHandlers['chart'];
+    if (chartHandler) {
+      chartHandler(element, data, { axis: 'Y' });
+    } else {
+      console.error('❌ [Chart-Y] Chart handler not found');
+    }
+  }`
 };
 
 export const DEFAULT_HANDLER = `function(element, data, config) {

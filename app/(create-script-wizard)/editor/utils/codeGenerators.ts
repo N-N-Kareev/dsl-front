@@ -593,24 +593,66 @@ function fetchAndProcess(wzComponentName, filters) {
 function updateComponent(mapping, data) {
     var containerSelector = mapping.containerSelector || mapping.selector;
     var element = document.querySelector(containerSelector);
-    if (!element) return;
+    
+    console.log('🔄 [Update] Processing:', {
+      type: mapping.type,
+      selector: containerSelector,
+      dataLength: data.length,
+      elementFound: !!element
+    });
+    
+    if (!element) {
+      console.error('❌ [Update] Element not found:', containerSelector);
+      return;
+    }
+    
+    // ✅ КРИТИЧНО: Для chart-axis-x и chart-axis-y нужен CHART элемент
+    var targetElement = element;
+    
+    if (mapping.type === 'chart-axis-x' || mapping.type === 'chart-axis-y') {
+      // Ищем chart по data-chart-id
+      var chartId = element.getAttribute('data-chart-id');
+      if (chartId) {
+        targetElement = document.getElementById(chartId);
+        console.log('🎯 [Update] Found chart element:', {
+          virtualId: element.id,
+          chartId: chartId,
+          chartFound: !!targetElement
+        });
+      }
+      
+      if (!targetElement) {
+        console.error('❌ [Update] Chart element not found for:', chartId);
+        return;
+      }
+    }
     
     var handler = componentHandlers[mapping.type] || componentHandlers['default'];
     
-    // ✅ КРИТИЧНО: Передаём config с columnName для th
+    // ✅ Передаём config с нужными параметрами
     var config = {};
     
     if (mapping.type === 'th') {
         config.columnName = mapping.columnName;
         console.log('📋 [Update] Config for TH:', config);
+    } else if (mapping.type === 'chart-axis-x') {
+        config.axis = 'X';
+        console.log('📋 [Update] Config for Chart-X:', config);
+    } else if (mapping.type === 'chart-axis-y') {
+        config.axis = 'Y';
+        console.log('📋 [Update] Config for Chart-Y:', config);
     }
     
+    console.log('🚀 [Update] Calling handler for element:', targetElement.id);
+    
     try {
-        handler(element, data, config);
+        handler(targetElement, data, config);  // ← Передаём targetElement!
     } catch (error) {
         console.error('❌ [Update] Handler error:', error);
+        console.error('Stack:', error.stack);
     }
 }
+
 
 function clearComponent(mapping) {
     var containerSelector = mapping.containerSelector || mapping.selector;
@@ -1631,6 +1673,204 @@ ${tableScript}
 </html>`;
 }
 
+// export function collectCanvasComponents(
+//   comp: Component,
+//   components: CanvasComponent[]
+// ): void {
+//   const componentType = comp.get('type') || 'component';
+//   const tagName = comp.get('tagName')?.toLowerCase();
+//   const componentId = comp.getId();
+
+//   // ✅ НОВАЯ ЛОГИКА: Проверяем или по type, или по tagName
+//   const isMappable = mappableTypes.includes(componentType) || tagName === 'th';
+
+//   if (isMappable) {
+//     const rawAttributes = comp.getAttributes() || {};
+//     const cleanAttributes: Record<string, any> = {};
+
+//     Object.keys(rawAttributes).forEach((key) => {
+//       const value = rawAttributes[key];
+
+//       if (typeof value === 'string') {
+//         cleanAttributes[key] = value
+//           .replace(/[\r\n\t\f\v]/g, '')
+//           .replace(/\s{2,}/g, ' ')
+//           .trim();
+//       } else if (typeof value === 'object' && value !== null) {
+//         const stringified = JSON.stringify(value);
+//         cleanAttributes[key] = stringified
+//           .replace(/[\r\n\t\f\v]/g, '')
+//           .replace(/\s{2,}/g, ' ')
+//           .trim();
+//       } else {
+//         cleanAttributes[key] = value;
+//       }
+//     });
+
+//     // ✅ КРИТИЧНО: Для TH устанавливаем type = 'th'
+//     const finalType = tagName === 'th' ? 'th' : componentType.toLowerCase();
+
+//     components.push({
+//       id: componentId,
+//       type: finalType,
+//       tagName: (tagName || 'span').toLowerCase(),
+//       selector: `#${componentId}`,
+//       componentId: finalType,
+//       traits: comp.get('traits')?.map((t: any) => t.get('name')) || [],
+//       attributes: cleanAttributes,
+//       classes: comp.get('classes')?.map((c: any) => c.getName()) || []
+//     });
+
+//     console.log('✅ [Collect] Added component:', {
+//       type: finalType,
+//       id: componentId,
+//       selector: `#${componentId}`,
+//       tagName: tagName
+//     });
+//   }
+
+//   comp.get('components')?.forEach((child: Component) => {
+//     collectCanvasComponents(child, components);
+//   });
+// }
+
+// export function collectCanvasComponents(
+//   comp: Component,
+//   components: CanvasComponent[]
+// ): void {
+//   const componentType = comp.get('type') || 'component';
+//   const tagName = comp.get('tagName')?.toLowerCase();
+//   const componentId = comp.getId();
+
+//   // ✅ КРИТИЧНО: Для chart создаём дополнительные компоненты X и Y
+//   if (componentType === 'chart') {
+//     const rawAttributes = comp.getAttributes() || {};
+//     const cleanAttributes: Record<string, any> = {};
+
+//     Object.keys(rawAttributes).forEach((key) => {
+//       const value = rawAttributes[key];
+
+//       if (typeof value === 'string') {
+//         cleanAttributes[key] = value
+//           .replace(/[\r\n\t\f\v]/g, '')
+//           .replace(/\s{2,}/g, ' ')
+//           .trim();
+//       } else if (typeof value === 'object' && value !== null) {
+//         const stringified = JSON.stringify(value);
+//         cleanAttributes[key] = stringified
+//           .replace(/[\r\n\t\f\v]/g, '')
+//           .replace(/\s{2,}/g, ' ')
+//           .trim();
+//       } else {
+//         cleanAttributes[key] = value;
+//       }
+//     });
+
+//     // ✅ Добавляем основной chart компонент
+//     components.push({
+//       id: componentId,
+//       type: 'chart',
+//       tagName: 'div',
+//       selector: `#${componentId}`,
+//       componentId: 'chart',
+//       traits: comp.get('traits')?.map((t: any) => t.get('name')) || [],
+//       attributes: cleanAttributes,
+//       classes: comp.get('classes')?.map((c: any) => c.getName()) || []
+//     });
+
+//     // ✅ Добавляем виртуальный компонент для X оси
+//     components.push({
+//       id: `${componentId}-x`,
+//       type: 'chart-axis-x',
+//       tagName: 'virtual',
+//       selector: `#${componentId}`,
+//       componentId: 'chart-axis-x',
+//       traits: [],
+//       attributes: {
+//         'data-chart-id': componentId,
+//         'data-axis': 'X'
+//       },
+//       classes: []
+//     });
+
+//     // ✅ Добавляем виртуальный компонент для Y оси
+//     components.push({
+//       id: `${componentId}-y`,
+//       type: 'chart-axis-y',
+//       tagName: 'virtual',
+//       selector: `#${componentId}`,
+//       componentId: 'chart-axis-y',
+//       traits: [],
+//       attributes: {
+//         'data-chart-id': componentId,
+//         'data-axis': 'Y'
+//       },
+//       classes: []
+//     });
+
+//     console.log('✅ [Collect] Added chart with X and Y components:', {
+//       chartId: componentId,
+//       xComponentId: `${componentId}-x`,
+//       yComponentId: `${componentId}-y`
+//     });
+//   }
+//   // ✅ Остальные компоненты
+//   else {
+//     const isMappable =
+//       mappableTypes.includes(componentType) || tagName === 'th';
+
+//     if (isMappable) {
+//       const rawAttributes = comp.getAttributes() || {};
+//       const cleanAttributes: Record<string, any> = {};
+
+//       Object.keys(rawAttributes).forEach((key) => {
+//         const value = rawAttributes[key];
+
+//         if (typeof value === 'string') {
+//           cleanAttributes[key] = value
+//             .replace(/[\r\n\t\f\v]/g, '')
+//             .replace(/\s{2,}/g, ' ')
+//             .trim();
+//         } else if (typeof value === 'object' && value !== null) {
+//           const stringified = JSON.stringify(value);
+//           cleanAttributes[key] = stringified
+//             .replace(/[\r\n\t\f\v]/g, '')
+//             .replace(/\s{2,}/g, ' ')
+//             .trim();
+//         } else {
+//           cleanAttributes[key] = value;
+//         }
+//       });
+
+//       // ✅ КРИТИЧНО: Для TH устанавливаем type = 'th'
+//       const finalType = tagName === 'th' ? 'th' : componentType.toLowerCase();
+
+//       components.push({
+//         id: componentId,
+//         type: finalType,
+//         tagName: (tagName || 'span').toLowerCase(),
+//         selector: `#${componentId}`,
+//         componentId: finalType,
+//         traits: comp.get('traits')?.map((t: any) => t.get('name')) || [],
+//         attributes: cleanAttributes,
+//         classes: comp.get('classes')?.map((c: any) => c.getName()) || []
+//       });
+
+//       console.log('✅ [Collect] Added component:', {
+//         type: finalType,
+//         id: componentId,
+//         selector: `#${componentId}`,
+//         tagName: tagName
+//       });
+//     }
+//   }
+
+//   // Рекурсия для дочерних компонентов
+//   comp.get('components')?.forEach((child: Component) => {
+//     collectCanvasComponents(child, components);
+//   });
+// }
+
 export function collectCanvasComponents(
   comp: Component,
   components: CanvasComponent[]
@@ -1639,10 +1879,8 @@ export function collectCanvasComponents(
   const tagName = comp.get('tagName')?.toLowerCase();
   const componentId = comp.getId();
 
-  // ✅ НОВАЯ ЛОГИКА: Проверяем или по type, или по tagName
-  const isMappable = mappableTypes.includes(componentType) || tagName === 'th';
-
-  if (isMappable) {
+  // ✅ КРИТИЧНО: Для chart собираем и основной компонент и его дочерние X/Y
+  if (componentType === 'chart') {
     const rawAttributes = comp.getAttributes() || {};
     const cleanAttributes: Record<string, any> = {};
 
@@ -1665,30 +1903,102 @@ export function collectCanvasComponents(
       }
     });
 
-    // ✅ КРИТИЧНО: Для TH устанавливаем type = 'th'
-    const finalType = tagName === 'th' ? 'th' : componentType.toLowerCase();
-
+    // ✅ Добавляем основной chart компонент
     components.push({
       id: componentId,
-      type: finalType,
-      tagName: (tagName || 'span').toLowerCase(),
+      type: 'chart',
+      tagName: 'div',
       selector: `#${componentId}`,
-      componentId: finalType,
+      componentId: 'chart',
       traits: comp.get('traits')?.map((t: any) => t.get('name')) || [],
       attributes: cleanAttributes,
       classes: comp.get('classes')?.map((c: any) => c.getName()) || []
     });
 
-    console.log('✅ [Collect] Added component:', {
-      type: finalType,
-      id: componentId,
-      selector: `#${componentId}`,
-      tagName: tagName
+    console.log('✅ [Collect] Added chart component:', componentId);
+
+    // ✅ КРИТИЧНО: Ищем дочерние X и Y компоненты
+    const children = comp.components();
+
+    children.forEach((child: Component) => {
+      const childType = child.get('type');
+      const childId = child.getId();
+
+      if (childType === 'chart-axis-x' || childType === 'chart-axis-y') {
+        components.push({
+          id: childId,
+          type: childType,
+          tagName: 'virtual',
+          selector: `#${componentId}`, // Указывает на родительский chart
+          componentId: childType,
+          traits: [],
+          attributes: {
+            'data-chart-id': componentId,
+            'data-axis': childType === 'chart-axis-x' ? 'X' : 'Y'
+          },
+          classes: []
+        });
+
+        console.log(`✅ [Collect] Added ${childType} for chart:`, componentId);
+      }
     });
   }
+  // ✅ Остальные компоненты
+  else {
+    const isMappable =
+      mappableTypes.includes(componentType) || tagName === 'th';
 
+    if (isMappable) {
+      const rawAttributes = comp.getAttributes() || {};
+      const cleanAttributes: Record<string, any> = {};
+
+      Object.keys(rawAttributes).forEach((key) => {
+        const value = rawAttributes[key];
+
+        if (typeof value === 'string') {
+          cleanAttributes[key] = value
+            .replace(/[\r\n\t\f\v]/g, '')
+            .replace(/\s{2,}/g, ' ')
+            .trim();
+        } else if (typeof value === 'object' && value !== null) {
+          const stringified = JSON.stringify(value);
+          cleanAttributes[key] = stringified
+            .replace(/[\r\n\t\f\v]/g, '')
+            .replace(/\s{2,}/g, ' ')
+            .trim();
+        } else {
+          cleanAttributes[key] = value;
+        }
+      });
+
+      const finalType = tagName === 'th' ? 'th' : componentType.toLowerCase();
+
+      components.push({
+        id: componentId,
+        type: finalType,
+        tagName: (tagName || 'span').toLowerCase(),
+        selector: `#${componentId}`,
+        componentId: finalType,
+        traits: comp.get('traits')?.map((t: any) => t.get('name')) || [],
+        attributes: cleanAttributes,
+        classes: comp.get('classes')?.map((c: any) => c.getName()) || []
+      });
+
+      console.log('✅ [Collect] Added component:', {
+        type: finalType,
+        id: componentId,
+        selector: `#${componentId}`,
+        tagName: tagName
+      });
+    }
+  }
+
+  // Рекурсия для дочерних компонентов (НО не для chart-axis-x/y, они уже обработаны)
   comp.get('components')?.forEach((child: Component) => {
-    collectCanvasComponents(child, components);
+    const childType = child.get('type');
+    if (childType !== 'chart-axis-x' && childType !== 'chart-axis-y') {
+      collectCanvasComponents(child, components);
+    }
   });
 }
 

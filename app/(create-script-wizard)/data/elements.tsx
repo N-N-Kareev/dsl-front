@@ -431,12 +431,98 @@ export function registerComponents(editor: Editor) {
   };
 
   // ✅ КРИТИЧНО: Генерация data-component-id при добавлении компонента
+  // editor.on('component:add', (model) => {
+  //   const componentType = model.get('type');
+  //   const attributes = model.getAttributes();
+
+  //   // Проверяем что это компонент для WZ маппинга
+  //   if (mappableTypes.includes(componentType)) {
+  //     // ✅ Добавляем data-component-type вместо data-component-id
+  //     if (!attributes['data-component-type']) {
+  //       model.addAttributes({
+  //         'data-component-type': componentType
+  //       });
+
+  //       console.log('🏷️ [WZ] Added data-component-type:', componentType);
+  //     }
+  //   }
+
+  //   // Стандартная проверка ID
+  //   if (!attributes.id) {
+  //     model.addAttributes({ id: model.getId() });
+  //   }
+  // });
+  // ✅ КРИТИЧНО: Генерация data-component-id при добавлении компонента
   editor.on('component:add', (model) => {
     const componentType = model.get('type');
     const attributes = model.getAttributes();
 
+    // ✅ НОВОЕ: Для chart создаём дочерние X и Y компоненты
+    if (componentType === 'chart') {
+      const chartId = model.getId();
+
+      // Проверяем что X и Y компоненты ещё не созданы
+      const existingComponents = model.components();
+      const hasXComponent = existingComponents.find(
+        (c: any) => c.get('type') === 'chart'
+      );
+      const hasYComponent = existingComponents.find(
+        (c: any) => c.get('type') === 'chart'
+      );
+
+      if (!hasXComponent) {
+        // Создаём виртуальный компонент для X оси
+        model.append({
+          type: 'chart-axis-x',
+          tagName: 'div',
+          attributes: {
+            'data-chart-id': chartId,
+            'data-axis': 'X',
+            'data-component-type': 'chart-axis-x',
+            class: 'chart-axis-x-virtual',
+            style: 'display: none;' // Скрываем виртуальный компонент
+          },
+          draggable: false,
+          droppable: false,
+          selectable: false, // Не даём выбирать в редакторе
+          layerable: false, // Не показываем в Layers
+          hoverable: false
+        });
+
+        console.log('✅ [Chart] Created X axis component for:', chartId);
+      }
+
+      if (!hasYComponent) {
+        // Создаём виртуальный компонент для Y оси
+        model.append({
+          type: 'chart-axis-y',
+          tagName: 'div',
+          attributes: {
+            'data-chart-id': chartId,
+            'data-axis': 'Y',
+            'data-component-type': 'chart-axis-y',
+            class: 'chart-axis-y-virtual',
+            style: 'display: none;'
+          },
+          draggable: false,
+          droppable: false,
+          selectable: false,
+          layerable: false,
+          hoverable: false
+        });
+
+        console.log('✅ [Chart] Created Y axis component for:', chartId);
+      }
+
+      // Добавляем data-component-type для самого chart
+      if (!attributes['data-component-type']) {
+        model.addAttributes({
+          'data-component-type': 'chart'
+        });
+      }
+    }
     // Проверяем что это компонент для WZ маппинга
-    if (mappableTypes.includes(componentType)) {
+    else if (mappableTypes.includes(componentType)) {
       // ✅ Добавляем data-component-type вместо data-component-id
       if (!attributes['data-component-type']) {
         model.addAttributes({
