@@ -933,138 +933,153 @@ if (canvasComponents.length > 0) {
 // COMPONENT HANDLERS
 // ========================================
 
+// ✅ Универсальная функция для копирования ВСЕХ стилей
+function copyAllStyles(sourceElement, targetElement) {
+  var computedStyles = window.getComputedStyle(sourceElement);
+  
+  // Получаем ВСЕ CSS свойства из computed styles
+  for (var i = 0; i < computedStyles.length; i++) {
+    var propertyName = computedStyles[i];
+    var propertyValue = computedStyles.getPropertyValue(propertyName);
+    
+    // Применяем каждое свойство к клону
+    targetElement.style.setProperty(propertyName, propertyValue);
+  }
+  
+  console.log('💅 [Styles] Copied', computedStyles.length, 'CSS properties');
+}
+
 var componentHandlers = {
   'label-text': function(element, data, config) {
     if (!element || !data || data.length === 0) return;
     
     console.log('📊 [Label] Processing', data.length, 'rows');
     
-    // ✅ Находим или создаём контейнер для множественных элементов
     var container = element.parentElement;
     var isOriginal = !element.hasAttribute('data-cloned');
     
     if (isOriginal && data.length > 1) {
-      // ✅ Скрываем оригинальный элемент (используем как шаблон)
-      element.style.display = 'none';
-      element.setAttribute('data-template', 'true');
-      
-      // ✅ Удаляем все предыдущие клоны
+      // ✅ ВАЖНО: Удаляем старые клоны ПЕРЕД скрытием оригинала
       var existingClones = container.querySelectorAll('[data-cloned="true"]');
       existingClones.forEach(function(clone) {
         clone.remove();
       });
       
-      // ✅ Создаём клон для каждой строки
+      // ✅ КРИТИЧНО: Создаём клоны ПЕРЕД скрытием оригинала
+      var clones = [];
       data.forEach(function(row, index) {
         var value = Array.isArray(row) ? row[0] : row;
         
-        // Клонируем оригинальный элемент
         var clone = element.cloneNode(true);
-        clone.style.display = ''; // Показываем клон
         clone.setAttribute('data-cloned', 'true');
         clone.setAttribute('data-row-index', index);
-        clone.removeAttribute('id'); // Убираем ID чтобы не было дубликатов
+        clone.removeAttribute('id');
         
-        // Устанавливаем значение
+        // ✅ Копируем стили пока оригинал ещё видим
+        copyAllStyles(element, clone);
+        
         clone.textContent = value != null ? String(value) : '';
         
-        // Вставляем после оригинала
-        container.insertBefore(clone, element.nextSibling);
-        
+        clones.push(clone);
         console.log('✅ [Label] Clone', index, ':', value);
+      });
+      
+      // ✅ Теперь скрываем оригинал
+      element.style.display = 'none';
+      element.setAttribute('data-template', 'true');
+      
+      // ✅ Вставляем все клоны
+      clones.forEach(function(clone) {
+        container.insertBefore(clone, element.nextSibling);
       });
       
       console.log('✅ [Label] Created', data.length, 'clones');
     } else if (isOriginal && data.length === 1) {
-      // Только одна строка - показываем оригинальный элемент
       element.style.display = '';
+      element.removeAttribute('data-template');
       var value = Array.isArray(data[0]) ? data[0][0] : data[0];
       element.textContent = value != null ? String(value) : 'N/A';
-      console.log('✅ [Label] Single value:', element.textContent);
     }
   },
   
   'text-input': function(element, data, config) {
     if (!element || !data || data.length === 0) return;
     
-    console.log('📊 [Input] Processing', data.length, 'rows');
-    
     var container = element.parentElement;
     var isOriginal = !element.hasAttribute('data-cloned');
     
     if (isOriginal && data.length > 1) {
-      element.style.display = 'none';
-      element.setAttribute('data-template', 'true');
-      
       var existingClones = container.querySelectorAll('[data-cloned="true"]');
-      existingClones.forEach(function(clone) {
-        clone.remove();
-      });
+      existingClones.forEach(function(clone) { clone.remove(); });
       
+      var clones = [];
       data.forEach(function(row, index) {
         var value = Array.isArray(row) ? row[0] : row;
         
         var clone = element.cloneNode(true);
-        clone.style.display = '';
         clone.setAttribute('data-cloned', 'true');
         clone.setAttribute('data-row-index', index);
         clone.removeAttribute('id');
         
+        copyAllStyles(element, clone);
         clone.value = value != null ? String(value) : '';
         
+        clones.push(clone);
+      });
+      
+      element.style.display = 'none';
+      element.setAttribute('data-template', 'true');
+      
+      clones.forEach(function(clone) {
         container.insertBefore(clone, element.nextSibling);
-        
-        console.log('✅ [Input] Clone', index, ':', value);
       });
       
       console.log('✅ [Input] Created', data.length, 'clones');
     } else if (isOriginal && data.length === 1) {
       element.style.display = '';
-      var value = Array.isArray(data[0]) ? data[0][0] : data[0];
-      element.value = value != null ? String(value) : '';
-      console.log('✅ [Input] Single value:', element.value);
+      element.removeAttribute('data-template');
+      element.value = Array.isArray(data[0]) ? data[0][0] : data[0];
     }
   },
   
   'button': function(element, data, config) {
     if (!element || !data || data.length === 0) return;
     
-    console.log('📊 [Button] Processing', data.length, 'rows');
-    
     var container = element.parentElement;
     var isOriginal = !element.hasAttribute('data-cloned');
     
     if (isOriginal && data.length > 1) {
-      element.style.display = 'none';
-      element.setAttribute('data-template', 'true');
-      
       var existingClones = container.querySelectorAll('[data-cloned="true"]');
-      existingClones.forEach(function(clone) {
-        clone.remove();
-      });
+      existingClones.forEach(function(clone) { clone.remove(); });
       
+      var clones = [];
       data.forEach(function(row, index) {
         var value = Array.isArray(row) ? row[0] : row;
         
         var clone = element.cloneNode(true);
-        clone.style.display = '';
         clone.setAttribute('data-cloned', 'true');
         clone.setAttribute('data-row-index', index);
         clone.removeAttribute('id');
         
+        copyAllStyles(element, clone);
         clone.textContent = value != null ? String(value) : element.textContent;
         
+        clones.push(clone);
+      });
+      
+      element.style.display = 'none';
+      element.setAttribute('data-template', 'true');
+      
+      clones.forEach(function(clone) {
         container.insertBefore(clone, element.nextSibling);
-        
-        console.log('✅ [Button] Clone', index, ':', value);
       });
       
       console.log('✅ [Button] Created', data.length, 'clones');
     } else if (isOriginal && data.length === 1) {
       element.style.display = '';
+      element.removeAttribute('data-template');
       var value = Array.isArray(data[0]) ? data[0][0] : data[0];
       element.textContent = value != null ? String(value) : element.textContent;
-      console.log('✅ [Button] Single value:', element.textContent);
     }
   },
   
@@ -1075,22 +1090,19 @@ var componentHandlers = {
     var isOriginal = !element.hasAttribute('data-cloned');
     
     if (isOriginal && data.length > 1) {
-      element.style.display = 'none';
-      element.setAttribute('data-template', 'true');
-      
       var existingClones = container.querySelectorAll('[data-cloned="true"]');
-      existingClones.forEach(function(clone) {
-        clone.remove();
-      });
+      existingClones.forEach(function(clone) { clone.remove(); });
       
+      var clones = [];
       data.forEach(function(row, index) {
         var value = Array.isArray(row) ? row[0] : row;
         
         var clone = element.cloneNode(true);
-        clone.style.display = '';
         clone.setAttribute('data-cloned', 'true');
         clone.setAttribute('data-row-index', index);
         clone.removeAttribute('id');
+        
+        copyAllStyles(element, clone);
         
         if (clone.tagName === 'INPUT' || clone.tagName === 'TEXTAREA') {
           clone.value = value != null ? String(value) : '';
@@ -1098,12 +1110,20 @@ var componentHandlers = {
           clone.textContent = value != null ? String(value) : '';
         }
         
+        clones.push(clone);
+      });
+      
+      element.style.display = 'none';
+      element.setAttribute('data-template', 'true');
+      
+      clones.forEach(function(clone) {
         container.insertBefore(clone, element.nextSibling);
       });
       
       console.log('✅ [Component] Created', data.length, 'clones');
     } else if (isOriginal && data.length === 1) {
       element.style.display = '';
+      element.removeAttribute('data-template');
       var value = Array.isArray(data[0]) ? data[0][0] : data[0];
       
       if (element.tagName === 'INPUT' || element.tagName === 'TEXTAREA') {
@@ -1115,7 +1135,6 @@ var componentHandlers = {
   }
 };
 
-
 // ========================================
 // WZ COMPONENT MAPPING
 // ========================================
@@ -1124,7 +1143,6 @@ var wzComponentMap = {};
 
 console.log('📡 [WZ] Calling getComponents first...');
 
-// ✅ КРИТИЧНО: Сначала получаем компоненты из WZ чтобы узнать их selector
 WZ.getComponents(function(wzComponents) {
     console.log('📋 [WZ] Server components:', wzComponents ? wzComponents.length : 0);
     
@@ -1142,7 +1160,6 @@ WZ.getComponents(function(wzComponents) {
       };
     }));
 
-    // ✅ Создаём маппинг по selector из WZ компонента
     wzComponents.forEach(function(wzComp) {
         var wzName = wzComp.name || wzComp.Name;
         var wzSelector = wzComp.selector;
@@ -1154,9 +1171,7 @@ WZ.getComponents(function(wzComponents) {
         
         console.log('🔍 [Mapping] WZ component:', wzName, 'selector:', wzSelector);
         
-        // Находим canvas компонент по селектору
         var canvasComp = canvasComponents.find(function(c) {
-          // Сравниваем селекторы или DOM ID
           return c.selector === wzSelector || '#' + c.id === wzSelector;
         });
         
@@ -1169,7 +1184,6 @@ WZ.getComponents(function(wzComponents) {
           
           console.log('✅ [Mapping] WZ:', wzName, '→ Selector:', wzSelector);
         } else {
-          // Если не нашли по селектору, пробуем найти по типу
           var typeMatch = wzName.match(/^([A-Z][a-z]+)_([a-z]+)/i);
           if (typeMatch) {
             var componentType = (typeMatch[1] + '-' + typeMatch[2]).toLowerCase();
@@ -1194,7 +1208,6 @@ WZ.getComponents(function(wzComponents) {
     
     console.log('📊 [Mapping] Total mappings created:', Object.keys(wzComponentMap).length);
     
-    // После создания маппинга вызываем bindComponents
     initializeBindings();
 });
 
@@ -1203,10 +1216,6 @@ console.log('📡 [WZ] Calling getWidget...');
 WZ.getWidget(function(widget) {
     console.log('ℹ️ [WZ] Widget info:', widget);
 });
-
-// ========================================
-// BINDING INITIALIZATION
-// ========================================
 
 function initializeBindings() {
   console.log('📡 [WZ] Calling bindComponents...');
@@ -1223,7 +1232,6 @@ function initializeBindings() {
         return { Index: i, Name: c.name || c.Name, Type: c.type || c.Type || 'N/A' };
       }));
       
-      // Загружаем данные для всех компонентов
       components.forEach(function(wzComp) {
           var wzName = wzComp.name || wzComp.Name;
           
@@ -1263,10 +1271,6 @@ function initializeBindings() {
 
   console.log('✅ [WZ] All callbacks configured');
 }
-
-// ========================================
-// DATA FETCHING
-// ========================================
 
 function fetchAndProcess(wzComponentName, filters) {
     filters = filters || [];
@@ -1315,10 +1319,6 @@ function fetchAndProcess(wzComponentName, filters) {
         console.log('✅ [Complete]', wzComponentName);
     });
 }
-
-// ========================================
-// DOM UPDATE
-// ========================================
 
 function updateComponent(mapping, data) {
     console.log('🎯 [Update] Selector:', mapping.selector);
