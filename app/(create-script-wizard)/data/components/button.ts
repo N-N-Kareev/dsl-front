@@ -15,7 +15,7 @@ export const SingleButtonConfig: ComponentConfig = {
     },
     components: [
       {
-        type: 'image-icon',
+        type: 'icon',
         tagName: 'img',
         attributes: {
           class: 'button-icon',

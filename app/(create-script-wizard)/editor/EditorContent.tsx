@@ -50,6 +50,28 @@ export default function EditorContent() {
 
   const codeGeneration = useCodeGeneration();
 
+  const cleanComponentAttributes = (
+    components: CanvasComponent[]
+  ): CanvasComponent[] => {
+    return components.map((comp) => ({
+      ...comp,
+      attributes: Object.keys(comp.attributes || {}).reduce(
+        (acc, key) => {
+          const value = comp.attributes[key];
+          acc[key] =
+            typeof value === 'string'
+              ? value
+                  .replace(/\r?\n|\r/g, '')
+                  .replace(/\s+/g, ' ')
+                  .trim()
+              : value;
+          return acc;
+        },
+        {} as Record<string, any>
+      )
+    }));
+  };
+
   const getEditorCode = useCallback(() => {
     if (typeof window === 'undefined') {
       return { html: '', css: '', js: '', pages: [], currentPageId: '' };
@@ -76,7 +98,8 @@ export default function EditorContent() {
       allCanvasComponents
     );
 
-    const templateJs = generateWidgetJS(allCanvasComponents);
+    const cleanedComponents = cleanComponentAttributes(allCanvasComponents);
+    const templateJs = generateWidgetJS(cleanedComponents);
 
     const finalJs = templateJs; // Только чистый WZ контроллер
 

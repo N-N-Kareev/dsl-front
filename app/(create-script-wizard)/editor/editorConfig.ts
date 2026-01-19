@@ -714,6 +714,7 @@ export const specialTypes = [
   'th',
   'thead',
   'tbody'
+  // 'icon'
 ];
 
 export const zoomOptions = [

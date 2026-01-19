@@ -348,7 +348,22 @@ initializeCharts();
 }
 
 export function generateWidgetJS(canvasComponents: CanvasComponent[]): string {
-  const componentsJSON = JSON.stringify(canvasComponents);
+  const cleanedComponents = canvasComponents.map((comp) => ({
+    ...comp,
+    attributes: Object.keys(comp.attributes || {}).reduce(
+      (acc, key) => {
+        const value = comp.attributes[key];
+        acc[key] =
+          typeof value === 'string'
+            ? value.replace(/\r?\n|\r/g, '').trim()
+            : value;
+        return acc;
+      },
+      {} as Record<string, any>
+    )
+  }));
+
+  const componentsJSON = JSON.stringify(cleanedComponents);
 
   return `
 console.log('🚀 [WZ] Widget Controller Starting...');
@@ -1895,21 +1910,35 @@ export function collectCanvasComponents(
     'table',
     'counter',
     'text-redactor'
+    // 'icon'
   ];
 
   if (mappableTypes.includes(componentType)) {
-    const attributes = comp.getAttributes() || {};
+    const rawAttributes = comp.getAttributes() || {};
     const componentId = comp.getId();
+
+    const cleanAttributes: Record<string, any> = {};
+    Object.keys(rawAttributes).forEach((key) => {
+      const value = rawAttributes[key];
+      if (typeof value === 'string') {
+        cleanAttributes[key] = value
+          .replace(/[\r\n]+/g, '') // Убираем переносы
+          .replace(/\s+/g, ' ') // Схлопываем пробелы
+          .trim();
+      } else {
+        cleanAttributes[key] = value;
+      }
+    });
 
     components.push({
       id: componentId,
       type: componentType.toLowerCase(),
       tagName: (comp.get('tagName') || 'span').toLowerCase(),
-      selector: `#${componentId}`, // ✅ ИСПРАВЛЕНО: Используем ID селектор!
+      selector: `#${componentId}`,
       componentId: componentType,
       traits: comp.get('traits')?.map((t: any) => t.get('name')) || [],
       attributes: {
-        ...attributes,
+        ...cleanAttributes,
         'data-component-type': componentType
       },
       classes: comp.get('classes')?.map((c: any) => c.getName()) || []
@@ -1918,7 +1947,8 @@ export function collectCanvasComponents(
     console.log('✅ [Collect] Added component:', {
       type: componentType,
       id: componentId,
-      selector: `#${componentId}` // ← Логируем правильный селектор
+      selector: `#${componentId}`,
+      cleanAttributes
     });
   }
 

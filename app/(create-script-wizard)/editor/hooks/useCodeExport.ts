@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 import type { Editor, Component } from 'grapesjs';
 import { defaultVariables } from '../editorConfig';
+import { collectCanvasComponents } from '../utils/codeGenerators';
 
 export const useCodeExport = () => {
   const collectCSSVariables = useCallback(
@@ -52,67 +53,100 @@ export const useCodeExport = () => {
     },
     []
   );
-  const collectCanvasComponents = useCallback(
-    (comp: Component, components: any[]) => {
-      const id = comp.getId();
-      const type = comp.get('type') || 'component';
-      const tagName = comp.get('tagName') || 'div';
-      const traits = comp.get('traits')?.map((t: any) => t.get('name')) || [];
-      const attributes = comp.getAttributes() || {};
-      const classes = comp.get('classes')?.map((c: any) => c.getName()) || [];
+  // const collectCanvasComponents = useCallback(
+  //   (comp: Component, components: any[]) => {
+  //     const id = comp.getId();
+  //     const type = comp.get('type') || 'component';
+  //     const tagName = comp.get('tagName') || 'div';
+  //     const traits = comp.get('traits')?.map((t: any) => t.get('name')) || [];
+  //     const attributes = comp.getAttributes() || {};
+  //     const classes = comp.get('classes')?.map((c: any) => c.getName()) || [];
 
-      const mappableTypes = [
-        'label-text',
-        'text-input',
-        'custom-button',
-        'number',
-        'select',
-        'email',
-        'phone',
-        'password',
-        'checkbox',
-        'checkbox-group',
-        'radio',
-        'switch',
-        'range',
-        'chart',
-        'pie-chart',
-        'bar-chart',
-        'table',
-        'counter',
-        'text-redactor'
-      ];
+  //     const mappableTypes = [
+  //       'label-text',
+  //       'text-input',
+  //       'custom-button',
+  //       'number',
+  //       'select',
+  //       'email',
+  //       'phone',
+  //       'password',
+  //       'checkbox',
+  //       'checkbox-group',
+  //       'radio',
+  //       'switch',
+  //       'range',
+  //       'chart',
+  //       'pie-chart',
+  //       'bar-chart',
+  //       'table',
+  //       'counter',
+  //       'text-redactor',
+  //       'image-icon'
+  //     ];
 
-      const isMappable = mappableTypes.includes(type);
+  //     const isMappable = mappableTypes.includes(type);
 
-      if (isMappable) {
-        components.push({
-          id,
-          type: type.toLowerCase(),
-          tagName: tagName.toLowerCase(),
-          selector: `#${id}`, // ✅ ИСПРАВЛЕНО: ID селектор вместо атрибутного
-          componentId: type,
-          traits,
-          attributes: {
-            ...attributes,
-            'data-component-type': type // ✅ Добавляем атрибут для HTML
-          },
-          classes
-        });
+  //     // if (isMappable) {
+  //     //   components.push({
+  //     //     id,
+  //     //     type: type.toLowerCase(),
+  //     //     tagName: tagName.toLowerCase(),
+  //     //     selector: `#${id}`, // ✅ ИСПРАВЛЕНО: ID селектор вместо атрибутного
+  //     //     componentId: type,
+  //     //     traits,
+  //     //     attributes: {
+  //     //       ...attributes,
+  //     //       'data-component-type': type // ✅ Добавляем атрибут для HTML
+  //     //     },
+  //     //     classes
+  //     //   });
 
-        console.log('✅ [Hook] Added component:', {
-          type,
-          id,
-          selector: `#${id}`
-        });
-      }
+  //     //   console.log('✅ [Hook] Added component:', {
+  //     //     type,
+  //     //     id,
+  //     //     selector: `#${id}`
+  //     //   });
+  //     // }
+  //     if (isMappable) {
+  //       // ✅ КРИТИЧНО: Очищаем атрибуты от переносов строк
+  //       const cleanAttributes: Record<string, any> = {};
+  //       Object.keys(attributes).forEach((key) => {
+  //         const value = attributes[key];
+  //         // Удаляем переносы строк и лишние пробелы из строковых значений
+  //         cleanAttributes[key] =
+  //           typeof value === 'string'
+  //             ? value.replace(/\r?\n|\r/g, '').trim()
+  //             : value;
+  //       });
 
-      comp.get('components')?.forEach((child: Component) => {
-        collectCanvasComponents(child, components);
-      });
-    },
-    []
-  );
+  //       components.push({
+  //         id,
+  //         type,
+  //         tagName: tagName.toLowerCase(),
+  //         selector: `#${id}`,
+  //         componentId: type,
+  //         traits,
+  //         attributes: {
+  //           ...cleanAttributes,
+  //           'data-component-type': type
+  //         },
+  //         classes
+  //       });
+
+  //       console.log('✅ [Hook] Added component:', {
+  //         type,
+  //         id,
+  //         selector: `#${id}`
+  //       });
+  //     }
+
+  //     comp.get('components')?.forEach((child: Component) => {
+  //       collectCanvasComponents(child, components);
+  //     });
+  //   },
+  //   []
+  // );
 
   const formatCSS = useCallback((css: string): string => {
     if (!css || css.trim() === '') return css;
