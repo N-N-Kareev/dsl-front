@@ -925,62 +925,277 @@ var canvasComponents = ${componentsJSON};
 console.log('🎨 [Canvas] Registered components:', canvasComponents.length);
 if (canvasComponents.length > 0) {
   console.table(canvasComponents.map(function(c) { 
-    return { ID: c.id, Type: c.type, ComponentID: c.componentId };
+    return { ID: c.id, Type: c.type, Selector: c.selector };
   }));
 }
+
+// ========================================
+// COMPONENT HANDLERS
+// ========================================
 
 var componentHandlers = {
   'label-text': function(element, data, config) {
     if (!element || !data || data.length === 0) return;
-    var value = Array.isArray(data[0]) ? data[0][0] : data[0];
-    element.textContent = value != null ? String(value) : 'N/A';
-    console.log('✅ [Label] Updated:', element.textContent);
+    
+    console.log('📊 [Label] Processing', data.length, 'rows');
+    
+    // ✅ Находим или создаём контейнер для множественных элементов
+    var container = element.parentElement;
+    var isOriginal = !element.hasAttribute('data-cloned');
+    
+    if (isOriginal && data.length > 1) {
+      // ✅ Скрываем оригинальный элемент (используем как шаблон)
+      element.style.display = 'none';
+      element.setAttribute('data-template', 'true');
+      
+      // ✅ Удаляем все предыдущие клоны
+      var existingClones = container.querySelectorAll('[data-cloned="true"]');
+      existingClones.forEach(function(clone) {
+        clone.remove();
+      });
+      
+      // ✅ Создаём клон для каждой строки
+      data.forEach(function(row, index) {
+        var value = Array.isArray(row) ? row[0] : row;
+        
+        // Клонируем оригинальный элемент
+        var clone = element.cloneNode(true);
+        clone.style.display = ''; // Показываем клон
+        clone.setAttribute('data-cloned', 'true');
+        clone.setAttribute('data-row-index', index);
+        clone.removeAttribute('id'); // Убираем ID чтобы не было дубликатов
+        
+        // Устанавливаем значение
+        clone.textContent = value != null ? String(value) : '';
+        
+        // Вставляем после оригинала
+        container.insertBefore(clone, element.nextSibling);
+        
+        console.log('✅ [Label] Clone', index, ':', value);
+      });
+      
+      console.log('✅ [Label] Created', data.length, 'clones');
+    } else if (isOriginal && data.length === 1) {
+      // Только одна строка - показываем оригинальный элемент
+      element.style.display = '';
+      var value = Array.isArray(data[0]) ? data[0][0] : data[0];
+      element.textContent = value != null ? String(value) : 'N/A';
+      console.log('✅ [Label] Single value:', element.textContent);
+    }
+  },
+  
+  'text-input': function(element, data, config) {
+    if (!element || !data || data.length === 0) return;
+    
+    console.log('📊 [Input] Processing', data.length, 'rows');
+    
+    var container = element.parentElement;
+    var isOriginal = !element.hasAttribute('data-cloned');
+    
+    if (isOriginal && data.length > 1) {
+      element.style.display = 'none';
+      element.setAttribute('data-template', 'true');
+      
+      var existingClones = container.querySelectorAll('[data-cloned="true"]');
+      existingClones.forEach(function(clone) {
+        clone.remove();
+      });
+      
+      data.forEach(function(row, index) {
+        var value = Array.isArray(row) ? row[0] : row;
+        
+        var clone = element.cloneNode(true);
+        clone.style.display = '';
+        clone.setAttribute('data-cloned', 'true');
+        clone.setAttribute('data-row-index', index);
+        clone.removeAttribute('id');
+        
+        clone.value = value != null ? String(value) : '';
+        
+        container.insertBefore(clone, element.nextSibling);
+        
+        console.log('✅ [Input] Clone', index, ':', value);
+      });
+      
+      console.log('✅ [Input] Created', data.length, 'clones');
+    } else if (isOriginal && data.length === 1) {
+      element.style.display = '';
+      var value = Array.isArray(data[0]) ? data[0][0] : data[0];
+      element.value = value != null ? String(value) : '';
+      console.log('✅ [Input] Single value:', element.value);
+    }
   },
   
   'button': function(element, data, config) {
     if (!element || !data || data.length === 0) return;
-    var value = Array.isArray(data[0]) ? data[0][0] : data[0];
-    element.textContent = value != null ? String(value) : element.textContent;
-    console.log('✅ [Button] Updated:', element.textContent);
+    
+    console.log('📊 [Button] Processing', data.length, 'rows');
+    
+    var container = element.parentElement;
+    var isOriginal = !element.hasAttribute('data-cloned');
+    
+    if (isOriginal && data.length > 1) {
+      element.style.display = 'none';
+      element.setAttribute('data-template', 'true');
+      
+      var existingClones = container.querySelectorAll('[data-cloned="true"]');
+      existingClones.forEach(function(clone) {
+        clone.remove();
+      });
+      
+      data.forEach(function(row, index) {
+        var value = Array.isArray(row) ? row[0] : row;
+        
+        var clone = element.cloneNode(true);
+        clone.style.display = '';
+        clone.setAttribute('data-cloned', 'true');
+        clone.setAttribute('data-row-index', index);
+        clone.removeAttribute('id');
+        
+        clone.textContent = value != null ? String(value) : element.textContent;
+        
+        container.insertBefore(clone, element.nextSibling);
+        
+        console.log('✅ [Button] Clone', index, ':', value);
+      });
+      
+      console.log('✅ [Button] Created', data.length, 'clones');
+    } else if (isOriginal && data.length === 1) {
+      element.style.display = '';
+      var value = Array.isArray(data[0]) ? data[0][0] : data[0];
+      element.textContent = value != null ? String(value) : element.textContent;
+      console.log('✅ [Button] Single value:', element.textContent);
+    }
   },
   
   'default': function(element, data, config) {
     if (!element || !data || data.length === 0) return;
-    var value = Array.isArray(data[0]) ? data[0][0] : data[0];
     
-    if (element.tagName === 'INPUT' || element.tagName === 'TEXTAREA') {
-      element.value = value != null ? String(value) : '';
-    } else {
-      element.textContent = value != null ? String(value) : '';
+    var container = element.parentElement;
+    var isOriginal = !element.hasAttribute('data-cloned');
+    
+    if (isOriginal && data.length > 1) {
+      element.style.display = 'none';
+      element.setAttribute('data-template', 'true');
+      
+      var existingClones = container.querySelectorAll('[data-cloned="true"]');
+      existingClones.forEach(function(clone) {
+        clone.remove();
+      });
+      
+      data.forEach(function(row, index) {
+        var value = Array.isArray(row) ? row[0] : row;
+        
+        var clone = element.cloneNode(true);
+        clone.style.display = '';
+        clone.setAttribute('data-cloned', 'true');
+        clone.setAttribute('data-row-index', index);
+        clone.removeAttribute('id');
+        
+        if (clone.tagName === 'INPUT' || clone.tagName === 'TEXTAREA') {
+          clone.value = value != null ? String(value) : '';
+        } else {
+          clone.textContent = value != null ? String(value) : '';
+        }
+        
+        container.insertBefore(clone, element.nextSibling);
+      });
+      
+      console.log('✅ [Component] Created', data.length, 'clones');
+    } else if (isOriginal && data.length === 1) {
+      element.style.display = '';
+      var value = Array.isArray(data[0]) ? data[0][0] : data[0];
+      
+      if (element.tagName === 'INPUT' || element.tagName === 'TEXTAREA') {
+        element.value = value != null ? String(value) : '';
+      } else {
+        element.textContent = value != null ? String(value) : '';
+      }
     }
-    console.log('✅ [Component] Updated:', config.componentId);
   }
 };
 
-console.log('📡 [WZ] Calling bindComponents...');
 
-WZ.bindComponents(function(components) {
-    console.log('✅ [WZ] bindComponents callback - Components:', components ? components.length : 0);
+// ========================================
+// WZ COMPONENT MAPPING
+// ========================================
+
+var wzComponentMap = {};
+
+console.log('📡 [WZ] Calling getComponents first...');
+
+// ✅ КРИТИЧНО: Сначала получаем компоненты из WZ чтобы узнать их selector
+WZ.getComponents(function(wzComponents) {
+    console.log('📋 [WZ] Server components:', wzComponents ? wzComponents.length : 0);
     
-    if (!components || components.length === 0) {
-      console.warn('⚠️ [WZ] No components bound');
+    if (!wzComponents || wzComponents.length === 0) {
+      console.warn('⚠️ [WZ] No components from server');
       return;
     }
     
-    console.table(components.map(function(c, i) {
-      return { Index: i, Name: c.name, Type: c.type || 'N/A' };
+    console.table(wzComponents.map(function(c, i) {
+      return { 
+        Index: i, 
+        Name: c.name || c.Name || 'N/A', 
+        Type: c.type || c.Type || 'N/A',
+        Selector: c.selector || 'N/A'
+      };
     }));
-    
-    components.forEach(function(comp) {
-        var canvasComp = canvasComponents.find(function(c) { return c.componentId === comp.name; });
+
+    // ✅ Создаём маппинг по selector из WZ компонента
+    wzComponents.forEach(function(wzComp) {
+        var wzName = wzComp.name || wzComp.Name;
+        var wzSelector = wzComp.selector;
+        
+        if (!wzSelector) {
+          console.warn('⚠️ [Mapping] WZ component has no selector:', wzName);
+          return;
+        }
+        
+        console.log('🔍 [Mapping] WZ component:', wzName, 'selector:', wzSelector);
+        
+        // Находим canvas компонент по селектору
+        var canvasComp = canvasComponents.find(function(c) {
+          // Сравниваем селекторы или DOM ID
+          return c.selector === wzSelector || '#' + c.id === wzSelector;
+        });
         
         if (canvasComp) {
-            console.log('🔗 [Binding]', comp.name, '→', canvasComp.type);
-            fetchAndProcess(comp.name);
+          wzComponentMap[wzName] = {
+            selector: wzSelector,
+            type: canvasComp.type,
+            id: canvasComp.id
+          };
+          
+          console.log('✅ [Mapping] WZ:', wzName, '→ Selector:', wzSelector);
         } else {
-            console.warn('⚠️ [Binding] No match for:', comp.name);
+          // Если не нашли по селектору, пробуем найти по типу
+          var typeMatch = wzName.match(/^([A-Z][a-z]+)_([a-z]+)/i);
+          if (typeMatch) {
+            var componentType = (typeMatch[1] + '-' + typeMatch[2]).toLowerCase();
+            var compByType = canvasComponents.find(function(c) { 
+              return c.type === componentType; 
+            });
+            
+            if (compByType) {
+              wzComponentMap[wzName] = {
+                selector: compByType.selector || '#' + compByType.id,
+                type: compByType.type,
+                id: compByType.id
+              };
+              
+              console.log('✅ [Mapping] WZ:', wzName, '→ Type match:', componentType, '→', wzComponentMap[wzName].selector);
+            } else {
+              console.warn('⚠️ [Mapping] No match for WZ component:', wzName);
+            }
+          }
         }
     });
+    
+    console.log('📊 [Mapping] Total mappings created:', Object.keys(wzComponentMap).length);
+    
+    // После создания маппинга вызываем bindComponents
+    initializeBindings();
 });
 
 console.log('📡 [WZ] Calling getWidget...');
@@ -989,84 +1204,105 @@ WZ.getWidget(function(widget) {
     console.log('ℹ️ [WZ] Widget info:', widget);
 });
 
-console.log('📡 [WZ] Calling getComponents...');
+// ========================================
+// BINDING INITIALIZATION
+// ========================================
 
-WZ.getComponents(function(components) {
-    console.log('ℹ️ [WZ] Components list:', components ? components.length : 0);
-    if (components && components.length > 0) {
+function initializeBindings() {
+  console.log('📡 [WZ] Calling bindComponents...');
+
+  WZ.bindComponents(function(components) {
+      console.log('✅ [WZ] bindComponents callback - Components:', components ? components.length : 0);
+      
+      if (!components || components.length === 0) {
+        console.warn('⚠️ [WZ] No components bound');
+        return;
+      }
+      
       console.table(components.map(function(c, i) {
-        return { Index: i, Name: c.name || 'N/A', Type: c.type || 'N/A' };
+        return { Index: i, Name: c.name || c.Name, Type: c.type || c.Type || 'N/A' };
       }));
-    }
-});
+      
+      // Загружаем данные для всех компонентов
+      components.forEach(function(wzComp) {
+          var wzName = wzComp.name || wzComp.Name;
+          
+          if (wzComponentMap[wzName]) {
+              console.log('🔗 [Binding] Auto-fetching:', wzName);
+              fetchAndProcess(wzName);
+          }
+      });
+  });
 
-console.log('📡 [WZ] Setting up event listener...');
+  console.log('📡 [WZ] Setting up event listener...');
 
-WZ.addEventListener('*', function(event) {
-    console.log('📨 [WZ] Event received:', event.data);
-    
-    try {
-        var eventData = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
-        console.log('📦 [WZ] Event type:', eventData.type);
-        
-        if (eventData.type === "FILTER_MAPPING_DATA") {
-            console.log('🔍 [WZ] Filter event - Refreshing all components');
-            canvasComponents.forEach(function(comp) {
-                if (comp.componentId) {
-                    fetchAndProcess(comp.componentId, eventData.filters || []);
-                }
-            });
-        }
-        
-        if (eventData.type === "REFRESH_DATA") {
-            console.log('🔄 [WZ] Refresh event - Reloading data');
-            canvasComponents.forEach(function(comp) {
-                if (comp.componentId) {
-                    fetchAndProcess(comp.componentId);
-                }
-            });
-        }
-    } catch (e) {
-        console.error('❌ [WZ] Event parsing error:', e);
-    }
-});
+  WZ.addEventListener('*', function(event) {
+      console.log('📨 [WZ] Event received:', event.data);
+      
+      try {
+          var eventData = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
+          console.log('📦 [WZ] Event type:', eventData.type);
+          
+          if (eventData.type === "FILTER_MAPPING_DATA") {
+              console.log('🔍 [WZ] Filter event - Refreshing all components');
+              Object.keys(wzComponentMap).forEach(function(wzName) {
+                  fetchAndProcess(wzName, eventData.filters || []);
+              });
+          }
+          
+          if (eventData.type === "REFRESH_DATA") {
+              console.log('🔄 [WZ] Refresh event - Reloading data');
+              Object.keys(wzComponentMap).forEach(function(wzName) {
+                  fetchAndProcess(wzName);
+              });
+          }
+      } catch (e) {
+          console.error('❌ [WZ] Event parsing error:', e);
+      }
+  });
 
-console.log('✅ [WZ] All callbacks configured');
+  console.log('✅ [WZ] All callbacks configured');
+}
 
-function fetchAndProcess(componentName, filters) {
+// ========================================
+// DATA FETCHING
+// ========================================
+
+function fetchAndProcess(wzComponentName, filters) {
     filters = filters || [];
     
-    console.log('📡 [Fetch]', componentName, 'Filters:', filters.length);
+    console.log('📡 [Fetch]', wzComponentName, 'Filters:', filters.length);
     
     if (typeof window.WZ === 'undefined') {
         console.error('❌ [Fetch] WZ not available');
         return;
     }
     
-    var canvasComp = canvasComponents.find(function(c) { return c.componentId === componentName; });
+    var mapping = wzComponentMap[wzComponentName];
     
-    if (!canvasComp) {
-        console.error('❌ [Fetch] Component not found:', componentName);
+    if (!mapping) {
+        console.error('❌ [Fetch] No mapping for:', wzComponentName);
+        console.log('📋 [Available]', Object.keys(wzComponentMap));
         return;
     }
     
     var startTime = performance.now();
     
-    WZ.getMappingDataByFilter(componentName, { filters: filters }, function(response) {
+    WZ.getMappingDataByFilter(wzComponentName, { filters: filters }, function(response) {
         var duration = (performance.now() - startTime).toFixed(2);
         
-        console.log('📥 [Response]', componentName, duration + 'ms', response);
+        console.log('📥 [Response]', wzComponentName, duration + 'ms', response);
         
         if (!response || !response[0]) {
-            console.error('❌ [Response] No data');
+            console.error('❌ [Response] No data for:', wzComponentName);
             return;
         }
         
         var content = response[0].content;
         
         if (!content || content.length === 0) {
-            console.warn('⚠️ [Response] Empty content for:', componentName);
-            clearComponent(canvasComp);
+            console.warn('⚠️ [Response] Empty content for:', wzComponentName);
+            clearComponent(mapping);
             return;
         }
         
@@ -1074,40 +1310,42 @@ function fetchAndProcess(componentName, filters) {
             return Array.isArray(row) ? row : [row];
         });
         
-        console.log('📊 [Data]', componentName, '→', processedData.length, 'rows');
-        updateComponent(canvasComp, processedData);
-        console.log('✅ [Complete]', componentName);
+        console.log('📊 [Data]', wzComponentName, '→', processedData.length, 'rows');
+        updateComponent(mapping, processedData);
+        console.log('✅ [Complete]', wzComponentName);
     });
 }
 
-function updateComponent(config, data) {
-    console.log('🎯 [Update]', config.componentId);
+// ========================================
+// DOM UPDATE
+// ========================================
+
+function updateComponent(mapping, data) {
+    console.log('🎯 [Update] Selector:', mapping.selector);
     
-    var element = document.querySelector('[data-component-id="' + config.componentId + '"]') ||
-                  document.querySelector(config.selector) ||
-                  document.getElementById(config.id);
+    var element = document.querySelector(mapping.selector);
     
     if (!element) {
-        console.error('❌ [Update] Element not found:', config.componentId);
-        console.log('Available:', Array.from(document.querySelectorAll('[data-component-id]')).map(function(el) { 
-          return el.getAttribute('data-component-id'); 
-        }));
+        console.error('❌ [Update] Element not found:', mapping.selector);
+        console.log('📋 [Debug] Available selectors:', 
+          canvasComponents.map(function(c) { return c.selector; })
+        );
         return;
     }
     
-    var handler = componentHandlers[config.type] || componentHandlers['default'];
+    console.log('✅ [Update] Found element:', element.tagName, element.id || element.className);
+    
+    var handler = componentHandlers[mapping.type] || componentHandlers['default'];
     
     try {
-        handler(element, data, config);
+        handler(element, data, mapping);
     } catch (error) {
         console.error('❌ [Update] Handler error:', error);
     }
 }
 
-function clearComponent(config) {
-    var element = document.querySelector('[data-component-id="' + config.componentId + '"]') ||
-                  document.querySelector(config.selector) ||
-                  document.getElementById(config.id);
+function clearComponent(mapping) {
+    var element = document.querySelector(mapping.selector);
     
     if (!element) return;
     
@@ -1116,46 +1354,14 @@ function clearComponent(config) {
     } else {
         element.textContent = '';
     }
-    console.log('🧹 [Clear]', config.componentId);
+    console.log('🧹 [Clear]', mapping.selector);
 }
 
 window.uiRenderComponent = function(config, values) {
-    console.log('🌉 [Bridge] Rendering:', config.componentId);
+    console.log('🌉 [Bridge] Rendering:', config);
     var data = values.map(function(v) { return [v]; });
     updateComponent(config, data);
 };
-
-console.log('⏳ [Init] Auto-initialization...');
-
-if (canvasComponents.length > 0) {
-    console.log('📦 [Init] Components to initialize:', canvasComponents.length);
-    
-    var checkCount = 0;
-    var maxChecks = 50;
-    
-    var checkWZ = setInterval(function() {
-        checkCount++;
-        
-        if (typeof window.WZ !== 'undefined') {
-            clearInterval(checkWZ);
-            console.log('✅ [Init] WZ ready after', (checkCount * 100) + 'ms');
-            
-            canvasComponents.forEach(function(comp) {
-                if (comp.componentId) {
-                    console.log('🚀 [Init] Fetching:', comp.componentId);
-                    fetchAndProcess(comp.componentId);
-                }
-            });
-            
-            console.log('✅ [Init] Auto-fetch completed');
-        } else if (checkCount >= maxChecks) {
-            clearInterval(checkWZ);
-            console.error('❌ [Init] WZ not found after', (maxChecks * 100) + 'ms');
-        }
-    }, 100);
-} else {
-    console.warn('⚠️ [Init] No components to initialize');
-}
 
 console.log('🎉 [Complete] Widget Controller initialized');
 `.trim();
