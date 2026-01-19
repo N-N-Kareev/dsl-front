@@ -52,53 +52,15 @@ export const useCodeExport = () => {
     },
     []
   );
-
-  // const collectCanvasComponents = useCallback(
-  //   (comp: Component, components: any[]) => {
-  //     const id = comp.getId();
-  //     const type = comp.get('type') || 'component';
-  //     const tagName = comp.get('tagName') || 'div';
-  //     const selector = comp.get('selector') || `#${id}`;
-  //     const componentId = comp.getAttributes()['data-component-id'] || '';
-  //     const traits = comp.get('traits')?.map((t: any) => t.get('name')) || [];
-  //     const attributes = comp.getAttributes() || {};
-  //     const classes = comp.get('classes')?.map((c: any) => c.getName()) || [];
-  //     const innerHTML = comp.getInnerHTML();
-
-  //     if (componentId) {
-  //       components.push({
-  //         id,
-  //         type: type.toLowerCase(),
-  //         tagName: tagName.toLowerCase(),
-  //         selector,
-  //         componentId,
-  //         traits,
-  //         attributes,
-  //         classes,
-  //         innerHTML
-  //       });
-  //     }
-
-  //     comp.get('components')?.forEach((child: Component) => {
-  //       collectCanvasComponents(child, components);
-  //     });
-  //   },
-  //   []
-  // );
-
-  // В useCodeGeneration.ts
   const collectCanvasComponents = useCallback(
     (comp: Component, components: any[]) => {
       const id = comp.getId();
       const type = comp.get('type') || 'component';
       const tagName = comp.get('tagName') || 'div';
-      const selector = comp.get('selector') || `#${id}`;
       const traits = comp.get('traits')?.map((t: any) => t.get('name')) || [];
       const attributes = comp.getAttributes() || {};
       const classes = comp.get('classes')?.map((c: any) => c.getName()) || [];
-      const innerHTML = comp.getInnerHTML();
 
-      // ✅ Список компонентов для маппинга
       const mappableTypes = [
         'label-text',
         'text-input',
@@ -124,35 +86,21 @@ export const useCodeExport = () => {
       const isMappable = mappableTypes.includes(type);
 
       if (isMappable) {
-        // ✅ Используем тип компонента вместо уникального ID
-        const componentType = type;
-
-        // Добавляем атрибут data-component-type если его нет
-        if (!attributes['data-component-type']) {
-          comp.addAttributes({
-            'data-component-type': componentType
-          });
-        }
-
         components.push({
           id,
           type: type.toLowerCase(),
           tagName: tagName.toLowerCase(),
-          selector: `[data-component-type="${componentType}"]`,
-          componentType: componentType, // ✅ Используем componentType вместо componentId
+          selector: `[data-component-type="${type}"]`,
+          componentId: type,
           traits,
-          attributes: {
-            ...attributes,
-            'data-component-type': componentType // ✅ Добавляем в атрибуты
-          },
-          classes,
-          innerHTML
+          attributes,
+          classes
+          // ✅ НЕ добавляем innerHTML чтобы избежать проблем с переносами строк
         });
 
-        console.log('✅ [Hook] Added component with type:', componentType);
+        console.log('✅ [Hook] Added component:', type, 'with DOM ID:', id);
       }
 
-      // Рекурсивно обходим дочерние
       comp.get('components')?.forEach((child: Component) => {
         collectCanvasComponents(child, components);
       });
