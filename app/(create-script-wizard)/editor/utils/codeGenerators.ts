@@ -588,6 +588,184 @@ var componentHandlers = {
     }
   }
 },
+
+'checkbox-label': function(element, data, config) {
+    if (!element || !data || data.length === 0) return;
+    console.log('📊 [Checkbox-Label] Processing', data.length, 'rows');
+    console.log('📦 [Checkbox-Label] Raw data:', JSON.stringify(data));
+    
+    // Находим родительский checkbox-group контейнер
+    var checkboxGroup = element.closest('[data-component-type="checkbox-group"]');
+    
+    if (!checkboxGroup) {
+      console.error('❌ [Checkbox-Label] No parent checkbox-group found');
+      return;
+    }
+    
+    console.log('✅ [Checkbox-Label] Found parent group:', checkboxGroup.id);
+    
+    // Делегируем обработку к checkbox-group handler
+    componentHandlers['checkbox-group'](checkboxGroup, data, config);
+  },
+  'checkbox-group': function(element, data, config) {
+  if (!element || !data || data.length === 0) return;
+  console.log('📊 [Checkbox] Processing', data.length, 'rows');
+  console.log('📦 [Checkbox] Raw data:', JSON.stringify(data));
+  
+  var wrapper = element.querySelector('.checkbox-wrapper');
+  if (!wrapper) {
+    console.error('❌ [Checkbox] No .checkbox-wrapper found inside container');
+    return;
+  }
+  
+  var container = element;
+  var isOriginal = !wrapper.hasAttribute('data-cloned');
+  
+  if (isOriginal && data.length > 1) {
+    // Удаляем старые клоны
+    var existingClones = container.querySelectorAll('.checkbox-wrapper[data-cloned="true"]');
+    existingClones.forEach(function(clone) {
+      clone.remove();
+    });
+    
+    var clones = [];
+    data.forEach(function(row, index) {
+      var labelText = 'Checkbox';
+      var isChecked = false;
+      
+      if (Array.isArray(row)) {
+        var firstValue = row[0];
+        
+        // Обрабатываем вложенные объекты с полем values
+        if (typeof firstValue === 'object' && firstValue !== null) {
+          if (firstValue.values && Array.isArray(firstValue.values)) {
+            labelText = firstValue.values[0] || 'Checkbox';
+          } else {
+            labelText = firstValue.value || firstValue.name || 
+                       Object.values(firstValue)[0] || 'Checkbox';
+          }
+        } else {
+          labelText = firstValue != null ? String(firstValue) : 'Checkbox';
+        }
+        
+        // Обрабатываем второй элемент (checked)
+        if (row.length > 1) {
+          var secondValue = row[1];
+          if (typeof secondValue === 'object' && secondValue !== null) {
+            var checkValue;
+            if (secondValue.values && Array.isArray(secondValue.values)) {
+              checkValue = secondValue.values[0];
+            } else {
+              checkValue = secondValue.value || Object.values(secondValue)[0];
+            }
+            isChecked = checkValue === true || checkValue === 'true' || 
+                       checkValue === 1 || checkValue === '1';
+          } else {
+            isChecked = secondValue === true || secondValue === 'true' || 
+                       secondValue === 1 || secondValue === '1';
+          }
+        }
+      } else if (typeof row === 'object' && row !== null) {
+        if (row.values && Array.isArray(row.values)) {
+          labelText = row.values[0] || 'Checkbox';
+        } else {
+          labelText = row.value || row.name || Object.values(row)[0] || 'Checkbox';
+        }
+      } else {
+        labelText = row != null ? String(row) : 'Checkbox';
+      }
+      
+      // Клонируем wrapper
+      var clone = wrapper.cloneNode(true);
+      clone.setAttribute('data-cloned', 'true');
+      clone.setAttribute('data-row-index', index);
+      clone.removeAttribute('id');
+      copyAllStyles(wrapper, clone);
+      
+      // Обновляем label текст
+      var labelEl = clone.querySelector('.checkbox-label');
+      if (labelEl) {
+        labelEl.textContent = String(labelText);
+        labelEl.removeAttribute('id');
+      }
+      
+      // Обновляем состояние checkbox
+      var inputEl = clone.querySelector('.checkbox-input, input[type="checkbox"]');
+      if (inputEl) {
+        inputEl.checked = isChecked;
+        inputEl.removeAttribute('id');
+        var uniqueId = 'checkbox-' + index + '-' + Date.now();
+        inputEl.id = uniqueId;
+        if (labelEl) {
+          labelEl.setAttribute('for', uniqueId);
+        }
+      }
+      
+      clones.push(clone);
+      console.log('✅ [Checkbox] Clone', index, 'label:', labelText, 'checked:', isChecked);
+    });
+    
+    wrapper.style.display = 'none';
+    wrapper.setAttribute('data-template', 'true');
+    
+    clones.forEach(function(clone) {
+      container.appendChild(clone);
+    });
+    
+    console.log('✅ [Checkbox] Created', data.length, 'clones');
+  } 
+  else if (isOriginal && data.length === 1) {
+    wrapper.style.display = '';
+    wrapper.removeAttribute('data-template');
+    
+    var row = data[0];
+    var labelText = 'Checkbox';
+    var isChecked = false;
+    
+    if (Array.isArray(row)) {
+      var firstValue = row[0];
+      if (typeof firstValue === 'object' && firstValue !== null) {
+        if (firstValue.values && Array.isArray(firstValue.values)) {
+          labelText = firstValue.values[0] || 'Checkbox';
+        } else {
+          labelText = firstValue.value || firstValue.name || 
+                     Object.values(firstValue)[0] || 'Checkbox';
+        }
+      } else {
+        labelText = firstValue != null ? String(firstValue) : 'Checkbox';
+      }
+      
+      if (row.length > 1) {
+        var secondValue = row[1];
+        if (typeof secondValue === 'object' && secondValue !== null) {
+          var checkValue;
+          if (secondValue.values && Array.isArray(secondValue.values)) {
+            checkValue = secondValue.values[0];
+          } else {
+            checkValue = secondValue.value || Object.values(secondValue)[0];
+          }
+          isChecked = checkValue === true || checkValue === 'true' || 
+                     checkValue === 1 || checkValue === '1';
+        } else {
+          isChecked = secondValue === true || secondValue === 'true' || 
+                     secondValue === 1 || secondValue === '1';
+        }
+      }
+    }
+    
+    var labelEl = wrapper.querySelector('.checkbox-label');
+    if (labelEl) {
+      labelEl.textContent = String(labelText);
+    }
+    
+    var inputEl = wrapper.querySelector('.checkbox-input, input[type="checkbox"]');
+    if (inputEl) {
+      inputEl.checked = isChecked;
+    }
+    
+    console.log('✅ [Checkbox] Single:', 'label:', labelText, 'checked:', isChecked);
+  }
+},
   
   'default': function(element, data, config) {
     if (!element || !data || data.length === 0) return;
@@ -1909,7 +2087,8 @@ export function collectCanvasComponents(
     'bar-chart',
     'table',
     'counter',
-    'text-redactor'
+    'text-redactor',
+    'checkbox-label'
     // 'icon'
   ];
 
