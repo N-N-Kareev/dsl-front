@@ -435,6 +435,22 @@ function copyAllStyles(sourceElement, targetElement) {
   }
 }
 
+function clearChartClones(chartContainer) {
+  var parentContainer = chartContainer.parentElement;
+  var existingClones = parentContainer.querySelectorAll('[data-cloned="true"]');
+  
+  console.log('🗑️ [Chart] Clearing', existingClones.length, 'existing clones');
+  
+  existingClones.forEach(function(clone) {
+    var canvas = clone.querySelector('canvas');
+    if (canvas && canvas.chartInstance) {
+      canvas.chartInstance.destroy();
+    }
+    clone.remove();
+  });
+}
+
+
 var componentHandlers = {
 ${handlersCode}
 };
