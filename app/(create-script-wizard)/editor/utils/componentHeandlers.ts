@@ -731,6 +731,186 @@ export const HANDLER_TEMPLATES = {
   }
   
   console.log('✅ [Table] Table mapping complete');
+}`,
+  chart: `function(element, data, config) {
+  if (!element || !data || data.length === 0) return;
+  console.log('📊 [Chart] Processing', data.length, 'rows');
+  
+  var container = element.parentElement;
+  if (!container) {
+    console.warn('⚠️ [Chart] Parent container not found');
+    return;
+  }
+  
+  var isOriginal = !element.hasAttribute('data-cloned');
+  
+  // ✅ КРИТИЧНО: Если строк больше одной - клонируем chart
+  if (isOriginal && data.length > 1) {
+    console.log('📋 [Chart] Creating', data.length, 'chart clones');
+    
+    // Удаляем существующие клоны
+    var existingClones = container.querySelectorAll('[data-cloned="true"]');
+    existingClones.forEach(function(clone) {
+      // ✅ Уничтожаем Chart.js instance у клона
+      var cloneCanvas = clone.querySelector('canvas');
+      if (cloneCanvas && cloneCanvas.chartInstance) {
+        cloneCanvas.chartInstance.destroy();
+      }
+      clone.remove();
+    });
+    
+    var clones = [];
+    
+    data.forEach(function(row, index) {
+      // Извлекаем значение из строки
+      var value = '';
+      if (Array.isArray(row)) {
+        var cellData = row[0];
+        if (typeof cellData === 'object' && cellData !== null) {
+          value = cellData.values ? cellData.values[0] : (cellData.value || Object.values(cellData)[0] || '');
+        } else {
+          value = cellData != null ? String(cellData) : '';
+        }
+      } else if (typeof row === 'object' && row !== null) {
+        value = row.values ? row.values[0] : (row.value || Object.values(row)[0] || '');
+      } else {
+        value = row != null ? String(row) : '';
+      }
+      
+      // Клонируем chart container
+      var clone = element.cloneNode(true);
+      clone.setAttribute('data-cloned', 'true');
+      clone.setAttribute('data-row-index', index);
+      clone.removeAttribute('id');
+      
+      // Копируем стили
+      copyAllStyles(element, clone);
+      
+      // ✅ КРИТИЧНО: Обновляем data-title атрибут
+      clone.setAttribute('data-title', value);
+      
+      // ✅ Обновляем заголовок если есть .chart-title
+      var chartTitle = clone.querySelector('.chart-title');
+      if (chartTitle) {
+        chartTitle.textContent = value;
+      }
+      
+      // ✅ КРИТИЧНО: Удаляем canvas из клона и создаём новый
+      var oldCanvas = clone.querySelector('canvas');
+      if (oldCanvas) {
+        var newCanvas = document.createElement('canvas');
+        newCanvas.setAttribute('data-chart-element', 'true');
+        newCanvas.className = oldCanvas.className || 'chart-canvas';
+        
+        // Заменяем старый canvas на новый
+        oldCanvas.parentNode.replaceChild(newCanvas, oldCanvas);
+      }
+      
+      clones.push(clone);
+    });
+    
+    // Прячем оригинал
+    element.style.display = 'none';
+    element.setAttribute('data-template', 'true');
+    
+    // Вставляем клоны
+    clones.forEach(function(clone) {
+      container.insertBefore(clone, element.nextSibling);
+    });
+    
+    // ✅ КРИТИЧНО: Инициализируем Chart.js для каждого клона
+    setTimeout(function() {
+      clones.forEach(function(clone, idx) {
+        var canvas = clone.querySelector('canvas');
+        if (!canvas) {
+          console.warn('⚠️ [Chart] Canvas not found in clone', idx);
+          return;
+        }
+        
+        var chartType = clone.getAttribute('data-chart-type') || 'line';
+        var title = clone.getAttribute('data-title') || 'Chart';
+        var subTitle = clone.getAttribute('data-sub-title') || '';
+        var infoText = clone.getAttribute('data-info-text') || '';
+        var chartDataAttr = clone.getAttribute('data-chart-data');
+        
+        try {
+          var chartData = JSON.parse(window.safeDecode ? window.safeDecode(chartDataAttr) : chartDataAttr);
+          
+          if (chartData && chartData.length > 0) {
+            // ✅ Вызываем renderChart из глобального scope
+            if (typeof window.renderChart === 'function') {
+              window.renderChart(canvas, chartData, chartType, title, subTitle, infoText, clone);
+              console.log('✅ [Chart] Initialized clone', idx, 'with title:', title);
+            } else {
+              console.warn('⚠️ [Chart] renderChart function not found');
+            }
+          }
+        } catch (error) {
+          console.error('❌ [Chart] Error initializing clone', idx, ':', error);
+        }
+      });
+    }, 150);
+    
+    console.log('✅ [Chart] Created', clones.length, 'clones');
+  } 
+  // ✅ Если строка одна - обновляем оригинальный chart
+  else if (isOriginal && data.length === 1) {
+    element.style.display = '';
+    element.removeAttribute('data-template');
+    
+    // Извлекаем значение
+    var value = '';
+    var row = data[0];
+    
+    if (Array.isArray(row)) {
+      var cellData = row[0];
+      if (typeof cellData === 'object' && cellData !== null) {
+        value = cellData.values ? cellData.values[0] : (cellData.value || Object.values(cellData)[0] || '');
+      } else {
+        value = cellData != null ? String(cellData) : '';
+      }
+    } else if (typeof row === 'object' && row !== null) {
+      value = row.values ? row.values[0] : (row.value || Object.values(row)[0] || '');
+    } else {
+      value = row != null ? String(row) : '';
+    }
+    
+    // Обновляем заголовок
+    var chartTitle = element.querySelector('.chart-title');
+    if (chartTitle) {
+      chartTitle.textContent = value;
+    }
+    
+    // Обновляем атрибут
+    element.setAttribute('data-title', value);
+    
+    // ✅ Переинициализируем chart
+    var canvas = element.querySelector('canvas');
+    if (canvas) {
+      // Уничтожаем старый instance
+      if (canvas.chartInstance) {
+        canvas.chartInstance.destroy();
+      }
+      
+      var chartType = element.getAttribute('data-chart-type') || 'line';
+      var subTitle = element.getAttribute('data-sub-title') || '';
+      var infoText = element.getAttribute('data-info-text') || '';
+      var chartDataAttr = element.getAttribute('data-chart-data');
+      
+      try {
+        var chartData = JSON.parse(window.safeDecode ? window.safeDecode(chartDataAttr) : chartDataAttr);
+        
+        if (chartData && chartData.length > 0 && typeof window.renderChart === 'function') {
+          window.renderChart(canvas, chartData, chartType, value, subTitle, infoText, element);
+          console.log('✅ [Chart] Reinitialized with title:', value);
+        }
+      } catch (error) {
+        console.error('❌ [Chart] Error reinitializing:', error);
+      }
+    }
+  }
+  
+  console.log('✅ [Chart] Processing complete');
 }`
 };
 
