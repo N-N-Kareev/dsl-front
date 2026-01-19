@@ -942,7 +942,10 @@ export const Button: ComponentConfig = {
   block: true, // Это то, что перетаскивает пользователь
   content: {
     tagName: 'div',
-    attributes: { class: 'button-group-container' },
+    attributes: {
+      class: 'button-group-container',
+      'data-component-type': 'button'
+    },
     components: [
       {
         type: 'custom-button-item',

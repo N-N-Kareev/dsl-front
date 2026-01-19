@@ -64,7 +64,7 @@ export const useCodeExport = () => {
       const mappableTypes = [
         'label-text',
         'text-input',
-        'button',
+        'custom-button',
         'number',
         'select',
         'email',
@@ -90,15 +90,21 @@ export const useCodeExport = () => {
           id,
           type: type.toLowerCase(),
           tagName: tagName.toLowerCase(),
-          selector: `[data-component-type="${type}"]`,
+          selector: `#${id}`, // ✅ ИСПРАВЛЕНО: ID селектор вместо атрибутного
           componentId: type,
           traits,
-          attributes,
+          attributes: {
+            ...attributes,
+            'data-component-type': type // ✅ Добавляем атрибут для HTML
+          },
           classes
-          // ✅ НЕ добавляем innerHTML чтобы избежать проблем с переносами строк
         });
 
-        console.log('✅ [Hook] Added component:', type, 'with DOM ID:', id);
+        console.log('✅ [Hook] Added component:', {
+          type,
+          id,
+          selector: `#${id}`
+        });
       }
 
       comp.get('components')?.forEach((child: Component) => {
