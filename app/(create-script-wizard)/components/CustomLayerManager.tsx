@@ -199,6 +199,10 @@ export default function CustomLayerManager({
       />
       <div
         className='gjs-custom-layer-manager flex-1 overflow-y-auto overflow-x-hidden text-sm text-left select-none relative'
+        style={{
+          scrollbarWidth: 'none', // ✅ Firefox
+          msOverflowStyle: 'none' // ✅ IE and Edge
+        }}
         onPointerDown={(ev) => onDragStart(ev)}
         onPointerMove={(ev) => onDragMove(ev)}
         onPointerUp={(ev) => onDragEnd(ev)}
@@ -237,6 +241,13 @@ export default function CustomLayerManager({
           ></div>
         )}
       </div>
+
+      {/* ✅ Добавляем глобальный стиль для скрытия webkit scrollbar */}
+      <style jsx>{`
+        .gjs-custom-layer-manager::-webkit-scrollbar {
+          display: none;
+        }
+      `}</style>
     </Box>
   );
 }

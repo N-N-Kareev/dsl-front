@@ -36,6 +36,7 @@ import {
   collectCanvasComponents,
   type CanvasComponent
 } from './utils/codeGenerators';
+import { sanitizePath } from '@/src/helpers/basePrefix';
 
 export default function EditorContent() {
   const dispatch = useDispatch<AppDispatch>();
@@ -49,6 +50,23 @@ export default function EditorContent() {
   });
 
   const codeGeneration = useCodeGeneration();
+
+  const handleSaveAndNavigateToDashboard = async (dashboardId: string) => {
+    try {
+      // Сначала сохраняем виджет
+      await widgetSave.handleCreateWidgetTemplate();
+
+      // Затем переходим на дашборд
+      router.push(
+        sanitizePath(
+          `/dashboards/${dashboardId}?departmentId=${editorState.departmentId}`
+        )
+      );
+    } catch (error) {
+      console.error('Failed to save widget before navigation:', error);
+      throw error;
+    }
+  };
 
   const cleanComponentAttributes = (
     components: CanvasComponent[]
@@ -307,7 +325,10 @@ export default function EditorContent() {
           <div
             className={`flex flex-grow ${MAIN_BORDER_COLOR} overflow-hidden`}
           >
-            <LeftSidebar />
+            <LeftSidebar
+              departmentId={editorState.departmentId}
+              onSaveAndNavigateToDashboard={handleSaveAndNavigateToDashboard}
+            />
             <div className='gjs-column-m flex flex-col flex-grow h-full overflow-hidden relative min-w-0'>
               <Canvas className='flex-grow gjs-custom-editor-canvas h-full w-full' />
             </div>
