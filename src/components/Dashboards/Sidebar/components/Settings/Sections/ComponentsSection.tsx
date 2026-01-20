@@ -1,136 +1,79 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { DetailedIcon } from "@/assets/icons";
-import { Select } from "@/src/components/UI/Select/Select";
+import { Select, OptionType } from "@/src/components/UI/Select/Select";
 import { Button } from "@/src/components/UI/Button/Button";
 import { useAppSelector } from "@/src/hooks/typedAsyncThunk";
-import { store } from "@/src/store/store";
-import { createWidgetTemplateDraft } from "@/src/store/actions/createWidgetTemplateDraft";
-import { useSelector } from "react-redux";
-import { State } from "@/src/store/initialState";
-import { useSearchParams } from "next/navigation";
 import ComponentsForm from "../components/ComponentsForm";
-import { updateComponentDraft } from "@/src/store/actions/updateComponentDraft";
-import { getComponents } from "@/src/store/actions/Component/getComponents";
+import { dashboardsAPI } from "@/src/store/api/dashboardsAPI";
 
 export const ComponentsSection: React.FC<{
   setComponentId: React.Dispatch<React.SetStateAction<string | null>>;
   setIsScriptListOpen: (value: boolean) => void;
 }> = ({ setComponentId, setIsScriptListOpen }) => {
   const { settings } = useAppSelector((state) => state.common.toolbar);
-  const [departmentId, setDepartmentId] = useState<string>("");
 
-  const searchParams = useSearchParams();
-
-  useEffect(() => {
-    const department = searchParams.get("departmentId");
-    if (department) {
-      setDepartmentId(department);
-    }
-  }, [searchParams]);
-
-  useEffect(() => {
-    if (typeof settings?.widgetTemplateId === "string") {
-      store.dispatch(
-        createWidgetTemplateDraft(departmentId, settings?.widgetTemplateId),
-      );
-    }
-  }, [settings?.widgetTemplateId]);
-
-  const widgetTemplateDraft = useSelector(
-    (state: State) => state.widgetTemplateDraft,
+  const { data: widgetDraft } = dashboardsAPI.useGetWidgetDraftByIdQuery(
+    { widgetDraftId: settings?.widgetId ?? "" },
+    { skip: !settings?.widgetId },
   );
-
-  useEffect(() => {
-    store.dispatch(getComponents(widgetTemplateDraft.draftId));
-  }, [widgetTemplateDraft.draftId]);
-
-  const components = useSelector((state: State) => state.componentList);
-
-  const [disabledSelect, setDisabledSelect] = useState<boolean>(
-    components.length > 0 ? false : true,
-  );
-
-  const formattedComponents = components.map((component) => ({
-    value: component?.draftId,
-    label: component?.name,
-  }));
-
-  const [activeOption, setActiveOption] = React.useState(
-    formattedComponents[0] || null,
-  );
-
-  useEffect(() => {
-    if (components.length > 0) {
-      setDisabledSelect(false);
-    } else {
-      setDisabledSelect(true);
-    }
-    setActiveOption(
-      components.map((component) => ({
-        value: component?.draftId,
-        label: component?.name,
-      }))[0],
+  const { data: componentsResponse } =
+    dashboardsAPI.useGetWidgetDraftComponentsQuery(
+      { widgetDraftId: widgetDraft?.draftId ?? "" },
+      { skip: !widgetDraft?.draftId },
     );
-  }, [components]);
 
-  const onOptionChange = (option: any) => setActiveOption(option);
+  const widgetDraftComponents = componentsResponse?.content ?? [];
 
-  const [name, setName] = useState<string>(
-    components.find((component) => component.draftId === activeOption?.value)
-      ?.name || "",
+  const formattedComponents: OptionType[] = useMemo(
+    () =>
+      widgetDraftComponents.map((component) => ({
+        value: component.componentId,
+        label: component.name,
+      })),
+    [widgetDraftComponents],
   );
 
-  const [data, setData] = useState<string>(
-    components.find((component) => component.draftId === activeOption?.value)
-      ?.data || "",
+  const disabledSelect = formattedComponents.length === 0;
+
+  const [activeOption, setActiveOption] = useState<OptionType | undefined>(
+    undefined,
   );
 
-  const [selector, setSelector] = useState<string>(
-    components.find((component) => component.draftId === activeOption?.value)
-      ?.selector || "",
+  useEffect(() => {
+    if (!activeOption && formattedComponents.length > 0) {
+      setActiveOption(formattedComponents[0]);
+    }
+  }, [formattedComponents, activeOption]);
+
+  const activeComponent = useMemo(
+    () =>
+      widgetDraftComponents.find(
+        (component) => component.componentId === activeOption?.value,
+      ),
+    [widgetDraftComponents, activeOption],
   );
 
-  const handleChangeName = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setName(event.target.value);
+  const [name, setName] = useState("");
+  const [data, setData] = useState("");
+  const [selector, setSelector] = useState("");
+
+  useEffect(() => {
+    if (!activeComponent) return;
+
+    setName(activeComponent.name ?? "");
+    setData(activeComponent.data ?? "");
+    setSelector(activeComponent.selector ?? "");
+    setComponentId(activeComponent.targetId ?? null);
+  }, [activeComponent, setComponentId]);
+
+  const onOptionChange = (option?: OptionType) => {
+    setActiveOption(option);
   };
 
-  const handleChangeData = (event: React.ChangeEvent<HTMLTextAreaElement>) => {
-    setData(event.target.value);
-  };
-
-  const handleChangeSelector = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setSelector(event.target.value);
-  };
-
-  const onSaveSetting = () => {
-    store.dispatch(
-      updateComponentDraft(activeOption.value, name, data, selector),
-    );
-  };
-
-  useEffect(() => {
-    setName(
-      components.find((component) => component.draftId === activeOption?.value)
-        ?.name || "",
-    );
-    setData(
-      components.find((component) => component.draftId === activeOption?.value)
-        ?.data || "",
-    );
-    setSelector(
-      components.find((component) => component.draftId === activeOption?.value)
-        ?.selector || "",
-    );
-    if (activeOption) {
-      setComponentId(
-        components.find(
-          (component) => component.draftId === activeOption?.value,
-        )?.sourceId || "",
-      );
-    }
-  }, [activeOption]);
+  const [updateComponent] =
+    dashboardsAPI.useUpdateWidgetDraftComponentMutation();
 
   return (
     <div>
@@ -143,18 +86,29 @@ export const ComponentsSection: React.FC<{
           onChange={onOptionChange}
           disabled={disabledSelect}
         />
-        <div>
-          <Button icon={DetailedIcon} size="sm" />
-        </div>
+        <Button icon={DetailedIcon} size="sm" />
       </div>
       <ComponentsForm
-        onSaveSetting={onSaveSetting}
+        onSaveSetting={() => {
+          updateComponent({
+            widgetDraftId: widgetDraft?.draftId || "",
+            componentId: activeComponent?.componentId || "",
+            body: {
+              targetId: activeComponent?.targetId || "",
+              action: activeComponent?.action || "NONE", //
+              selector,
+              cssClass: "",
+              data,
+              parameters: activeComponent?.parameters || [],
+            },
+          });
+        }}
         name={name}
-        handleChangeName={handleChangeName}
+        handleChangeName={(e) => setName(e.target.value)}
         data={data}
-        handleChangeData={handleChangeData}
+        handleChangeData={(e) => setData(e.target.value)}
         selector={selector}
-        handleChangeSelector={handleChangeSelector}
+        handleChangeSelector={(e) => setSelector(e.target.value)}
         setIsScriptListOpen={setIsScriptListOpen}
       />
     </div>
