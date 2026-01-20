@@ -717,7 +717,8 @@ export const specialTypes = [
   // 'icon'
   'checkbox-label',
   'chart-axis-x',
-  'chart-axis-y'
+  'chart-axis-y',
+  'chart-layer'
 ];
 
 export const zoomOptions = [
