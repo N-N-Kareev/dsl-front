@@ -12,10 +12,12 @@ import { Button } from "@/src/components/UI/Button/Button";
 import { Group } from "@/src/components/Group/Group";
 import { IStorage } from "@/src/models/IStorage";
 import { TypographyMontserrat600 } from "@/src/styles/muiStyledGlobal";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import { sanitizePath } from "@/src/helpers/basePrefix";
 
 export const WidgetsSection: React.FC = () => {
   const dispatch = useDispatch();
+  const router = useRouter();
   const { order, widget: widgetActive } = useAppSelector(
     (state) => state.common.toolbar,
   );
@@ -140,6 +142,13 @@ export const WidgetsSection: React.FC = () => {
                             }}
                             onDragStart={() => onDragStart(widget)}
                             onDragEnd={onDragEnd}
+                            onClick={() => {
+                              router.push(
+                                sanitizePath(
+                                  `/edit_widget?widgetTemplateId=${widget.id}&departmentId=${department}`,
+                                ),
+                              );
+                            }}
                           >
                             <Button
                               key={widget.id}

@@ -45,6 +45,54 @@ interface GetDashboardArgs {
 
 export type UpdateDraftDto = any;
 
+export interface WidgetDraftComponentsResponse {
+  content: WidgetDraftComponent[];
+}
+
+export interface WidgetDraftComponent {
+  id: string;
+  componentId: string;
+  widgetTemplateId: string;
+  name: string;
+  description: string;
+  selector: string;
+  handler: string;
+  cssClass: string;
+  data: string;
+  targetId: string;
+  targetTemplateId: string;
+  action: "NONE" | "SERVER_EVENT";
+  actionScope: "SESSION" | "DASHBOARD";
+  initiatorWidgetId: string;
+  initiatorComponentId: string;
+  htmlElementAttributes: string[];
+  parameters: WidgetDraftComponentParameter[];
+  generators: WidgetDraftComponentGenerator[];
+}
+
+export interface WidgetDraftComponentParameter {
+  dashboardParameterId: string;
+  columnName: string;
+}
+
+export interface WidgetDraftComponentGenerator {
+  eventType: "CLICK" | "CHANGE" | "LOAD";
+  action: "NONE" | "SERVER_EVENT";
+  selector: string;
+}
+
+export interface UpdateWidgetDraftComponentDto {
+  targetId: string;
+  action: "NONE" | "SERVER_EVENT";
+  selector: string;
+  cssClass: string;
+  data: string;
+  parameters: {
+    dashboardParameterId: string;
+    columnName: string;
+  }[];
+}
+
 export const dashboardsAPI = baseAPI.injectEndpoints({
   endpoints: (builder) => ({
     createDraft: builder.mutation<
@@ -170,6 +218,35 @@ export const dashboardsAPI = baseAPI.injectEndpoints({
         method: "POST",
       }),
       invalidatesTags: ["Dashboards"],
+    }),
+    getWidgetDraftById: builder.query<WidgetDraft, { widgetDraftId: string }>({
+      query: ({ widgetDraftId }) => ({
+        url: `/widget_drafts/${widgetDraftId}`,
+        method: "GET",
+      }),
+    }),
+    getWidgetDraftComponents: builder.query<
+      WidgetDraftComponentsResponse,
+      { widgetDraftId: string }
+    >({
+      query: ({ widgetDraftId }) => ({
+        url: `/widget_drafts/${widgetDraftId}/components`,
+        method: "GET",
+      }),
+    }),
+    updateWidgetDraftComponent: builder.mutation<
+      WidgetDraftComponent,
+      {
+        widgetDraftId: string;
+        componentId: string;
+        body: UpdateWidgetDraftComponentDto;
+      }
+    >({
+      query: ({ widgetDraftId, componentId, body }) => ({
+        url: `/widget_drafts/${widgetDraftId}/components/${componentId}`,
+        method: "PATCH",
+        body,
+      }),
     }),
   }),
 });

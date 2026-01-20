@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarIcon, ShevronDownIcon } from "@/assets/icons";
+import { ShevronDownIcon } from "@/assets/icons";
 import { Button } from "@/src/components/UI/Button/Button";
 import { Input } from "@/src/components/UI/Input/Input";
 import { Textarea } from "@/src/components/UI/Textarea/Textarea";
