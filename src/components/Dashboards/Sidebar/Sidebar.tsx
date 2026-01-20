@@ -1,12 +1,8 @@
-import React, { useState } from "react";
-import { ShevronLeftIcon, ShevronRightIcon } from "@/assets/icons";
+import React from "react";
 import { Toolbar } from "@/src/components/Dashboards/Sidebar/components/Toolbar/Toolbar";
-import { Settings } from "@/src/components/Dashboards/Sidebar/components/Settings/Settings";
 import { Transition } from "react-transition-group";
 import {
-  getDefaultSettingsStyle,
   getDefaultToolbarStyles,
-  getTransitionSettingsStyles,
   getTransitionToolbarStyles,
 } from "@/src/components/Dashboards/Sidebar/helpers";
 import { useAppDispatch, useAppSelector } from "@/src/hooks/typedAsyncThunk";
