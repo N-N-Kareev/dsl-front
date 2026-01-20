@@ -31,7 +31,11 @@ import { useCodeGeneration } from './hooks/useCodeGeneration';
 
 import 'grapesjs/dist/css/grapes.min.css';
 import CodeEditorModal from '../components/CodeEditorModal';
-import { generateWidgetJS } from './utils/codeGenerators';
+import {
+  generateWidgetJS,
+  collectCanvasComponents,
+  type CanvasComponent
+} from './utils/codeGenerators';
 
 export default function EditorContent() {
   const dispatch = useDispatch<AppDispatch>();
@@ -45,6 +49,28 @@ export default function EditorContent() {
   });
 
   const codeGeneration = useCodeGeneration();
+
+  const cleanComponentAttributes = (
+    components: CanvasComponent[]
+  ): CanvasComponent[] => {
+    return components.map((comp) => ({
+      ...comp,
+      attributes: Object.keys(comp.attributes || {}).reduce(
+        (acc, key) => {
+          const value = comp.attributes[key];
+          acc[key] =
+            typeof value === 'string'
+              ? value
+                  .replace(/\r?\n|\r/g, '')
+                  .replace(/\s+/g, ' ')
+                  .trim()
+              : value;
+          return acc;
+        },
+        {} as Record<string, any>
+      )
+    }));
+  };
 
   const getEditorCode = useCallback(() => {
     if (typeof window === 'undefined') {
@@ -60,9 +86,22 @@ export default function EditorContent() {
 
     const globalCss = editor.getCss({ avoidProtected: true });
 
-    const componentJs = editor.getJs();
-    const templateJs = generateWidgetJS();
-    const finalJs = `${templateJs}\n\n${componentJs}`;
+    const allCanvasComponents: CanvasComponent[] = [];
+
+    editor.Pages.getAll().forEach((page: any) => {
+      const component = page.getMainComponent();
+      collectCanvasComponents(component, allCanvasComponents);
+    });
+
+    console.log(
+      '🎨 [EditorContent] Collected canvas components:',
+      allCanvasComponents
+    );
+
+    const cleanedComponents = cleanComponentAttributes(allCanvasComponents);
+    const templateJs = generateWidgetJS(cleanedComponents);
+
+    const finalJs = templateJs; // Только чистый WZ контроллер
 
     const htmlGenerator = editor.CodeManager.getGenerator('htmljs');
 
@@ -76,7 +115,7 @@ export default function EditorContent() {
         const id = comp.getId();
         if (id) validSelectors.add(`#${id}`);
 
-        const classes = comp.getClasses(); // Возвращает массив строк
+        const classes = comp.getClasses();
         classes.forEach((cls: string) => validSelectors.add(`.${cls}`));
 
         comp.get('components').forEach((child: any) => traverse(child));
@@ -95,10 +134,10 @@ export default function EditorContent() {
         } else {
           const hasMatch = selectors.some((selector: any) => {
             const name = selector.get('name');
-            const type = selector.get('type'); // 1 = class, 2 = id
+            const type = selector.get('type');
 
-            if (type === 1) return validSelectors.has(`.${name}`); // Class
-            if (type === 2) return validSelectors.has(`#${name}`); // ID
+            if (type === 1) return validSelectors.has(`.${name}`);
+            if (type === 2) return validSelectors.has(`#${name}`);
             return false;
           });
 
@@ -149,6 +188,12 @@ export default function EditorContent() {
         html: processedHtml,
         css: fullPageCss
       };
+    });
+
+    console.log('✅ [EditorContent] Generated code:', {
+      pagesCount: pagesData.length,
+      componentsCount: allCanvasComponents.length,
+      jsLength: finalJs.length
     });
 
     return {

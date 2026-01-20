@@ -99,21 +99,31 @@ export const TextInput: ComponentConfig = {
           --color: #FFFFFF;
           --fs: 16px;
         }
-        .text-input, .text-input-multiline {
-          width: var(--input-width, 365px);
-          padding: 0 48px 0 16px;
-          border-style: solid;
-          border-width: var(--bw, 0px);
-          border-color: var(--bc, transparent);
-          border-radius: 6px;
-          font-size: var(--fs, 16px);
-          color: var(--color, #FFFFFF);
-          background-color: var(--bg, #FFFFFF1A);
-          font-family: 'Montserrat', sans-serif;
-          box-sizing: border-box;
-          position: relative;
-          z-index: 1;
-        }
+.text-input, .text-input-multiline {
+    width: var(--input-width, 365px);
+    padding: 0 48px 0 16px;
+    
+    /* ✅ КРИТИЧНО: Используй отдельные свойства как в Password */
+    border-style: solid;
+    border-top-width: var(--bw, 0px);
+    border-right-width: var(--bw, 0px);
+    border-bottom-width: var(--bw, 0px);
+    border-left-width: var(--bw, 0px);
+    
+    border-top-color: var(--bc, #3182ce);
+    border-right-color: var(--bc, #3182ce);
+    border-bottom-color: var(--bc, #3182ce);
+    border-left-color: var(--bc, #3182ce);
+    
+    border-radius: 6px;
+    font-size: var(--fs, 16px);
+    color: var(--color, #FFFFFF);
+    background-color: var(--bg, #FFFFFF1A);
+    font-family: 'Montserrat', sans-serif;
+    box-sizing: border-box;
+    position: relative;
+    z-index: 1;
+  }
         .text-input { height: var(--input-height, 48px); }
         .text-input-multiline {
           height: 121px;

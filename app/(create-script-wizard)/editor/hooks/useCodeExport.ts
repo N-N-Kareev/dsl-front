@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 import type { Editor, Component } from 'grapesjs';
 import { defaultVariables } from '../editorConfig';
+import { collectCanvasComponents } from '../utils/codeGenerators'; // ✅ Это правильно!
 
 export const useCodeExport = () => {
   const collectCSSVariables = useCallback(
@@ -49,39 +50,6 @@ export const useCodeExport = () => {
 
       cssVariables += '}\n\n';
       return cssVariables;
-    },
-    []
-  );
-
-  const collectCanvasComponents = useCallback(
-    (comp: Component, components: any[]) => {
-      const id = comp.getId();
-      const type = comp.get('type') || 'component';
-      const tagName = comp.get('tagName') || 'div';
-      const selector = comp.get('selector') || `#${id}`;
-      const componentId = comp.getAttributes()['data-component-id'] || '';
-      const traits = comp.get('traits')?.map((t: any) => t.get('name')) || [];
-      const attributes = comp.getAttributes() || {};
-      const classes = comp.get('classes')?.map((c: any) => c.getName()) || [];
-      const innerHTML = comp.getInnerHTML();
-
-      if (componentId) {
-        components.push({
-          id,
-          type: type.toLowerCase(),
-          tagName: tagName.toLowerCase(),
-          selector,
-          componentId,
-          traits,
-          attributes,
-          classes,
-          innerHTML
-        });
-      }
-
-      comp.get('components')?.forEach((child: Component) => {
-        collectCanvasComponents(child, components);
-      });
     },
     []
   );
@@ -194,34 +162,116 @@ export const useCodeExport = () => {
     }
   }, []);
 
+  // const formatJS = useCallback((js: string): string => {
+  //   if (!js || js.trim() === '') return js;
+
+  //   try {
+  //     // ✅ КРИТИЧНО: Защищаем JSON строки от форматирования
+  //     const jsonPlaceholders: Map<string, string> = new Map();
+  //     let placeholderIndex = 0;
+
+  //     // Сохраняем все строки с JSON (внутри двойных кавычек)
+  //     let protected = js.replace(/"([^"\\]|\\.)*"/g, (match) => {
+  //       // Если строка содержит JSON (начинается с [ или {)
+  //       const content = match.slice(1, -1); // Убираем кавычки
+  //       if (content.startsWith('[') || content.startsWith('{')) {
+  //         const placeholder = `__JSON_PLACEHOLDER_${placeholderIndex}__`;
+  //         jsonPlaceholders.set(placeholder, match);
+  //         placeholderIndex++;
+  //         return placeholder;
+  //       }
+  //       return match;
+  //     });
+
+  //     // Форматируем код БЕЗ JSON строк
+  //     const formatted = protected
+  //       .replace(/{/g, ' {\n')
+  //       .replace(/}/g, '\n}\n')
+  //       .replace(/;/g, ';\n')
+  //       .replace(/\n\s*\n/g, '\n')
+  //       .split('\n')
+  //       .map((line) => {
+  //         const trimmed = line.trim();
+  //         if (trimmed === '') return '';
+
+  //         let indent = 0;
+  //         if (trimmed.startsWith('}') || trimmed.startsWith(')')) {
+  //           indent = -1;
+  //         }
+
+  //         const currentIndent = Math.max(
+  //           0,
+  //           (line.match(/^(\s*)/)?.[0].length || 0) / 2 + indent
+  //         );
+  //         return '  '.repeat(currentIndent) + trimmed;
+  //       })
+  //       .filter((line) => line !== '')
+  //       .join('\n')
+  //       .trim();
+
+  //     // ✅ Восстанавливаем JSON строки
+  //     let result = formatted;
+  //     jsonPlaceholders.forEach((original, placeholder) => {
+  //       result = result.replace(placeholder, original);
+  //     });
+
+  //     return result;
+  //   } catch (error) {
+  //     console.warn('Failed to format JS, returning original:', error);
+  //     return js;
+  //   }
+  // }, []);
+
   const formatJS = useCallback((js: string): string => {
     if (!js || js.trim() === '') return js;
 
     try {
-      return js
-        .replace(/{/g, ' {\n')
-        .replace(/}/g, '\n}\n')
-        .replace(/;/g, ';\n')
-        .replace(/\n\s*\n/g, '\n')
+      const stringPlaceholders: Map<string, string> = new Map();
+      let placeholderIndex = 0;
+
+      // ✅ Сохраняем все строковые литералы
+      const protectedJs = js.replace(
+        /"([^"\\]|\\.)*"|'([^'\\]|\\.)*'/g,
+        (match) => {
+          const placeholder = `__STR_${placeholderIndex}__`;
+          stringPlaceholders.set(placeholder, match);
+          placeholderIndex++;
+          return placeholder;
+        }
+      );
+
+      // ✅ УЛУЧШЕНО: Более аккуратное форматирование
+      const formatted = protectedJs
+        .replace(/\s*{\s*/g, ' {\n') // { с пробелом
+        .replace(/\s*}\s*/g, '\n}\n') // }
+        .replace(/;(?!\s*$)/g, ';\n') // ; но не в конце строки
+        .replace(/\n{2,}/g, '\n') // Убираем двойные переносы
         .split('\n')
         .map((line) => {
           const trimmed = line.trim();
           if (trimmed === '') return '';
 
-          let indent = 0;
-          if (trimmed.startsWith('}') || trimmed.startsWith(')')) {
-            indent = -1;
+          // Подсчёт отступов
+          let depth = 0;
+          for (let i = 0; i < line.length; i++) {
+            if (line[i] === '{') depth++;
+            if (line[i] === '}') depth--;
           }
 
-          const currentIndent = Math.max(
-            0,
-            (line.match(/^(\s*)/)?.[0].length || 0) / 2 + indent
-          );
-          return '  '.repeat(currentIndent) + trimmed;
+          const indent = Math.max(0, depth);
+          return '  '.repeat(indent) + trimmed;
         })
         .filter((line) => line !== '')
         .join('\n')
         .trim();
+
+      // Восстанавливаем строки
+      let result = formatted;
+      stringPlaceholders.forEach((original, placeholder) => {
+        result = result.replace(new RegExp(placeholder, 'g'), original);
+      });
+
+      return result;
     } catch (error) {
       console.warn('Failed to format JS, returning original:', error);
       return js;
@@ -254,7 +304,7 @@ export const useCodeExport = () => {
   return {
     collectCSSVariables,
     generateCSSVariablesBlock,
-    collectCanvasComponents,
+    collectCanvasComponents, // ✅ Экспортируем импортированную функцию
     formatCode
   };
 };

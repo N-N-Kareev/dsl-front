@@ -1,4 +1,5 @@
 import type { Component } from 'grapesjs';
+import { HANDLER_TEMPLATES, DEFAULT_HANDLER } from './componentHeandlers';
 
 export interface CanvasComponent {
   id: string;
@@ -11,6 +12,30 @@ export interface CanvasComponent {
   classes: string[];
   innerHTML?: string;
 }
+
+export const mappableTypes = [
+  'label-text',
+  'text-input',
+  'custom-button',
+  'number',
+  'select',
+  'email',
+  'phone',
+  'password',
+  'checkbox',
+  'checkbox-group',
+  'radio',
+  'switch',
+  'range',
+  'chart',
+  'pie-chart',
+  'bar-chart',
+  'table',
+  'counter',
+  'text-redactor',
+  'tabs',
+  'th'
+];
 
 export function generateChartJS(
   hasChartComponents: boolean,
@@ -347,92 +372,352 @@ initializeCharts();
 }`;
 }
 
-export function generateWidgetJS(): string {
+export function generateWidgetJS(canvasComponents: CanvasComponent[]): string {
+  const componentsWithType = canvasComponents.map((comp) => ({
+    ...comp,
+    attributes: {
+      ...comp.attributes,
+      'data-component-type': comp.type
+    }
+  }));
+
+  const componentsJSON = JSON.stringify(componentsWithType);
+
+  const usedTypes = new Set(canvasComponents.map((c) => c.type));
+  const handlerEntries: string[] = [];
+
+  usedTypes.forEach((type) => {
+    if (HANDLER_TEMPLATES[type as keyof typeof HANDLER_TEMPLATES]) {
+      handlerEntries.push(
+        `  '${type}': ${HANDLER_TEMPLATES[type as keyof typeof HANDLER_TEMPLATES]}`
+      );
+    }
+  });
+
+  handlerEntries.push(`  'default': ${DEFAULT_HANDLER}`);
+
+  const handlersCode = handlerEntries.join(',\n');
+
+  console.log(`✅ [CodeGen] Generated handlers for:`, Array.from(usedTypes));
+
   return `
-/**
- * WIDGET CONTROLLER (index.js)
- * Connects WZ library events to the UI.
- * Executes immediately, mirroring the reference test file structure.
- */
+console.log('🚀 [WZ] Widget Controller Starting...');
+console.log('📅 [WZ] Timestamp:', new Date().toISOString());
 
-// --- 1. CONFIGURATION ---
-// A. Bind Components
-WZ.bindComponents(function (components) {
-    console.log("✅ [WZ] Components connected:", components);
+if (typeof window.WZ === 'undefined') {
+  console.error('❌ [WZ] Library NOT FOUND!');
+} else {
+  console.log('✅ [WZ] Library loaded successfully');
+  console.log('📋 [WZ] Available methods:', Object.keys(window.WZ));
+}
+
+var canvasComponents = ${componentsJSON};
+
+console.log('🎨 [Canvas] Registered components:', canvasComponents.length);
+if (canvasComponents.length > 0) {
+  console.table(canvasComponents.map(function(c) { 
+    return { ID: c.id, Type: c.type, Selector: c.selector };
+  }));
+}
+
+// ========================================
+// HELPER FUNCTIONS
+// ========================================
+
+function copyAllStyles(sourceElement, targetElement) {
+  var computedStyles = window.getComputedStyle(sourceElement);
+  for (var i = 0; i < computedStyles.length; i++) {
+    var propertyName = computedStyles[i];
+    var propertyValue = computedStyles.getPropertyValue(propertyName);
+    targetElement.style.setProperty(propertyName, propertyValue);
+  }
+}
+
+function copyAllStylesRecursive(sourceElement, targetElement) {
+  if (sourceElement.style.cssText) {
+    targetElement.style.cssText = sourceElement.style.cssText;
+  }
+  
+  var computedStyles = window.getComputedStyle(sourceElement);
+  for (var i = 0; i < computedStyles.length; i++) {
+    var propertyName = computedStyles[i];
+    var propertyValue = computedStyles.getPropertyValue(propertyName);
     
-    if (components && components.length > 0) {
-        // Immediately fetch data for bound components
-        components.forEach(comp => fetchAndProcess(comp.name));
+    if (!propertyName.startsWith('--')) {
+      targetElement.style.setProperty(propertyName, propertyValue);
     }
-});
+  }
+  
+  var cssText = computedStyles.cssText || '';
+  var allProps = cssText.split(';');
+  allProps.forEach(function(prop) {
+    var trimmed = prop.trim();
+    if (trimmed.startsWith('--')) {
+      var colonIndex = trimmed.indexOf(':');
+      if (colonIndex > -1) {
+        var varName = trimmed.substring(0, colonIndex).trim();
+        var varValue = trimmed.substring(colonIndex + 1).trim();
+        targetElement.style.setProperty(varName, varValue);
+      }
+    }
+  });
+  
+  var sourceChildren = sourceElement.children;
+  var targetChildren = targetElement.children;
+  
+  for (var i = 0; i < sourceChildren.length && i < targetChildren.length; i++) {
+    copyAllStylesRecursive(sourceChildren[i], targetChildren[i]);
+  }
+}
 
-// B. Get Widget Info (Diagnostic)
-WZ.getWidget(function (widget) {
-    console.log("ℹ️ [WZ] Widget Info:", widget);
-});
+function clearChartClones(chartContainer) {
+  var parentContainer = chartContainer.parentElement;
+  var existingClones = parentContainer.querySelectorAll('[data-cloned="true"]');
+  
+  console.log('🗑️ [Chart] Clearing', existingClones.length, 'existing clones');
+  
+  existingClones.forEach(function(clone) {
+    var canvas = clone.querySelector('canvas');
+    if (canvas && canvas.chartInstance) {
+      canvas.chartInstance.destroy();
+    }
+    clone.remove();
+  });
+}
 
-// C. Get Components Info (Diagnostic)
-WZ.getComponents(function (components) {
-    console.log("ℹ️ [WZ] Raw Components List:", components);
-});
+// ========================================
+// COMPONENT HANDLERS
+// ========================================
 
-// D. Event Listener (Filters & Updates)
-WZ.addEventListener('*', function(event) {
-    console.log("📨 [WZ] Got event:", event);
+var componentHandlers = {
+${handlersCode}
+};
+
+// ========================================
+// WZ COMPONENT MAPPING
+// ========================================
+
+var wzComponentMap = {};
+
+WZ.getComponents(function(wzComponents) {
+    if (!wzComponents || wzComponents.length === 0) {
+      console.warn('⚠️ [WZ] No components from server');
+      return;
+    }
+
+    wzComponents.forEach(function(wzComp) {
+        var wzName = wzComp.name || wzComp.Name;
+        var wzSelector = wzComp.selector;
+        if (!wzSelector) return;
+        
+        var wzDomId = wzSelector.replace('#', '');
+        var canvasComp = canvasComponents.find(function(c) { return c.id === wzDomId; });
+        
+        if (!canvasComp) {
+          var element = document.querySelector(wzSelector);
+          if (element) {
+            var parentContainer = element.closest('[data-component-type]');
+            if (parentContainer) {
+              canvasComp = canvasComponents.find(function(c) { return c.id === parentContainer.id; });
+            }
+          }
+        }
+        
+        if (canvasComp) {
+          wzComponentMap[wzName] = {
+            selector: wzSelector,
+            containerSelector: '#' + canvasComp.id,
+            type: canvasComp.type,
+            id: canvasComp.id
+          };
+        }
+    });
     
-    try {
-        const eventData = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
-        
-        // Handle Filter Events
-        if (eventData.type === "FILTER_MAPPING_DATA") {
-             console.log("🔍 [WZ] Filter event detected");
-             // Refresh all known components with new filters
-             canvasComponents.forEach(comp => {
-                 fetchAndProcess(comp.componentId, eventData.filters || []);
-             });
-        }
-    } catch (e) {
-        console.error("❌ [WZ] Event parsing error:", e);
-    }
+    initializeBindings();
 });
 
-// --- 2. HELPER: DATA FETCHING & BRIDGE ---
-function fetchAndProcess(componentName, filters = []) {
-    console.log("📡 [WZ] Fetching data for:", componentName);
+WZ.getWidget(function(widget) {
+    console.log('ℹ️ [WZ] Widget info:', widget);
+});
 
-    if (typeof window.WZ === 'undefined') {
-        console.warn("⚠️ [WZ] Library not ready.");
-        return;
-    }
+function initializeBindings() {
+  WZ.bindComponents(function(components) {
+      if (!components || components.length === 0) return;
+      
+      components.forEach(function(wzComp) {
+          var wzName = wzComp.name || wzComp.Name;
+          if (wzComponentMap[wzName]) {
+              fetchAndProcess(wzName);
+          }
+      });
+  });
 
-    WZ.getMappingDataByFilter(componentName, { filters: filters }, function(response) {
-        console.log("📥 [WZ] Data received for:", componentName);
+  WZ.addEventListener('*', function(event) {
+      try {
+          var eventData = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
+          
+          if (eventData.type === "FILTER_MAPPING_DATA") {
+              Object.keys(wzComponentMap).forEach(function(wzName) {
+                  fetchAndProcess(wzName, eventData.filters || []);
+              });
+          }
+          
+          if (eventData.type === "REFRESH_DATA") {
+              Object.keys(wzComponentMap).forEach(function(wzName) {
+                  fetchAndProcess(wzName);
+              });
+          }
+      } catch (e) {
+          console.error('❌ [WZ] Event parsing error:', e);
+      }
+  });
+}
 
-        const content = response?.[0]?.content;
-        if (!content) {
-             // Optional: clear component if no data
-             return;
+function fetchAndProcess(wzComponentName, filters) {
+    filters = filters || [];
+    if (typeof window.WZ === 'undefined') return;
+    
+    var mapping = wzComponentMap[wzComponentName];
+    if (!mapping) return;
+    
+    WZ.getMappingDataByFilter(wzComponentName, { filters: filters }, function(response) {
+        if (!response || !response[0]) return;
+        
+        var content = response[0].content;
+        var storageId = response[0].storageId;
+        var columnName = response[0].columnName || response[0].label || null;
+        
+        if (!content || content.length === 0) {
+            clearComponent(mapping);
+            return;
         }
-
-        // 1. Prepare Data
-        const values = content.map(row => Array.isArray(row) ? row[0] : row).filter(v => v != null);
         
-        // 2. Find Config
-        const canvasComp = canvasComponents.find(c => c.componentId === componentName);
+        var processedData = content.map(function(row) {
+            return Array.isArray(row) ? row : [row];
+        });
         
-        // 3. Send to UI (HTML Script)
-        // We assume window.uiRenderComponent is defined in the main HTML file
-        if (canvasComp && typeof window.uiRenderComponent === 'function') {
-            window.uiRenderComponent(canvasComp, values);
+        if (mapping.type === 'th') {
+            if (!columnName && storageId) {
+                WZ.getStorage(storageId, function(storage) {
+                    if (storage && storage.columns) {
+                        var column = storage.columns.find(function(col) {
+                            return col.id === wzComponentName || col.name === wzComponentName;
+                        });
+                        
+                        columnName = column ? column.name : wzComponentName;
+                    } else {
+                        columnName = wzComponentName;
+                    }
+                    
+                    var extendedMapping = {
+                        selector: mapping.selector,
+                        containerSelector: mapping.containerSelector,
+                        type: mapping.type,
+                        id: mapping.id,
+                        columnName: columnName
+                    };
+                    
+                    console.log('📋 [Fetch] Extended mapping for TH:', extendedMapping);
+                    updateComponent(extendedMapping, processedData);
+                });
+                return;
+            }
+            
+            var extendedMapping = {
+                selector: mapping.selector,
+                containerSelector: mapping.containerSelector,
+                type: mapping.type,
+                id: mapping.id,
+                columnName: columnName || wzComponentName
+            };
+            
+            console.log('📋 [Fetch] Extended mapping for TH:', extendedMapping);
+            updateComponent(extendedMapping, processedData);
         } else {
-            console.warn("⚠️ UI Bridge function 'window.uiRenderComponent' not found.");
+            updateComponent(mapping, processedData);
         }
     });
 }
 
-// --- 3. WZ EXECUTION (Immediate) ---
+function updateComponent(mapping, data) {
+    var containerSelector = mapping.containerSelector || mapping.selector;
+    var element = document.querySelector(containerSelector);
+    
+    console.log('🔄 [Update] Processing:', {
+      type: mapping.type,
+      selector: containerSelector,
+      dataLength: data.length,
+      elementFound: !!element
+    });
+    
+    if (!element) {
+      console.error('❌ [Update] Element not found:', containerSelector);
+      return;
+    }
+    
+    var targetElement = element;
+    
+    if (mapping.type === 'chart-axis-x' || mapping.type === 'chart-axis-y') {
+      var chartId = element.getAttribute('data-chart-id');
+      if (chartId) {
+        targetElement = document.getElementById(chartId);
+        console.log('🎯 [Update] Found chart element:', {
+          virtualId: element.id,
+          chartId: chartId,
+          chartFound: !!targetElement
+        });
+      }
+      
+      if (!targetElement) {
+        console.error('❌ [Update] Chart element not found for:', chartId);
+        return;
+      }
+    }
+    
+    var handler = componentHandlers[mapping.type] || componentHandlers['default'];
+    
+    var config = {};
+    
+    if (mapping.type === 'th') {
+        config.columnName = mapping.columnName;
+        console.log('📋 [Update] Config for TH:', config);
+    } else if (mapping.type === 'chart-axis-x') {
+        config.axis = 'X';
+        console.log('📋 [Update] Config for Chart-X:', config);
+    } else if (mapping.type === 'chart-axis-y') {
+        config.axis = 'Y';
+        console.log('📋 [Update] Config for Chart-Y:', config);
+    }
+    
+    console.log('🚀 [Update] Calling handler for element:', targetElement.id);
+    
+    try {
+        handler(targetElement, data, config);
+    } catch (error) {
+        console.error('❌ [Update] Handler error:', error);
+        console.error('Stack:', error.stack);
+    }
+}
 
-`;
+function clearComponent(mapping) {
+    var containerSelector = mapping.containerSelector || mapping.selector;
+    var element = document.querySelector(containerSelector);
+    if (!element) return;
+    
+    if (element.tagName === 'INPUT' || element.tagName === 'TEXTAREA') {
+        element.value = '';
+    } else {
+        element.textContent = '';
+    }
+}
+
+window.uiRenderComponent = function(config, values) {
+    var data = values.map(function(v) { return [v]; });
+    updateComponent(config, data);
+};
+
+console.log('🎉 [Complete] Widget Controller initialized');
+`.trim();
 }
 
 export function normalizeHTMLWithCharts(
@@ -1322,6 +1607,13 @@ if (document.readyState === 'loading') {
         } catch (error) { console.error(error); }
     });
   }
+  window.renderChart = renderChart;
+  window.renderBarChart = renderBarChart;
+  window.renderPieCharts = renderPieCharts;
+  window.initChartComponents = initChartComponents;
+  window.initBarChartComponents = initBarChartComponents;
+  window.initPieChartComponents = initPieChartComponents;
+  window.safeDecode = safeDecode;
 
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', initializeCharts); } 
   else { initializeCharts(); }
@@ -1329,7 +1621,9 @@ if (document.readyState === 'loading') {
 </script>`
     : '';
 
-  const wzJsTag = hasWzJs ? '<script src="wz.js"></script>' : '';
+  const cleanedBody = bodyContent
+    .replace(/<script>[\s\S]*?var props = \{[\s\S]*?\};[\s\S]*?<\/script>/g, '')
+    .replace(/\(function initLabelScript[\s\S]*?\}\(props\[el\.id\]\);/g, '');
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -1337,10 +1631,8 @@ if (document.readyState === 'loading') {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${name}</title>
-    <link rel="stylesheet" href="${finalCssFileName}">
+  <link rel="stylesheet" href="${finalCssFileName}">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-    <script src="${finalJsFileName}"></script>
-      <script src="wz.js"></script>
 </head>
 <style>
   body { 
@@ -1348,46 +1640,60 @@ if (document.readyState === 'loading') {
     padding: 20px; 
     background-color: #3D3AB81A;
     font-family: system-ui, -apple-system, sans-serif;
-    height:100%;
+    height: 100%;
   }
 </style>
 <body>
-${bodyContent}
-</body>
+${cleanedBody}
+
+<!-- Component Scripts -->
 ${chartScript}
 ${tabsScript}
 ${passwordScript}
 ${textInputScript}
 ${numberScript}
 ${tableScript}
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-    <script src="${finalJsFileName}"></script>
-      <script src="wz.js"></script>
-      <script>
-  // Слушаем команды от родительского окна
+
+<!-- WZ Integration -->
+<script src="wz.js"></script>
+<script src="${finalJsFileName}"></script>
+
+<script>
+  console.log('🎬 [HTML] Page loaded: ${name}');
+  console.log('📅 [HTML] Timestamp:', new Date().toISOString());
+  
+  if (typeof window.WZ !== 'undefined') {
+    console.log('✅ [HTML] WZ library available');
+  } else {
+    console.warn('⚠️ [HTML] WZ library NOT available');
+  }
+
   window.addEventListener('message', function(event) {
-    // Внедрение wz.js
     if (event.data?.type === 'INJECT_WZ_JS' && event.data?.wzJsUrl) {
-      // Проверяем, не загружен ли уже wz.js
       if (document.querySelector('script[src*="wz.js"]')) {
-        console.log('✅ wz.js already loaded');
+        console.log('⚠️ [HTML] wz.js already loaded');
         return;
       }
 
       const script = document.createElement('script');
       script.src = event.data.wzJsUrl;
-      script.async = true;
+      script.async = false;
+      
       script.onload = () => {
-        console.log('✅ wz.js loaded successfully');
+        console.log('✅ [HTML] wz.js loaded via injection');
+        if (typeof window.WZ !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('wz-ready'));
+        }
       };
-      script.onerror = () => {
-        console.error('❌ Failed to load wz.js');
+      
+      script.onerror = (error) => {
+        console.error('❌ [HTML] Failed to load wz.js:', error);
       };
+      
       document.head.appendChild(script);
     }
   });
 
-  // Навигация по ссылкам
   document.addEventListener('click', function(e) {
     const link = e.target.closest('a');
     if (link) {
@@ -1396,7 +1702,6 @@ ${tableScript}
       if (target && (target.endsWith('.html') || (!target.startsWith('http') && !target.startsWith('#')))) {
         e.preventDefault();
         const widgetId = new URLSearchParams(window.location.search).get('widgetId');
-        console.log('📤 Navigation request from widget:', target);
         
         window.parent.postMessage({
           type: 'NAVIGATE_TO_FILE',
@@ -1407,42 +1712,415 @@ ${tableScript}
     }
   });
   
-  console.log('✅ Widget navigation script loaded');
+  console.log('✅ [HTML] Navigation script loaded');
 </script>
-
+</body>
 </html>`;
 }
+
+// export function collectCanvasComponents(
+//   comp: Component,
+//   components: CanvasComponent[]
+// ): void {
+//   const componentType = comp.get('type') || 'component';
+//   const tagName = comp.get('tagName')?.toLowerCase();
+//   const componentId = comp.getId();
+
+//   // ✅ НОВАЯ ЛОГИКА: Проверяем или по type, или по tagName
+//   const isMappable = mappableTypes.includes(componentType) || tagName === 'th';
+
+//   if (isMappable) {
+//     const rawAttributes = comp.getAttributes() || {};
+//     const cleanAttributes: Record<string, any> = {};
+
+//     Object.keys(rawAttributes).forEach((key) => {
+//       const value = rawAttributes[key];
+
+//       if (typeof value === 'string') {
+//         cleanAttributes[key] = value
+//           .replace(/[\r\n\t\f\v]/g, '')
+//           .replace(/\s{2,}/g, ' ')
+//           .trim();
+//       } else if (typeof value === 'object' && value !== null) {
+//         const stringified = JSON.stringify(value);
+//         cleanAttributes[key] = stringified
+//           .replace(/[\r\n\t\f\v]/g, '')
+//           .replace(/\s{2,}/g, ' ')
+//           .trim();
+//       } else {
+//         cleanAttributes[key] = value;
+//       }
+//     });
+
+//     // ✅ КРИТИЧНО: Для TH устанавливаем type = 'th'
+//     const finalType = tagName === 'th' ? 'th' : componentType.toLowerCase();
+
+//     components.push({
+//       id: componentId,
+//       type: finalType,
+//       tagName: (tagName || 'span').toLowerCase(),
+//       selector: `#${componentId}`,
+//       componentId: finalType,
+//       traits: comp.get('traits')?.map((t: any) => t.get('name')) || [],
+//       attributes: cleanAttributes,
+//       classes: comp.get('classes')?.map((c: any) => c.getName()) || []
+//     });
+
+//     console.log('✅ [Collect] Added component:', {
+//       type: finalType,
+//       id: componentId,
+//       selector: `#${componentId}`,
+//       tagName: tagName
+//     });
+//   }
+
+//   comp.get('components')?.forEach((child: Component) => {
+//     collectCanvasComponents(child, components);
+//   });
+// }
+
+// export function collectCanvasComponents(
+//   comp: Component,
+//   components: CanvasComponent[]
+// ): void {
+//   const componentType = comp.get('type') || 'component';
+//   const tagName = comp.get('tagName')?.toLowerCase();
+//   const componentId = comp.getId();
+
+//   // ✅ КРИТИЧНО: Для chart создаём дополнительные компоненты X и Y
+//   if (componentType === 'chart') {
+//     const rawAttributes = comp.getAttributes() || {};
+//     const cleanAttributes: Record<string, any> = {};
+
+//     Object.keys(rawAttributes).forEach((key) => {
+//       const value = rawAttributes[key];
+
+//       if (typeof value === 'string') {
+//         cleanAttributes[key] = value
+//           .replace(/[\r\n\t\f\v]/g, '')
+//           .replace(/\s{2,}/g, ' ')
+//           .trim();
+//       } else if (typeof value === 'object' && value !== null) {
+//         const stringified = JSON.stringify(value);
+//         cleanAttributes[key] = stringified
+//           .replace(/[\r\n\t\f\v]/g, '')
+//           .replace(/\s{2,}/g, ' ')
+//           .trim();
+//       } else {
+//         cleanAttributes[key] = value;
+//       }
+//     });
+
+//     // ✅ Добавляем основной chart компонент
+//     components.push({
+//       id: componentId,
+//       type: 'chart',
+//       tagName: 'div',
+//       selector: `#${componentId}`,
+//       componentId: 'chart',
+//       traits: comp.get('traits')?.map((t: any) => t.get('name')) || [],
+//       attributes: cleanAttributes,
+//       classes: comp.get('classes')?.map((c: any) => c.getName()) || []
+//     });
+
+//     // ✅ Добавляем виртуальный компонент для X оси
+//     components.push({
+//       id: `${componentId}-x`,
+//       type: 'chart-axis-x',
+//       tagName: 'virtual',
+//       selector: `#${componentId}`,
+//       componentId: 'chart-axis-x',
+//       traits: [],
+//       attributes: {
+//         'data-chart-id': componentId,
+//         'data-axis': 'X'
+//       },
+//       classes: []
+//     });
+
+//     // ✅ Добавляем виртуальный компонент для Y оси
+//     components.push({
+//       id: `${componentId}-y`,
+//       type: 'chart-axis-y',
+//       tagName: 'virtual',
+//       selector: `#${componentId}`,
+//       componentId: 'chart-axis-y',
+//       traits: [],
+//       attributes: {
+//         'data-chart-id': componentId,
+//         'data-axis': 'Y'
+//       },
+//       classes: []
+//     });
+
+//     console.log('✅ [Collect] Added chart with X and Y components:', {
+//       chartId: componentId,
+//       xComponentId: `${componentId}-x`,
+//       yComponentId: `${componentId}-y`
+//     });
+//   }
+//   // ✅ Остальные компоненты
+//   else {
+//     const isMappable =
+//       mappableTypes.includes(componentType) || tagName === 'th';
+
+//     if (isMappable) {
+//       const rawAttributes = comp.getAttributes() || {};
+//       const cleanAttributes: Record<string, any> = {};
+
+//       Object.keys(rawAttributes).forEach((key) => {
+//         const value = rawAttributes[key];
+
+//         if (typeof value === 'string') {
+//           cleanAttributes[key] = value
+//             .replace(/[\r\n\t\f\v]/g, '')
+//             .replace(/\s{2,}/g, ' ')
+//             .trim();
+//         } else if (typeof value === 'object' && value !== null) {
+//           const stringified = JSON.stringify(value);
+//           cleanAttributes[key] = stringified
+//             .replace(/[\r\n\t\f\v]/g, '')
+//             .replace(/\s{2,}/g, ' ')
+//             .trim();
+//         } else {
+//           cleanAttributes[key] = value;
+//         }
+//       });
+
+//       // ✅ КРИТИЧНО: Для TH устанавливаем type = 'th'
+//       const finalType = tagName === 'th' ? 'th' : componentType.toLowerCase();
+
+//       components.push({
+//         id: componentId,
+//         type: finalType,
+//         tagName: (tagName || 'span').toLowerCase(),
+//         selector: `#${componentId}`,
+//         componentId: finalType,
+//         traits: comp.get('traits')?.map((t: any) => t.get('name')) || [],
+//         attributes: cleanAttributes,
+//         classes: comp.get('classes')?.map((c: any) => c.getName()) || []
+//       });
+
+//       console.log('✅ [Collect] Added component:', {
+//         type: finalType,
+//         id: componentId,
+//         selector: `#${componentId}`,
+//         tagName: tagName
+//       });
+//     }
+//   }
+
+//   // Рекурсия для дочерних компонентов
+//   comp.get('components')?.forEach((child: Component) => {
+//     collectCanvasComponents(child, components);
+//   });
+// }
 
 export function collectCanvasComponents(
   comp: Component,
   components: CanvasComponent[]
 ): void {
-  const id = comp.getId();
-  const type = comp.get('type') || 'component';
-  const tagName = comp.get('tagName') || 'div';
-  const selector = comp.get('selector') || `#${id}`;
-  const componentId = comp.getAttributes()['data-component-id'] || '';
-  const traits = comp.get('traits')?.map((t: any) => t.get('name')) || [];
-  const attributes = comp.getAttributes() || {};
-  const classes = comp.get('classes')?.map((c: any) => c.getName()) || [];
-  const innerHTML = comp.getInnerHTML();
+  const componentType = comp.get('type') || 'component';
+  const tagName = comp.get('tagName')?.toLowerCase();
+  const componentId = comp.getId();
 
-  if (componentId) {
+  // ========================================
+  // CHART COMPONENT (с дочерними X/Y)
+  // ========================================
+  if (componentType === 'chart') {
+    const rawAttributes = comp.getAttributes() || {};
+    const cleanAttributes: Record<string, any> = {};
+
+    Object.keys(rawAttributes).forEach((key) => {
+      const value = rawAttributes[key];
+
+      if (typeof value === 'string') {
+        cleanAttributes[key] = value
+          .replace(/[\r\n\t\f\v]/g, '')
+          .replace(/\s{2,}/g, ' ')
+          .trim();
+      } else if (typeof value === 'object' && value !== null) {
+        const stringified = JSON.stringify(value);
+        cleanAttributes[key] = stringified
+          .replace(/[\r\n\t\f\v]/g, '')
+          .replace(/\s{2,}/g, ' ')
+          .trim();
+      } else {
+        cleanAttributes[key] = value;
+      }
+    });
+
+    // Добавляем основной chart компонент
     components.push({
-      id,
-      type: type.toLowerCase(),
-      tagName: tagName.toLowerCase(),
-      selector,
-      componentId,
-      traits,
-      attributes,
-      classes,
-      innerHTML
+      id: componentId,
+      type: 'chart',
+      tagName: 'div',
+      selector: `#${componentId}`,
+      componentId: 'chart',
+      traits: comp.get('traits')?.map((t: any) => t.get('name')) || [],
+      attributes: cleanAttributes,
+      classes: comp.get('classes')?.map((c: any) => c.getName()) || []
+    });
+
+    console.log('✅ [Collect] Added chart component:', componentId);
+
+    // Ищем дочерние X и Y компоненты
+    const children = comp.components();
+
+    children.forEach((child: Component) => {
+      const childType = child.get('type');
+      const childId = child.getId();
+
+      if (childType === 'chart-axis-x' || childType === 'chart-axis-y') {
+        components.push({
+          id: childId,
+          type: childType,
+          tagName: 'virtual',
+          selector: `#${componentId}`,
+          componentId: childType,
+          traits: [],
+          attributes: {
+            'data-chart-id': componentId,
+            'data-axis': childType === 'chart-axis-x' ? 'X' : 'Y'
+          },
+          classes: []
+        });
+
+        console.log(`✅ [Collect] Added ${childType} for chart:`, componentId);
+      }
     });
   }
+  // ========================================
+  // CHECKBOX-GROUP COMPONENT (с дочерним checkbox-label)
+  // ========================================
+  else if (componentType === 'checkbox-group') {
+    const rawAttributes = comp.getAttributes() || {};
+    const cleanAttributes: Record<string, any> = {};
 
+    Object.keys(rawAttributes).forEach((key) => {
+      const value = rawAttributes[key];
+
+      if (typeof value === 'string') {
+        cleanAttributes[key] = value
+          .replace(/[\r\n\t\f\v]/g, '')
+          .replace(/\s{2,}/g, ' ')
+          .trim();
+      } else if (typeof value === 'object' && value !== null) {
+        const stringified = JSON.stringify(value);
+        cleanAttributes[key] = stringified
+          .replace(/[\r\n\t\f\v]/g, '')
+          .replace(/\s{2,}/g, ' ')
+          .trim();
+      } else {
+        cleanAttributes[key] = value;
+      }
+    });
+
+    // Добавляем основной checkbox-group компонент
+    components.push({
+      id: componentId,
+      type: 'checkbox-group',
+      tagName: 'div',
+      selector: `#${componentId}`,
+      componentId: 'checkbox-group',
+      traits: comp.get('traits')?.map((t: any) => t.get('name')) || [],
+      attributes: cleanAttributes,
+      classes: comp.get('classes')?.map((c: any) => c.getName()) || []
+    });
+
+    console.log('✅ [Collect] Added checkbox-group component:', componentId);
+
+    // ✅ КРИТИЧНО: Ищем дочерний checkbox-label
+    const labelElement = comp.find('.checkbox-label')[0];
+    if (labelElement) {
+      const labelId = labelElement.getId();
+
+      components.push({
+        id: labelId,
+        type: 'checkbox-label',
+        tagName: 'virtual',
+        selector: `#${componentId}`, // ← Указывает на checkbox-group!
+        componentId: 'checkbox-label',
+        traits: [],
+        attributes: {
+          'data-checkbox-group-id': componentId,
+          'data-component-type': 'checkbox-label'
+        },
+        classes: []
+      });
+
+      console.log(
+        '✅ [Collect] Added checkbox-label for checkbox-group:',
+        componentId
+      );
+    }
+  }
+  // ========================================
+  // ОСТАЛЬНЫЕ КОМПОНЕНТЫ
+  // ========================================
+  else {
+    const isMappable =
+      mappableTypes.includes(componentType) || tagName === 'th';
+
+    if (isMappable) {
+      const rawAttributes = comp.getAttributes() || {};
+      const cleanAttributes: Record<string, any> = {};
+
+      Object.keys(rawAttributes).forEach((key) => {
+        const value = rawAttributes[key];
+
+        if (typeof value === 'string') {
+          cleanAttributes[key] = value
+            .replace(/[\r\n\t\f\v]/g, '')
+            .replace(/\s{2,}/g, ' ')
+            .trim();
+        } else if (typeof value === 'object' && value !== null) {
+          const stringified = JSON.stringify(value);
+          cleanAttributes[key] = stringified
+            .replace(/[\r\n\t\f\v]/g, '')
+            .replace(/\s{2,}/g, ' ')
+            .trim();
+        } else {
+          cleanAttributes[key] = value;
+        }
+      });
+
+      const finalType = tagName === 'th' ? 'th' : componentType.toLowerCase();
+
+      components.push({
+        id: componentId,
+        type: finalType,
+        tagName: (tagName || 'span').toLowerCase(),
+        selector: `#${componentId}`,
+        componentId: finalType,
+        traits: comp.get('traits')?.map((t: any) => t.get('name')) || [],
+        attributes: cleanAttributes,
+        classes: comp.get('classes')?.map((c: any) => c.getName()) || []
+      });
+
+      console.log('✅ [Collect] Added component:', {
+        type: finalType,
+        id: componentId,
+        selector: `#${componentId}`,
+        tagName: tagName
+      });
+    }
+  }
+
+  // ========================================
+  // РЕКУРСИЯ (исключаем уже обработанные дочерние элементы)
+  // ========================================
   comp.get('components')?.forEach((child: Component) => {
-    collectCanvasComponents(child, components);
+    const childType = child.get('type');
+
+    // Пропускаем уже обработанные дочерние компоненты
+    if (
+      childType !== 'chart-axis-x' &&
+      childType !== 'chart-axis-y' &&
+      !child.getClasses().includes('checkbox-label')
+    ) {
+      collectCanvasComponents(child, components);
+    }
   });
 }
 

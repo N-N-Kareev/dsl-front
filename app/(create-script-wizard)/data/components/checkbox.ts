@@ -25,6 +25,7 @@ export const Checkbox: ComponentConfig = {
         hoverable: false
       },
       {
+        type: 'checkbox-label',
         tagName: 'label',
         attributes: {
           class: 'checkbox-label',

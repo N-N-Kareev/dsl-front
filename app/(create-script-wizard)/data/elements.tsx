@@ -47,6 +47,8 @@ import { Grouper } from './components/grouper';
 import { Tabs } from './components/tabs';
 import { Calendar } from './components/calendar';
 import { CheckboxGroup } from './components/checkbox-group';
+import { mappableTypes } from '../editor/utils/codeGenerators';
+
 interface BaseStyleProperty {
   id: string;
   name: string;
@@ -119,6 +121,7 @@ export interface StyleSector {
   open?: boolean;
   properties: StyleProperty[];
 }
+
 interface BaseTrait {
   id: string;
   name: string;
@@ -127,6 +130,7 @@ interface BaseTrait {
   placeholder?: string;
   default?: string;
 }
+
 interface Points extends BaseTrait {
   type: 'custom-points';
 }
@@ -149,6 +153,7 @@ interface CheckboxTrait extends BaseTrait {
   type: 'checkbox';
   value?: boolean;
 }
+
 interface SwitchTrait extends BaseTrait {
   type: 'switch';
   value?: boolean;
@@ -172,6 +177,7 @@ interface FileTrait extends BaseTrait {
   value?: string;
   accept?: string;
 }
+
 interface ListTrait extends BaseTrait {
   type: 'list';
   value?: string;
@@ -424,12 +430,115 @@ export function registerComponents(editor: Editor) {
     });
   };
 
+  // ✅ КРИТИЧНО: Генерация data-component-id при добавлении компонента
+  // editor.on('component:add', (model) => {
+  //   const componentType = model.get('type');
+  //   const attributes = model.getAttributes();
+
+  //   // Проверяем что это компонент для WZ маппинга
+  //   if (mappableTypes.includes(componentType)) {
+  //     // ✅ Добавляем data-component-type вместо data-component-id
+  //     if (!attributes['data-component-type']) {
+  //       model.addAttributes({
+  //         'data-component-type': componentType
+  //       });
+
+  //       console.log('🏷️ [WZ] Added data-component-type:', componentType);
+  //     }
+  //   }
+
+  //   // Стандартная проверка ID
+  //   if (!attributes.id) {
+  //     model.addAttributes({ id: model.getId() });
+  //   }
+  // });
+  // ✅ КРИТИЧНО: Генерация data-component-id при добавлении компонента
   editor.on('component:add', (model) => {
+    const componentType = model.get('type');
     const attributes = model.getAttributes();
+
+    // ✅ НОВОЕ: Для chart создаём дочерние X и Y компоненты
+    if (componentType === 'chart') {
+      const chartId = model.getId();
+
+      // Проверяем что X и Y компоненты ещё не созданы
+      const existingComponents = model.components();
+      const hasXComponent = existingComponents.find(
+        (c: any) => c.get('type') === 'chart'
+      );
+      const hasYComponent = existingComponents.find(
+        (c: any) => c.get('type') === 'chart'
+      );
+
+      if (!hasXComponent) {
+        // Создаём виртуальный компонент для X оси
+        model.append({
+          type: 'chart-axis-x',
+          tagName: 'div',
+          attributes: {
+            'data-chart-id': chartId,
+            'data-axis': 'X',
+            'data-component-type': 'chart-axis-x',
+            class: 'chart-axis-x-virtual',
+            style: 'display: none;' // Скрываем виртуальный компонент
+          },
+          draggable: false,
+          droppable: false,
+          selectable: false, // Не даём выбирать в редакторе
+          layerable: false, // Не показываем в Layers
+          hoverable: false
+        });
+
+        console.log('✅ [Chart] Created X axis component for:', chartId);
+      }
+
+      if (!hasYComponent) {
+        // Создаём виртуальный компонент для Y оси
+        model.append({
+          type: 'chart-axis-y',
+          tagName: 'div',
+          attributes: {
+            'data-chart-id': chartId,
+            'data-axis': 'Y',
+            'data-component-type': 'chart-axis-y',
+            class: 'chart-axis-y-virtual',
+            style: 'display: none;'
+          },
+          draggable: false,
+          droppable: false,
+          selectable: false,
+          layerable: false,
+          hoverable: false
+        });
+
+        console.log('✅ [Chart] Created Y axis component for:', chartId);
+      }
+
+      // Добавляем data-component-type для самого chart
+      if (!attributes['data-component-type']) {
+        model.addAttributes({
+          'data-component-type': 'chart'
+        });
+      }
+    }
+    // Проверяем что это компонент для WZ маппинга
+    else if (mappableTypes.includes(componentType)) {
+      // ✅ Добавляем data-component-type вместо data-component-id
+      if (!attributes['data-component-type']) {
+        model.addAttributes({
+          'data-component-type': componentType
+        });
+
+        console.log('🏷️ [WZ] Added data-component-type:', componentType);
+      }
+    }
+
+    // Стандартная проверка ID
     if (!attributes.id) {
       model.addAttributes({ id: model.getId() });
     }
   });
+
   editor.on('component:hover', (cmp) => {
     const el = cmp.getEl() as HTMLElement | null;
     if (!el) return;
@@ -478,6 +587,7 @@ export function registerComponents(editor: Editor) {
       }
     }
   });
+
   editor.Components.addType('counter-increment', {
     isComponent: (el) =>
       el.tagName === 'BUTTON' && el.classList.contains('counter-increment'),
@@ -492,6 +602,7 @@ export function registerComponents(editor: Editor) {
       }
     }
   });
+
   editor.Components.addType('counter-decrement', {
     isComponent: (el) =>
       el.tagName === 'BUTTON' && el.classList.contains('counter-decrement'),
@@ -506,6 +617,7 @@ export function registerComponents(editor: Editor) {
       }
     }
   });
+
   editor.Components.addType('counter-controls', {
     isComponent: (el) =>
       el.tagName === 'div' && el.classList.contains('counter-controls'),
@@ -590,7 +702,6 @@ export function registerComponents(editor: Editor) {
 
   // 3. КРИТИЧНО: Обработчик переключения страниц в GrapesJS
   editor.on('page:select', (newPage, prevPage) => {
-    // Обновляем ВСЕ mui-link компоненты на ВСЕХ страницах
     const allPages = editor.Pages.getAll();
 
     allPages.forEach((page: any) => {
@@ -631,7 +742,6 @@ export function registerComponents(editor: Editor) {
       });
     });
 
-    // Обновляем трейт текущего выбранного компонента (если это mui-link)
     const selectedComponent = editor.getSelected();
     if (selectedComponent && selectedComponent.get('type') === 'mui-link') {
       const trait = selectedComponent.getTrait('page-link');
@@ -652,7 +762,6 @@ export function registerComponents(editor: Editor) {
   // 4. Обработчик добавления новой страницы
   editor.on('page:add', (page) => {
     setTimeout(() => {
-      // Пересчитываем все ссылки после добавления новой страницы
       const allPages = editor.Pages.getAll();
       const currentPage = editor.Pages.getSelected();
 
@@ -682,8 +791,6 @@ export function registerComponents(editor: Editor) {
   // 5. Обработчик удаления страницы
   editor.on('page:remove', (page) => {
     const removedPageId = page.getId();
-
-    // Очищаем ссылки, которые вели на удалённую страницу
     const allPages = editor.Pages.getAll();
 
     allPages.forEach((p: any) => {
@@ -696,7 +803,6 @@ export function registerComponents(editor: Editor) {
         const pageId = linkModel.getAttributes()['data-page-id'];
 
         if (pageId === removedPageId) {
-          // Сбрасываем ссылку
           linkModel.addAttributes({
             href: '#',
             'data-href': '',
@@ -713,68 +819,6 @@ export function registerComponents(editor: Editor) {
       });
     });
   });
-
-  // // editor.on('component:selected', (model) => {
-  // //   if (model.get('type') !== 'mui-link') return;
-
-  // //   const trait = model.getTrait('page-link');
-  // //   if (!trait) return;
-
-  // //   const pages = editor.Pages.getAll();
-
-  // //   const options = pages.map((page: any) => {
-  // //     const name = page.getName() || page.getId();
-  // //     const id = page.getId();
-  // //     return { id: id, name: name };
-  // //   });
-
-  // //   trait.set('options', options);
-  // // });
-
-  // editor.on('component:update:page-link', (model) => {
-  //   const pageId = model.getTrait('page-link')?.getValue();
-  //   const hrefTrait = model.getTrait('href');
-
-  //   if (pageId) {
-  //     const page = editor.Pages.get(pageId);
-  //     if (page) {
-  //       const pageName = page.getName() || page.getId();
-  //       const slug = pageName.toLowerCase().trim().replace(/\s+/g, '-');
-  //       const finalUrl = `${slug}.html`;
-
-  //       if (hrefTrait) hrefTrait.setValue(finalUrl);
-
-  //       model.addAttributes({
-  //         href: finalUrl,
-  //         'data-page-id': pageId
-  //       });
-  //     }
-  //   } else {
-  //     model.addAttributes({ 'data-page-id': '' });
-  //   }
-  // });
-  // // Внутри useEffect или функции init, где есть доступ к переменной `editor`
-
-  // editor.on('component:update:page-link', (component) => {
-  //   const trait = component.getTrait('page-link');
-  //   const pageId = trait?.getValue();
-
-  //   if (pageId) {
-  //     const page = editor.Pages.get(pageId);
-  //     if (page) {
-  //       const pageName = page.getName();
-
-  //       component.components(pageName);
-
-  //       component.addAttributes({ 'data-page-id': pageId });
-  //     }
-  //   } else {
-  //     const currentHref = component.getAttributes().href;
-  //     if (!currentHref || currentHref === '#') {
-  //       component.components('Link');
-  //     }
-  //   }
-  // });
 
   components.forEach((config) => {
     if (registeredTypes.has(config.type)) {
@@ -834,6 +878,15 @@ export function registerComponents(editor: Editor) {
             applyDefaults(this, config);
           }
 
+          // ✅ Обработчик изменения componentId trait
+          this.on('change:componentId', () => {
+            const newId = this.getTrait('componentId')?.getValue();
+            if (newId) {
+              this.addAttributes({ 'data-component-id': newId });
+              console.log('🔄 [WZ] Component ID changed to:', newId);
+            }
+          });
+
           this.on('active', () => {
             if (!config.styleConfig || !sm) return;
 
@@ -881,12 +934,35 @@ export function registerComponents(editor: Editor) {
               );
             });
           });
+
+          // traits.forEach((trait) => {
+          //   if (trait.changeProp) {
+          //     this.on(`change:${trait.name}`, () => {
+          //       const attrName = `data-${trait.name.replace(/([A-Z])/g, '-$1').toLowerCase()}`;
+          //       const traitValue = this.getTrait(trait.name)?.getValue();
+          //       this.addAttributes({ [attrName]: traitValue });
+          //       executeScript(this, config.script, editor);
+          //       this.view?.render();
+          //     });
+          //   }
+          // });
+
           traits.forEach((trait) => {
             if (trait.changeProp) {
               this.on(`change:${trait.name}`, () => {
                 const attrName = `data-${trait.name.replace(/([A-Z])/g, '-$1').toLowerCase()}`;
                 const traitValue = this.getTrait(trait.name)?.getValue();
-                this.addAttributes({ [attrName]: traitValue });
+
+                // ✅ КРИТИЧНО: Очищаем строковые значения от переносов строк
+                let cleanedValue = traitValue;
+                if (typeof traitValue === 'string') {
+                  cleanedValue = traitValue
+                    .replace(/[\r\n\t\f\v]/g, '')
+                    .replace(/\s{2,}/g, ' ')
+                    .trim();
+                }
+
+                this.addAttributes({ [attrName]: cleanedValue });
                 executeScript(this, config.script, editor);
                 this.view?.render();
               });
@@ -923,4 +999,9 @@ export function registerComponents(editor: Editor) {
 
     registeredTypes.add(config.type);
   });
+
+  console.log(
+    '✅ [WZ] Component registration complete. WZ-mappable types:',
+    mappableTypes
+  );
 }
