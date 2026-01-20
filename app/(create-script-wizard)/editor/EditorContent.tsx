@@ -51,23 +51,6 @@ export default function EditorContent() {
 
   const codeGeneration = useCodeGeneration();
 
-  const handleSaveAndNavigateToDashboard = async (dashboardId: string) => {
-    try {
-      // Сначала сохраняем виджет
-      await widgetSave.handleCreateWidgetTemplate();
-
-      // Затем переходим на дашборд
-      router.push(
-        sanitizePath(
-          `/dashboards/${dashboardId}?departmentId=${editorState.departmentId}`
-        )
-      );
-    } catch (error) {
-      console.error('Failed to save widget before navigation:', error);
-      throw error;
-    }
-  };
-
   const cleanComponentAttributes = (
     components: CanvasComponent[]
   ): CanvasComponent[] => {
@@ -119,7 +102,7 @@ export default function EditorContent() {
     const cleanedComponents = cleanComponentAttributes(allCanvasComponents);
     const templateJs = generateWidgetJS(cleanedComponents);
 
-    const finalJs = templateJs; // Только чистый WZ контроллер
+    const finalJs = templateJs;
 
     const htmlGenerator = editor.CodeManager.getGenerator('htmljs');
 
@@ -244,6 +227,22 @@ export default function EditorContent() {
     setIsSaving: editorState.setIsSaving,
     router
   });
+
+  // ✅ КРИТИЧНО: Функция для сохранения и навигации на дашборд
+  const handleSaveAndNavigateToDashboard = async (dashboardId: string) => {
+    try {
+      // Формируем URL дашборда
+      const dashboardUrl = sanitizePath(
+        `/dashboards/${dashboardId}?departmentId=${editorState.departmentId}`
+      );
+
+      // Сохраняем виджет с кастомным redirect
+      await widgetSave.handleCreateWidgetTemplate(dashboardUrl);
+    } catch (error) {
+      console.error('Failed to save widget before navigation:', error);
+      throw error;
+    }
+  };
 
   useEffect(() => {
     draftStateRef.current = {
