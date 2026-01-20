@@ -28,6 +28,148 @@ import { fetchApiKey } from "@/src/requests/getApiKey";
 import { PopupDashboard } from "./components/NewPopupDashboard/PopupDashboard";
 import { getDashboardParameters } from "@/src/requests/Dashboard/getDashboardParameters";
 import { sanitizePath } from "@/src/helpers/basePrefix";
+import { createWidgetDraftRequest } from "@/src/requests/Mapping/createWidgetDraftRequest";
+
+// ✅ Функция генерации уникального имени
+function generateUniqueName(
+  baseName: string,
+  existingItems: { name: string }[],
+): string {
+  const regex = new RegExp(`^${baseName}(?:_(\\d+))?$`);
+  let maxIndex = 0;
+
+  for (const item of existingItems) {
+    const match = item.name.match(regex);
+    if (match) {
+      const index = match[1] ? parseInt(match[1], 10) : 0;
+      maxIndex = Math.max(maxIndex, index);
+    }
+  }
+
+  const nextIndex = maxIndex + 1;
+  return nextIndex === 1 ? `${baseName}_1` : `${baseName}_${nextIndex}`;
+}
+
+// ✅ ПОЛНОСТЬЮ ПЕРЕРАБОТАННАЯ функция поиска оптимальной позиции
+function findOptimalPosition(
+  widgets: DashboardWidget[],
+  containerWidth: number,
+  containerHeight: number,
+  minWidth: number = 400,
+  minHeight: number = 400,
+): { x: number; y: number; w: number; h: number } {
+  console.log("🔍 findOptimalPosition called with:", {
+    widgetsCount: widgets.length,
+    containerWidth,
+    containerHeight,
+    minWidth,
+    minHeight,
+  });
+
+  // Если виджетов нет - занимаем весь дашборд
+  if (widgets.length === 0) {
+    console.log("✅ Empty dashboard - using full size");
+    return {
+      x: 0,
+      y: 0,
+      w: containerWidth,
+      h: containerHeight,
+    };
+  }
+
+  // Проверяем, есть ли свободное пространство для виджета заданного размера
+  const hasFreeSpace = (
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+  ): boolean => {
+    // Проверяем границы контейнера
+    if (x + w > containerWidth || y + h > containerHeight) {
+      return false;
+    }
+
+    // Проверяем пересечение с существующими виджетами
+    for (const widget of widgets) {
+      const hasOverlap = !(
+        x + w <= widget.x ||
+        x >= widget.x + widget.w ||
+        y + h <= widget.y ||
+        y >= widget.y + widget.h
+      );
+
+      if (hasOverlap) {
+        return false;
+      }
+    }
+
+    return true;
+  };
+
+  // Ищем самую большую свободную область
+  let bestArea = 0;
+  let bestPosition: { x: number; y: number; w: number; h: number } | null =
+    null;
+
+  // Стратегия 1: Поиск свободных областей
+  const step = 20; // Уменьшаем шаг для более точного поиска
+
+  for (let startY = 0; startY <= containerHeight - minHeight; startY += step) {
+    for (let startX = 0; startX <= containerWidth - minWidth; startX += step) {
+      if (!hasFreeSpace(startX, startY, minWidth, minHeight)) {
+        continue;
+      }
+
+      // Находим максимальную ширину
+      let maxWidth = minWidth;
+      for (let w = minWidth + step; w <= containerWidth - startX; w += step) {
+        if (hasFreeSpace(startX, startY, w, minHeight)) {
+          maxWidth = w;
+        } else {
+          break;
+        }
+      }
+
+      // Находим максимальную высоту
+      let maxHeight = minHeight;
+      for (let h = minHeight + step; h <= containerHeight - startY; h += step) {
+        if (hasFreeSpace(startX, startY, maxWidth, h)) {
+          maxHeight = h;
+        } else {
+          break;
+        }
+      }
+
+      const area = maxWidth * maxHeight;
+      if (area > bestArea) {
+        bestArea = area;
+        bestPosition = {
+          x: startX,
+          y: startY,
+          w: maxWidth,
+          h: maxHeight,
+        };
+      }
+    }
+  }
+
+  // Если нашли свободное место - возвращаем его
+  if (bestPosition && bestArea >= minWidth * minHeight) {
+    console.log("✅ Found free space:", bestPosition, "area:", bestArea);
+    return bestPosition;
+  }
+
+  // Стратегия 2: Если свободного пространства нет - размещаем в левом верхнем углу
+  console.log(
+    "⚠️ No free space found, placing at top-left corner with overlap",
+  );
+  return {
+    x: 0,
+    y: 0,
+    w: minWidth,
+    h: minHeight,
+  };
+}
 
 export const Dashboard = ({
   create,
@@ -51,12 +193,18 @@ export const Dashboard = ({
   const { toolbar, isSidebarFullOpened } = useAppSelector(
     (state) => state.common,
   );
-  const { tempDashboard, viewDashboardId, popup } = useAppSelector(
+  const { tempDashboard, viewDashboardId, popup, widgets } = useAppSelector(
     (state) => state.dashboard,
   );
 
   const gridWrapperRef = useRef<HTMLDivElement>(null);
   const wsRef = useRef<WebSocket | null>(null);
+
+  // ✅ Флаги для отслеживания добавления виджета
+  const widgetAddedRef = useRef<boolean>(false);
+  const addedWidgetIdRef = useRef<string | null>(null);
+  const widgetsRef = useRef<DashboardWidget[]>([]);
+
   const [gridWidth, setGridWidth] = useState<number>(0);
   const [gridHeight, setGridHeight] = useState<number>(0);
   const [isLoaded, setIsLoaded] = useState<boolean>(false);
@@ -69,6 +217,11 @@ export const Dashboard = ({
   const dashboardId = params?.id as string;
   const viewMode = searchParams.get("viewMode") === "true";
   const departmentId = searchParams.get("departmentId");
+
+  // ✅ Получаем параметры виджета из URL
+  const shouldAddWidget = searchParams.get("addWidget") === "true";
+  const widgetTemplateDraftId = searchParams.get("widgetTemplateDraftId");
+  const widgetName = searchParams.get("widgetName");
 
   const { value: isOpenStorage, toggle: toggleStorage } = useBoolean(false);
   const { value: isOpenDashboard, toggle: toggleDashboard } = useBoolean(false);
@@ -85,7 +238,12 @@ export const Dashboard = ({
 
   const transitionParameters = Object.fromEntries(
     Array.from(searchParams.entries()).filter(
-      ([key]) => key !== "viewMode" && key !== "departmentId",
+      ([key]) =>
+        key !== "viewMode" &&
+        key !== "departmentId" &&
+        key !== "addWidget" &&
+        key !== "widgetTemplateDraftId" &&
+        key !== "widgetName",
     ),
   );
   const { data: dashboard } = dashboardsAPI.useGetDashboardByIdQuery({
@@ -93,6 +251,11 @@ export const Dashboard = ({
     params: transitionParameters,
   });
   const [addWidgetActions] = widgetsAPI.useAddWidgetActionsMutation();
+
+  // ✅ Синхронизация ref с widgets
+  useEffect(() => {
+    widgetsRef.current = widgets;
+  }, [widgets]);
 
   const onToggleFullscreenMode = useCallback(() => {
     if (viewDashboardId) {
@@ -253,6 +416,194 @@ export const Dashboard = ({
     },
     [],
   );
+
+  // ✅ ИСПРАВЛЕНО: Автоматическое добавление виджета с ДЕБАГОМ
+  useEffect(() => {
+    const addWidgetToDashboard = async () => {
+      console.log("🔍 addWidgetToDashboard called", {
+        widgetAddedRef: widgetAddedRef.current,
+        shouldAddWidget,
+        widgetTemplateDraftId,
+        widgetName,
+        tempDashboard: !!tempDashboard,
+        dashboard: !!dashboard,
+      });
+
+      // Проверяем что виджет ещё не был добавлен
+      if (widgetAddedRef.current) {
+        console.log("⚠️ Widget already added, skipping...");
+        return;
+      }
+
+      if (
+        shouldAddWidget &&
+        widgetTemplateDraftId &&
+        widgetName &&
+        tempDashboard?.draftId &&
+        dashboard?.sessionId
+      ) {
+        try {
+          // Устанавливаем флаг ДО начала добавления
+          widgetAddedRef.current = true;
+
+          console.log("🚀 Adding widget to dashboard:", {
+            widgetTemplateDraftId,
+            widgetName,
+            dashboardDraftId: tempDashboard.draftId,
+            currentWidgetsCount: widgetsRef.current.length,
+          });
+
+          const currentWidgets = widgetsRef.current;
+
+          // Проверяем что виджет с таким widgetTemplateId ещё не добавлен
+          const existingWidget = currentWidgets.find(
+            (w) => w.widgetTemplateId === widgetTemplateDraftId,
+          );
+
+          if (
+            existingWidget &&
+            addedWidgetIdRef.current === widgetTemplateDraftId
+          ) {
+            console.log(
+              "⚠️ Widget with this templateId already exists, skipping...",
+            );
+
+            const newParams = new URLSearchParams(searchParams.toString());
+            newParams.delete("addWidget");
+            newParams.delete("widgetTemplateDraftId");
+            newParams.delete("widgetName");
+
+            router.replace(
+              `${window.location.pathname}?${newParams.toString()}`,
+              { scroll: false },
+            );
+            return;
+          }
+
+          addedWidgetIdRef.current = widgetTemplateDraftId;
+
+          // ✅ КРИТИЧНО: Используем реальные размеры или размеры из dashboard
+          const containerWidth = dashboardWidth || dashboard.modalWidth || 1920;
+          const containerHeight =
+            dashboardHeight || dashboard.modalHeight || 1080;
+          const minWidgetWidth = 400;
+          const minWidgetHeight = 400;
+
+          console.log("📏 Container dimensions:", {
+            dashboardWidth,
+            dashboardHeight,
+            containerWidth,
+            containerHeight,
+            modalWidth: dashboard.modalWidth,
+            modalHeight: dashboard.modalHeight,
+          });
+
+          const optimalPosition = findOptimalPosition(
+            currentWidgets,
+            containerWidth,
+            containerHeight,
+            minWidgetWidth,
+            minWidgetHeight,
+          );
+
+          console.log("📐 Optimal position calculated:", optimalPosition);
+
+          // Создаем draft виджета на дашборде
+          const content = await createWidgetDraftRequest(
+            tempDashboard.draftId,
+            widgetTemplateDraftId,
+            decodeURIComponent(widgetName),
+            optimalPosition.x,
+            optimalPosition.y,
+            optimalPosition.w,
+            optimalPosition.h,
+            undefined,
+            undefined,
+          );
+
+          console.log("✅ Widget draft created:", content);
+
+          const widget: DashboardWidget = {
+            id: crypto.randomUUID(),
+            type: "INFO_BLOCK",
+            preferredWidth: content.preferredWidth || optimalPosition.w,
+            preferredHeight: content.preferredHeight || optimalPosition.h,
+            name: generateUniqueName(
+              decodeURIComponent(widgetName),
+              currentWidgets,
+            ),
+            widgetTemplateId: widgetTemplateDraftId,
+            sourceId: content.draftId,
+            htmlRootUrl: content.htmlRootUrl,
+            x: optimalPosition.x,
+            y: optimalPosition.y,
+            w: optimalPosition.w,
+            h: optimalPosition.h,
+          };
+
+          console.log("🎯 Final widget object:", widget);
+
+          // Добавляем виджет на дашборд
+          dispatch(dashboardActions.addWidget(widget));
+
+          // Показываем уведомление
+          dispatch(
+            openSnackBarAction(
+              SnackType.success,
+              `Widget "${decodeURIComponent(widgetName)}" added to dashboard!`,
+              true,
+            ),
+          );
+
+          // Очищаем параметры из URL
+          const newParams = new URLSearchParams(searchParams.toString());
+          newParams.delete("addWidget");
+          newParams.delete("widgetTemplateDraftId");
+          newParams.delete("widgetName");
+
+          router.replace(
+            `${window.location.pathname}?${newParams.toString()}`,
+            { scroll: false },
+          );
+        } catch (error) {
+          console.error("❌ Failed to add widget to dashboard:", error);
+
+          // Сбрасываем флаг при ошибке
+          widgetAddedRef.current = false;
+          addedWidgetIdRef.current = null;
+
+          dispatch(
+            openSnackBarAction(
+              SnackType.error,
+              "Failed to add widget to dashboard",
+              true,
+            ),
+          );
+        }
+      }
+    };
+
+    addWidgetToDashboard();
+  }, [
+    shouldAddWidget,
+    widgetTemplateDraftId,
+    widgetName,
+    tempDashboard?.draftId,
+    dashboard?.sessionId,
+    dashboard?.modalWidth, // ✅ Добавлено
+    dashboard?.modalHeight, // ✅ Добавлено
+    dashboardWidth,
+    dashboardHeight,
+    dispatch,
+    router,
+    searchParams,
+  ]);
+
+  // ✅ Сброс флага при переходе на другой дашборд
+  useEffect(() => {
+    widgetAddedRef.current = false;
+    addedWidgetIdRef.current = null;
+  }, [dashboardId]);
 
   useEffect(() => {
     const fetchApiKeyAsync = async () => {

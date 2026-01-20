@@ -228,16 +228,29 @@ export default function EditorContent() {
     router
   });
 
-  // ✅ КРИТИЧНО: Функция для сохранения и навигации на дашборд
   const handleSaveAndNavigateToDashboard = async (dashboardId: string) => {
     try {
-      // Формируем URL дашборда
+      // ✅ Формируем URL дашборда
       const dashboardUrl = sanitizePath(
         `/dashboards/${dashboardId}?departmentId=${editorState.departmentId}`
       );
 
-      // Сохраняем виджет с кастомным redirect
-      await widgetSave.handleCreateWidgetTemplate(dashboardUrl);
+      // ✅ Сохраняем виджет с кастомным redirect (чтобы не было автоматического редиректа)
+      const widgetData =
+        await widgetSave.handleCreateWidgetTemplate(dashboardUrl);
+
+      if (!widgetData) {
+        throw new Error('Failed to save widget');
+      }
+
+      console.log('✅ Widget saved, navigating to dashboard:', widgetData);
+
+      // ✅ Добавляем параметры виджета в URL и переходим
+      const finalUrl = sanitizePath(
+        `/dashboards/${dashboardId}?departmentId=${editorState.departmentId}&addWidget=true&widgetTemplateDraftId=${widgetData.widgetTemplateId}&widgetName=${encodeURIComponent(widgetData.name)}`
+      );
+
+      router.push(finalUrl);
     } catch (error) {
       console.error('Failed to save widget before navigation:', error);
       throw error;
