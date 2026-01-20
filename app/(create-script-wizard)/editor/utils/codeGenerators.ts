@@ -373,7 +373,6 @@ initializeCharts();
 }
 
 export function generateWidgetJS(canvasComponents: CanvasComponent[]): string {
-  // ✅ Просто добавляем data-component-type, атрибуты УЖЕ очищены в collectCanvasComponents
   const componentsWithType = canvasComponents.map((comp) => ({
     ...comp,
     attributes: {
@@ -384,7 +383,6 @@ export function generateWidgetJS(canvasComponents: CanvasComponent[]): string {
 
   const componentsJSON = JSON.stringify(componentsWithType);
 
-  // ✅ Собираем только нужные обработчики
   const usedTypes = new Set(canvasComponents.map((c) => c.type));
   const handlerEntries: string[] = [];
 
@@ -423,7 +421,7 @@ if (canvasComponents.length > 0) {
 }
 
 // ========================================
-// COMPONENT HANDLERS
+// HELPER FUNCTIONS
 // ========================================
 
 function copyAllStyles(sourceElement, targetElement) {
@@ -432,6 +430,43 @@ function copyAllStyles(sourceElement, targetElement) {
     var propertyName = computedStyles[i];
     var propertyValue = computedStyles.getPropertyValue(propertyName);
     targetElement.style.setProperty(propertyName, propertyValue);
+  }
+}
+
+function copyAllStylesRecursive(sourceElement, targetElement) {
+  if (sourceElement.style.cssText) {
+    targetElement.style.cssText = sourceElement.style.cssText;
+  }
+  
+  var computedStyles = window.getComputedStyle(sourceElement);
+  for (var i = 0; i < computedStyles.length; i++) {
+    var propertyName = computedStyles[i];
+    var propertyValue = computedStyles.getPropertyValue(propertyName);
+    
+    if (!propertyName.startsWith('--')) {
+      targetElement.style.setProperty(propertyName, propertyValue);
+    }
+  }
+  
+  var cssText = computedStyles.cssText || '';
+  var allProps = cssText.split(';');
+  allProps.forEach(function(prop) {
+    var trimmed = prop.trim();
+    if (trimmed.startsWith('--')) {
+      var colonIndex = trimmed.indexOf(':');
+      if (colonIndex > -1) {
+        var varName = trimmed.substring(0, colonIndex).trim();
+        var varValue = trimmed.substring(colonIndex + 1).trim();
+        targetElement.style.setProperty(varName, varValue);
+      }
+    }
+  });
+  
+  var sourceChildren = sourceElement.children;
+  var targetChildren = targetElement.children;
+  
+  for (var i = 0; i < sourceChildren.length && i < targetChildren.length; i++) {
+    copyAllStylesRecursive(sourceChildren[i], targetChildren[i]);
   }
 }
 
@@ -450,6 +485,9 @@ function clearChartClones(chartContainer) {
   });
 }
 
+// ========================================
+// COMPONENT HANDLERS
+// ========================================
 
 var componentHandlers = {
 ${handlersCode}
@@ -546,8 +584,6 @@ function fetchAndProcess(wzComponentName, filters) {
         if (!response || !response[0]) return;
         
         var content = response[0].content;
-        
-        // ✅ КРИТИЧНО: Получаем информацию о Storage и колонке
         var storageId = response[0].storageId;
         var columnName = response[0].columnName || response[0].label || null;
         
@@ -560,13 +596,10 @@ function fetchAndProcess(wzComponentName, filters) {
             return Array.isArray(row) ? row : [row];
         });
         
-        // ✅ Для th компонентов добавляем columnName
         if (mapping.type === 'th') {
-            // Если columnName не пришёл в response, пытаемся получить из Storage
             if (!columnName && storageId) {
                 WZ.getStorage(storageId, function(storage) {
                     if (storage && storage.columns) {
-                        // Ищем колонку по wzComponentName (обычно это ID или имя колонки)
                         var column = storage.columns.find(function(col) {
                             return col.id === wzComponentName || col.name === wzComponentName;
                         });
@@ -622,11 +655,9 @@ function updateComponent(mapping, data) {
       return;
     }
     
-    // ✅ КРИТИЧНО: Для chart-axis-x и chart-axis-y нужен CHART элемент
     var targetElement = element;
     
     if (mapping.type === 'chart-axis-x' || mapping.type === 'chart-axis-y') {
-      // Ищем chart по data-chart-id
       var chartId = element.getAttribute('data-chart-id');
       if (chartId) {
         targetElement = document.getElementById(chartId);
@@ -645,7 +676,6 @@ function updateComponent(mapping, data) {
     
     var handler = componentHandlers[mapping.type] || componentHandlers['default'];
     
-    // ✅ Передаём config с нужными параметрами
     var config = {};
     
     if (mapping.type === 'th') {
@@ -662,13 +692,12 @@ function updateComponent(mapping, data) {
     console.log('🚀 [Update] Calling handler for element:', targetElement.id);
     
     try {
-        handler(targetElement, data, config);  // ← Передаём targetElement!
+        handler(targetElement, data, config);
     } catch (error) {
         console.error('❌ [Update] Handler error:', error);
         console.error('Stack:', error.stack);
     }
 }
-
 
 function clearComponent(mapping) {
     var containerSelector = mapping.containerSelector || mapping.selector;
@@ -1895,7 +1924,9 @@ export function collectCanvasComponents(
   const tagName = comp.get('tagName')?.toLowerCase();
   const componentId = comp.getId();
 
-  // ✅ КРИТИЧНО: Для chart собираем и основной компонент и его дочерние X/Y
+  // ========================================
+  // CHART COMPONENT (с дочерними X/Y)
+  // ========================================
   if (componentType === 'chart') {
     const rawAttributes = comp.getAttributes() || {};
     const cleanAttributes: Record<string, any> = {};
@@ -1919,7 +1950,7 @@ export function collectCanvasComponents(
       }
     });
 
-    // ✅ Добавляем основной chart компонент
+    // Добавляем основной chart компонент
     components.push({
       id: componentId,
       type: 'chart',
@@ -1933,7 +1964,7 @@ export function collectCanvasComponents(
 
     console.log('✅ [Collect] Added chart component:', componentId);
 
-    // ✅ КРИТИЧНО: Ищем дочерние X и Y компоненты
+    // Ищем дочерние X и Y компоненты
     const children = comp.components();
 
     children.forEach((child: Component) => {
@@ -1945,7 +1976,7 @@ export function collectCanvasComponents(
           id: childId,
           type: childType,
           tagName: 'virtual',
-          selector: `#${componentId}`, // Указывает на родительский chart
+          selector: `#${componentId}`,
           componentId: childType,
           traits: [],
           attributes: {
@@ -1959,7 +1990,74 @@ export function collectCanvasComponents(
       }
     });
   }
-  // ✅ Остальные компоненты
+  // ========================================
+  // CHECKBOX-GROUP COMPONENT (с дочерним checkbox-label)
+  // ========================================
+  else if (componentType === 'checkbox-group') {
+    const rawAttributes = comp.getAttributes() || {};
+    const cleanAttributes: Record<string, any> = {};
+
+    Object.keys(rawAttributes).forEach((key) => {
+      const value = rawAttributes[key];
+
+      if (typeof value === 'string') {
+        cleanAttributes[key] = value
+          .replace(/[\r\n\t\f\v]/g, '')
+          .replace(/\s{2,}/g, ' ')
+          .trim();
+      } else if (typeof value === 'object' && value !== null) {
+        const stringified = JSON.stringify(value);
+        cleanAttributes[key] = stringified
+          .replace(/[\r\n\t\f\v]/g, '')
+          .replace(/\s{2,}/g, ' ')
+          .trim();
+      } else {
+        cleanAttributes[key] = value;
+      }
+    });
+
+    // Добавляем основной checkbox-group компонент
+    components.push({
+      id: componentId,
+      type: 'checkbox-group',
+      tagName: 'div',
+      selector: `#${componentId}`,
+      componentId: 'checkbox-group',
+      traits: comp.get('traits')?.map((t: any) => t.get('name')) || [],
+      attributes: cleanAttributes,
+      classes: comp.get('classes')?.map((c: any) => c.getName()) || []
+    });
+
+    console.log('✅ [Collect] Added checkbox-group component:', componentId);
+
+    // ✅ КРИТИЧНО: Ищем дочерний checkbox-label
+    const labelElement = comp.find('.checkbox-label')[0];
+    if (labelElement) {
+      const labelId = labelElement.getId();
+
+      components.push({
+        id: labelId,
+        type: 'checkbox-label',
+        tagName: 'virtual',
+        selector: `#${componentId}`, // ← Указывает на checkbox-group!
+        componentId: 'checkbox-label',
+        traits: [],
+        attributes: {
+          'data-checkbox-group-id': componentId,
+          'data-component-type': 'checkbox-label'
+        },
+        classes: []
+      });
+
+      console.log(
+        '✅ [Collect] Added checkbox-label for checkbox-group:',
+        componentId
+      );
+    }
+  }
+  // ========================================
+  // ОСТАЛЬНЫЕ КОМПОНЕНТЫ
+  // ========================================
   else {
     const isMappable =
       mappableTypes.includes(componentType) || tagName === 'th';
@@ -2009,10 +2107,18 @@ export function collectCanvasComponents(
     }
   }
 
-  // Рекурсия для дочерних компонентов (НО не для chart-axis-x/y, они уже обработаны)
+  // ========================================
+  // РЕКУРСИЯ (исключаем уже обработанные дочерние элементы)
+  // ========================================
   comp.get('components')?.forEach((child: Component) => {
     const childType = child.get('type');
-    if (childType !== 'chart-axis-x' && childType !== 'chart-axis-y') {
+
+    // Пропускаем уже обработанные дочерние компоненты
+    if (
+      childType !== 'chart-axis-x' &&
+      childType !== 'chart-axis-y' &&
+      !child.getClasses().includes('checkbox-label')
+    ) {
       collectCanvasComponents(child, components);
     }
   });

@@ -136,20 +136,26 @@ export const HANDLER_TEMPLATES = {
     console.log('📊 [Checkbox] Processing', data.length, 'rows');
     
     var wrapper = element.querySelector('.checkbox-wrapper');
-    if (!wrapper) return;
+    if (!wrapper) {
+      console.warn('⚠️ [Checkbox] .checkbox-wrapper not found');
+      return;
+    }
     
     var container = element;
     var isOriginal = !wrapper.hasAttribute('data-cloned');
     
     if (isOriginal && data.length > 1) {
+      // Очищаем существующие клоны
       var existingClones = container.querySelectorAll('.checkbox-wrapper[data-cloned="true"]');
       existingClones.forEach(function(clone) { clone.remove(); });
       
       var clones = [];
+      
       data.forEach(function(row, index) {
         var labelText = 'Checkbox';
         var isChecked = false;
         
+        // Парсим данные
         if (Array.isArray(row)) {
           var firstValue = row[0];
           if (typeof firstValue === 'object' && firstValue !== null) {
@@ -173,18 +179,25 @@ export const HANDLER_TEMPLATES = {
           }
         }
         
+        // ✅ Клонируем wrapper
         var clone = wrapper.cloneNode(true);
         clone.setAttribute('data-cloned', 'true');
         clone.setAttribute('data-row-index', index);
         clone.removeAttribute('id');
-        copyAllStyles(wrapper, clone);
         
+        // ✅ КРИТИЧНО: Копируем стили рекурсивно
+        copyAllStylesRecursive(wrapper, clone);
+        
+        console.log('📊 [Checkbox] Clone', index, 'label:', labelText, 'checked:', isChecked);
+        
+        // Обновляем label
         var labelEl = clone.querySelector('.checkbox-label');
         if (labelEl) {
           labelEl.textContent = String(labelText);
           labelEl.removeAttribute('id');
         }
         
+        // Обновляем checkbox
         var inputEl = clone.querySelector('.checkbox-input, input[type="checkbox"]');
         if (inputEl) {
           inputEl.checked = isChecked;
@@ -197,10 +210,19 @@ export const HANDLER_TEMPLATES = {
         clones.push(clone);
       });
       
+      // Прячем оригинальный wrapper
       wrapper.style.display = 'none';
       wrapper.setAttribute('data-template', 'true');
-      clones.forEach(function(clone) { container.appendChild(clone); });
+      
+      // Добавляем клоны
+      clones.forEach(function(clone) { 
+        container.appendChild(clone); 
+      });
+      
+      console.log('✅ [Checkbox] Created', clones.length, 'clones');
+      
     } else if (isOriginal && data.length === 1) {
+      // Один элемент - обновляем оригинал
       wrapper.style.display = '';
       wrapper.removeAttribute('data-template');
       
@@ -232,158 +254,11 @@ export const HANDLER_TEMPLATES = {
       
       var inputEl = wrapper.querySelector('.checkbox-input, input[type="checkbox"]');
       if (inputEl) inputEl.checked = isChecked;
+      
+      console.log('✅ [Checkbox] Updated single checkbox');
     }
   }`,
 
-  //   tabs: `function(element, data, config) {
-  //   if (!element || !data || data.length === 0) return;
-  //   console.log('📊 [Tabs] Processing', data.length, 'rows');
-
-  //   var tabsNav = element.querySelector('.tabs-nav');
-  //   var tabsContent = element.querySelector('.tabs-content');
-  //   if (!tabsNav || !tabsContent) return;
-
-  //   // ✅ КРИТИЧНО: Уничтожаем существующие графики перед сохранением
-  //   var existingPanes = tabsContent.querySelectorAll('.tab-pane');
-  //   existingPanes.forEach(function(pane) {
-  //     var canvases = pane.querySelectorAll('canvas');
-  //     canvases.forEach(function(canvas) {
-  //       if (canvas.chartInstance) {
-  //         console.log('🗑️ [Tabs] Destroying chart instance');
-  //         canvas.chartInstance.destroy();
-  //         canvas.chartInstance = null;
-  //       }
-  //     });
-  //   });
-
-  //   // Сохраняем существующий контент из tab-pane
-  //   var existingContent = {};
-  //   existingPanes.forEach(function(pane, index) {
-  //     var allChildren = Array.from(pane.children);
-
-  //     if (allChildren.length > 0) {
-  //       existingContent[index] = allChildren.map(function(el) {
-  //         var clone = el.cloneNode(true);
-
-  //         if (el.classList.contains('placeholder-text')) {
-  //           var hasRealContent = el.querySelector('[data-component-id], [data-component-type]');
-  //           if (hasRealContent) {
-  //             return clone;
-  //           }
-  //           return null;
-  //         }
-
-  //         return clone;
-  //       }).filter(function(el) { return el !== null; });
-  //     }
-  //   });
-
-  //   console.log('💾 [Tabs] Saved existing content for', Object.keys(existingContent).length, 'tabs');
-
-  //   // Очищаем навигацию и контент
-  //   tabsNav.innerHTML = '';
-  //   tabsContent.innerHTML = '';
-
-  //   data.forEach(function(row, index) {
-  //     var labelText = 'Tab';
-  //     var contentText = '';
-
-  //     if (Array.isArray(row)) {
-  //       var firstValue = row[0];
-  //       if (typeof firstValue === 'object' && firstValue !== null) {
-  //         labelText = firstValue.values ? firstValue.values[0] : (firstValue.value || firstValue.name || Object.values(firstValue)[0] || 'Tab');
-  //       } else {
-  //         labelText = firstValue != null ? String(firstValue) : 'Tab';
-  //       }
-
-  //       if (row.length > 1) {
-  //         var secondValue = row[1];
-  //         if (typeof secondValue === 'object' && secondValue !== null) {
-  //           contentText = secondValue.values ? secondValue.values[0] : (secondValue.value || Object.values(secondValue)[0] || '');
-  //         } else {
-  //           contentText = secondValue != null ? String(secondValue) : '';
-  //         }
-  //       }
-  //     }
-
-  //     var tabId = 'tab-' + index + '-' + Date.now();
-  //     var isFirst = index === 0;
-
-  //     // Создаём кнопку вкладки
-  //     var tabButton = document.createElement('button');
-  //     tabButton.className = 'tab-button' + (isFirst ? ' active' : '');
-  //     tabButton.setAttribute('data-tab', tabId);
-  //     tabButton.textContent = labelText;
-  //     tabsNav.appendChild(tabButton);
-
-  //     // Создаём панель вкладки
-  //     var tabPane = document.createElement('div');
-  //     tabPane.className = 'tab-pane' + (isFirst ? ' active' : '');
-  //     tabPane.setAttribute('data-tab', tabId);
-  //     tabPane.setAttribute('data-container', 'true');
-
-  //     // Восстанавливаем сохранённый контент если он есть
-  //     if (existingContent[index] && existingContent[index].length > 0) {
-  //       console.log('♻️ [Tabs] Restoring', existingContent[index].length, 'elements for tab', index);
-  //       existingContent[index].forEach(function(el) {
-  //         tabPane.appendChild(el);
-  //       });
-
-  //       if (contentText) {
-  //         var contentDiv = document.createElement('div');
-  //         contentDiv.className = 'placeholder-text';
-  //         contentDiv.textContent = contentText;
-  //         tabPane.appendChild(contentDiv);
-  //       }
-  //     } else {
-  //       var contentDiv = document.createElement('div');
-  //       contentDiv.className = 'placeholder-text';
-  //       contentDiv.textContent = contentText || ('Content for ' + labelText);
-  //       tabPane.appendChild(contentDiv);
-  //     }
-
-  //     tabsContent.appendChild(tabPane);
-  //   });
-
-  //   // Инициализация обработчиков табов
-  //   if (typeof initTabsStandalone === 'function') {
-  //     initTabsStandalone();
-  //   }
-
-  //   // ✅ КРИТИЧНО: Переинициализируем ВСЕ графики
-  //   console.log('🔄 [Tabs] Reinitializing charts...');
-
-  //   setTimeout(function() {
-  //     // Переинициализация Chart.js графиков
-  //     var chartContainers = element.querySelectorAll('[data-component-id="chart"], [data-component-id="bar-chart"], [data-component-id="pie-chart-json"]');
-
-  //     chartContainers.forEach(function(container) {
-  //       var canvas = container.querySelector('canvas');
-  //       if (!canvas) return;
-
-  //       console.log('🎨 [Tabs] Reinitializing chart:', container.getAttribute('data-component-id'));
-
-  //       var componentId = container.getAttribute('data-component-id');
-
-  //       // Вызываем соответствующую функцию инициализации
-  //       if (componentId === 'pie-chart-json') {
-  //         if (typeof initPieChartComponents === 'function') {
-  //           initPieChartComponents(componentId);
-  //         }
-  //       } else if (componentId === 'bar-chart') {
-  //         if (typeof initBarChartComponents === 'function') {
-  //           initBarChartComponents(componentId);
-  //         }
-  //       } else if (componentId === 'chart') {
-  //         if (typeof initChartComponents === 'function') {
-  //           initChartComponents(componentId);
-  //         }
-  //       }
-  //     });
-
-  //     console.log('✅ [Tabs] Charts reinitialized');
-  //   }, 150);
-  // }`
   tabs: `function(element, data, config) {
   if (!element || !data || data.length === 0) return;
   console.log('📊 [Tabs] Processing', data.length, 'rows');
@@ -872,121 +747,6 @@ export const HANDLER_TEMPLATES = {
       console.error('Stack:', error.stack);
     }
   }`,
-  // chart: `function(element, data, config) {
-  //   // ✅ Chart поддерживает ТОЛЬКО оси, не клонирование
-  //   if (!config.axis) {
-  //     console.log('⚠️ [Chart] Chart component does not support direct data mapping.');
-  //     console.log('💡 [Chart] Please map data to chart-axis-x and chart-axis-y instead.');
-  //     return;
-  //   }
-
-  //   console.log('📊 [Chart] Processing axis:', config.axis, 'with', data.length, 'points');
-  //   console.log('📊 [Chart] Element ID:', element.id);
-  //   console.log('📊 [Chart] Sample data:', data.slice(0, 3));
-
-  //   // Инициализируем storage
-  //   if (!element.chartDataStorage) {
-  //     element.chartDataStorage = { X: null, Y: null };
-  //     console.log('🆕 [Chart] Created NEW chartDataStorage');
-  //   } else {
-  //     console.log('♻️ [Chart] REUSING chartDataStorage');
-  //   }
-
-  //   // Сохраняем данные для оси
-  //   element.chartDataStorage[config.axis] = data;
-  //   console.log('✅ [Chart] Saved', config.axis, 'axis data:', data.length, 'items');
-
-  //   // Проверяем наличие обеих осей
-  //   if (!element.chartDataStorage.X || !element.chartDataStorage.Y) {
-  //     console.log('⏳ [Chart] Waiting for both axes. Current:', {
-  //       X: element.chartDataStorage.X ? element.chartDataStorage.X.length : 'not set',
-  //       Y: element.chartDataStorage.Y ? element.chartDataStorage.Y.length : 'not set'
-  //     });
-  //     return;
-  //   }
-
-  //   console.log('🎉 [Chart] BOTH AXES READY!');
-
-  //   // Парсим данные
-  //   function parseAxisData(rawData) {
-  //     return rawData.map(function(row) {
-  //       var val = Array.isArray(row) ? row[0] : row;
-  //       if (val == null || val === '') return null;
-
-  //       var num = Number(String(val).replace(',', '.'));
-  //       return Number.isFinite(num) ? num : String(val);
-  //     }).filter(function(v) { return v !== null; });
-  //   }
-
-  //   var xData = parseAxisData(element.chartDataStorage.X);
-  //   var yData = parseAxisData(element.chartDataStorage.Y);
-
-  //   console.log('📊 [Chart] Parsed data:', {
-  //     X: xData.length + ' items',
-  //     Y: yData.length + ' items',
-  //     xSample: xData.slice(0, 3),
-  //     ySample: yData.slice(0, 3)
-  //   });
-
-  //   if (!xData.length || !yData.length) {
-  //     console.warn('⚠️ [Chart] Empty data after parsing');
-  //     return;
-  //   }
-
-  //   // Создаём точки (используем минимальную длину)
-  //   var minLength = Math.min(xData.length, yData.length);
-  //   var points = [];
-
-  //   for (var i = 0; i < minLength; i++) {
-  //     points.push({
-  //       label: String(xData[i]),
-  //       value: yData[i] || 0,
-  //       color: '#4170FF'
-  //     });
-  //   }
-
-  //   console.log('📊 [Chart] Created', points.length, 'points');
-  //   console.log('📊 [Chart] First 3 points:', points.slice(0, 3));
-
-  //   var canvas = element.querySelector('canvas');
-  //   if (!canvas) {
-  //     console.error('❌ [Chart] Canvas not found');
-  //     return;
-  //   }
-
-  //   var chartType = element.getAttribute('data-chart-type') || 'line';
-  //   var title = element.getAttribute('data-title') || 'Chart';
-  //   var subTitle = element.getAttribute('data-sub-title') || '';
-  //   var infoText = element.getAttribute('data-info-text') || '';
-
-  //   // Уничтожаем старый instance
-  //   if (canvas.chartInstance) {
-  //     canvas.chartInstance.destroy();
-  //     console.log('🗑️ [Chart] Destroyed old instance');
-  //   }
-
-  //   // Создаём chart data
-  //   var chartData = [{
-  //     id: 'layer-1',
-  //     name: 'Data',
-  //     color: '#4170FF',
-  //     points: points
-  //   }];
-
-  //   console.log('📋 [Chart] Rendering with', chartData[0].points.length, 'points');
-
-  //   try {
-  //     if (typeof window.renderChart === 'function') {
-  //       window.renderChart(canvas, chartData, chartType, title, subTitle, infoText, element);
-  //       console.log('✅ [Chart] Rendered successfully!');
-  //     } else {
-  //       console.error('❌ [Chart] renderChart function not found');
-  //     }
-  //   } catch (error) {
-  //     console.error('❌ [Chart] Render error:', error);
-  //     console.error('Stack:', error.stack);
-  //   }
-  // }`,
   'chart-axis-x': `function(element, data, config) {
     console.log('📊 [Chart-X] Received X axis data:', data.length, 'points');
     console.log('📊 [Chart-X] Sample data:', data.slice(0, 3));

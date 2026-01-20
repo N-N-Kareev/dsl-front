@@ -283,41 +283,103 @@ export const useCodeGeneration = () => {
     }
   }, []);
 
+  // const formatJS = useCallback((js: string): string => {
+  //   if (!js || js.trim() === '') return js;
+
+  //   try {
+  //     // ✅ КРИТИЧНО: Защищаем JSON строки от форматирования
+  //     const jsonPlaceholders: Map<string, string> = new Map();
+  //     let placeholderIndex = 0;
+
+  //     // Сохраняем все строки с JSON (внутри двойных и одинарных кавычек)
+  //     const protectedJs = js.replace(
+  //       /"([^"\\]|\\.)*"|'([^'\\]|\\.)*'/g,
+  //       (match) => {
+  //         // Проверяем содержимое строки (убираем кавычки)
+  //         const content = match.slice(1, -1);
+
+  //         // Если строка содержит JSON (начинается с [ или { или содержит много {})
+  //         if (
+  //           content.startsWith('[') ||
+  //           content.startsWith('{') ||
+  //           (content.includes('{') && content.includes('}'))
+  //         ) {
+  //           const placeholder = `__JSON_PLACEHOLDER_${placeholderIndex}__`;
+  //           jsonPlaceholders.set(placeholder, match);
+  //           placeholderIndex++;
+  //           return placeholder;
+  //         }
+  //         return match;
+  //       }
+  //     );
+
+  //     // Форматируем код БЕЗ JSON строк
+  //     const formatted = protectedJs
+  //       .replace(/{/g, ' {\n')
+  //       .replace(/}/g, '\n}\n')
+  //       .replace(/;/g, ';\n')
+  //       .replace(/\n\s*\n/g, '\n')
+  //       .split('\n')
+  //       .map((line) => {
+  //         const trimmed = line.trim();
+  //         if (trimmed === '') return '';
+
+  //         let indent = 0;
+  //         if (trimmed.startsWith('}') || trimmed.startsWith(')')) {
+  //           indent = -1;
+  //         }
+
+  //         const currentIndent = Math.max(
+  //           0,
+  //           (line.match(/^(\s*)/)?.[0].length || 0) / 2 + indent
+  //         );
+  //         return '  '.repeat(currentIndent) + trimmed;
+  //       })
+  //       .filter((line) => line !== '')
+  //       .join('\n')
+  //       .trim();
+
+  //     // ✅ КРИТИЧНО: Восстанавливаем JSON строки на их места
+  //     let result = formatted;
+  //     jsonPlaceholders.forEach((original, placeholder) => {
+  //       result = result.replace(placeholder, original);
+  //     });
+
+  //     console.log(
+  //       '🔧 [formatJS] Protected JSON strings:',
+  //       jsonPlaceholders.size
+  //     );
+
+  //     return result;
+  //   } catch (error) {
+  //     console.warn('Failed to format JS, returning original:', error);
+  //     return js;
+  //   }
+  // }, []);
+
   const formatJS = useCallback((js: string): string => {
     if (!js || js.trim() === '') return js;
 
     try {
-      // ✅ КРИТИЧНО: Защищаем JSON строки от форматирования
-      const jsonPlaceholders: Map<string, string> = new Map();
+      const stringPlaceholders: Map<string, string> = new Map();
       let placeholderIndex = 0;
 
-      // Сохраняем все строки с JSON (внутри двойных и одинарных кавычек)
+      // ✅ КРИТИЧНО: Сохраняем ВСЕ строковые литералы (не только JSON)
       const protectedJs = js.replace(
         /"([^"\\]|\\.)*"|'([^'\\]|\\.)*'/g,
         (match) => {
-          // Проверяем содержимое строки (убираем кавычки)
-          const content = match.slice(1, -1);
-
-          // Если строка содержит JSON (начинается с [ или { или содержит много {})
-          if (
-            content.startsWith('[') ||
-            content.startsWith('{') ||
-            (content.includes('{') && content.includes('}'))
-          ) {
-            const placeholder = `__JSON_PLACEHOLDER_${placeholderIndex}__`;
-            jsonPlaceholders.set(placeholder, match);
-            placeholderIndex++;
-            return placeholder;
-          }
-          return match;
+          const placeholder = `__STRING_PLACEHOLDER_${placeholderIndex}__`;
+          stringPlaceholders.set(placeholder, match);
+          placeholderIndex++;
+          return placeholder;
         }
       );
 
-      // Форматируем код БЕЗ JSON строк
+      // Форматируем код БЕЗ строковых литералов
       const formatted = protectedJs
         .replace(/{/g, ' {\n')
         .replace(/}/g, '\n}\n')
-        .replace(/;/g, ';\n')
+        .replace(/;/g, ';\n') // ← Теперь безопасно!
         .replace(/\n\s*\n/g, '\n')
         .split('\n')
         .map((line) => {
@@ -339,16 +401,13 @@ export const useCodeGeneration = () => {
         .join('\n')
         .trim();
 
-      // ✅ КРИТИЧНО: Восстанавливаем JSON строки на их места
+      // ✅ Восстанавливаем ВСЕ строковые литералы
       let result = formatted;
-      jsonPlaceholders.forEach((original, placeholder) => {
-        result = result.replace(placeholder, original);
+      stringPlaceholders.forEach((original, placeholder) => {
+        result = result.replace(new RegExp(placeholder, 'g'), original);
       });
 
-      console.log(
-        '🔧 [formatJS] Protected JSON strings:',
-        jsonPlaceholders.size
-      );
+      console.log('🔧 [formatJS] Protected strings:', stringPlaceholders.size);
 
       return result;
     } catch (error) {
