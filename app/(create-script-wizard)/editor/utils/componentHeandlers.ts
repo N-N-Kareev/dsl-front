@@ -1,5 +1,3 @@
-// src/features/editor/utils/componentHandlers.ts
-
 export const HANDLER_TEMPLATES = {
   'label-text': `function(element, data, config) {
     if (!element || !data || data.length === 0) return;
@@ -608,149 +606,56 @@ export const HANDLER_TEMPLATES = {
   console.log('✅ [Table] Table mapping complete');
 }`,
   chart: `function(element, data, config) {
-    // ✅ Chart поддерживает ТОЛЬКО оси, не клонирование
-    if (!config.axis) {
-      console.log('⚠️ [Chart] Chart component does not support direct data mapping.');
-      console.log('💡 [Chart] Please map data to chart-axis-x and chart-axis-y instead.');
+    // ✅ Chart поддерживает оси и слои
+    if (!config.axis && !config.layerId) {
+      console.log('⚠️ [Chart] Chart component requires axis or layerId config.');
+      console.log('💡 [Chart] Use chart-axis-x, chart-axis-y, or chart-layer-{id}');
       return;
     }
-    
-    console.log('📊 [Chart] Processing axis:', config.axis, 'with', data.length, 'points');
-    console.log('📊 [Chart] Element ID:', element.id);
-    console.log('📊 [Chart] Sample data:', data.slice(0, 3));
     
     // Инициализируем storage
     if (!element.chartDataStorage) {
-      element.chartDataStorage = { X: null, Y: null };
-      console.log('🆕 [Chart] Created NEW chartDataStorage');
-    } else {
-      console.log('♻️ [Chart] REUSING chartDataStorage');
+      element.chartDataStorage = { 
+        X: null, 
+        Y: null,
+        layers: {}  // ✅ НОВОЕ: Хранилище для слоёв
+      };
+      console.log('🆕 [Chart] Created NEW chartDataStorage with layers');
     }
     
-    // Сохраняем данные для оси
-    element.chartDataStorage[config.axis] = data;
-    console.log('✅ [Chart] Saved', config.axis, 'axis data:', data.length, 'items');
-    
-    // Проверяем наличие обеих осей
-    if (!element.chartDataStorage.X || !element.chartDataStorage.Y) {
-      console.log('⏳ [Chart] Waiting for both axes. Current:', {
-        X: element.chartDataStorage.X ? element.chartDataStorage.X.length : 'not set',
-        Y: element.chartDataStorage.Y ? element.chartDataStorage.Y.length : 'not set'
-      });
+    // ✅ НОВОЕ: Обработка данных для слоя
+    if (config.layerId) {
+      console.log('📊 [Chart] Processing layer:', config.layerId, 'with', data.length, 'points');
+      element.chartDataStorage.layers[config.layerId] = data;
+      console.log('✅ [Chart] Saved layer data:', config.layerId);
+      
+      // Пересчитываем chart с новыми данными слоя
+      renderChartWithLayers(element);
       return;
     }
     
-    console.log('🎉 [Chart] BOTH AXES READY!');
-    
-    // ✅ КРИТИЧНО: Читаем оригинальный цвет из data-chart-data
-    var layerColor = '#4170FF'; // default
-    var layerName = 'Data';
-    
-    try {
-      var chartDataAttr = element.getAttribute('data-chart-data');
-      if (chartDataAttr) {
-        var parsedChartData = JSON.parse(chartDataAttr);
-        if (parsedChartData && parsedChartData.length > 0 && parsedChartData[0].color) {
-          layerColor = parsedChartData[0].color;
-          console.log('🎨 [Chart] Using layer color from data-chart-data:', layerColor);
-        }
-        if (parsedChartData && parsedChartData.length > 0 && parsedChartData[0].name) {
-          layerName = parsedChartData[0].name;
-          console.log('📋 [Chart] Using layer name from data-chart-data:', layerName);
-        }
+    // Обработка данных для оси
+    if (config.axis) {
+      console.log('📊 [Chart] Processing axis:', config.axis, 'with', data.length, 'points');
+      element.chartDataStorage[config.axis] = data;
+      console.log('✅ [Chart] Saved', config.axis, 'axis data:', data.length, 'items');
+      
+      // Проверяем наличие обеих осей
+      if (!element.chartDataStorage.X || !element.chartDataStorage.Y) {
+        console.log('⏳ [Chart] Waiting for both axes');
+        return;
       }
-    } catch (e) {
-      console.warn('⚠️ [Chart] Failed to parse data-chart-data, using default color');
-    }
-    
-    // Парсим данные
-    function parseAxisData(rawData) {
-      return rawData.map(function(row) {
-        var val = Array.isArray(row) ? row[0] : row;
-        if (val == null || val === '') return null;
-        
-        var num = Number(String(val).replace(',', '.'));
-        return Number.isFinite(num) ? num : String(val);
-      }).filter(function(v) { return v !== null; });
-    }
-    
-    var xData = parseAxisData(element.chartDataStorage.X);
-    var yData = parseAxisData(element.chartDataStorage.Y);
-    
-    console.log('📊 [Chart] Parsed data:', {
-      X: xData.length + ' items',
-      Y: yData.length + ' items',
-      xSample: xData.slice(0, 3),
-      ySample: yData.slice(0, 3)
-    });
-    
-    if (!xData.length || !yData.length) {
-      console.warn('⚠️ [Chart] Empty data after parsing');
-      return;
-    }
-    
-    // Создаём точки (используем минимальную длину)
-    var minLength = Math.min(xData.length, yData.length);
-    var points = [];
-    
-    for (var i = 0; i < minLength; i++) {
-      points.push({
-        label: String(xData[i]),
-        value: yData[i] || 0,
-        color: layerColor  // ✅ Используем цвет из data-chart-data
-      });
-    }
-    
-    console.log('📊 [Chart] Created', points.length, 'points with color:', layerColor);
-    console.log('📊 [Chart] First 3 points:', points.slice(0, 3));
-    
-    var canvas = element.querySelector('canvas');
-    if (!canvas) {
-      console.error('❌ [Chart] Canvas not found');
-      return;
-    }
-    
-    var chartType = element.getAttribute('data-chart-type') || 'line';
-    var title = element.getAttribute('data-title') || 'Chart';
-    var subTitle = element.getAttribute('data-sub-title') || '';
-    var infoText = element.getAttribute('data-info-text') || '';
-    
-    // Уничтожаем старый instance
-    if (canvas.chartInstance) {
-      canvas.chartInstance.destroy();
-      console.log('🗑️ [Chart] Destroyed old instance');
-    }
-    
-    // Создаём chart data с правильным цветом
-    var chartData = [{
-      id: 'layer-1',
-      name: layerName,      // ✅ Используем имя из data-chart-data
-      color: layerColor,    // ✅ Используем цвет из data-chart-data
-      points: points
-    }];
-    
-    console.log('📋 [Chart] Rendering with layer:', {
-      name: layerName,
-      color: layerColor,
-      points: chartData[0].points.length
-    });
-    
-    try {
-      if (typeof window.renderChart === 'function') {
-        window.renderChart(canvas, chartData, chartType, title, subTitle, infoText, element);
-        console.log('✅ [Chart] Rendered successfully!');
-      } else {
-        console.error('❌ [Chart] renderChart function not found');
-      }
-    } catch (error) {
-      console.error('❌ [Chart] Render error:', error);
-      console.error('Stack:', error.stack);
+      
+      console.log('🎉 [Chart] BOTH AXES READY!');
+      renderChartWithLayers(element);
     }
   }`,
   'chart-axis-x': `function(element, data, config) {
     console.log('📊 [Chart-X] Received X axis data:', data.length, 'points');
-    console.log('📊 [Chart-X] Sample data:', data.slice(0, 3));
+    console.log('📊 [Chart-X] Element type:', element ? element.tagName : 'null');
+    console.log('📊 [Chart-X] Element id:', element ? element.id : 'null');
     
+    // ✅ ИСПРАВЛЕНО: element УЖЕ должен быть chart элементом из updateComponent
     var chartHandler = componentHandlers['chart'];
     if (chartHandler) {
       chartHandler(element, data, { axis: 'X' });
@@ -761,13 +666,30 @@ export const HANDLER_TEMPLATES = {
 
   'chart-axis-y': `function(element, data, config) {
     console.log('📊 [Chart-Y] Received Y axis data:', data.length, 'points');
-    console.log('📊 [Chart-Y] Sample data:', data.slice(0, 3));
+    console.log('📊 [Chart-Y] Element type:', element ? element.tagName : 'null');
+    console.log('📊 [Chart-Y] Element id:', element ? element.id : 'null');
     
+    // ✅ ИСПРАВЛЕНО: element УЖЕ должен быть chart элементом из updateComponent
     var chartHandler = componentHandlers['chart'];
     if (chartHandler) {
       chartHandler(element, data, { axis: 'Y' });
     } else {
       console.error('❌ [Chart-Y] Chart handler not found');
+    }
+  }`,
+
+  'chart-layer': `function(element, data, config) {
+    console.log('📊 [Chart-Layer] Received data:', data.length, 'points');
+    console.log('📊 [Chart-Layer] Element type:', element ? element.tagName : 'null');
+    console.log('📊 [Chart-Layer] Element id:', element ? element.id : 'null');
+    console.log('📊 [Chart-Layer] Config:', config);
+    
+    // ✅ ИСПРАВЛЕНО: element УЖЕ должен быть chart элементом из updateComponent
+    var chartHandler = componentHandlers['chart'];
+    if (chartHandler) {
+      chartHandler(element, data, config);
+    } else {
+      console.error('❌ [Chart-Layer] Chart handler not found');
     }
   }`
 };

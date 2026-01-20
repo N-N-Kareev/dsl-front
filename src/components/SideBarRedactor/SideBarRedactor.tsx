@@ -70,6 +70,13 @@ export const SideBarRedactor = ({
   treeRef.current = ___tree;
   scriptListRef.current = assetList;
 
+  const PROTECTED_FILES = ["index.html", "index.js", "index.css"];
+
+  // Функция проверки
+  const isFileProtected = (fileName: string): boolean => {
+    return PROTECTED_FILES.includes(fileName.toLowerCase());
+  };
+
   const getTree = () => {
     return treeRef.current;
   };
@@ -207,6 +214,19 @@ export const SideBarRedactor = ({
 
   const removeItemRequest = async (nodeId: string) => {
     const nodeToRemove = findNodeById(getTree(), nodeId)!;
+
+    // Guard clause: проверка на защищенные файлы
+    if (
+      nodeToRemove.type === ENodeType.FILE &&
+      isFileProtected(nodeToRemove.name)
+    ) {
+      // Показываем уведомление пользователю
+      alert(
+        `File "${nodeToRemove.name}" cannot be deleted. This is a required system file.`,
+      );
+      return;
+    }
+
     const allNodes = getAllNodesOf(nodeToRemove);
     const tree = getTree();
 
@@ -224,6 +244,26 @@ export const SideBarRedactor = ({
       resetTreeFromRaw();
     }
   };
+
+  // const removeItemRequest = async (nodeId: string) => {
+  //   const nodeToRemove = findNodeById(getTree(), nodeId)!;
+  //   const allNodes = getAllNodesOf(nodeToRemove);
+  //   const tree = getTree();
+
+  //   setTree(removeFromTree(tree, nodeId));
+
+  //   try {
+  //     await removeAsset({
+  //       ids: allNodes.map((node) => node.id),
+  //       draftId: instanceInfo.draftId,
+  //       resourceId: instanceInfo.sourceId || instanceInfo.draftId,
+  //       assetType: instanceInfo.type,
+  //     });
+  //     removeItemsFromList(allNodes.map((node) => node.id));
+  //   } catch (e) {
+  //     resetTreeFromRaw();
+  //   }
+  // };
 
   useEffect(() => {
     setHeight(window.innerWidth);

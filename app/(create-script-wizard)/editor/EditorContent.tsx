@@ -36,6 +36,7 @@ import {
   collectCanvasComponents,
   type CanvasComponent
 } from './utils/codeGenerators';
+import { sanitizePath } from '@/src/helpers/basePrefix';
 
 export default function EditorContent() {
   const dispatch = useDispatch<AppDispatch>();
@@ -101,7 +102,7 @@ export default function EditorContent() {
     const cleanedComponents = cleanComponentAttributes(allCanvasComponents);
     const templateJs = generateWidgetJS(cleanedComponents);
 
-    const finalJs = templateJs; // Только чистый WZ контроллер
+    const finalJs = templateJs;
 
     const htmlGenerator = editor.CodeManager.getGenerator('htmljs');
 
@@ -227,6 +228,35 @@ export default function EditorContent() {
     router
   });
 
+  const handleSaveAndNavigateToDashboard = async (dashboardId: string) => {
+    try {
+      // ✅ Формируем URL дашборда
+      const dashboardUrl = sanitizePath(
+        `/dashboards/${dashboardId}?departmentId=${editorState.departmentId}`
+      );
+
+      // ✅ Сохраняем виджет с кастомным redirect (чтобы не было автоматического редиректа)
+      const widgetData =
+        await widgetSave.handleCreateWidgetTemplate(dashboardUrl);
+
+      if (!widgetData) {
+        throw new Error('Failed to save widget');
+      }
+
+      console.log('✅ Widget saved, navigating to dashboard:', widgetData);
+
+      // ✅ Добавляем параметры виджета в URL и переходим
+      const finalUrl = sanitizePath(
+        `/dashboards/${dashboardId}?departmentId=${editorState.departmentId}&addWidget=true&widgetTemplateDraftId=${widgetData.widgetTemplateId}&widgetName=${encodeURIComponent(widgetData.name)}`
+      );
+
+      router.push(finalUrl);
+    } catch (error) {
+      console.error('Failed to save widget before navigation:', error);
+      throw error;
+    }
+  };
+
   useEffect(() => {
     draftStateRef.current = {
       widgetTemplateDraftId: editorState.widgetTemplateDraftId,
@@ -307,7 +337,10 @@ export default function EditorContent() {
           <div
             className={`flex flex-grow ${MAIN_BORDER_COLOR} overflow-hidden`}
           >
-            <LeftSidebar />
+            <LeftSidebar
+              departmentId={editorState.departmentId}
+              onSaveAndNavigateToDashboard={handleSaveAndNavigateToDashboard}
+            />
             <div className='gjs-column-m flex flex-col flex-grow h-full overflow-hidden relative min-w-0'>
               <Canvas className='flex-grow gjs-custom-editor-canvas h-full w-full' />
             </div>

@@ -1,52 +1,52 @@
 import { Editor } from 'grapesjs';
 
-import { Container } from './components/container';
-import { Section } from './components/section';
-import { Row } from './components/row';
-import { Column } from './components/column';
-import { Grid } from './components/grid';
-import { Button, SingleButtonConfig } from './components/button';
-import { ChoiceChips } from './components/choice-chips';
-import { Select } from './components/select';
-import { Number } from './components/number';
-import { Link } from './components/link';
-import { Download } from './components/download';
-import { Upload } from './components/upload';
-import { ViewDocument } from './components/view-document';
-import { Chart } from './components/chart';
-import { Table } from './components/table';
-import { PieChart } from './components/pie-chart';
-import { BarChart } from './components/bar-chart';
-import { Counter } from './components/counter';
-import { Icon } from './components/icon';
-import { Password } from './components/password';
-import { Email } from './components/email';
-import { Phone } from './components/phone';
-import { Range } from './components/range';
-import { Radio } from './components/radio';
-import { Checkbox } from './components/checkbox';
-import { Switch } from './components/switch';
-import { CircleImage } from './components/circle-image';
-import { ButtonIcon } from './components/button-icon';
-import { Iframe } from './components/iframe';
-import { DragElement } from './components/drag-element';
-import { DragArea } from './components/drag-area';
-import { News } from './components/news';
-import { Form } from './components/form';
-import { Chat } from './components/chat';
-import { List } from './components/list';
-import { Tree } from './components/tree';
-import { Carousel } from './components/carousel';
-import { Drawer } from './components/drawer';
-import { Panel } from './components/panel';
-import { Badge } from './components/badge';
-import { LabelText } from './components/label-text';
-import { TextInput } from './components/text-input';
-import { TextRedactor } from './components/text-redactor';
-import { Grouper } from './components/grouper';
-import { Tabs } from './components/tabs';
-import { Calendar } from './components/calendar';
-import { CheckboxGroup } from './components/checkbox-group';
+import { Container } from './_components/container';
+import { Section } from './_components/section';
+import { Row } from './_components/row';
+import { Column } from './_components/column';
+import { Grid } from './_components/grid';
+import { Button, SingleButtonConfig } from './_components/button';
+import { ChoiceChips } from './_components/choice-chips';
+import { Select } from './_components/select';
+import { Number } from './_components/number';
+import { Link } from './_components/link';
+import { Download } from './_components/download';
+import { Upload } from './_components/upload';
+import { ViewDocument } from './_components/view-document';
+import { Chart } from './_components/chart';
+import { Table } from './_components/table';
+import { PieChart } from './_components/pie-chart';
+import { BarChart } from './_components/bar-chart';
+import { Counter } from './_components/counter';
+import { Icon } from './_components/icon';
+import { Password } from './_components/password';
+import { Email } from './_components/email';
+import { Phone } from './_components/phone';
+import { Range } from './_components/range';
+import { Radio } from './_components/radio';
+import { Checkbox } from './_components/checkbox';
+import { Switch } from './_components/switch';
+import { CircleImage } from './_components/circle-image';
+import { ButtonIcon } from './_components/button-icon';
+import { Iframe } from './_components/iframe';
+import { DragElement } from './_components/drag-element';
+import { DragArea } from './_components/drag-area';
+import { News } from './_components/news';
+import { Form } from './_components/form';
+import { Chat } from './_components/chat';
+import { List } from './_components/list';
+import { Tree } from './_components/tree';
+import { Carousel } from './_components/carousel';
+import { Drawer } from './_components/drawer';
+import { Panel } from './_components/panel';
+import { Badge } from './_components/badge';
+import { LabelText } from './_components/label-text';
+import { TextInput } from './_components/text-input';
+import { TextRedactor } from './_components/text-redactor';
+import { Grouper } from './_components/grouper';
+import { Tabs } from './_components/tabs';
+import { Calendar } from './_components/calendar';
+import { CheckboxGroup } from './_components/checkbox-group';
 import { mappableTypes } from '../editor/utils/codeGenerators';
 
 interface BaseStyleProperty {
@@ -430,48 +430,76 @@ export function registerComponents(editor: Editor) {
     });
   };
 
-  // ✅ КРИТИЧНО: Генерация data-component-id при добавлении компонента
-  // editor.on('component:add', (model) => {
-  //   const componentType = model.get('type');
-  //   const attributes = model.getAttributes();
+  // ✅ НОВОЕ: Функция создания компонентов слоёв для chart
+  const createChartLayerComponents = (model: any, chartId: string) => {
+    const attributes = model.getAttributes();
+    const chartDataAttr = attributes['data-chart-data'];
 
-  //   // Проверяем что это компонент для WZ маппинга
-  //   if (mappableTypes.includes(componentType)) {
-  //     // ✅ Добавляем data-component-type вместо data-component-id
-  //     if (!attributes['data-component-type']) {
-  //       model.addAttributes({
-  //         'data-component-type': componentType
-  //       });
+    if (!chartDataAttr) return;
 
-  //       console.log('🏷️ [WZ] Added data-component-type:', componentType);
-  //     }
-  //   }
+    try {
+      const chartData = JSON.parse(chartDataAttr);
+      const existingComponents = model.components();
 
-  //   // Стандартная проверка ID
-  //   if (!attributes.id) {
-  //     model.addAttributes({ id: model.getId() });
-  //   }
-  // });
-  // ✅ КРИТИЧНО: Генерация data-component-id при добавлении компонента
+      if (Array.isArray(chartData) && chartData.length > 0) {
+        chartData.forEach((layer: any, index: number) => {
+          const layerId = layer.id || `layer-${index + 1}`;
+          const layerName = layer.name || `Layer ${index + 1}`;
+
+          // Проверяем что компонент для этого слоя ещё не создан
+          const hasLayerComponent = existingComponents.find(
+            (c: any) => c.getAttributes()['data-layer-id'] === layerId
+          );
+
+          if (!hasLayerComponent) {
+            model.append({
+              type: 'chart-layer',
+              tagName: 'div',
+              attributes: {
+                'data-chart-id': chartId,
+                'data-layer-id': layerId,
+                'data-layer-name': layerName,
+                'data-component-type': 'chart-layer',
+                class: `chart-layer-virtual chart-layer-${layerId}`,
+                style: 'display: none;'
+              },
+              draggable: false,
+              droppable: false,
+              selectable: false,
+              layerable: false,
+              hoverable: false
+            });
+
+            console.log(
+              `✅ [Chart] Created layer component: ${layerName} (${layerId})`
+            );
+          }
+        });
+      }
+    } catch (e) {
+      console.warn('⚠️ [Chart] Failed to parse data-chart-data:', e);
+    }
+  };
+
+  // ✅ КРИТИЧНО: Генерация data-component-type при добавлении компонента
   editor.on('component:add', (model) => {
     const componentType = model.get('type');
     const attributes = model.getAttributes();
 
-    // ✅ НОВОЕ: Для chart создаём дочерние X и Y компоненты
+    // ✅ ОБНОВЛЕНО: Для chart создаём дочерние компоненты для осей и слоёв
     if (componentType === 'chart') {
       const chartId = model.getId();
+      const existingComponents = model.components();
 
       // Проверяем что X и Y компоненты ещё не созданы
-      const existingComponents = model.components();
       const hasXComponent = existingComponents.find(
-        (c: any) => c.get('type') === 'chart'
+        (c: any) => c.get('type') === 'chart-axis-x'
       );
       const hasYComponent = existingComponents.find(
-        (c: any) => c.get('type') === 'chart'
+        (c: any) => c.get('type') === 'chart-axis-y'
       );
 
       if (!hasXComponent) {
-        // Создаём виртуальный компонент для X оси
         model.append({
           type: 'chart-axis-x',
           tagName: 'div',
@@ -480,12 +508,12 @@ export function registerComponents(editor: Editor) {
             'data-axis': 'X',
             'data-component-type': 'chart-axis-x',
             class: 'chart-axis-x-virtual',
-            style: 'display: none;' // Скрываем виртуальный компонент
+            style: 'display: none;'
           },
           draggable: false,
           droppable: false,
-          selectable: false, // Не даём выбирать в редакторе
-          layerable: false, // Не показываем в Layers
+          selectable: false,
+          layerable: false,
           hoverable: false
         });
 
@@ -493,7 +521,6 @@ export function registerComponents(editor: Editor) {
       }
 
       if (!hasYComponent) {
-        // Создаём виртуальный компонент для Y оси
         model.append({
           type: 'chart-axis-y',
           tagName: 'div',
@@ -514,6 +541,9 @@ export function registerComponents(editor: Editor) {
         console.log('✅ [Chart] Created Y axis component for:', chartId);
       }
 
+      // ✅ НОВОЕ: Создаём компоненты для слоёв
+      createChartLayerComponents(model, chartId);
+
       // Добавляем data-component-type для самого chart
       if (!attributes['data-component-type']) {
         model.addAttributes({
@@ -523,7 +553,6 @@ export function registerComponents(editor: Editor) {
     }
     // Проверяем что это компонент для WZ маппинга
     else if (mappableTypes.includes(componentType)) {
-      // ✅ Добавляем data-component-type вместо data-component-id
       if (!attributes['data-component-type']) {
         model.addAttributes({
           'data-component-type': componentType
@@ -536,6 +565,81 @@ export function registerComponents(editor: Editor) {
     // Стандартная проверка ID
     if (!attributes.id) {
       model.addAttributes({ id: model.getId() });
+    }
+  });
+
+  // ✅ НОВОЕ: Отслеживаем изменения в data-chart-data для обновления слоёв
+  editor.on('component:update', (model) => {
+    const componentType = model.get('type');
+
+    if (componentType === 'chart') {
+      const chartId = model.getId();
+      const attributes = model.getAttributes();
+      const chartDataAttr = attributes['data-chart-data'];
+
+      if (!chartDataAttr) return;
+
+      try {
+        const chartData = JSON.parse(chartDataAttr);
+        const existingComponents = model.components();
+
+        // Получаем существующие layer компоненты
+        const existingLayers = existingComponents.filter(
+          (c: any) => c.get('type') === 'chart-layer'
+        );
+
+        const existingLayerIds = existingLayers.map(
+          (c: any) => c.getAttributes()['data-layer-id']
+        );
+
+        // Добавляем новые слои
+        if (Array.isArray(chartData)) {
+          chartData.forEach((layer: any, index: number) => {
+            const layerId = layer.id || `layer-${index + 1}`;
+            const layerName = layer.name || `Layer ${index + 1}`;
+
+            if (!existingLayerIds.includes(layerId)) {
+              model.append({
+                type: 'chart-layer',
+                tagName: 'div',
+                attributes: {
+                  'data-chart-id': chartId,
+                  'data-layer-id': layerId,
+                  'data-layer-name': layerName,
+                  'data-component-type': 'chart-layer',
+                  class: `chart-layer-virtual chart-layer-${layerId}`,
+                  style: 'display: none;'
+                },
+                draggable: false,
+                droppable: false,
+                selectable: false,
+                layerable: false,
+                hoverable: false
+              });
+
+              console.log(
+                `✅ [Chart] Added NEW layer: ${layerName} (${layerId})`
+              );
+            }
+          });
+
+          // Удаляем слои которых больше нет в data-chart-data
+          const currentLayerIds = chartData.map(
+            (l: any, idx: number) => l.id || `layer-${idx + 1}`
+          );
+
+          existingLayers.forEach((layerComp: any) => {
+            const layerId = layerComp.getAttributes()['data-layer-id'];
+
+            if (!currentLayerIds.includes(layerId)) {
+              layerComp.remove();
+              console.log(`🗑️ [Chart] Removed layer: ${layerId}`);
+            }
+          });
+        }
+      } catch (e) {
+        console.warn('⚠️ [Chart] Failed to update layers:', e);
+      }
     }
   });
 
@@ -571,6 +675,55 @@ export function registerComponents(editor: Editor) {
     Array.from(el.children).forEach((child) => {
       (child as HTMLElement).classList.remove('gjs-gap-highlight');
     });
+  });
+
+  // ✅ НОВОЕ: Регистрируем типы для chart-axis-x, chart-axis-y, chart-layer
+  editor.Components.addType('chart-axis-x', {
+    isComponent: (el) =>
+      el.tagName === 'DIV' && el.classList.contains('chart-axis-x-virtual'),
+    model: {
+      defaults: {
+        type: 'chart-axis-x',
+        tagName: 'div',
+        draggable: false,
+        droppable: false,
+        selectable: false,
+        layerable: false,
+        hoverable: false
+      }
+    }
+  });
+
+  editor.Components.addType('chart-axis-y', {
+    isComponent: (el) =>
+      el.tagName === 'DIV' && el.classList.contains('chart-axis-y-virtual'),
+    model: {
+      defaults: {
+        type: 'chart-axis-y',
+        tagName: 'div',
+        draggable: false,
+        droppable: false,
+        selectable: false,
+        layerable: false,
+        hoverable: false
+      }
+    }
+  });
+
+  editor.Components.addType('chart-layer', {
+    isComponent: (el) =>
+      el.tagName === 'DIV' && el.classList.contains('chart-layer-virtual'),
+    model: {
+      defaults: {
+        type: 'chart-layer',
+        tagName: 'div',
+        draggable: false,
+        droppable: false,
+        selectable: false,
+        layerable: false,
+        hoverable: false
+      }
+    }
   });
 
   editor.Components.addType('counter-value', {
@@ -878,7 +1031,6 @@ export function registerComponents(editor: Editor) {
             applyDefaults(this, config);
           }
 
-          // ✅ Обработчик изменения componentId trait
           this.on('change:componentId', () => {
             const newId = this.getTrait('componentId')?.getValue();
             if (newId) {
@@ -935,25 +1087,12 @@ export function registerComponents(editor: Editor) {
             });
           });
 
-          // traits.forEach((trait) => {
-          //   if (trait.changeProp) {
-          //     this.on(`change:${trait.name}`, () => {
-          //       const attrName = `data-${trait.name.replace(/([A-Z])/g, '-$1').toLowerCase()}`;
-          //       const traitValue = this.getTrait(trait.name)?.getValue();
-          //       this.addAttributes({ [attrName]: traitValue });
-          //       executeScript(this, config.script, editor);
-          //       this.view?.render();
-          //     });
-          //   }
-          // });
-
           traits.forEach((trait) => {
             if (trait.changeProp) {
               this.on(`change:${trait.name}`, () => {
                 const attrName = `data-${trait.name.replace(/([A-Z])/g, '-$1').toLowerCase()}`;
                 const traitValue = this.getTrait(trait.name)?.getValue();
 
-                // ✅ КРИТИЧНО: Очищаем строковые значения от переносов строк
                 let cleanedValue = traitValue;
                 if (typeof traitValue === 'string') {
                   cleanedValue = traitValue
@@ -1004,4 +1143,5 @@ export function registerComponents(editor: Editor) {
     '✅ [WZ] Component registration complete. WZ-mappable types:',
     mappableTypes
   );
+  console.log('✅ [Chart] Chart layer support enabled');
 }

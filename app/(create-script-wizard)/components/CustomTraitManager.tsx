@@ -30,7 +30,7 @@ import {
 
 import { ChartLayer, CustomTraitManagerProps, RoadMapMilestone } from './types';
 import { AccordionIcon } from './icons/AccordionIcon';
-import { RepeaterTrait } from '../data/components/traits/RepeaterTrait';
+import { RepeaterTrait } from '../data/_components/traits/RepeaterTrait';
 
 export default function CustomTraitManager({
   traits
