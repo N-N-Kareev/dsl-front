@@ -2,14 +2,17 @@
 
 import React from "react";
 import { useDrop, useDragLayer } from "react-dnd";
-import grapesjs, { Editor } from "grapesjs";
+import GjsEditor, { Editor } from "@grapesjs/react";
 import { store } from "@/src/store/store";
 import { updateElementTabDraftAction } from "@/src/store/actions/ScriptBlockDraft/updateElementTabDraftAction";
 import { createElementDraftAction } from "@/src/store/actions/ScriptBlockDraft/CreateElementDraftAction";
 import { buildDefaultElementDraft } from "../config/elementDefaults";
 import { typeMap } from "../config/componentTypes";
 import { AnyGrapeComponent } from "@/src/store/slices/grapeComponents.clice";
-import { components as gjsComponents } from "@/app/(create-script-wizard)/data/elements";
+import {
+  components,
+  registerComponents,
+} from "@/app/(create-script-wizard)/data/elements";
 import { TabElement } from "@/src/store/counter/scriptBlockDraftSlice";
 import { State } from "@/src/store/initialState";
 import { useSelector } from "react-redux";
@@ -33,6 +36,8 @@ export const TabEditor: React.FC<TabEditorProps> = ({
   const elementsRef = React.useRef<TabElement[]>([]);
   const syncingRef = React.useRef(false);
   const overlayRef = React.useRef<HTMLElement | null>(null);
+  const isInitializedRef = React.useRef(false);
+  const syncInitDoneRef = React.useRef(false); // ✅ чтобы начальный синк не повторять
 
   const scriptBlockDraft = useSelector(
     (state: State) => state.scriptBlockDraft,
@@ -41,19 +46,23 @@ export const TabEditor: React.FC<TabEditorProps> = ({
   const currentType =
     targetSection === "BLOCK" ? "blockSections" : "configurationSections";
 
-  const elements: TabElement[] | [] =
+  const elements: TabElement[] =
     scriptBlockDraft?.[currentType]
       .find((section) => section.draftId === sectionId)
       ?.tabs.find((tab) => tab.draftId === tabId)?.elements || [];
 
   elementsRef.current = elements;
 
-  // Track dragging state globally
+  console.log("%c[TabEditor] render", "color:#0bf", {
+    sectionId,
+    tabId,
+    elementsCount: elements.length,
+  });
+
   const { isDragging } = useDragLayer((monitor) => ({
     isDragging: monitor.isDragging(),
   }));
 
-  // React-dnd drop handling
   const [{ isOver }, drop] = useDrop({
     accept: "ELEMENT",
     drop: (item: TabElement | AnyGrapeComponent, monitor) => {
@@ -67,7 +76,10 @@ export const TabEditor: React.FC<TabEditorProps> = ({
       const x = offset.x - rect.left;
       const y = offset.y - rect.top;
 
+      console.log("%c[TabEditor] DROP", "color:#fa0", { tabId, item, x, y });
+
       if (!("styleConfig" in item) && "draftId" in item) {
+        // перетаскивание уже существующего элемента
         store.dispatch(
           updateElementTabDraftAction(
             scriptBlockDraftId,
@@ -82,6 +94,7 @@ export const TabEditor: React.FC<TabEditorProps> = ({
           ),
         );
       } else {
+        // дропаут блок из палитры
         const element = buildDefaultElementDraft(
           typeMap[item.type as keyof typeof typeMap],
           item.label || "No name",
@@ -89,7 +102,7 @@ export const TabEditor: React.FC<TabEditorProps> = ({
         element.x = x;
         element.y = y;
 
-        console.log("Creating element:", element);
+        console.log("[TabEditor] Creating element draft:", element);
 
         store.dispatch(
           createElementDraftAction({
@@ -106,14 +119,6 @@ export const TabEditor: React.FC<TabEditorProps> = ({
   });
 
   React.useEffect(() => {
-    const overlay = document.getElementById(`drop-overlay-${tabId}`);
-    if (overlay) {
-      drop(overlay);
-      overlayRef.current = overlay;
-    }
-  }, [drop, tabId]);
-
-  React.useEffect(() => {
     const overlay = overlayRef.current;
     if (overlay) {
       overlay.style.pointerEvents = isOver ? "auto" : "none";
@@ -121,6 +126,7 @@ export const TabEditor: React.FC<TabEditorProps> = ({
     }
   }, [isOver]);
 
+  // Управление pointer-events на iframe
   React.useEffect(() => {
     const editor = editorRef.current;
     if (!editor) return;
@@ -131,155 +137,229 @@ export const TabEditor: React.FC<TabEditorProps> = ({
     const iframeBody = iframe.contentDocument?.body;
     const disable = isDragging || isOver;
 
+    console.log("%c[TabEditor] iframe pointerEvents", "color:#f0f", {
+      tabId,
+      disable,
+    });
+
     iframe.style.pointerEvents = disable ? "none" : "auto";
     if (iframeBody) iframeBody.style.pointerEvents = disable ? "none" : "auto";
   }, [isDragging, isOver]);
 
-  React.useEffect(() => {
-    const containerId = `tab-${tabId}`;
-    const container = document.getElementById(containerId);
-    if (!container) return;
-    if (editorRef.current) return;
+  const allComponentStyles = React.useMemo(() => {
+    const styles = components
+      .filter((comp: any) => comp.styles)
+      .map((comp: any) => comp.styles)
+      .join("\n\n");
 
-    const editor = grapesjs.init({
-      container: `#${containerId}`,
-      storageManager: false,
+    console.log(
+      "%c[TabEditor] allComponentStyles length",
+      "color:#0a0",
+      styles.length,
+    );
+    return styles;
+  }, []);
+
+  const gjsOptions = React.useMemo(
+    () => ({
+      height: "100%",
+      storageManager: {
+        type: "local",
+        autosave: true, // Автосохранение при изменениях
+        autoload: true, // Автозагрузка при init
+        stepsBeforeSave: 1, // Сохранять после 1 изменения
+        options: {
+          local: {
+            key: `gjs-tab-${scriptBlockDraftId}-${sectionId}-${tabId}`, // ✅ Уникальный ключ на таб
+          },
+        },
+      },
+
       panels: { defaults: [] },
       styleManager: { sectors: [] },
       selectorManager: { componentFirst: true },
       dragMode: "absolute",
-    });
+      canvas: {
+        styles: [],
+        scripts: ["https://cdn.jsdelivr.net/npm/chart.js"],
+        frameStyle: `
+        body {
+          background-color: #4e31f0ff;
+          margin: 0;
+          padding: 0;
+          width: 100%;
+          height: 100%;
+          overflow-x: hidden;
+          box-sizing: border-box;
+        }
+        .gjs-cv-canvas {
+          overflow-x: hidden !important;
+          max-width: 100% !important;
+        }
+      `,
+      },
+      plugins: [
+        (editor: Editor) => {
+          console.log("%c[TabEditor] plugin init", "color:#0ff", { tabId });
 
-    editor.on("load", () => {
-      const canvasEl = editor.Canvas.getElement();
-      const body = editor.Canvas.getBody();
-      const wrapper = editor.getWrapper();
+          registerComponents(editor);
 
-      let overlay = document.getElementById(`drop-overlay-${tabId}`);
-      if (!overlay && canvasEl?.parentElement) {
-        overlay = document.createElement("div");
-        overlay.id = `drop-overlay-${tabId}`;
-        overlay.style.position = "absolute";
-        overlay.style.inset = "0";
-        overlay.style.zIndex = "9999";
-        overlay.style.pointerEvents = "none";
-        canvasEl.parentElement.appendChild(overlay);
-        drop(overlay);
-        overlayRef.current = overlay;
-      }
+          editor.on("load", () => {
+            console.log("%c[TabEditor] editor.load", "color:#0ff", { tabId });
 
-      if (canvasEl) {
-        canvasEl.parentElement?.style.setProperty("--gjs-canvas-top", "0px");
-        canvasEl.parentElement?.style.setProperty("--gjs-left-width", "0px");
-        canvasEl.style.width = "100%";
-        canvasEl.style.height = "100%";
-        canvasEl.style.display = "block";
-      }
+            const iframe = editor.Canvas.getFrameEl();
 
-      if (body) {
-        body.style.margin = "0";
-        body.style.padding = "0";
-        body.style.width = "100%";
-        body.style.height = "100%";
-        body.style.overflowX = "hidden";
-        body.style.boxSizing = "border-box";
-        body.style.backgroundColor = "#4e31f0ff";
-      }
+            if (iframe?.contentDocument && allComponentStyles) {
+              const styleElement =
+                iframe.contentDocument.createElement("style");
+              styleElement.setAttribute("data-component-styles", "true");
+              styleElement.textContent = allComponentStyles;
+              iframe.contentDocument.head.appendChild(styleElement);
 
-      if (wrapper) {
-        wrapper.setStyle({
-          position: "relative",
-          width: "100%",
-          height: "100%",
-          minHeight: "200px",
-          overflowX: "hidden",
-        });
-      }
-    });
+              console.log("✅ Styles injected into iframe for tab:", tabId);
+            }
 
-    editor.addStyle(`
-      .gjs-cv-canvas {
-        overflow-x: hidden !important;
-        max-width: 100% !important;
-        z-index: none;
-      }
-    `);
+            const wrapper = editor.getWrapper();
+            if (wrapper) {
+              wrapper.setStyle({
+                position: "relative",
+                width: "100%",
+                height: "100%",
+                minHeight: "200px",
+                overflowX: "hidden",
+              });
+            }
 
-    editorRef.current = editor;
+            const canvasEl = editor.Canvas.getElement();
+            if (canvasEl?.parentElement) {
+              let overlay = document.getElementById(`drop-overlay-${tabId}`);
+              if (!overlay) {
+                overlay = document.createElement("div");
+                overlay.id = `drop-overlay-${tabId}`;
+                overlay.style.position = "absolute";
+                overlay.style.inset = "0";
+                overlay.style.zIndex = "9999";
+                overlay.style.pointerEvents = "none";
+                canvasEl.parentElement.appendChild(overlay);
+                drop(overlay);
+                overlayRef.current = overlay;
+              }
+            }
 
-    return () => {
-      const overlay = document.getElementById(`drop-overlay-${tabId}`);
-      if (overlay?.parentElement) overlay.parentElement.removeChild(overlay);
+            isInitializedRef.current = true;
+            console.log(
+              "%c[TabEditor] editor fully initialized",
+              "color:#0ff",
+              { tabId },
+            );
+          });
+        },
+      ],
+    }),
+    [tabId, allComponentStyles, drop],
+  );
 
-      try {
-        const iframe = editor.Canvas.getFrameEl();
-        if (iframe) iframe.style.pointerEvents = "auto";
-        const iframeBody = iframe.contentDocument?.body;
-        if (iframeBody) iframeBody.style.pointerEvents = "auto";
-      } catch {}
+  const onEditor = React.useCallback(
+    (editor: Editor) => {
+      editorRef.current = editor;
 
-      editor.destroy();
-      editorRef.current = null;
-      overlayRef.current = null;
-    };
-  }, [tabId, drop]);
+      console.log("%c[TabEditor] onEditor", "color:#0ff", { tabId });
 
-  React.useEffect(() => {
-    const editor = editorRef.current;
-    if (!editor) return;
+      editor.on("component:drag:end", (component) => {
+        const view = component.target?.views?.[0];
+        const draftId = view?.attr?.["data-draft-id"];
 
-    editor.on("component:drag:end", (component) => {
-      const view = component.target?.views?.[0];
-      const draftId = view?.attr?.["data-draft-id"];
-
-      const targetElem = elementsRef.current.find(
-        (el) => el.draftId === draftId,
-      );
-      if (!targetElem) return;
-
-      const x = component.event.clientX;
-      const y = component.event.clientY;
-      console.log("elemTarget", targetElem);
-      store.dispatch(
-        updateElementTabDraftAction(
-          scriptBlockDraftId,
+        console.log("%c[TabEditor] component:drag:end", "color:#fa0", {
+          tabId,
           draftId,
-          x,
-          y,
-          targetElem.name,
-          targetElem.width,
-          targetElem.height,
-          targetElem.metadata,
-          targetElem.value,
-        ),
-      );
-    });
+          component,
+        });
 
-    editor.on("component:remove", (component) => {
-      if (syncingRef.current) return;
+        const targetElem = elementsRef.current.find(
+          (el) => el.draftId === draftId,
+        );
+        if (!targetElem) {
+          console.warn(
+            "[TabEditor] drag:end — targetElem not found in elementsRef",
+            { draftId, elementsRef: elementsRef.current },
+          );
+          return;
+        }
 
-      const draftId = component.getAttributes()["data-draft-id"];
-      if (!draftId) return;
+        const x = component.event.clientX;
+        const y = component.event.clientY;
 
-      store.dispatch(deleteElementTabDraftAction(scriptBlockDraftId, draftId));
-    });
+        store.dispatch(
+          updateElementTabDraftAction(
+            scriptBlockDraftId,
+            draftId,
+            x,
+            y,
+            targetElem.name,
+            targetElem.width,
+            targetElem.height,
+            targetElem.metadata,
+            targetElem.value,
+          ),
+        );
+      });
 
-    editor.on("component:selected", (cmp) => {
-      const draftId = cmp.getAttributes()["data-draft-id"];
-      if (draftId) store.dispatch(selectElement(draftId));
-    });
+      editor.on("component:remove", (component) => {
+        if (syncingRef.current) return;
 
-    editor.on("component:deselected", () => {
-      store.dispatch(selectElement(null));
-    });
-  }, []);
+        const draftId = component.getAttributes()["data-draft-id"];
+        console.log("%c[TabEditor] component:remove", "color:#f55", {
+          tabId,
+          draftId,
+        });
+        if (!draftId) return;
 
+        store.dispatch(
+          deleteElementTabDraftAction(scriptBlockDraftId, draftId),
+        );
+      });
+
+      editor.on("component:selected", (cmp) => {
+        const draftId = cmp.getAttributes()["data-draft-id"];
+        console.log("%c[TabEditor] component:selected", "color:#5f5", {
+          tabId,
+          draftId,
+        });
+        if (draftId) store.dispatch(selectElement(draftId));
+      });
+
+      editor.on("component:deselected", () => {
+        console.log("%c[TabEditor] component:deselected", "color:#5f5", {
+          tabId,
+        });
+        store.dispatch(selectElement(null));
+      });
+    },
+    [scriptBlockDraftId, tabId],
+  );
+
+  // ✅ МЯГКИЙ начальный синк: только один раз после init
   React.useEffect(() => {
     const editor = editorRef.current;
-    if (!editor) return;
+    if (!editor || !isInitializedRef.current || syncInitDoneRef.current) {
+      console.log("%c[TabEditor] initial sync skipped", "color:#888", {
+        tabId,
+        ready: !!editor,
+        init: isInitializedRef.current,
+        done: syncInitDoneRef.current,
+      });
+      return;
+    }
+
+    console.log("%c[TabEditor] initial sync START", "color:#0f0", {
+      tabId,
+      elementsCount: elements.length,
+    });
 
     syncingRef.current = true;
-    editor.DomComponents.clear();
+
+    const wrapper = editor.DomComponents.getWrapper();
+    wrapper.components().reset(); // очищаем только при самом первом синке
 
     elements.forEach((el) => {
       const gjsType = (
@@ -287,35 +367,53 @@ export const TabEditor: React.FC<TabEditorProps> = ({
       ).find((key) => typeMap[key] === el.type);
 
       const gjsComponentConfig = gjsType
-        ? gjsComponents.find((c: any) => c.type === gjsType)
+        ? components.find((c: any) => c.type === gjsType)
         : null;
 
-      if (!gjsComponentConfig) return;
-
-      editor
-        .addComponents({
-          ...gjsComponentConfig.content,
-          attributes: {
-            ...(gjsComponentConfig.content?.attributes || {}),
-            "data-draft-id": el.draftId,
-          },
-          style: {
-            position: "absolute",
-            top: `${el.y}px`,
-            left: `${el.x}px`,
-            width: `${el.width * 50}px`,
-            height: `${el.height * 50}px`,
-          },
-        })[0]
-        .set("script", gjsComponentConfig.script);
-
-      if (gjsComponentConfig.styles) {
-        editor.addStyle(gjsComponentConfig.styles);
+      if (!gjsComponentConfig) {
+        console.warn(`⚠️ [TabEditor] No config for type: ${gjsType}`);
+        return;
       }
+
+      console.log("%c[TabEditor] initial add component", "color:#0f0", {
+        tabId,
+        draftId: el.draftId,
+        type: gjsComponentConfig.type,
+      });
+
+      wrapper.append({
+        type: gjsComponentConfig.type,
+        attributes: {
+          "data-draft-id": el.draftId,
+        },
+        style: {
+          position: "absolute",
+          top: `${el.y}px`,
+          left: `${el.x}px`,
+          width: `${el.width * 50}px`,
+          height: `${el.height * 50}px`,
+        },
+      });
     });
 
     syncingRef.current = false;
-  }, [elements]);
+    syncInitDoneRef.current = true;
+
+    console.log("%c[TabEditor] initial sync END", "color:#0f0", { tabId });
+  }, [elements, tabId]);
+
+  React.useEffect(() => {
+    return () => {
+      console.log("%c[TabEditor] unmount", "color:#f0f", { tabId });
+      const overlay = document.getElementById(`drop-overlay-${tabId}`);
+      if (overlay?.parentElement) {
+        overlay.parentElement.removeChild(overlay);
+      }
+      overlayRef.current = null;
+      isInitializedRef.current = false;
+      syncInitDoneRef.current = false;
+    };
+  }, [tabId]);
 
   return (
     <div
@@ -323,7 +421,7 @@ export const TabEditor: React.FC<TabEditorProps> = ({
       ref={(node) => {
         if (node) drop(node);
       }}
-      className="relative flex-grow overflow-auto"
+      className="relative flex-grow overflow-hidden"
       style={{
         minHeight: "200px",
         border: "10px solid #4e31f0ff",
@@ -332,13 +430,20 @@ export const TabEditor: React.FC<TabEditorProps> = ({
         zIndex: 1,
       }}
     >
-      <div
-        id={`static-overlay-${tabId}`}
-        className="absolute inset-0 z-10"
-        style={{
-          pointerEvents: isOver ? "auto" : "none",
-        }}
-      />
+      <GjsEditor
+        grapesjs="https://unpkg.com/grapesjs@0.21.8/dist/grapes.min.js"
+        grapesjsCss="https://unpkg.com/grapesjs@0.21.8/dist/css/grapes.min.css"
+        options={gjsOptions}
+        onEditor={onEditor}
+      >
+        <div
+          id={`static-overlay-${tabId}`}
+          className="absolute inset-0 z-10"
+          style={{
+            pointerEvents: isOver ? "auto" : "none",
+          }}
+        />
+      </GjsEditor>
     </div>
   );
 };

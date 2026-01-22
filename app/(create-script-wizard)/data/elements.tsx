@@ -361,6 +361,15 @@ const executeScript = (model: any, script: any, context = model.view.el) => {
 export function registerComponents(editor: Editor) {
   const registeredTypes = new Set();
 
+  // ✅ ДОБАВЬТЕ ПРОВЕРКУ КАСТОМНОГО TRAIT ТИПА
+  const traitManager = editor.TraitManager;
+  const hasSelectIcon = traitManager.getType('select-icon');
+
+  if (!hasSelectIcon) {
+    console.warn('⚠️ Custom trait type "select-icon" is not registered!');
+    console.warn('Please register it before calling registerComponents()');
+  }
+
   const updateStyleTarget = (
     componentId: string,
     selector: string,
@@ -981,7 +990,8 @@ export function registerComponents(editor: Editor) {
       return;
     }
 
-    let traits = config.traits || [];
+    // ✅ ИСПРАВЛЕНО: Глубокое копирование traits
+    let traits = config.traits ? JSON.parse(JSON.stringify(config.traits)) : [];
 
     editor.Components.addType(config.type, {
       isComponent: (el) => {
