@@ -2,7 +2,7 @@ import { ComponentConfig } from '../elements';
 
 export const SingleButtonConfig: ComponentConfig = {
   id: 'button',
-  type: 'custom-button-item', // Ссылка на single button
+  type: 'custom-button-item',
   label: 'Single Button',
   category: 'Children',
   content: {
@@ -15,7 +15,7 @@ export const SingleButtonConfig: ComponentConfig = {
     },
     components: [
       {
-        type: 'icon',
+        type: 'image-icon',
         tagName: 'img',
         attributes: {
           class: 'button-icon',
@@ -23,7 +23,7 @@ export const SingleButtonConfig: ComponentConfig = {
         },
         droppable: false,
         editable: true,
-        selectable: false,
+        selectable: true,
         draggable: false
       },
       {
@@ -929,7 +929,8 @@ export const SingleButtonConfig: ComponentConfig = {
       label: 'Select Icon',
       type: 'select-icon',
       changeProp: true,
-      value: '...'
+      value:
+        'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTgiIGhlaWdodD0iMTgiIHZpZXdCb3g9IjAgMCAxOCAxOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTkgMEM0LjAyOTQ3IDAgMCA0LjAyOTQ3IDAgOUMwIDEzLjk3MDggNC4wMjk0NyAxOCA5IDE4QzEzLjk3MDggMTggMTggMTMuOTcwOCAxOCA5QzE4IDQuMDI5NDcgMTMuOTcwOCAwIDkgMFpNOSAxNi44OTI3QzQuNjU3NzggMTYuODkyNyAxLjEyNSAxMy4zNDIyIDEuMTI1IDguOTk5OTZDMS4xMjUgNC42NTc3NSA0LjY1Nzc4IDEuMTI0OTYgOSAxLjEyNDk2QzEzLjM0MjIgMS4xMjQ5NiAxNi44NzUgNC42NTc3NiAxNi44NzUgOC45OTk5NkMxNi44NzUgMTMuMzQyMiAxMy4zNDIyIDE2Ljg5MjcgOSAxNi44OTI3Wk0xMi41OTE4IDUuNzA2ODRMNy4zMTEzNiAxMS4wMjA1TDQuOTMzMzkgOC42NDI1M0M0LjcxMzczIDguNDIyODggNC4zNTc2NyA4LjQyMjg4IDQuMTM3NzMgOC42NDI1M0MzLjkxODA4IDguODYyMTkgMy45MTgwOCA5LjIxODI1IDQuMTM3NzMgOS40Mzc5MUw2LjkyMTgzIDEyLjIyMjNDNy4xNDE0OCAxMi40NDE3IDcuNDk3NTQgMTIuNDQxNyA3LjcxNzQ4IDEyLjIyMjNDNy43NDI3OSAxMi4xOTcgNy43NjQ0NyAxIiBmaWxsPSJ3aGl0ZSIvPgo8L3N2Zz4K'
     }
   ]
 };
@@ -949,6 +950,9 @@ export const Button: ComponentConfig = {
     components: [
       {
         type: 'custom-button-item',
+        selectable: true, // ✅ Добавьте это
+        editable: true, // ✅ И это
+        draggable: false,
         traits: [{ name: 'text', value: 'Enter Text' }]
       }
     ]

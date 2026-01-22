@@ -35,343 +35,9 @@ export const mappableTypes = [
   'text-redactor',
   'tabs',
   'th',
-  'chart-layer'
+  'chart-layer',
+  'container'
 ];
-
-// export function generateChartJS(
-//   hasChartComponents: boolean,
-//   hasBarChartComponents: boolean,
-//   hasPieChartComponents: boolean
-// ): string {
-//   return `
-// function initCharts() {
-
-// // Initialize regular charts
-// ${hasChartComponents ? `initChartComponents('chart');` : ''}
-
-// // Initialize bar charts
-// ${hasBarChartComponents ? `initChartComponents('bar-chart');` : ''}
-
-// // Initialize pie charts
-// ${hasPieChartComponents ? `initChartComponents('pie-chart-json');` : ''}
-// }
-
-// // Generic chart initialization function
-// function initChartComponents(componentId) {
-// const chartContainers = document.querySelectorAll('[data-component-id="' + componentId + '"]');
-// console.warn('[Chart] Canvas not found in container');
-
-// chartContainers.forEach(container => {
-// const canvas = container.querySelector('canvas');
-// if (!canvas) {
-// console.warn('[Chart] Canvas not found in container');
-// return;
-// }
-
-// // Get chart data from attributes
-// const chartType = container.getAttribute('data-chart-type') || getDefaultChartType(componentId);
-// const title = container.getAttribute('data-title') || getDefaultTitle(componentId);
-// const chartDataAttr = container.getAttribute('data-chart-data');
-
-// if (!chartDataAttr) {
-// console.warn('[Chart] No chart data found');
-// return;
-// }
-
-// try {
-// // Decode HTML entities
-// const decodedData = chartDataAttr
-// .replace(/&quot;/g, '"')
-// .replace(/&amp;/g, '&');
-// const chartData = JSON.parse(decodedData);
-
-// if (!chartData.length) {
-// return;
-// }
-
-// // Render appropriate chart type
-// renderChart(canvas, chartData, chartType, title, componentId);
-
-// } catch (error) {
-// console.error('[Chart] Error creating ' + componentId + ':', error);
-// }
-// });
-// }
-
-// function getDefaultChartType(componentId) {
-// const types = {
-// 'chart': 'line',
-// 'bar-chart': 'bar',
-// 'pie-chart-json': 'pie'
-// };
-// return types[componentId] || 'line';
-// }
-
-// function getDefaultTitle(componentId) {
-// const titles = {
-// 'chart': 'My Chart',
-// 'bar-chart': 'My Bar Chart',
-// 'pie-chart-json': 'My Pie Chart'
-// };
-// return titles[componentId] || 'My Chart';
-// }
-
-// // Main chart rendering function
-// function renderChart(canvas, chartData, chartType, title, componentId) {
-// const ctx = canvas.getContext('2d');
-// if (!ctx) {
-// console.error('Canvas context not available');
-// return;
-// }
-
-// // Destroy existing chart if any
-// if (canvas.chartInstance) {
-// canvas.chartInstance.destroy();
-// }
-
-// const validLayers = chartData.filter(layer =>
-// layer.points && Array.isArray(layer.points) && layer.points.length > 0
-// );
-
-// if (validLayers.length === 0) {
-// console.warn('No valid data for chart');
-// // Draw placeholder
-// ctx.fillStyle = '#4a5568';
-// ctx.font = '16px Arial';
-// ctx.textAlign = 'center';
-// ctx.fillText('No chart data available', canvas.width / 2, canvas.height / 2);
-// return;
-// }
-
-// let config;
-
-// if (componentId === 'pie-chart-json') {
-// // Pie/Doughnut chart
-// const layer = validLayers[0];
-// config = {
-// type: chartType,
-// data: {
-// labels: layer.points.map(p => p.label),
-// datasets: [{
-// data: layer.points.map(p => p.value),
-// backgroundColor: layer.points.map(p => p.color || layer.color),
-// borderColor: '#ffffff',
-// borderWidth: 2,
-// hoverOffset: 8
-// }]
-// },
-// options: getPieChartOptions(title)
-// };
-// } else if (componentId === 'bar-chart') {
-// // Bar chart
-// const labels = validLayers[0].points.map(p => p.label);
-// const datasets = validLayers.map(layer => ({
-// label: layer.name,
-// data: layer.points.map(p => p.value),
-// backgroundColor: layer.points.map(p => layer.color + '80'),
-// borderColor: layer.color,
-// borderWidth: 2,
-// borderRadius: 4,
-// borderSkipped: false,
-// }));
-
-// config = {
-// type: 'bar',
-// data: { labels, datasets },
-// options: getBarChartOptions(title, chartType)
-// };
-// } else {
-// // Line/Bar chart
-// const labels = validLayers[0].points.map(p => p.label);
-// const datasets = validLayers.map(layer => ({
-// label: layer.name,
-// data: layer.points.map(p => p.value),
-// backgroundColor: layer.points.map(p =>
-// chartType === 'bar-bg' ? (p.color || layer.color) + '80' :
-// (chartType === 'bar' ? (p.color || layer.color) + '80' : (p.color || layer.color) + '40')
-// ),
-// borderColor: layer.color,
-// borderWidth: chartType === 'line' ? 3 : 2,
-// fill: chartType === 'line' || chartType === 'bar-bg',
-// tension: chartType === 'line' ? 0.4 : 0,
-// pointBackgroundColor: layer.color,
-// pointBorderColor: '#ffffff',
-// pointBorderWidth: 2
-// }));
-
-// let finalChartType = chartType;
-// if (chartType === 'table' || chartType === 'main-text') {
-// finalChartType = 'bar';
-// }
-
-// config = {
-// type: finalChartType === 'line' ? 'line' : 'bar',
-// data: { labels, datasets },
-// options: getLineChartOptions(title, chartType, finalChartType)
-// };
-// }
-
-// try {
-// canvas.chartInstance = new Chart(ctx, config);
-// } catch (error) {
-// console.error('Error creating chart:', error);
-// }
-// }
-
-// // Chart options configurations
-// function getLineChartOptions(title, originalType, finalType) {
-// const showLegend = originalType !== 'table' && originalType !== 'main-text';
-// const showAxes = originalType !== 'table' && originalType !== 'main-text';
-
-// return {
-// responsive: true,
-// maintainAspectRatio: false,
-// plugins: {
-// title: {
-// display: true,
-// text: title,
-// color: '#ffffff',
-// font: { size: 16, weight: 'bold' }
-// },
-// legend: {
-// display: showLegend,
-// position: 'top',
-// labels: {
-// color: '#ffffff',
-// pointStyle: 'circle',
-// usePointStyle: true,
-// padding: 20,
-// font: { size: 12 }
-// }
-// }
-// },
-// scales: {
-// x: {
-// display: showAxes,
-// ticks: { color: '#ffffff' },
-// grid: { color: '#4a5568' }
-// },
-// y: {
-// display: showAxes,
-// ticks: { color: '#ffffff' },
-// grid: { color: '#4a5568' }
-// }
-// },
-// elements: {
-// line: {
-// tension: finalType === 'line' ? 0.4 : 0
-// }
-// },
-// interaction: {
-// intersect: false,
-// mode: 'index'
-// },
-// animations: {
-// tension: {
-// duration: 1000,
-// easing: 'linear'
-// }
-// }
-// };
-// }
-
-// function getBarChartOptions(title, chartType) {
-// return {
-// responsive: true,
-// maintainAspectRatio: false,
-// indexAxis: chartType === 'horizontal' ? 'y' : 'x',
-// plugins: {
-// title: {
-// display: true,
-// text: title,
-// color: '#ffffff',
-// font: { size: 16, weight: 'bold' }
-// },
-// legend: {
-// display: true,
-// position: 'top',
-// labels: {
-// color: '#ffffff',
-// pointStyle: 'circle',
-// usePointStyle: true,
-// padding: 20,
-// font: { size: 12 }
-// }
-// }
-// },
-// scales: {
-// x: {
-// display: chartType !== 'horizontal',
-// ticks: { color: '#ffffff' },
-// grid: { color: '#4a5568' }
-// },
-// y: {
-// display: chartType === 'horizontal',
-// ticks: { color: '#ffffff' },
-// grid: { color: '#4a5568' },
-// beginAtZero: true
-// }
-// },
-// elements: {
-// bar: {
-// borderRadius: 4
-// }
-// }
-// };
-// }
-
-// function getPieChartOptions(title) {
-// return {
-// responsive: true,
-// maintainAspectRatio: false,
-// plugins: {
-// title: {
-// display: true,
-// text: title,
-// color: '#ffffff',
-// font: { size: 16, weight: 'bold' }
-// },
-// legend: {
-// display: true,
-// position: 'top',
-// labels: {
-// color: '#ffffff',
-// padding: 20,
-// font: { size: 12 }
-// }
-// },
-// tooltip: {
-// callbacks: {
-// label: function(context) {
-// const label = context.label || '';
-// const value = context.parsed;
-// const total = context.dataset.data.reduce((a, b) => a + b, 0);
-// const percentage = Math.round((value / total) * 100);
-// return \`\${label}: \${value} (\${percentage}%)\`;
-// }
-// }
-// }
-// }
-// };
-// }
-
-// // Initialize charts when everything is ready
-// function initializeCharts() {
-// if (typeof Chart === 'undefined') {
-// setTimeout(initializeCharts, 100);
-// return;
-// }
-
-// setTimeout(initCharts, 100);
-// }
-
-// // Start chart initialization
-// if (document.readyState === 'loading') {
-// document.addEventListener('DOMContentLoaded', initializeCharts);
-// } else {
-// initializeCharts();
-// }`;
-// }
 
 export function generateChartJS(
   hasChartComponents: boolean,
@@ -736,6 +402,395 @@ if (document.readyState === 'loading') {
 }`;
 }
 
+// export function generateWidgetJS(canvasComponents: CanvasComponent[]): string {
+//   const componentsWithType = canvasComponents.map((comp) => ({
+//     ...comp,
+//     attributes: {
+//       ...comp.attributes,
+//       'data-component-type': comp.type
+//     }
+//   }));
+
+//   const componentsJSON = JSON.stringify(componentsWithType);
+//   const usedTypes = new Set(canvasComponents.map((c) => c.type));
+//   const handlerEntries: string[] = [];
+
+//   usedTypes.forEach((type) => {
+//     if (HANDLER_TEMPLATES[type as keyof typeof HANDLER_TEMPLATES]) {
+//       handlerEntries.push(
+//         `  '${type}': ${HANDLER_TEMPLATES[type as keyof typeof HANDLER_TEMPLATES]}`
+//       );
+//     }
+//   });
+
+//   handlerEntries.push(`  'default': ${DEFAULT_HANDLER}`);
+//   const handlersCode = handlerEntries.join(',\n');
+
+//   console.log(`✅ [CodeGen] Generated handlers for:`, Array.from(usedTypes));
+
+//   return `
+// console.log('🚀 [WZ] Widget Controller Starting...');
+// console.log('📅 [WZ] Timestamp:', new Date().toISOString());
+
+// if (typeof window.WZ === 'undefined') {
+//   console.error('❌ [WZ] Library NOT FOUND!');
+// } else {
+//   console.log('✅ [WZ] Library loaded successfully');
+//   console.log('📋 [WZ] Available methods:', Object.keys(window.WZ));
+// }
+
+// var canvasComponents = ${componentsJSON};
+
+// console.log('🎨 [Canvas] Registered components:', canvasComponents.length);
+// if (canvasComponents.length > 0) {
+//   console.table(canvasComponents.map(function(c) {
+//     return { ID: c.id, Type: c.type, Selector: c.selector };
+//   }));
+// }
+
+// // ========================================
+// // HELPER FUNCTIONS
+// // ========================================
+
+// function copyAllStyles(sourceElement, targetElement) {
+//   var computedStyles = window.getComputedStyle(sourceElement);
+//   for (var i = 0; i < computedStyles.length; i++) {
+//     var propertyName = computedStyles[i];
+//     var propertyValue = computedStyles.getPropertyValue(propertyName);
+//     targetElement.style.setProperty(propertyName, propertyValue);
+//   }
+// }
+
+// function copyAllStylesRecursive(sourceElement, targetElement) {
+//   if (sourceElement.style.cssText) {
+//     targetElement.style.cssText = sourceElement.style.cssText;
+//   }
+
+//   var computedStyles = window.getComputedStyle(sourceElement);
+//   for (var i = 0; i < computedStyles.length; i++) {
+//     var propertyName = computedStyles[i];
+//     var propertyValue = computedStyles.getPropertyValue(propertyName);
+
+//     if (!propertyName.startsWith('--')) {
+//       targetElement.style.setProperty(propertyName, propertyValue);
+//     }
+//   }
+
+//   var cssText = computedStyles.cssText || '';
+//   var allProps = cssText.split(';');
+//   allProps.forEach(function(prop) {
+//     var trimmed = prop.trim();
+//     if (trimmed.startsWith('--')) {
+//       var colonIndex = trimmed.indexOf(':');
+//       if (colonIndex > -1) {
+//         var varName = trimmed.substring(0, colonIndex).trim();
+//         var varValue = trimmed.substring(colonIndex + 1).trim();
+//         targetElement.style.setProperty(varName, varValue);
+//       }
+//     }
+//   });
+
+//   var sourceChildren = sourceElement.children;
+//   var targetChildren = targetElement.children;
+
+//   for (var i = 0; i < sourceChildren.length && i < targetChildren.length; i++) {
+//     copyAllStylesRecursive(sourceChildren[i], targetChildren[i]);
+//   }
+// }
+
+// function clearChartClones(chartContainer) {
+//   var parentContainer = chartContainer.parentElement;
+//   var existingClones = parentContainer.querySelectorAll('[data-cloned="true"]');
+//   console.log('🗑️ [Chart] Clearing', existingClones.length, 'existing clones');
+//   existingClones.forEach(function(clone) {
+//     var canvas = clone.querySelector('canvas');
+//     if (canvas && canvas.chartInstance) {
+//       canvas.chartInstance.destroy();
+//     }
+//     clone.remove();
+//   });
+// }
+
+// function renderChartWithLayers(element) {
+//   var storage = element.chartDataStorage;
+
+//   if (!storage.X || !storage.Y) {
+//     console.log('⏳ [Chart] Cannot render: missing axis data');
+//     return;
+//   }
+
+//   console.log('🎨 [Chart] Rendering with layers:', Object.keys(storage.layers));
+
+//   function parseAxisData(rawData) {
+//     return rawData.map(function(row) {
+//       var val = Array.isArray(row) ? row[0] : row;
+//       if (val == null || val === '') return null;
+//       var num = Number(String(val).replace(',', '.'));
+//       return Number.isFinite(num) ? num : String(val);
+//     }).filter(function(v) { return v !== null; });
+//   }
+
+//   var xData = parseAxisData(storage.X);
+//   var yData = parseAxisData(storage.Y);
+//   var chartDataAttr = element.getAttribute('data-chart-data');
+//   var layersConfig = [];
+
+//   try {
+//     if (chartDataAttr) layersConfig = JSON.parse(chartDataAttr);
+//   } catch (e) {
+//     console.warn('⚠️ [Chart] Failed to parse data-chart-data');
+//   }
+
+//   var chartData = [];
+
+//   layersConfig.forEach(function(layerConfig, index) {
+//     var layerId = layerConfig.id || 'layer-' + (index + 1);
+//     var layerName = layerConfig.name || 'Layer ' + (index + 1);
+//     var layerColor = layerConfig.color || '#4170FF';
+//     var layerYData = storage.layers[layerId] ? parseAxisData(storage.layers[layerId]) : yData;
+//     var minLength = Math.min(xData.length, layerYData.length);
+//     var points = [];
+
+//     for (var i = 0; i < minLength; i++) {
+//       points.push({ label: String(xData[i]), value: layerYData[i] || 0, color: layerColor });
+//     }
+
+//     chartData.push({ id: layerId, name: layerName, color: layerColor, points: points });
+//     console.log('📊 [Chart] Layer:', layerName, 'with', points.length, 'points');
+//   });
+
+//   if (chartData.length === 0) {
+//     var minLength = Math.min(xData.length, yData.length);
+//     var points = [];
+//     for (var i = 0; i < minLength; i++) {
+//       points.push({ label: String(xData[i]), value: yData[i] || 0, color: '#4170FF' });
+//     }
+//     chartData.push({ id: 'layer-1', name: 'Data', color: '#4170FF', points: points });
+//   }
+
+//   var canvas = element.querySelector('canvas');
+//   if (!canvas) { console.error('❌ [Chart] Canvas not found'); return; }
+
+//   var chartType = element.getAttribute('data-chart-type') || 'line';
+//   var title = element.getAttribute('data-title') || 'Chart';
+//   var subTitle = element.getAttribute('data-sub-title') || '';
+//   var infoText = element.getAttribute('data-info-text') || '';
+
+//   if (canvas.chartInstance) canvas.chartInstance.destroy();
+//   console.log('📋 [Chart] Rendering', chartData.length, 'layers');
+
+//   try {
+//     if (typeof window.renderChart === 'function') {
+//       window.renderChart(canvas, chartData, chartType, title, subTitle, infoText, element);
+//       console.log('✅ [Chart] Rendered successfully!');
+//     } else {
+//       console.error('❌ [Chart] renderChart function not found');
+//     }
+//   } catch (error) {
+//     console.error('❌ [Chart] Render error:', error);
+//   }
+// }
+
+// // ========================================
+// // COMPONENT HANDLERS
+// // ========================================
+
+// var componentHandlers = {
+// ${handlersCode}
+// };
+
+// // ========================================
+// // WZ COMPONENT MAPPING
+// // ========================================
+
+// var wzComponentMap = {};
+
+// WZ.getComponents(function(wzComponents) {
+//     if (!wzComponents || wzComponents.length === 0) {
+//       console.warn('⚠️ [WZ] No components from server');
+//       return;
+//     }
+
+//     wzComponents.forEach(function(wzComp) {
+//         var wzName = wzComp.name || wzComp.Name;
+//         var wzSelector = wzComp.selector;
+//         if (!wzSelector) return;
+
+//         var wzDomId = wzSelector.replace('#', '');
+//         var canvasComp = canvasComponents.find(function(c) { return c.id === wzDomId; });
+
+//         if (!canvasComp) {
+//           var element = document.querySelector(wzSelector);
+//           if (element) {
+//             var parentContainer = element.closest('[data-component-type]');
+//             if (parentContainer) {
+//               canvasComp = canvasComponents.find(function(c) { return c.id === parentContainer.id; });
+//             }
+//           }
+//         }
+
+//         if (canvasComp) {
+//           wzComponentMap[wzName] = {
+//             selector: wzSelector,
+//             containerSelector: '#' + canvasComp.id,
+//             type: canvasComp.type,
+//             id: canvasComp.id
+//           };
+//         }
+//     });
+
+//     initializeBindings();
+// });
+
+// WZ.getWidget(function(widget) {
+//     console.log('ℹ️ [WZ] Widget info:', widget);
+// });
+
+// function initializeBindings() {
+//   WZ.bindComponents(function(components) {
+//       if (!components || components.length === 0) return;
+//       components.forEach(function(wzComp) {
+//           var wzName = wzComp.name || wzComp.Name;
+//           if (wzComponentMap[wzName]) fetchAndProcess(wzName);
+//       });
+//   });
+
+//   WZ.addEventListener('*', function(event) {
+//       try {
+//           var eventData = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
+//           if (eventData.type === "FILTER_MAPPING_DATA") {
+//               Object.keys(wzComponentMap).forEach(function(wzName) { fetchAndProcess(wzName, eventData.filters || []); });
+//           }
+//           if (eventData.type === "REFRESH_DATA") {
+//               Object.keys(wzComponentMap).forEach(function(wzName) { fetchAndProcess(wzName); });
+//           }
+//       } catch (e) {
+//           console.error('❌ [WZ] Event parsing error:', e);
+//       }
+//   });
+// }
+
+// function fetchAndProcess(wzComponentName, filters) {
+//     filters = filters || [];
+//     if (typeof window.WZ === 'undefined') return;
+
+//     var mapping = wzComponentMap[wzComponentName];
+//     if (!mapping) return;
+
+//     WZ.getMappingDataByFilter(wzComponentName, { filters: filters }, function(response) {
+//         if (!response || !response[0]) return;
+
+//         var content = response[0].content;
+//         var storageId = response[0].storageId;
+//         var columnName = response[0].columnName || response[0].label || null;
+
+//         if (!content || content.length === 0) {
+//             clearComponent(mapping);
+//             return;
+//         }
+
+//         var processedData = content.map(function(row) {
+//             return Array.isArray(row) ? row : [row];
+//         });
+
+//         if (mapping.type === 'th') {
+//             if (!columnName && storageId) {
+//                 WZ.getStorage(storageId, function(storage) {
+//                     if (storage && storage.columns) {
+//                         var column = storage.columns.find(function(col) { return col.id === wzComponentName || col.name === wzComponentName; });
+//                         columnName = column ? column.name : wzComponentName;
+//                     } else columnName = wzComponentName;
+//                     var extendedMapping = { selector: mapping.selector, containerSelector: mapping.containerSelector, type: mapping.type, id: mapping.id, columnName: columnName };
+//                     console.log('📋 [Fetch] Extended mapping for TH:', extendedMapping);
+//                     updateComponent(extendedMapping, processedData);
+//                 });
+//                 return;
+//             }
+//             var extendedMapping = { selector: mapping.selector, containerSelector: mapping.containerSelector, type: mapping.type, id: mapping.id, columnName: columnName || wzComponentName };
+//             console.log('📋 [Fetch] Extended mapping for TH:', extendedMapping);
+//             updateComponent(extendedMapping, processedData);
+//         } else {
+//             updateComponent(mapping, processedData);
+//         }
+//     });
+// }
+
+// function updateComponent(mapping, data) {
+//     var containerSelector = mapping.containerSelector || mapping.selector;
+//     console.log('🔄 [Update] Processing:', { type: mapping.type, selector: containerSelector, dataLength: data.length, mappingId: mapping.id });
+
+//     var element = null;
+
+//     if (mapping.type === 'chart-axis-x' || mapping.type === 'chart-axis-y' || mapping.type === 'chart-layer') {
+//       var virtualComp = canvasComponents.find(function(c) { return c.id === mapping.id; });
+//       if (virtualComp && virtualComp.attributes && virtualComp.attributes['data-chart-id']) {
+//         var chartId = virtualComp.attributes['data-chart-id'];
+//         element = document.getElementById(chartId);
+//         console.log('🎯 [Update] Virtual component mapping:', { virtualId: mapping.id, chartId: chartId, chartFound: !!element });
+//       } else {
+//         console.error('❌ [Update] Cannot find chart-id for virtual component:', mapping.id);
+//         return;
+//       }
+//     } else {
+//       // 🔍 ИСПРАВЛЕНО: Правильный поиск элемента
+//       var elementById = document.getElementById(mapping.id);
+
+//       if (elementById) {
+//         element = elementById;
+//         console.log('✅ [Update] Found element by ID:', mapping.id);
+//       } else {
+//         element = document.querySelector(containerSelector);
+//         console.log('⚠️ [Update] Found element by selector:', containerSelector);
+//       }
+//     }
+
+//     if (!element) {
+//       console.error('❌ [Update] Element not found:', containerSelector);
+//       return;
+//     }
+
+//     // 🛡️ ЗАЩИТА: Если элемент внутри клона - пропускаем
+//     if (element.closest('[data-cloned-from]')) {
+//       console.log('🛑 [Update] Element is inside clone, skipping direct processing');
+//       return;
+//     }
+
+//     var handler = componentHandlers[mapping.type] || componentHandlers['default'];
+//     var config = {};
+
+//     if (mapping.type === 'th') config.columnName = mapping.columnName;
+//     else if (mapping.type === 'chart-axis-x') config.axis = 'X';
+//     else if (mapping.type === 'chart-axis-y') config.axis = 'Y';
+//     else if (mapping.type === 'chart-layer') {
+//         var virtualComp = canvasComponents.find(function(c) { return c.id === mapping.id; });
+//         if (virtualComp && virtualComp.attributes) config.layerId = virtualComp.attributes['data-layer-id'];
+//     }
+
+//     console.log('🚀 [Update] Calling', mapping.type, 'handler with config:', config);
+//     try {
+//       handler(element, data, config);
+//     } catch (error) {
+//       console.error('❌ [Update] Handler error:', error);
+//       console.error('Stack:', error.stack);
+//     }
+// }
+
+// function clearComponent(mapping) {
+//     var containerSelector = mapping.containerSelector || mapping.selector;
+//     var element = document.querySelector(containerSelector);
+//     if (!element) return;
+//     if (element.tagName === 'INPUT' || element.tagName === 'TEXTAREA') element.value = '';
+//     else element.textContent = '';
+// }
+
+// window.uiRenderComponent = function(config, values) {
+//     var data = values.map(function(v) { return [v]; });
+//     updateComponent(config, data);
+// };
+
+// console.log('🎉 [Complete] Widget Controller initialized');
+// `.trim();
+// }
 export function generateWidgetJS(canvasComponents: CanvasComponent[]): string {
   const componentsWithType = canvasComponents.map((comp) => ({
     ...comp,
@@ -746,7 +801,6 @@ export function generateWidgetJS(canvasComponents: CanvasComponent[]): string {
   }));
 
   const componentsJSON = JSON.stringify(componentsWithType);
-
   const usedTypes = new Set(canvasComponents.map((c) => c.type));
   const handlerEntries: string[] = [];
 
@@ -759,7 +813,6 @@ export function generateWidgetJS(canvasComponents: CanvasComponent[]): string {
   });
 
   handlerEntries.push(`  'default': ${DEFAULT_HANDLER}`);
-
   const handlersCode = handlerEntries.join(',\n');
 
   console.log(`✅ [CodeGen] Generated handlers for:`, Array.from(usedTypes));
@@ -834,12 +887,85 @@ function copyAllStylesRecursive(sourceElement, targetElement) {
   }
 }
 
+function copyAllStylesDeep(sourceElement, targetElement) {
+  // Список свойств, которые НЕ нужно копировать
+  var excludeProps = ['display', 'visibility'];
+  
+  // 1. Копируем inline styles (приоритет 1)
+  if (sourceElement.style.cssText) {
+    var inlineStyles = sourceElement.style.cssText.split(';');
+    inlineStyles.forEach(function(style) {
+      if (style.trim()) {
+        var parts = style.split(':');
+        if (parts.length >= 2) {
+          var prop = parts[0].trim();
+          var val = parts.slice(1).join(':').trim();
+          
+          // Пропускаем excluded свойства
+          if (prop && val && excludeProps.indexOf(prop) === -1) {
+            targetElement.style.setProperty(prop, val);
+          }
+        }
+      }
+    });
+  }
+  
+  // 2. Копируем computed styles (приоритет 2)
+  var computedStyles = window.getComputedStyle(sourceElement);
+  
+  for (var i = 0; i < computedStyles.length; i++) {
+    var propName = computedStyles[i];
+    
+    // Пропускаем excluded свойства
+    if (excludeProps.indexOf(propName) > -1) {
+      continue;
+    }
+    
+    try {
+      if (propName !== 'cssText' && 
+          propName !== 'length' && 
+          propName !== 'parentRule') {
+        
+        var propValue = computedStyles.getPropertyValue(propName);
+        var propPriority = computedStyles.getPropertyPriority(propName);
+        
+        if (propValue) {
+          targetElement.style.setProperty(propName, propValue, propPriority);
+        }
+      }
+    } catch (e) {
+      // Игнорируем read-only свойства
+    }
+  }
+  
+  // 3. Копируем CSS переменные (--*)
+  var cssText = computedStyles.cssText || '';
+  var allProps = cssText.split(';');
+  allProps.forEach(function(prop) {
+    var trimmed = prop.trim();
+    if (trimmed.startsWith('--')) {
+      var colonIndex = trimmed.indexOf(':');
+      if (colonIndex > -1) {
+        var varName = trimmed.substring(0, colonIndex).trim();
+        var varValue = trimmed.substring(colonIndex + 1).trim();
+        targetElement.style.setProperty(varName, varValue);
+      }
+    }
+  });
+  
+  // 4. РЕКУРСИВНО копируем стили всех дочерних элементов
+  var sourceChildren = sourceElement.children;
+  var targetChildren = targetElement.children;
+  
+  for (var j = 0; j < sourceChildren.length && j < targetChildren.length; j++) {
+    copyAllStylesDeep(sourceChildren[j], targetChildren[j]);
+  }
+}
+
 function clearChartClones(chartContainer) {
   var parentContainer = chartContainer.parentElement;
   var existingClones = parentContainer.querySelectorAll('[data-cloned="true"]');
-  
   console.log('🗑️ [Chart] Clearing', existingClones.length, 'existing clones');
-  
   existingClones.forEach(function(clone) {
     var canvas = clone.querySelector('canvas');
     if (canvas && canvas.chartInstance) {
@@ -849,7 +975,6 @@ function clearChartClones(chartContainer) {
   });
 }
 
-// ✅ НОВАЯ ФУНКЦИЯ: Рендеринг chart с учётом слоёв
 function renderChartWithLayers(element) {
   var storage = element.chartDataStorage;
   
@@ -860,12 +985,10 @@ function renderChartWithLayers(element) {
   
   console.log('🎨 [Chart] Rendering with layers:', Object.keys(storage.layers));
   
-  // Парсим данные осей
   function parseAxisData(rawData) {
     return rawData.map(function(row) {
       var val = Array.isArray(row) ? row[0] : row;
       if (val == null || val === '') return null;
-      
       var num = Number(String(val).replace(',', '.'));
       return Number.isFinite(num) ? num : String(val);
     }).filter(function(v) { return v !== null; });
@@ -873,90 +996,51 @@ function renderChartWithLayers(element) {
   
   var xData = parseAxisData(storage.X);
   var yData = parseAxisData(storage.Y);
-  
-  // Читаем конфигурацию слоёв из data-chart-data
   var chartDataAttr = element.getAttribute('data-chart-data');
   var layersConfig = [];
   
   try {
-    if (chartDataAttr) {
-      layersConfig = JSON.parse(chartDataAttr);
-    }
+    if (chartDataAttr) layersConfig = JSON.parse(chartDataAttr);
   } catch (e) {
     console.warn('⚠️ [Chart] Failed to parse data-chart-data');
   }
   
-  // Создаём данные для chart
   var chartData = [];
   
   layersConfig.forEach(function(layerConfig, index) {
     var layerId = layerConfig.id || 'layer-' + (index + 1);
     var layerName = layerConfig.name || 'Layer ' + (index + 1);
     var layerColor = layerConfig.color || '#4170FF';
-    
-    // Если есть данные для этого слоя, используем их
     var layerYData = storage.layers[layerId] ? parseAxisData(storage.layers[layerId]) : yData;
-    
-    // Создаём точки
     var minLength = Math.min(xData.length, layerYData.length);
     var points = [];
     
     for (var i = 0; i < minLength; i++) {
-      points.push({
-        label: String(xData[i]),
-        value: layerYData[i] || 0,
-        color: layerColor
-      });
+      points.push({ label: String(xData[i]), value: layerYData[i] || 0, color: layerColor });
     }
     
-    chartData.push({
-      id: layerId,
-      name: layerName,
-      color: layerColor,
-      points: points
-    });
-    
+    chartData.push({ id: layerId, name: layerName, color: layerColor, points: points });
     console.log('📊 [Chart] Layer:', layerName, 'with', points.length, 'points');
   });
   
-  // Если нет конфигурации слоёв, создаём один слой по умолчанию
   if (chartData.length === 0) {
     var minLength = Math.min(xData.length, yData.length);
     var points = [];
-    
     for (var i = 0; i < minLength; i++) {
-      points.push({
-        label: String(xData[i]),
-        value: yData[i] || 0,
-        color: '#4170FF'
-      });
+      points.push({ label: String(xData[i]), value: yData[i] || 0, color: '#4170FF' });
     }
-    
-    chartData.push({
-      id: 'layer-1',
-      name: 'Data',
-      color: '#4170FF',
-      points: points
-    });
+    chartData.push({ id: 'layer-1', name: 'Data', color: '#4170FF', points: points });
   }
   
-  // Рендерим chart
   var canvas = element.querySelector('canvas');
-  if (!canvas) {
-    console.error('❌ [Chart] Canvas not found');
-    return;
-  }
+  if (!canvas) { console.error('❌ [Chart] Canvas not found'); return; }
   
   var chartType = element.getAttribute('data-chart-type') || 'line';
   var title = element.getAttribute('data-title') || 'Chart';
   var subTitle = element.getAttribute('data-sub-title') || '';
   var infoText = element.getAttribute('data-info-text') || '';
   
-  // Уничтожаем старый instance
-  if (canvas.chartInstance) {
-    canvas.chartInstance.destroy();
-  }
-  
+  if (canvas.chartInstance) canvas.chartInstance.destroy();
   console.log('📋 [Chart] Rendering', chartData.length, 'layers');
   
   try {
@@ -972,12 +1056,75 @@ function renderChartWithLayers(element) {
 }
 
 // ========================================
+// CONTAINER STATE MANAGEMENT
+// ========================================
+
+var containerState = {
+  processing: {},
+  initialized: {}
+};
+
+function isContainerReady(elementId) {
+  var container = document.getElementById(elementId);
+  if (!container) return false;
+  
+  var parent = container.parentElement;
+  if (!parent) return false;
+  
+  var templateId = container.getAttribute('data-template-id') || elementId;
+  var clones = parent.querySelectorAll('[data-cloned-from="' + templateId + '"]');
+  
+  return clones.length > 0;
+}
+
+function waitForContainer(elementId, callback, maxAttempts) {
+  maxAttempts = maxAttempts || 20;
+  var attempts = 0;
+  
+  function check() {
+    attempts++;
+    
+    if (isContainerReady(elementId)) {
+      console.log('✅ [Wait] Container ready:', elementId, 'after', attempts, 'attempts');
+      callback();
+    } else if (attempts < maxAttempts) {
+      setTimeout(check, 50);
+    } else {
+      console.warn('⚠️ [Wait] Timeout waiting for container:', elementId);
+      callback();
+    }
+  }
+  
+  check();
+}
+
+// ========================================
 // COMPONENT HANDLERS
 // ========================================
 
 var componentHandlers = {
 ${handlersCode}
 };
+
+// ========================================
+// DEBOUNCE & QUEUE MANAGEMENT
+// ========================================
+
+var updateQueue = {};
+var updateTimers = {};
+
+function debounceUpdate(wzComponentName, callback, delay) {
+  delay = delay || 50;
+  
+  if (updateTimers[wzComponentName]) {
+    clearTimeout(updateTimers[wzComponentName]);
+  }
+  
+  updateTimers[wzComponentName] = setTimeout(function() {
+    callback();
+    delete updateTimers[wzComponentName];
+  }, delay);
+}
 
 // ========================================
 // WZ COMPONENT MAPPING
@@ -1030,12 +1177,54 @@ function initializeBindings() {
   WZ.bindComponents(function(components) {
       if (!components || components.length === 0) return;
       
+      var containers = [];
+      var others = [];
+      
       components.forEach(function(wzComp) {
           var wzName = wzComp.name || wzComp.Name;
           if (wzComponentMap[wzName]) {
-              fetchAndProcess(wzName);
+              if (wzComponentMap[wzName].type === 'container') {
+                  containers.push({
+                      name: wzName,
+                      id: wzComponentMap[wzName].id
+                  });
+              } else {
+                  others.push(wzName);
+              }
           }
       });
+      
+      containers.sort(function(a, b) {
+          var elemA = document.getElementById(a.id);
+          var elemB = document.getElementById(b.id);
+          
+          if (!elemA || !elemB) return 0;
+          
+          if (elemA.contains(elemB)) return -1;
+          if (elemB.contains(elemA)) return 1;
+          
+          return 0;
+      });
+      
+      console.log('📦 [Init] Container processing order:', containers.map(function(c) { return c.name; }));
+      
+      var containerDelay = 0;
+      containers.forEach(function(container, index) {
+          setTimeout(function() {
+              console.log('🏗️ [Init] Processing container (' + (index + 1) + '/' + containers.length + '):', container.name);
+              fetchAndProcess(container.name);
+          }, containerDelay);
+          containerDelay += 100;
+      });
+      
+      var childrenDelay = containerDelay + 200;
+      setTimeout(function() {
+          console.log('🔄 [Init] Processing', others.length, 'child components');
+          others.forEach(function(wzName) {
+              console.log('🔄 [Init] Processing child component:', wzName);
+              fetchAndProcess(wzName);
+          });
+      }, childrenDelay);
   });
 
   WZ.addEventListener('*', function(event) {
@@ -1043,15 +1232,51 @@ function initializeBindings() {
           var eventData = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
           
           if (eventData.type === "FILTER_MAPPING_DATA") {
-              Object.keys(wzComponentMap).forEach(function(wzName) {
-                  fetchAndProcess(wzName, eventData.filters || []);
+              var allComponents = Object.keys(wzComponentMap);
+              var containers = allComponents.filter(function(name) {
+                  return wzComponentMap[name].type === 'container';
               });
+              var others = allComponents.filter(function(name) {
+                  return wzComponentMap[name].type !== 'container';
+              });
+              
+              var delay = 0;
+              containers.forEach(function(name) {
+                  setTimeout(function() {
+                      fetchAndProcess(name, eventData.filters || []);
+                  }, delay);
+                  delay += 100;
+              });
+              
+              setTimeout(function() {
+                  others.forEach(function(name) {
+                      fetchAndProcess(name, eventData.filters || []);
+                  });
+              }, delay + 200);
           }
           
           if (eventData.type === "REFRESH_DATA") {
-              Object.keys(wzComponentMap).forEach(function(wzName) {
-                  fetchAndProcess(wzName);
+              var allComponents = Object.keys(wzComponentMap);
+              var containers = allComponents.filter(function(name) {
+                  return wzComponentMap[name].type === 'container';
               });
+              var others = allComponents.filter(function(name) {
+                  return wzComponentMap[name].type !== 'container';
+              });
+              
+              var delay = 0;
+              containers.forEach(function(name) {
+                  setTimeout(function() {
+                      fetchAndProcess(name);
+                  }, delay);
+                  delay += 100;
+              });
+              
+              setTimeout(function() {
+                  others.forEach(function(name) {
+                      fetchAndProcess(name);
+                  });
+              }, delay + 200);
           }
       } catch (e) {
           console.error('❌ [WZ] Event parsing error:', e);
@@ -1066,6 +1291,18 @@ function fetchAndProcess(wzComponentName, filters) {
     var mapping = wzComponentMap[wzComponentName];
     if (!mapping) return;
     
+    var isContainer = mapping.type === 'container';
+    
+    if (isContainer) {
+        processMapping(wzComponentName, filters, mapping);
+    } else {
+        debounceUpdate(wzComponentName, function() {
+            processMapping(wzComponentName, filters, mapping);
+        }, 100);
+    }
+}
+
+function processMapping(wzComponentName, filters, mapping) {
     WZ.getMappingDataByFilter(wzComponentName, { filters: filters }, function(response) {
         if (!response || !response[0]) return;
         
@@ -1086,37 +1323,32 @@ function fetchAndProcess(wzComponentName, filters) {
             if (!columnName && storageId) {
                 WZ.getStorage(storageId, function(storage) {
                     if (storage && storage.columns) {
-                        var column = storage.columns.find(function(col) {
-                            return col.id === wzComponentName || col.name === wzComponentName;
+                        var column = storage.columns.find(function(col) { 
+                            return col.id === wzComponentName || col.name === wzComponentName; 
                         });
-                        
                         columnName = column ? column.name : wzComponentName;
-                    } else {
-                        columnName = wzComponentName;
-                    }
+                    } else columnName = wzComponentName;
                     
-                    var extendedMapping = {
-                        selector: mapping.selector,
-                        containerSelector: mapping.containerSelector,
-                        type: mapping.type,
-                        id: mapping.id,
-                        columnName: columnName
+                    var extendedMapping = { 
+                        selector: mapping.selector, 
+                        containerSelector: mapping.containerSelector, 
+                        type: mapping.type, 
+                        id: mapping.id, 
+                        columnName: columnName 
                     };
-                    
                     console.log('📋 [Fetch] Extended mapping for TH:', extendedMapping);
                     updateComponent(extendedMapping, processedData);
                 });
                 return;
             }
             
-            var extendedMapping = {
-                selector: mapping.selector,
-                containerSelector: mapping.containerSelector,
-                type: mapping.type,
-                id: mapping.id,
-                columnName: columnName || wzComponentName
+            var extendedMapping = { 
+                selector: mapping.selector, 
+                containerSelector: mapping.containerSelector, 
+                type: mapping.type, 
+                id: mapping.id, 
+                columnName: columnName || wzComponentName 
             };
-            
             console.log('📋 [Fetch] Extended mapping for TH:', extendedMapping);
             updateComponent(extendedMapping, processedData);
         } else {
@@ -1127,82 +1359,68 @@ function fetchAndProcess(wzComponentName, filters) {
 
 function updateComponent(mapping, data) {
     var containerSelector = mapping.containerSelector || mapping.selector;
+    console.log('🔄 [Update] Processing:', { type: mapping.type, selector: containerSelector, dataLength: data.length, mappingId: mapping.id });
     
-    console.log('🔄 [Update] Processing:', {
-      type: mapping.type,
-      selector: containerSelector,
-      dataLength: data.length,
-      mappingId: mapping.id
-    });
-    
-    // ✅ КРИТИЧНО: Для виртуальных компонентов ищем родительский chart
     var element = null;
     
     if (mapping.type === 'chart-axis-x' || mapping.type === 'chart-axis-y' || mapping.type === 'chart-layer') {
-      // Ищем chart компонент в canvasComponents по связи
       var virtualComp = canvasComponents.find(function(c) { return c.id === mapping.id; });
-      
       if (virtualComp && virtualComp.attributes && virtualComp.attributes['data-chart-id']) {
         var chartId = virtualComp.attributes['data-chart-id'];
         element = document.getElementById(chartId);
-        
-        console.log('🎯 [Update] Virtual component mapping:', {
-          virtualId: mapping.id,
-          chartId: chartId,
-          chartFound: !!element
-        });
+        console.log('🎯 [Update] Virtual component mapping:', { virtualId: mapping.id, chartId: chartId, chartFound: !!element });
       } else {
         console.error('❌ [Update] Cannot find chart-id for virtual component:', mapping.id);
         return;
       }
     } else {
-      element = document.querySelector(containerSelector);
+      var elementById = document.getElementById(mapping.id);
+      
+      if (elementById) {
+        element = elementById;
+        console.log('✅ [Update] Found element by ID:', mapping.id);
+      } else {
+        element = document.querySelector(containerSelector);
+        console.log('⚠️ [Update] Found element by selector:', containerSelector);
+      }
     }
     
-    if (!element) {
-      console.error('❌ [Update] Element not found:', containerSelector);
+    if (!element) { 
+      console.error('❌ [Update] Element not found:', containerSelector); 
+      return; 
+    }
+    
+    if (element.closest('[data-cloned-from]')) {
+      console.log('🛑 [Update] Element is inside clone, skipping direct processing');
       return;
     }
     
     var handler = componentHandlers[mapping.type] || componentHandlers['default'];
-    
     var config = {};
     
-    if (mapping.type === 'th') {
-        config.columnName = mapping.columnName;
-    } else if (mapping.type === 'chart-axis-x') {
-        config.axis = 'X';
-    } else if (mapping.type === 'chart-axis-y') {
-        config.axis = 'Y';
-    } else if (mapping.type === 'chart-layer') {
-        // ✅ ИСПРАВЛЕНО: Читаем layerId из canvasComponents
+    if (mapping.type === 'th') config.columnName = mapping.columnName;
+    else if (mapping.type === 'chart-axis-x') config.axis = 'X';
+    else if (mapping.type === 'chart-axis-y') config.axis = 'Y';
+    else if (mapping.type === 'chart-layer') {
         var virtualComp = canvasComponents.find(function(c) { return c.id === mapping.id; });
-        if (virtualComp && virtualComp.attributes) {
-          config.layerId = virtualComp.attributes['data-layer-id'];
-        }
+        if (virtualComp && virtualComp.attributes) config.layerId = virtualComp.attributes['data-layer-id'];
     }
     
     console.log('🚀 [Update] Calling', mapping.type, 'handler with config:', config);
-    
-    try {
-        handler(element, data, config);
-    } catch (error) {
-        console.error('❌ [Update] Handler error:', error);
-        console.error('Stack:', error.stack);
+    try { 
+      handler(element, data, config); 
+    } catch (error) { 
+      console.error('❌ [Update] Handler error:', error); 
+      console.error('Stack:', error.stack); 
     }
 }
-
 
 function clearComponent(mapping) {
     var containerSelector = mapping.containerSelector || mapping.selector;
     var element = document.querySelector(containerSelector);
     if (!element) return;
-    
-    if (element.tagName === 'INPUT' || element.tagName === 'TEXTAREA') {
-        element.value = '';
-    } else {
-        element.textContent = '';
-    }
+    if (element.tagName === 'INPUT' || element.tagName === 'TEXTAREA') element.value = '';
+    else element.textContent = '';
 }
 
 window.uiRenderComponent = function(config, values) {
@@ -1214,6 +1432,223 @@ console.log('🎉 [Complete] Widget Controller initialized');
 `.trim();
 }
 
+export function collectCanvasComponents(
+  comp: Component,
+  components: CanvasComponent[]
+): void {
+  const componentType = comp.get('type') || 'component';
+  const tagName = comp.get('tagName')?.toLowerCase();
+  const componentId = comp.getId();
+
+  // ========================================
+  // CHART COMPONENT (с дочерними X/Y/Layers)
+  // ========================================
+  if (componentType === 'chart') {
+    const rawAttributes = comp.getAttributes() || {};
+    const cleanAttributes: Record<string, any> = {};
+
+    Object.keys(rawAttributes).forEach((key) => {
+      const value = rawAttributes[key];
+      if (typeof value === 'string') {
+        cleanAttributes[key] = value
+          .replace(/[\r\n\t\f\v]/g, '')
+          .replace(/\s{2,}/g, ' ')
+          .trim();
+      } else if (typeof value === 'object' && value !== null) {
+        const stringified = JSON.stringify(value);
+        cleanAttributes[key] = stringified
+          .replace(/[\r\n\t\f\v]/g, '')
+          .replace(/\s{2,}/g, ' ')
+          .trim();
+      } else {
+        cleanAttributes[key] = value;
+      }
+    });
+
+    components.push({
+      id: componentId,
+      type: 'chart',
+      tagName: 'div',
+      selector: `#${componentId}`,
+      componentId: 'chart',
+      traits: comp.get('traits')?.map((t: any) => t.get('name')) || [],
+      attributes: cleanAttributes,
+      classes: comp.get('classes')?.map((c: any) => c.getName()) || []
+    });
+
+    console.log('✅ [Collect] Added chart component:', componentId);
+
+    // Ищем дочерние компоненты (оси и слои)
+    const children = comp.components();
+
+    children.forEach((child: Component) => {
+      const childType = child.get('type');
+      const childId = child.getId();
+
+      if (childType === 'chart-axis-x' || childType === 'chart-axis-y') {
+        components.push({
+          id: childId,
+          type: childType,
+          tagName: 'virtual',
+          selector: `#${componentId}`,
+          componentId: childType,
+          traits: [],
+          attributes: {
+            'data-chart-id': componentId,
+            'data-axis': childType === 'chart-axis-x' ? 'X' : 'Y'
+          },
+          classes: []
+        });
+        console.log(`✅ [Collect] Added ${childType} for chart:`, componentId);
+      }
+
+      // ✅ ДОБАВЛЕНО: Сбор слоёв
+      if (childType === 'chart-layer') {
+        const layerAttrs = child.getAttributes();
+        components.push({
+          id: childId,
+          type: 'chart-layer',
+          tagName: 'virtual',
+          selector: `#${componentId}`,
+          componentId: 'chart-layer',
+          traits: [],
+          attributes: {
+            'data-chart-id': componentId,
+            'data-layer-id': layerAttrs['data-layer-id'] || 'unknown-layer'
+          },
+          classes: []
+        });
+        console.log(`✅ [Collect] Added chart-layer for chart:`, componentId);
+      }
+    });
+  }
+  // ========================================
+  // CHECKBOX-GROUP COMPONENT
+  // ========================================
+  else if (componentType === 'checkbox-group') {
+    const rawAttributes = comp.getAttributes() || {};
+    const cleanAttributes: Record<string, any> = {};
+
+    Object.keys(rawAttributes).forEach((key) => {
+      const value = rawAttributes[key];
+      if (typeof value === 'string') {
+        cleanAttributes[key] = value
+          .replace(/[\r\n\t\f\v]/g, '')
+          .replace(/\s{2,}/g, ' ')
+          .trim();
+      } else if (typeof value === 'object' && value !== null) {
+        const stringified = JSON.stringify(value);
+        cleanAttributes[key] = stringified
+          .replace(/[\r\n\t\f\v]/g, '')
+          .replace(/\s{2,}/g, ' ')
+          .trim();
+      } else {
+        cleanAttributes[key] = value;
+      }
+    });
+
+    components.push({
+      id: componentId,
+      type: 'checkbox-group',
+      tagName: 'div',
+      selector: `#${componentId}`,
+      componentId: 'checkbox-group',
+      traits: comp.get('traits')?.map((t: any) => t.get('name')) || [],
+      attributes: cleanAttributes,
+      classes: comp.get('classes')?.map((c: any) => c.getName()) || []
+    });
+
+    console.log('✅ [Collect] Added checkbox-group component:', componentId);
+
+    const labelElement = comp.find('.checkbox-label')[0];
+    if (labelElement) {
+      const labelId = labelElement.getId();
+      components.push({
+        id: labelId,
+        type: 'checkbox-label',
+        tagName: 'virtual',
+        selector: `#${componentId}`,
+        componentId: 'checkbox-label',
+        traits: [],
+        attributes: {
+          'data-checkbox-group-id': componentId,
+          'data-component-type': 'checkbox-label'
+        },
+        classes: []
+      });
+      console.log(
+        '✅ [Collect] Added checkbox-label for checkbox-group:',
+        componentId
+      );
+    }
+  }
+  // ========================================
+  // ОСТАЛЬНЫЕ КОМПОНЕНТЫ
+  // ========================================
+  else {
+    const isMappable =
+      mappableTypes.includes(componentType) || tagName === 'th';
+
+    if (isMappable) {
+      const rawAttributes = comp.getAttributes() || {};
+      const cleanAttributes: Record<string, any> = {};
+
+      Object.keys(rawAttributes).forEach((key) => {
+        const value = rawAttributes[key];
+        if (typeof value === 'string') {
+          cleanAttributes[key] = value
+            .replace(/[\r\n\t\f\v]/g, '')
+            .replace(/\s{2,}/g, ' ')
+            .trim();
+        } else if (typeof value === 'object' && value !== null) {
+          const stringified = JSON.stringify(value);
+          cleanAttributes[key] = stringified
+            .replace(/[\r\n\t\f\v]/g, '')
+            .replace(/\s{2,}/g, ' ')
+            .trim();
+        } else {
+          cleanAttributes[key] = value;
+        }
+      });
+
+      const finalType = tagName === 'th' ? 'th' : componentType.toLowerCase();
+
+      components.push({
+        id: componentId,
+        type: finalType,
+        tagName: (tagName || 'span').toLowerCase(),
+        selector: `#${componentId}`,
+        componentId: finalType,
+        traits: comp.get('traits')?.map((t: any) => t.get('name')) || [],
+        attributes: cleanAttributes,
+        classes: comp.get('classes')?.map((c: any) => c.getName()) || []
+      });
+
+      console.log('✅ [Collect] Added component:', {
+        type: finalType,
+        id: componentId,
+        selector: `#${componentId}`,
+        tagName: tagName
+      });
+    }
+  }
+
+  // ========================================
+  // РЕКУРСИЯ
+  // ========================================
+  comp.get('components')?.forEach((child: Component) => {
+    const childType = child.get('type');
+    // Пропускаем уже обработанные дочерние спец-компоненты
+    if (
+      childType !== 'chart-axis-x' &&
+      childType !== 'chart-axis-y' &&
+      childType !== 'chart-layer' &&
+      !child.getClasses().includes('checkbox-label')
+    ) {
+      collectCanvasComponents(child, components);
+    }
+  });
+}
 export function normalizeHTMLWithCharts(
   html: string,
   name: string,
@@ -2210,214 +2645,6 @@ ${tableScript}
 </script>
 </body>
 </html>`;
-}
-
-export function collectCanvasComponents(
-  comp: Component,
-  components: CanvasComponent[]
-): void {
-  const componentType = comp.get('type') || 'component';
-  const tagName = comp.get('tagName')?.toLowerCase();
-  const componentId = comp.getId();
-
-  // ========================================
-  // CHART COMPONENT (с дочерними X/Y)
-  // ========================================
-  if (componentType === 'chart') {
-    const rawAttributes = comp.getAttributes() || {};
-    const cleanAttributes: Record<string, any> = {};
-
-    Object.keys(rawAttributes).forEach((key) => {
-      const value = rawAttributes[key];
-
-      if (typeof value === 'string') {
-        cleanAttributes[key] = value
-          .replace(/[\r\n\t\f\v]/g, '')
-          .replace(/\s{2,}/g, ' ')
-          .trim();
-      } else if (typeof value === 'object' && value !== null) {
-        const stringified = JSON.stringify(value);
-        cleanAttributes[key] = stringified
-          .replace(/[\r\n\t\f\v]/g, '')
-          .replace(/\s{2,}/g, ' ')
-          .trim();
-      } else {
-        cleanAttributes[key] = value;
-      }
-    });
-
-    // Добавляем основной chart компонент
-    components.push({
-      id: componentId,
-      type: 'chart',
-      tagName: 'div',
-      selector: `#${componentId}`,
-      componentId: 'chart',
-      traits: comp.get('traits')?.map((t: any) => t.get('name')) || [],
-      attributes: cleanAttributes,
-      classes: comp.get('classes')?.map((c: any) => c.getName()) || []
-    });
-
-    console.log('✅ [Collect] Added chart component:', componentId);
-
-    // Ищем дочерние X и Y компоненты
-    const children = comp.components();
-
-    children.forEach((child: Component) => {
-      const childType = child.get('type');
-      const childId = child.getId();
-
-      if (childType === 'chart-axis-x' || childType === 'chart-axis-y') {
-        components.push({
-          id: childId,
-          type: childType,
-          tagName: 'virtual',
-          selector: `#${componentId}`,
-          componentId: childType,
-          traits: [],
-          attributes: {
-            'data-chart-id': componentId,
-            'data-axis': childType === 'chart-axis-x' ? 'X' : 'Y'
-          },
-          classes: []
-        });
-
-        console.log(`✅ [Collect] Added ${childType} for chart:`, componentId);
-      }
-    });
-  }
-  // ========================================
-  // CHECKBOX-GROUP COMPONENT (с дочерним checkbox-label)
-  // ========================================
-  else if (componentType === 'checkbox-group') {
-    const rawAttributes = comp.getAttributes() || {};
-    const cleanAttributes: Record<string, any> = {};
-
-    Object.keys(rawAttributes).forEach((key) => {
-      const value = rawAttributes[key];
-
-      if (typeof value === 'string') {
-        cleanAttributes[key] = value
-          .replace(/[\r\n\t\f\v]/g, '')
-          .replace(/\s{2,}/g, ' ')
-          .trim();
-      } else if (typeof value === 'object' && value !== null) {
-        const stringified = JSON.stringify(value);
-        cleanAttributes[key] = stringified
-          .replace(/[\r\n\t\f\v]/g, '')
-          .replace(/\s{2,}/g, ' ')
-          .trim();
-      } else {
-        cleanAttributes[key] = value;
-      }
-    });
-
-    // Добавляем основной checkbox-group компонент
-    components.push({
-      id: componentId,
-      type: 'checkbox-group',
-      tagName: 'div',
-      selector: `#${componentId}`,
-      componentId: 'checkbox-group',
-      traits: comp.get('traits')?.map((t: any) => t.get('name')) || [],
-      attributes: cleanAttributes,
-      classes: comp.get('classes')?.map((c: any) => c.getName()) || []
-    });
-
-    console.log('✅ [Collect] Added checkbox-group component:', componentId);
-
-    // ✅ КРИТИЧНО: Ищем дочерний checkbox-label
-    const labelElement = comp.find('.checkbox-label')[0];
-    if (labelElement) {
-      const labelId = labelElement.getId();
-
-      components.push({
-        id: labelId,
-        type: 'checkbox-label',
-        tagName: 'virtual',
-        selector: `#${componentId}`, // ← Указывает на checkbox-group!
-        componentId: 'checkbox-label',
-        traits: [],
-        attributes: {
-          'data-checkbox-group-id': componentId,
-          'data-component-type': 'checkbox-label'
-        },
-        classes: []
-      });
-
-      console.log(
-        '✅ [Collect] Added checkbox-label for checkbox-group:',
-        componentId
-      );
-    }
-  }
-  // ========================================
-  // ОСТАЛЬНЫЕ КОМПОНЕНТЫ
-  // ========================================
-  else {
-    const isMappable =
-      mappableTypes.includes(componentType) || tagName === 'th';
-
-    if (isMappable) {
-      const rawAttributes = comp.getAttributes() || {};
-      const cleanAttributes: Record<string, any> = {};
-
-      Object.keys(rawAttributes).forEach((key) => {
-        const value = rawAttributes[key];
-
-        if (typeof value === 'string') {
-          cleanAttributes[key] = value
-            .replace(/[\r\n\t\f\v]/g, '')
-            .replace(/\s{2,}/g, ' ')
-            .trim();
-        } else if (typeof value === 'object' && value !== null) {
-          const stringified = JSON.stringify(value);
-          cleanAttributes[key] = stringified
-            .replace(/[\r\n\t\f\v]/g, '')
-            .replace(/\s{2,}/g, ' ')
-            .trim();
-        } else {
-          cleanAttributes[key] = value;
-        }
-      });
-
-      const finalType = tagName === 'th' ? 'th' : componentType.toLowerCase();
-
-      components.push({
-        id: componentId,
-        type: finalType,
-        tagName: (tagName || 'span').toLowerCase(),
-        selector: `#${componentId}`,
-        componentId: finalType,
-        traits: comp.get('traits')?.map((t: any) => t.get('name')) || [],
-        attributes: cleanAttributes,
-        classes: comp.get('classes')?.map((c: any) => c.getName()) || []
-      });
-
-      console.log('✅ [Collect] Added component:', {
-        type: finalType,
-        id: componentId,
-        selector: `#${componentId}`,
-        tagName: tagName
-      });
-    }
-  }
-
-  // ========================================
-  // РЕКУРСИЯ (исключаем уже обработанные дочерние элементы)
-  // ========================================
-  comp.get('components')?.forEach((child: Component) => {
-    const childType = child.get('type');
-
-    // Пропускаем уже обработанные дочерние компоненты
-    if (
-      childType !== 'chart-axis-x' &&
-      childType !== 'chart-axis-y' &&
-      !child.getClasses().includes('checkbox-label')
-    ) {
-      collectCanvasComponents(child, components);
-    }
-  });
 }
 
 export function hasChartComponents(canvasComponents: CanvasComponent[]): {
