@@ -975,73 +975,158 @@ function clearChartClones(chartContainer) {
   });
 }
 
+// Функция рендера графика с поддержкой множественных серий
 function renderChartWithLayers(element) {
   var storage = element.chartDataStorage;
   
-  if (!storage.X || !storage.Y) {
-    console.log('⏳ [Chart] Cannot render: missing axis data');
+  var hasX = storage.X && storage.X.length > 0;
+  var hasY = storage.Y && storage.Y.length > 0;
+  
+  if (!hasX || !hasY) {
+    console.log('⏳ [Chart] Cannot render: waiting for axis data...');
     return;
   }
   
-  console.log('🎨 [Chart] Rendering with layers:', Object.keys(storage.layers));
+  console.log('🎨 [Chart] Rendering. X Series:', storage.X.length, 'Y Series:', storage.Y.length);
   
+  // Функция для парсинга данных (может быть массив или скаляр)
   function parseAxisData(rawData) {
+    if (!rawData) return [];
+    if (!Array.isArray(rawData)) return [rawData];
+    
     return rawData.map(function(row) {
-      var val = Array.isArray(row) ? row[0] : row;
+      var val = Array.isArray(row) ? row : row;
       if (val == null || val === '') return null;
       var num = Number(String(val).replace(',', '.'));
       return Number.isFinite(num) ? num : String(val);
     }).filter(function(v) { return v !== null; });
   }
   
-  var xData = parseAxisData(storage.X);
-  var yData = parseAxisData(storage.Y);
-  var chartDataAttr = element.getAttribute('data-chart-data');
-  var layersConfig = [];
-  
-  try {
-    if (chartDataAttr) layersConfig = JSON.parse(chartDataAttr);
-  } catch (e) {
-    console.warn('⚠️ [Chart] Failed to parse data-chart-data');
+  // Определяем X labels (берем из первой доступной X серии)
+  var xLabels = [];
+  for (var i = 0; i < storage.X.length; i++) {
+    var parsed = parseAxisData(storage.X[i]);
+    if (parsed.length > xLabels.length) {
+      xLabels = parsed;
+    }
   }
   
-  var chartData = [];
+  if (xLabels.length === 0) {
+    console.warn('⚠️ [Chart] No X labels found');
+    return;
+  }
   
-  layersConfig.forEach(function(layerConfig, index) {
-    var layerId = layerConfig.id || 'layer-' + (index + 1);
-    var layerName = layerConfig.name || 'Layer ' + (index + 1);
-    var layerColor = layerConfig.color || '#4170FF';
-    var layerYData = storage.layers[layerId] ? parseAxisData(storage.layers[layerId]) : yData;
-    var minLength = Math.min(xData.length, layerYData.length);
-    var points = [];
+  // Собираем данные для ВСЕХ Y серий (не одной!)
+  var chartData = [];
+  var colors = ['#4170FF', '#FF6B6B', '#51CF66', '#FCC419', '#845EF7', '#F06595'];
+  
+  // ГЛАВНЫЙ ЦИКЛ: Итерируем по ВСЕМ Y сериям (storage.Y[0], [1], [2], ...)
+  for (var yIdx = 0; yIdx < storage.Y.length; yIdx++) {
+    var yRawData = storage.Y[yIdx];
+    if (!yRawData) continue; // Пропускаем, если нет данных
     
-    for (var i = 0; i < minLength; i++) {
-      points.push({ label: String(xData[i]), value: layerYData[i] || 0, color: layerColor });
+    var parsedY = parseAxisData(yRawData);
+    var minLen = Math.min(xLabels.length, parsedY.length);
+    var points = [];
+    var color = colors[yIdx % colors.length];
+    
+    for (var i = 0; i < minLen; i++) {
+      points.push({ 
+        label: String(xLabels[i]), 
+        value: parsedY[i] || 0, 
+        color: color 
+      });
     }
     
-    chartData.push({ id: layerId, name: layerName, color: layerColor, points: points });
-    console.log('📊 [Chart] Layer:', layerName, 'with', points.length, 'points');
+    chartData.push({ 
+      id: 'y-axis-' + yIdx, 
+      name: 'Series ' + (yIdx + 1), 
+      color: color, 
+      points: points 
+    });
+  }
+  
+  // Обработка layer данных (аналогично)
+  var layerNames = storage.layerNames || {};
+  var layerGroupIndex = 0;
+  
+  Object.keys(storage.layers).forEach(function(layerId) {
+    var layerSeriesArray = storage.layers[layerId];
+    for (var lIdx = 0; lIdx < layerSeriesArray.length; lIdx++) {
+      var layerRawData = layerSeriesArray[lIdx];
+      if (!layerRawData) continue;
+      
+      var parsedLayerY = parseAxisData(layerRawData);
+      var minLen = Math.min(xLabels.length, parsedLayerY.length);
+      var points = [];
+      var colorIndex = (storage.Y.length + layerGroupIndex + lIdx) % colors.length;
+      var color = colors[colorIndex];
+      
+      for (var i = 0; i < minLen; i++) {
+        points.push({ 
+          label: String(xLabels[i]), 
+          value: parsedLayerY[i] || 0, 
+          color: color 
+        });
+      }
+      
+      var uniqueKey = layerId + '_' + lIdx;
+      var name = layerNames[uniqueKey] || ('Layer ' + layerId + (lIdx > 0 ? ' (' + (lIdx + 1) + ')' : ''));
+      
+      chartData.push({ 
+        id: layerId + '-' + lIdx, 
+        name: name, 
+        color: color, 
+        points: points 
+      });
+    }
+    layerGroupIndex++;
   });
   
-  if (chartData.length === 0) {
-    var minLength = Math.min(xData.length, yData.length);
-    var points = [];
-    for (var i = 0; i < minLength; i++) {
-      points.push({ label: String(xData[i]), value: yData[i] || 0, color: '#4170FF' });
-    }
-    chartData.push({ id: 'layer-1', name: 'Data', color: '#4170FF', points: points });
+  // Поиск canvas с fallbacks
+  var canvas = element.querySelector('canvas');
+  
+  if (!canvas) {
+    canvas = element.querySelector('[data-chart-element]');
   }
   
-  var canvas = element.querySelector('canvas');
-  if (!canvas) { console.error('❌ [Chart] Canvas not found'); return; }
+  if (!canvas) {
+    var canvases = element.getElementsByTagName('canvas');
+    if (canvases.length > 0) canvas = canvases[0];
+  }
   
+  if (!canvas && element.shadowRoot) {
+    canvas = element.shadowRoot.querySelector('canvas');
+  }
+
+  if (!canvas) { 
+    console.error('❌ [Chart] Canvas not found');
+    return; 
+  }
+  
+  // Защита от пустых данных
+  if (chartData.length === 0) {
+    console.warn('⚠️ [Chart] No data to render');
+    return;
+  }
+  
+  // Получаем конфигурацию графика
   var chartType = element.getAttribute('data-chart-type') || 'line';
   var title = element.getAttribute('data-title') || 'Chart';
   var subTitle = element.getAttribute('data-sub-title') || '';
   var infoText = element.getAttribute('data-info-text') || '';
   
-  if (canvas.chartInstance) canvas.chartInstance.destroy();
-  console.log('📋 [Chart] Rendering', chartData.length, 'layers');
+  // Уничтожаем старый график
+  if (canvas.chartInstance) {
+    try {
+      canvas.chartInstance.destroy();
+    } catch (e) {
+      console.warn('⚠️ [Chart] Error destroying:', e);
+    }
+    canvas.chartInstance = null;
+  }
+  
+  console.log('📋 [Chart] Rendering', chartData.length, 'total series');
   
   try {
     if (typeof window.renderChart === 'function') {
@@ -1304,21 +1389,58 @@ function fetchAndProcess(wzComponentName, filters) {
 
 function processMapping(wzComponentName, filters, mapping) {
     WZ.getMappingDataByFilter(wzComponentName, { filters: filters }, function(response) {
-        if (!response || !response[0]) return;
+        if (!response || response.length === 0) return;
         
-        var content = response[0].content;
-        var storageId = response[0].storageId;
-        var columnName = response[0].columnName || response[0].label || null;
+        // ========================================
+        // ОБРАБОТКА МНОЖЕСТВЕННЫХ КОЛОНОК
+        // ========================================
         
-        if (!content || content.length === 0) {
+        var numRows = 0;
+        if (response[0] && response[0].content) {
+            numRows = response[0].content.length;
+        }
+        
+        if (numRows === 0) {
             clearComponent(mapping);
             return;
         }
         
-        var processedData = content.map(function(row) {
-            return Array.isArray(row) ? row : [row];
-        });
+        // Собираем данные из ВСЕХ колонок в единую структуру
+        // Результат: [[row1_col1, row1_col2], [row2_col1, row2_col2], ...]
+        var processedData = [];
+        for (var i = 0; i < numRows; i++) {
+            var rowData = [];
+            
+            // Проходим по всем колонкам в ответе
+            for (var j = 0; j < response.length; j++) {
+                var content = response[j].content;
+                if (content && content[i]) {
+                    var val = Array.isArray(content[i]) ? content[i][0] : content[i];
+                    rowData.push(val);
+                } else {
+                    rowData.push(null);
+                }
+            }
+            processedData.push(rowData);
+        }
         
+        // Получаем информацию о колонках
+        var storageId = response[0].storageId;
+        var columnName = response[0].columnName || response[0].label || null;
+        
+        // Если несколько колонок, объединяем имена
+        if (response.length > 1) {
+            var columnNames = response.map(function(r) { 
+                return r.columnName || r.label || 'Column'; 
+            });
+            columnName = columnNames.join(', ');
+        }
+        
+        console.log('📊 [Mapping] Processed', response.length, 'columns,', processedData.length, 'rows');
+        
+        // ========================================
+        // СПЕЦИАЛЬНАЯ ОБРАБОТКА ДЛЯ TH
+        // ========================================
         if (mapping.type === 'th') {
             if (!columnName && storageId) {
                 WZ.getStorage(storageId, function(storage) {
@@ -1327,7 +1449,9 @@ function processMapping(wzComponentName, filters, mapping) {
                             return col.id === wzComponentName || col.name === wzComponentName; 
                         });
                         columnName = column ? column.name : wzComponentName;
-                    } else columnName = wzComponentName;
+                    } else {
+                        columnName = wzComponentName;
+                    }
                     
                     var extendedMapping = { 
                         selector: mapping.selector, 

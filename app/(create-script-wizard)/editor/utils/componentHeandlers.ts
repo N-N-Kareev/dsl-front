@@ -847,34 +847,125 @@ export const HANDLER_TEMPLATES = {
   }`,
 
   chart: `function(element, data, config) {
-    if (!config.axis && !config.layerId) return;
+  if (!element.chartDataStorage) {
+    element.chartDataStorage = { X: [], Y: [], layers: {}, layerNames: {} };
+  }
+
+  var storage = element.chartDataStorage;
+  
+  // КРИТИЧНО: Получаем индекс маппинга из config
+  var mappingIndex = (config && typeof config.mappingIndex !== 'undefined') ? config.mappingIndex : 0;
+
+  // ОСНОВНОЕ ИЗМЕНЕНИЕ: Сохраняем данные ПО ИНДЕКСУ, не перезаписываем!
+  if (config && config.axis) {
+    var axis = config.axis; // 'X' или 'Y'
     
-    if (!element.chartDataStorage) {
-      element.chartDataStorage = { X: null, Y: null, layers: {} };
+    // Убедимся, что массив существует
+    if (!Array.isArray(storage[axis])) {
+      storage[axis] = [];
     }
     
-    if (config.layerId) {
-      element.chartDataStorage.layers[config.layerId] = data;
-      renderChartWithLayers(element);
-      return;
-    }
+    // ГЛАВНОЕ: Сохраняем в storage[axis][mappingIndex], а не storage[axis] = data
+    storage[axis][mappingIndex] = data;
     
-    if (config.axis) {
-      element.chartDataStorage[config.axis] = data;
-      if (!element.chartDataStorage.X || !element.chartDataStorage.Y) return;
-      renderChartWithLayers(element);
+    console.log('📦 [Chart] Stored', axis, 'series at index', mappingIndex, '| Total', axis, 'series:', storage[axis].length);
+  } else if (config && config.layerId) {
+    if (!storage.layers[config.layerId]) {
+      storage.layers[config.layerId] = [];
     }
-  }`,
+    storage.layers[config.layerId][mappingIndex] = data;
+    
+    if (config.columnName) {
+      var legendKey = config.layerId + '_' + mappingIndex;
+      storage.layerNames[legendKey] = config.columnName;
+    }
+  }
+
+  // Проверяем готовность данных
+  var hasX = storage.X && storage.X.length > 0;
+  var hasY = storage.Y && storage.Y.length > 0;
+
+  if (!hasX || !hasY) {
+    console.log('⏳ [Chart] Waiting for data... X ready:', hasX, 'Y ready:', hasY);
+    return;
+  }
+
+  // ДЕБАУНС: Ждем 50мс перед рендером, чтобы собрать все синхронные вызовы
+  if (element.renderChartTimer) clearTimeout(element.renderChartTimer);
+  
+  element.renderChartTimer = setTimeout(function() {
+    renderChartWithLayers(element);
+  }, 50);
+}`,
 
   'chart-axis-x': `function(element, data, config) {
-    var chartHandler = componentHandlers['chart'];
-    if (chartHandler) chartHandler(element, data, { axis: 'X' });
-  }`,
+  var chartHandler = componentHandlers['chart'];
+  if (!chartHandler) return;
+
+  if (!element.chartDataStorage) {
+    element.chartDataStorage = { X: [], Y: [], layers: {}, layerNames: {} };
+  }
+
+  // Определяем количество колонок по первой строке
+  var numColumns = (data.length > 0 && Array.isArray(data[0])) ? data[0].length : 1;
+  
+  console.log('📊 [chart-axis-x] Processing columns:', numColumns);
+
+  // Итерируемся по индексам КОЛОНОК (0, 1, 2...)
+  for (var colIdx = 0; colIdx < numColumns; colIdx++) {
+      
+      // Извлекаем N-ю колонку из всех строк
+      var columnData = data.map(function(row) {
+          return Array.isArray(row) ? row[colIdx] : row;
+      });
+
+      // Авто-инкремент индекса для сохранения
+      var mappingIndex = element.chartDataStorage.X.length;
+
+      chartHandler(element, columnData, { 
+          axis: 'X',
+          mappingIndex: mappingIndex
+      });
+  }
+}`,
 
   'chart-axis-y': `function(element, data, config) {
-    var chartHandler = componentHandlers['chart'];
-    if (chartHandler) chartHandler(element, data, { axis: 'Y' });
-  }`,
+  var chartHandler = componentHandlers['chart'];
+  if (!chartHandler) return;
+
+  if (!element.chartDataStorage) {
+    element.chartDataStorage = { X: [], Y: [], layers: {}, layerNames: {} };
+  }
+
+  // Определяем количество колонок по первой строке
+  var numColumns = (data.length > 0 && Array.isArray(data[0])) ? data[0].length : 1;
+  
+  console.log('📊 [chart-axis-y] Processing columns:', numColumns);
+
+  // Итерируемся по индексам КОЛОНОК (0, 1, 2...)
+  for (var colIdx = 0; colIdx < numColumns; colIdx++) {
+      
+      // Извлекаем N-ю колонку из всех строк
+      var columnData = data.map(function(row) {
+          return Array.isArray(row) ? row[colIdx] : row;
+      });
+
+      // Авто-инкремент индекса для сохранения
+      var mappingIndex = element.chartDataStorage.Y.length;
+
+      // Формируем имя колонки (если их много, добавляем индекс)
+      var colName = config && config.columnName ? config.columnName : '';
+      if (numColumns > 1 && colName) {
+          colName += ' ' + (colIdx + 1);
+      }
+
+      chartHandler(element, columnData, { 
+          axis: 'Y',
+          mappingIndex: mappingIndex,
+          columnName: colName
+      });
+  }
+}`,
 
   'chart-layer': `function(element, data, config) {
     var chartHandler = componentHandlers['chart'];
