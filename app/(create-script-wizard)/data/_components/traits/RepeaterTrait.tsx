@@ -75,8 +75,6 @@ export const RepeaterTrait = ({ trait }) => {
     return getIconDataUrl(iconMeta.name);
   };
 
-  // RepeaterTrait.tsx
-
   const syncItems = useCallback(() => {
     const container = getItemsContainer();
     if (!container) return;
@@ -111,11 +109,9 @@ export const RepeaterTrait = ({ trait }) => {
         }
       }
 
-      // 4. Если ВСЁ ЕЩЁ пусто - используем defaultLabel
       if (!labelVal) {
         labelVal = defaultLabel;
 
-        // ✅ И СРАЗУ УСТАНАВЛИВАЕМ trait для этой кнопки
         if (childLabelTrait) {
           childLabelTrait.setValue(labelVal);
         }
