@@ -11,7 +11,7 @@ export const Button: ComponentConfig = {
     tagName: 'div',
     attributes: {
       class: 'button-group-container',
-      'data-component-type': 'button'
+      'data-component-type': 'custom-button'
     },
     components: [
       {
@@ -42,23 +42,23 @@ export const Button: ComponentConfig = {
     outline: 1px dashed transparent;
     transition: outline 0.2s;
   }
-  
+
   /* Flex - горизонтальное выравнивание */
   .button-group-container[data-display="flex"] {
     justify-content: var(--align-value, flex-start) !important;
   }
-  
+
   /* Grid - вертикальное выравнивание */
   .button-group-container[data-display="grid"] {
     align-items: var(--align-value, center) !important;
   }
-  
+
   /* Block - text-align */
   .button-group-container[data-display="block"],
   .button-group-container[data-display="inline-block"] {
     text-align: var(--align-value, left) !important;
   }
-  
+
   .button-group-container.gjs-selected {
     outline: 1px dashed #4170FF;
   }
@@ -97,7 +97,7 @@ export const Button: ComponentConfig = {
         }
       }
     };
-    
+
     return mappings[displayType]?.[property]?.[alignValue] || alignValue;
   }
 
@@ -111,43 +111,43 @@ export const Button: ComponentConfig = {
       console.log('⏸️ Already updating, skipping...');
       return;
     }
-    
+
     if (!model || typeof model.getEl !== 'function') return;
-    
+
     const el = model.getEl();
     if (!el) return;
-    
+
     const alignTrait = model.getTrait('group-align');
     if (!alignTrait) return;
-    
+
     const alignValue = alignTrait.getValue() || 'center';
     const currentDisplay = model.getStyle('display') || 'flex';
-    
+
     // ✅ Проверяем, изменилось ли состояние
     const currentState = JSON.stringify({ alignValue, currentDisplay });
     if (lastState === currentState) {
       console.log('⏸️ State unchanged, skipping update');
       return;
     }
-    
+
     console.log('🎯 Display:', currentDisplay, 'Align:', alignValue);
-    
+
     // ✅ Устанавливаем флаг
     isUpdating = true;
-    
+
     try {
       // Устанавливаем data-атрибуты
-      model.addAttributes({ 
+      model.addAttributes({
         'data-align': alignValue,
-        'data-display': currentDisplay 
+        'data-display': currentDisplay
       }, { silent: true });
-      
+
       // Сбрасываем все свойства выравнивания
       el.style.removeProperty('justify-content');
       el.style.removeProperty('align-items');
       el.style.removeProperty('text-align');
       el.style.removeProperty('vertical-align');
-      
+
       // Применяем правильное свойство в зависимости от display
       switch (currentDisplay) {
         case 'flex':
@@ -159,7 +159,7 @@ export const Button: ComponentConfig = {
             console.log('✅ Applied flex justify-content:', flexValue);
           }
           break;
-          
+
         case 'grid':
           // ✅ Для grid - вертикальное выравнивание (align-items)
           const gridValue = mapAlignValue(alignValue, 'grid', 'align-items');
@@ -169,7 +169,7 @@ export const Button: ComponentConfig = {
             console.log('✅ Applied grid align-items:', gridValue);
           }
           break;
-          
+
         case 'block':
         case 'inline-block':
           // Для block - text-align
@@ -181,10 +181,10 @@ export const Button: ComponentConfig = {
           }
           break;
       }
-      
+
       // ✅ Сохраняем текущее состояние
       lastState = currentState;
-      
+
     } finally {
       // ✅ Сбрасываем флаг
       isUpdating = false;
@@ -195,10 +195,10 @@ export const Button: ComponentConfig = {
     let updateTimeout;
     let updateCount = 0;
     const MAX_UPDATES = 5;
-    
+
     const debouncedUpdate = () => {
       clearTimeout(updateTimeout);
-      
+
       updateCount++;
       if (updateCount > MAX_UPDATES) {
         console.warn('⚠️ Too many updates, throttling...');
@@ -208,18 +208,18 @@ export const Button: ComponentConfig = {
         }, 500);
         return;
       }
-      
+
       updateTimeout = setTimeout(() => {
         updateCount = 0;
         updateGroup(model);
       }, 50);
     };
-    
+
     model.on('change:traits', () => {
       console.log('🔄 Traits changed');
       debouncedUpdate();
     });
-    
+
     const editor = model.em;
     if (editor) {
       const sm = editor.StyleManager;
@@ -232,7 +232,7 @@ export const Button: ComponentConfig = {
         });
       }
     }
-    
+
     setTimeout(() => {
       console.log('🎬 Initial group update');
       updateGroup(model);
