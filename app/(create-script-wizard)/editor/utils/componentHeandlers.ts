@@ -970,7 +970,62 @@ export const HANDLER_TEMPLATES = {
   'chart-layer': `function(element, data, config) {
     var chartHandler = componentHandlers['chart'];
     if (chartHandler) chartHandler(element, data, config);
-  }`
+  }`,
+  // Add to HANDLER_TEMPLATES
+  points: `
+  function(element, data, config) {
+    if (!element || !data || data.length === 0) return;
+    
+    // Clear existing points
+    var existingPoints = element.querySelectorAll('.chart-point');
+    existingPoints.forEach(function(point) { point.remove(); });
+    
+    console.log('📍 [Points] Generating', data.length, 'points');
+    
+    // Assume data = [{label, value, color}, ...] from chartData
+    data.forEach(function(pointData, index) {
+      if (!pointData || pointData.value == null) return;
+      
+      var point = document.createElement('div');
+      point.className = 'chart-point';
+      point.setAttribute('data-point-index', index);
+      point.style.position = 'absolute';
+      point.style.left = (index / data.length * 100) + '%';  // X position from index
+      point.style.bottom = (pointData.value / 100 * 80) + '%';  // Y scaled 0-80%
+      point.style.width = '12px';
+      point.style.height = '12px';
+      point.style.backgroundColor = pointData.color || '#4170FF';
+      point.style.borderRadius = '50%';
+      point.style.cursor = 'pointer';
+      point.style.transform = 'translate(-50%, -50%)';
+      point.style.transition = 'all 0.3s ease';
+      point.style.zIndex = '10';
+      
+      // Click handler for interactivity
+      point.addEventListener('click', function() {
+        console.log('🔍 [Point Clicked]', pointData);
+        // Emit to WZ or trigger filter
+        if (window.WZ && window.WZ.emitEvent) {
+          window.WZ.emitEvent('POINT_CLICK', { index: index, data: pointData });
+        }
+      });
+      
+      // Hover effects
+      point.addEventListener('mouseenter', function() {
+        this.style.transform = 'translate(-50%, -50%) scale(1.5)';
+        this.style.boxShadow = '0 4px 12px rgba(0,0,0,0.3)';
+      });
+      point.addEventListener('mouseleave', function() {
+        this.style.transform = 'translate(-50%, -50%) scale(1)';
+        this.style.boxShadow = 'none';
+      });
+      
+      element.appendChild(point);
+    });
+    
+    console.log('✅ [Points] Generated clickable points');
+  }
+`
 };
 
 export const DEFAULT_HANDLER = `function(element, data, config) {

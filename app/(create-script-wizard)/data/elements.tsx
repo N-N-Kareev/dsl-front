@@ -558,6 +558,20 @@ export function registerComponents(editor: Editor) {
         model.addAttributes({
           'data-component-type': 'chart'
         });
+        model.append({
+          type: 'points',
+          tagName: 'div',
+          attributes: {
+            'data-chart-id': chartId,
+            'data-component-type': 'points',
+            style: 'display: none;'
+          },
+          draggable: false,
+          droppable: false,
+          selectable: false,
+          layerable: false,
+          hoverable: false
+        });
       }
     }
     // Проверяем что это компонент для WZ маппинга
