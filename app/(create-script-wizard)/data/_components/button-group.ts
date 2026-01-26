@@ -60,30 +60,68 @@ export const Button: ComponentConfig = {
       defaultLabel: 'Enter text'
     },
     {
+      id: 'group-align',
       type: 'select',
       name: 'group-align',
       label: 'Group Align',
+      changeProp: true, // ✅ ДОБАВЬТЕ это
+      value: 'flex-start', // ✅ ДОБАВЬТЕ начальное значение
       options: [
-        { id: 'flex-start', name: 'Left' },
-        { id: 'center', name: 'Center' },
-        { id: 'flex-end', name: 'Right' }
+        { id: 'flex-start', name: 'Left', value: 'flex-start' }, // ✅ ДОБАВЬТЕ value
+        { id: 'center', name: 'Center', value: 'center' },
+        { id: 'flex-end', name: 'Right', value: 'flex-end' }
       ]
     }
   ],
   script: `
-    function updateGroup(model) {
-        if (!model || typeof model.getEl !== 'function') return;
-        const el = model.getEl();
-        const alignTrait = model.getTrait('group-align');
-        if(el && alignTrait) {
-            el.style.justifyContent = alignTrait.getValue() || 'flex-start';
-        }
+  function updateGroup(model) {
+    if (!model || typeof model.getEl !== 'function') return;
+    
+    const el = model.getEl();
+    if (!el) {
+      console.warn('❌ Group element not found');
+      return;
     }
-    if (typeof model !== 'undefined') {
-        model.on('change:traits', () => setTimeout(() => updateGroup(model), 0));
-        setTimeout(() => updateGroup(model), 0);
+    
+    const alignTrait = model.getTrait('group-align');
+    console.log('🎯 Group Align Trait:', alignTrait);
+    
+    if (alignTrait) {
+      const value = alignTrait.getValue();
+      console.log('📍 Align value:', value);
+      
+      const finalValue = value || 'flex-start';
+      el.style.justifyContent = finalValue;
+      
+      console.log('✅ Applied justifyContent:', finalValue);
+      
+      // ✅ Также сохраняем в стили модели для экспорта
+      model.addStyle({ 'justify-content': finalValue });
+    } else {
+      console.warn('❌ group-align trait not found');
     }
-  `,
+  }
+
+  if (typeof model !== 'undefined') {
+    // Слушаем изменения traits
+    model.on('change:traits', () => {
+      console.log('🔄 Traits changed');
+      setTimeout(() => updateGroup(model), 0);
+    });
+    
+    // Слушаем изменения атрибутов (для changeProp: true)
+    model.on('change:attributes', () => {
+      console.log('🔄 Attributes changed');
+      setTimeout(() => updateGroup(model), 0);
+    });
+    
+    // Первоначальная синхронизация
+    setTimeout(() => {
+      console.log('🎬 Initial group update');
+      updateGroup(model);
+    }, 0);
+  }
+`,
   icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
     <path fill-rule="evenodd" clip-rule="evenodd" d="M0 5.33334C0 2.38781 2.38781 0 5.33334 0C8.27885 0 10.6667 2.38781 10.6667 5.33334C10.6667 8.27885 8.27885 10.6667 5.33334 10.6667C2.38781 10.6667 0 8.27885 0 5.33334ZM5.33334 9.33334C3.1242 9.33334 1.33334 7.54248 1.33334 5.33334C1.33334 3.1242 3.1242 1.33334 5.33334 1.33334C7.54248 1.33334 9.33334 3.1242 9.33334 5.33334C9.33334 7.54248 7.54248 9.33334 5.33334 9.33334ZM0 24V13.3334H10.6667V24H0ZM1.33334 22.6666V14.6666H9.33334V22.6666H1.33334ZM24 10.6667L18 0L12 10.6667H24ZM21.7203 9.33334L18 2.71964L14.2797 9.33334H21.7203ZM17.3334 24V19.3334H12.6666V18H17.3334V13.3334H18.6666V18H23.3334V19.3334H18.6666V24H17.3334Z" fill="white"/>
     </svg>`,
