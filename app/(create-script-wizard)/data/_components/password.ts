@@ -4,7 +4,7 @@ export const Password: ComponentConfig = {
   id: 'password',
   type: 'password',
   label: 'Password',
-  category: 'Main',
+  category: 'Inputs',
   content: {
     tagName: 'div',
     attributes: {

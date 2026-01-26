@@ -4,7 +4,7 @@ export const Email: ComponentConfig = {
   id: 'email',
   type: 'email',
   label: 'Email Input',
-  category: 'Main',
+  category: 'Inputs',
   content: {
     tagName: 'div',
     attributes: { class: 'email-input-container' },
