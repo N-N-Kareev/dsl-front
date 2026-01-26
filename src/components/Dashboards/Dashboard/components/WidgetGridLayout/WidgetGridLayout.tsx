@@ -5,7 +5,7 @@ import {
 } from "@/src/store/slices/dashboard.slice";
 import debounce from "lodash/debounce";
 import { useSearchParams } from "next/navigation";
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Rnd } from "react-rnd";
 
 import WidgetItem from "../WidgetItem/WidgetItem";
@@ -19,9 +19,9 @@ type Props = {
 };
 
 export const WidgetGridLayout: React.FC<Props> = ({
-  widgets,
-  onAllWidgetsLoaded,
-}) => {
+                                                    widgets,
+                                                    onAllWidgetsLoaded,
+                                                  }) => {
   const dispatch = useAppDispatch();
   const [localWidgets, setLocalWidgets] = useState<DashboardWidget[]>([]);
   const lastMovedSet = useRef<Set<string>>(new Set());
@@ -34,8 +34,8 @@ export const WidgetGridLayout: React.FC<Props> = ({
   const isResizingRef = useRef(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const normalizeWidgetBounds = useCallback(
-    (widget: DashboardWidget): DashboardWidget => {
+  const normalizeWidgetBounds = useMemo(
+    () => (widget: DashboardWidget): DashboardWidget => {
       if (!containerRef.current) return widget;
 
       const containerWidth = containerRef.current.offsetWidth;
@@ -107,11 +107,23 @@ export const WidgetGridLayout: React.FC<Props> = ({
       );
       setLocalWidgets(normalizedWidgets);
     }
-  }, [widgets, localWidgets, normalizeWidgetBounds]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [widgets, normalizeWidgetBounds]);
 
   useEffect(() => {
     const ids = getCollidingWidgetIds(localWidgets);
-    setCollidingIds(ids);
+
+    setCollidingIds((prevIds) => {
+      // Проверяем, действительно ли изменились коллизии
+      if (prevIds.size !== ids.size) return ids;
+
+      for (const id of ids) {
+        if (!prevIds.has(id)) return ids;
+      }
+
+      // Нет изменений - возвращаем старый Set
+      return prevIds;
+    });
   }, [localWidgets]);
 
   const handleWidgetLoad = useCallback((widgetId: string) => {
@@ -157,7 +169,7 @@ export const WidgetGridLayout: React.FC<Props> = ({
     return () => clearInterval(interval);
   }, [localWidgets]);
 
-  const getCollidingWidgetIds = (widgets: DashboardWidget[]): Set<string> => {
+  const getCollidingWidgetIds = useCallback((widgets: DashboardWidget[]): Set<string> => {
     const result = new Set<string>();
 
     for (let i = 0; i < widgets.length; i++) {
@@ -180,19 +192,19 @@ export const WidgetGridLayout: React.FC<Props> = ({
     }
 
     return result;
-  };
+  }, []);
 
-  const isColliding = (a: DashboardWidget, b: DashboardWidget) => {
+  const isColliding = useCallback((a: DashboardWidget, b: DashboardWidget) => {
     return !(
       a.x + a.w <= b.x ||
       a.x >= b.x + b.w ||
       a.y + a.h <= b.y ||
       a.y >= b.y + b.h
     );
-  };
+  }, []);
 
   // Проверка, находится ли виджет в границах контейнера
-  const isWithinBounds = (widget: DashboardWidget): boolean => {
+  const isWithinBounds = useCallback((widget: DashboardWidget): boolean => {
     if (!containerRef.current) return true;
 
     const containerWidth = containerRef.current.offsetWidth;
@@ -204,106 +216,112 @@ export const WidgetGridLayout: React.FC<Props> = ({
       widget.x + widget.w <= containerWidth &&
       widget.y + widget.h <= containerHeight
     );
-  };
+  }, []);
 
-  const pushWidget = (
-    widget: DashboardWidget,
-    dx: number,
-    dy: number,
-    widgetsMap: Record<string, DashboardWidget>,
-    moved: Set<string>,
-    depth = 0,
-    maxDepth = 10,
-    collisionChain: Set<string> = new Set(),
-  ): boolean => {
-    const key = `${widget.id}:${depth}`;
-    if (collisionChain.has(key)) return false;
-    if (moved.has(widget.id)) return true;
-    if (depth > maxDepth) return false;
+  const pushWidget = useCallback(
+    (
+      widget: DashboardWidget,
+      dx: number,
+      dy: number,
+      widgetsMap: Record<string, DashboardWidget>,
+      moved: Set<string>,
+      depth = 0,
+      maxDepth = 10,
+      collisionChain: Set<string> = new Set(),
+    ): boolean => {
+      const key = `${widget.id}:${depth}`;
+      if (collisionChain.has(key)) return false;
+      if (moved.has(widget.id)) return true;
+      if (depth > maxDepth) return false;
 
-    const newPos = {
-      ...widget,
-      x: widget.x + dx,
-      y: widget.y + dy,
-    };
+      const newPos = {
+        ...widget,
+        x: widget.x + dx,
+        y: widget.y + dy,
+      };
 
-    // КРИТИЧНО: Проверяем границы контейнера
-    if (!isWithinBounds(newPos)) {
-      console.log(
-        `❌ Widget ${widget.id} would be pushed out of bounds:`,
-        newPos,
+      // КРИТИЧНО: Проверяем границы контейнера
+      if (!isWithinBounds(newPos)) {
+        console.log(
+          `❌ Widget ${widget.id} would be pushed out of bounds:`,
+          newPos,
+        );
+        return false;
+      }
+
+      const collisions = Object.values(widgetsMap).filter(
+        (w) => w.id !== widget.id && isColliding(newPos, w),
       );
-      return false;
-    }
 
-    const collisions = Object.values(widgetsMap).filter(
-      (w) => w.id !== widget.id && isColliding(newPos, w),
-    );
+      if (collisions.length === 0) {
+        widgetsMap[widget.id] = newPos;
+        moved.add(widget.id);
+        return true;
+      }
 
-    if (collisions.length === 0) {
+      collisionChain.add(key);
+
+      for (const collided of collisions) {
+        const pushed = pushWidget(
+          collided,
+          dx,
+          dy,
+          widgetsMap,
+          moved,
+          depth + 1,
+          maxDepth,
+          collisionChain,
+        );
+        if (!pushed) {
+          console.log(
+            `❌ Cannot push widget ${collided.id}, blocking movement of ${widget.id}`,
+          );
+          return false;
+        }
+      }
+
       widgetsMap[widget.id] = newPos;
       moved.add(widget.id);
       return true;
-    }
+    },
+    [isColliding, isWithinBounds],
+  );
 
-    collisionChain.add(key);
+  const handleDrag = useCallback(
+    (widget: DashboardWidget, x: number, y: number) => {
+      const dx = x - widget.x;
+      const dy = y - widget.y;
 
-    for (const collided of collisions) {
-      const pushed = pushWidget(
-        collided,
+      const widgetsMap: Record<string, DashboardWidget> = {};
+      localWidgets.forEach((w) => {
+        widgetsMap[w.id] = { ...w };
+      });
+
+      const moved = new Set<string>();
+      const collisionChain = new Set<string>();
+      const canMove = pushWidget(
+        widget,
         dx,
         dy,
         widgetsMap,
         moved,
-        depth + 1,
-        maxDepth,
+        0,
+        10,
         collisionChain,
       );
-      if (!pushed) {
-        console.log(
-          `❌ Cannot push widget ${collided.id}, blocking movement of ${widget.id}`,
+
+      if (canMove) {
+        const updatedWidgets = localWidgets.map((w) =>
+          moved.has(w.id) ? widgetsMap[w.id] : w,
         );
-        return false;
+        lastMovedSet.current = new Set(moved);
+        setLocalWidgets(updatedWidgets);
+      } else {
+        console.log(`🚫 Movement blocked for widget ${widget.id}`);
       }
-    }
-
-    widgetsMap[widget.id] = newPos;
-    moved.add(widget.id);
-    return true;
-  };
-
-  const handleDrag = (widget: DashboardWidget, x: number, y: number) => {
-    const dx = x - widget.x;
-    const dy = y - widget.y;
-
-    const widgetsMap: Record<string, DashboardWidget> = {};
-    localWidgets.forEach((w) => {
-      widgetsMap[w.id] = { ...w };
-    });
-
-    const moved = new Set<string>();
-    const collisionChain = new Set<string>();
-    const canMove = pushWidget(
-      widget,
-      dx,
-      dy,
-      widgetsMap,
-      moved,
-      0,
-      10,
-      collisionChain,
-    );
-
-    if (canMove) {
-      const updatedWidgets = localWidgets.map((w) =>
-        moved.has(w.id) ? widgetsMap[w.id] : w,
-      );
-      lastMovedSet.current = new Set(moved);
-      setLocalWidgets(updatedWidgets);
-    } else {
-      console.log(`🚫 Movement blocked for widget ${widget.id}`);
-    }
-  };
+    },
+    [localWidgets, pushWidget],
+  );
 
   const debouncedDispatchUpdates = useCallback(
     debounce((updates: DashboardWidget[]) => {
@@ -314,26 +332,29 @@ export const WidgetGridLayout: React.FC<Props> = ({
     [dispatch],
   );
 
-  const handleDragStop = () => {
+  const handleDragStop = useCallback(() => {
     const moved = lastMovedSet.current;
     const updates = localWidgets.filter((w) => moved.has(w.id));
     debouncedDispatchUpdates(updates);
     lastMovedSet.current.clear();
-  };
+  }, [localWidgets, debouncedDispatchUpdates]);
 
-  const handleResizeStop = (
-    widget: DashboardWidget,
-    w: number,
-    h: number,
-    x: number,
-    y: number,
-  ) => {
-    const updatedWidget = { ...widget, w, h, x, y };
-    setLocalWidgets((prev) =>
-      prev.map((w) => (w.id === widget.id ? updatedWidget : w)),
-    );
-    dispatch(dashboardActions.updateWidget(updatedWidget));
-  };
+  const handleResizeStop = useCallback(
+    (
+      widget: DashboardWidget,
+      w: number,
+      h: number,
+      x: number,
+      y: number,
+    ) => {
+      const updatedWidget = { ...widget, w, h, x, y };
+      setLocalWidgets((prev) =>
+        prev.map((w) => (w.id === widget.id ? updatedWidget : w)),
+      );
+      dispatch(dashboardActions.updateWidget(updatedWidget));
+    },
+    [dispatch],
+  );
 
   return (
     <div
@@ -396,15 +417,15 @@ export const WidgetGridLayout: React.FC<Props> = ({
             viewMode
               ? false
               : {
-                  top: true,
-                  right: true,
-                  bottom: true,
-                  left: true,
-                  topRight: true,
-                  bottomRight: true,
-                  bottomLeft: true,
-                  topLeft: true,
-                }
+                top: true,
+                right: true,
+                bottom: true,
+                left: true,
+                topRight: true,
+                bottomRight: true,
+                bottomLeft: true,
+                topLeft: true,
+              }
           }
         >
           <WidgetItem
