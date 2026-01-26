@@ -62,25 +62,36 @@ export const SingleButtonConfig: ComponentConfig = {
             buttonEl.setAttribute('data-text', text); // Для GrapesJS
 
             // Синхронизация
-            // const labelComp = model.find('.button-label')?.[0];
-            // if (labelComp) {
-            //      if (labelComp.get('type') === 'text') labelComp.set('content', text);
-            //      else labelComp.components(text);
-            // }
+            const labelComp = model.find('.button-label')?.[0];
+            if (labelComp) {
+                 if (labelComp.get('type') === 'text') labelComp.set('content', text);
+                 else labelComp.components(text);
+            }
           }
 
           // 2. ИКОНКА
           const iconEl = buttonEl.querySelector('.button-icon');
           const iconTrait = traits.find(t => t.getName() === 'selectIcon');
+
           if (iconEl && iconTrait) {
             let src = iconTrait.getValue();
-            const defaultIcon =  'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTgiIGhlaWdodD0iMTgiIHZpZXdCb3g9IjAgMCAxOCAxOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTkgMEM0LjAyOTQ3IDAgMCA0LjAyOTQ3IDAgOUMwIDEzLjk3MDggNC4wMjk0NyAxOCA5IDE4QzEzLjk3MDggMTggMTggMTMuOTcwOCAxOCA5QzE4IDQuMDI5NDcgMTMuOTcwOCAwIDkgMFpNOSAxNi44OTI3QzQuNjU3NzggMTYuODkyNyAxLjEyNSAxMy4zNDIyIDEuMTI1IDguOTk5OTZDMS4xMjUgNC42NTc3NSA0LjY1Nzc4IDEuMTI0OTYgOSAxLjEyNDk2QzEzLjM0MjIgMS4xMjQ5NiAxNi44NzUgNC42NTc3NiAxNi44NzUgOC45OTk5NkMxNi44NzUgMTMuMzQyMiAxMy4zNDIyIDE2Ljg5MjcgOSAxNi44OTI3Wk0xMi41OTE4IDUuNzA2ODRMNy4zMTEzNiAxMS4wMjA1TDQuOTMzMzkgOC42NDI1M0M0LjcxMzczIDguNDIyODggNC4zNTc2NyA4LjQyMjg4IDQuMTM3NzMgOC42NDI1M0MzLjkxODA4IDguODYyMTkgMy45MTgwOCA5LjIxODI1IDQuMTM3NzMgOS40Mzc5MUw2LjkyMTgzIDEyLjIyMjNDNy4xNDE0OCAxMi40NDE3IDcuNDk3NTQgMTIuNDQxNyA3LjcxNzQ4IDEyLjIyMjNDNy43NDI3OSAxMi4xOTcgNy43NjQ0NyAxIiBmaWxsPSJ3aGl0ZSIvPgo8L3N2Zz4K'
-             if (!src) src = defaultIcon;
+            const defaultIcon = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTgiIGhlaWdodD0iMTgiIHZpZXdCb3g9IjAgMCAxOCAxOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTkgMEM0LjAyOTQ3IDAgMCA0LjAyOTQ3IDAgOUMwIDEzLjk3MDggNC4wMjk0NyAxOCA5IDE4QzEzLjk3MDggMTggMTggMTMuOTcwOCAxOCA5QzE4IDQuMDI5NDcgMTMuOTcwOCAwIDkgMFpNOSAxNi44OTI3QzQuNjU3NzggMTYuODkyNyAxLjEyNSAxMy4zNDIyIDEuMTI1IDguOTk5OTZDMS4xMjUgNC42NTc3NSA0LjY1Nzc4IDEuMTI0OTYgOSAxLjEyNDk2QzEzLjM0MjIgMS4xMjQ5NiAxNi44NzUgNC42NTc3NiAxNi44NzUgOC45OTk5NkMxNi44NzUgMTMuMzQyMiAxMy4zNDIyIDE2Ljg5MjcgOSAxNi44OTI3Wk0xMi41OTE4IDUuNzA2ODRMNy4zMTEzNiAxMS4wMjA1TDQuOTMzMzkgOC42NDI1M0M0LjcxMzczIDguNDIyODggNC4zNTc2NyA4LjQyMjg4IDQuMTM3NzMgOC42NDI1M0MzLjkxODA4IDguODYyMTkgMy45MTgwOCA5LjIxODI1IDQuMTM3NzMgOS40Mzc5MUw2LjkyMTgzIDEyLjIyMjNDNy4xNDE0OCAxMi40NDE3IDcuNDk3NTQgMTIuNDQxNyA3LjcxNzQ4IDEyLjIyMjNDNy43NDI3OSAxMi4xOTcgNy43NjQ0NyAxIiBmaWxsPSJ3aGl0ZSIvPgo8L3N2Zz4K';
+            
+            if (!src) src = defaultIcon;
 
+            // КРИТИЧНО: Используем setAttribute вместо прямого присваивания
             if (src.startsWith('data:image') || src.startsWith('http')) {
-              iconEl.src = src;
+              iconEl.setAttribute('src', src);
+              
+              // Синхронизируем с компонентом модели
               const iconComp = model.findType('image-icon')?.[0];
-              if (iconComp) iconComp.addAttributes({ src });
+              if (iconComp) {
+                // Используем setAttributes вместо addAttributes
+                iconComp.setAttributes({ src });
+                
+                // Форсируем обновление представления
+                iconComp.view?.render();
+              }
             }
           }
 
@@ -119,6 +130,26 @@ export const SingleButtonConfig: ComponentConfig = {
       if (typeof model !== 'undefined') {
         model.on('change:traits', () => setTimeout(() => updateButton(model), 0));
       }
+
+      if (typeof model !== 'undefined') {
+  model.on('change:traits', () => setTimeout(() => updateButton(model), 0));
+  
+  // Добавьте прослушивание изменений дочерних компонентов
+  model.on('component:update', () => setTimeout(() => updateButton(model), 0));
+  
+  // Прослушивайте изменения атрибутов иконки
+  const iconComp = model.findType('image-icon')?.[0];
+  if (iconComp) {
+    iconComp.on('change:attributes', () => {
+      const iconEl = model.getEl()?.querySelector('.button-icon');
+      const newSrc = iconComp.getAttributes().src;
+      if (iconEl && newSrc) {
+        iconEl.setAttribute('src', newSrc);
+      }
+    });
+  }
+}
+
     `,
   styles: `
       @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap');
