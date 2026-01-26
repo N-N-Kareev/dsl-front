@@ -30,25 +30,25 @@ export const customTemplates: any[] = [
         border: 1px solid #3D3AB899;
       }
       `
-  },
-  {
-    name: 'About Page',
-    component: `
-      <div class="container mx-auto p-4">
-      </div>
-    `,
-    styles: `
-      body {
-        /* Используем Flow-root или Block, чтобы избежать проблем с dnd на пустой холст */
-        display: block; 
-        width: 100%;
-        min-height: 100vh;
-        margin: 0;
-        background-color: #3D3AB81A;
-        border: 1px solid #3D3AB899;
-      }
-      `
   }
+  // {
+  //   name: 'About Page',
+  //   component: `
+  //     <div class="container mx-auto p-4">
+  //     </div>
+  //   `,
+  //   styles: `
+  //     body {
+  //       /* Используем Flow-root или Block, чтобы избежать проблем с dnd на пустой холст */
+  //       display: block;
+  //       width: 100%;
+  //       min-height: 100vh;
+  //       margin: 0;
+  //       background-color: #3D3AB81A;
+  //       border: 1px solid #3D3AB899;
+  //     }
+  //     `
+  // }
 ];
 
 export const bodyStyleSectors = [
