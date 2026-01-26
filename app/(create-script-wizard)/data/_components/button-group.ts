@@ -16,14 +16,12 @@ export const Button: ComponentConfig = {
     components: [
       {
         type: 'custom-button-item',
-        // ✅ ДОБАВЬТЕ начальные traits
         traits: [
           {
             name: 'text',
-            value: 'Enter Text' // ← Начальное значение
+            value: 'Enter Text'
           }
         ],
-        // ✅ ДОБАВЬТЕ начальные attributes
         attributes: {
           value: 'Button 1'
         }
@@ -31,23 +29,216 @@ export const Button: ComponentConfig = {
     ]
   },
   styles: `
-    ${SingleButtonConfig.styles}
+  ${SingleButtonConfig.styles}
 
-    .button-group-container {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      padding: 10px;
-      width: 100%;
-      min-height: 50px;
-      align-items: center;
-      outline: 1px dashed transparent;
-      transition: outline 0.2s;
+  .button-group-container {
+    display: var(--display, flex);
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 10px;
+    width: 100%;
+    min-height: 50px;
+    align-items: center; /* Default для flex */
+    outline: 1px dashed transparent;
+    transition: outline 0.2s;
+  }
+  
+  /* Flex - горизонтальное выравнивание */
+  .button-group-container[data-display="flex"] {
+    justify-content: var(--align-value, flex-start) !important;
+  }
+  
+  /* Grid - вертикальное выравнивание */
+  .button-group-container[data-display="grid"] {
+    align-items: var(--align-value, center) !important;
+  }
+  
+  /* Block - text-align */
+  .button-group-container[data-display="block"],
+  .button-group-container[data-display="inline-block"] {
+    text-align: var(--align-value, left) !important;
+  }
+  
+  .button-group-container.gjs-selected {
+    outline: 1px dashed #4170FF;
+  }
+`,
+  script: `
+  function mapAlignValue(alignValue, displayType, property) {
+    const mappings = {
+      flex: {
+        'justify-content': {
+          'flex-start': 'flex-start',
+          'center': 'center',
+          'flex-end': 'flex-end'
+        }
+      },
+      grid: {
+        'align-items': {
+          'flex-start': 'start',
+          'center': 'center',
+          'flex-end': 'end',
+          'stretch': 'stretch',
+          'baseline': 'baseline'
+        }
+      },
+      block: {
+        'text-align': {
+          'flex-start': 'left',
+          'center': 'center',
+          'flex-end': 'right'
+        }
+      },
+      'inline-block': {
+        'text-align': {
+          'flex-start': 'left',
+          'center': 'center',
+          'flex-end': 'right'
+        }
+      }
+    };
+    
+    return mappings[displayType]?.[property]?.[alignValue] || alignValue;
+  }
+
+  // ✅ Флаг для предотвращения циклов
+  let isUpdating = false;
+  let lastState = null;
+
+  function updateGroup(model) {
+    // ✅ Предотвращаем повторный вход во время обновления
+    if (isUpdating) {
+      console.log('⏸️ Already updating, skipping...');
+      return;
     }
-    .button-group-container.gjs-selected {
-      outline: 1px dashed #4170FF;
+    
+    if (!model || typeof model.getEl !== 'function') return;
+    
+    const el = model.getEl();
+    if (!el) return;
+    
+    const alignTrait = model.getTrait('group-align');
+    if (!alignTrait) return;
+    
+    const alignValue = alignTrait.getValue() || 'center';
+    const currentDisplay = model.getStyle('display') || 'flex';
+    
+    // ✅ Проверяем, изменилось ли состояние
+    const currentState = JSON.stringify({ alignValue, currentDisplay });
+    if (lastState === currentState) {
+      console.log('⏸️ State unchanged, skipping update');
+      return;
     }
-  `,
+    
+    console.log('🎯 Display:', currentDisplay, 'Align:', alignValue);
+    
+    // ✅ Устанавливаем флаг
+    isUpdating = true;
+    
+    try {
+      // Устанавливаем data-атрибуты
+      model.addAttributes({ 
+        'data-align': alignValue,
+        'data-display': currentDisplay 
+      }, { silent: true });
+      
+      // Сбрасываем все свойства выравнивания
+      el.style.removeProperty('justify-content');
+      el.style.removeProperty('align-items');
+      el.style.removeProperty('text-align');
+      el.style.removeProperty('vertical-align');
+      
+      // Применяем правильное свойство в зависимости от display
+      switch (currentDisplay) {
+        case 'flex':
+          // ✅ Для flex - горизонтальное выравнивание (justify-content)
+          const flexValue = mapAlignValue(alignValue, 'flex', 'justify-content');
+          if (el.style.justifyContent !== flexValue) {
+            el.style.justifyContent = flexValue;
+            el.style.setProperty('--align-value', flexValue);
+            console.log('✅ Applied flex justify-content:', flexValue);
+          }
+          break;
+          
+        case 'grid':
+          // ✅ Для grid - вертикальное выравнивание (align-items)
+          const gridValue = mapAlignValue(alignValue, 'grid', 'align-items');
+          if (el.style.alignItems !== gridValue) {
+            el.style.alignItems = gridValue;
+            el.style.setProperty('--align-value', gridValue);
+            console.log('✅ Applied grid align-items:', gridValue);
+          }
+          break;
+          
+        case 'block':
+        case 'inline-block':
+          // Для block - text-align
+          const blockValue = mapAlignValue(alignValue, currentDisplay, 'text-align');
+          if (el.style.textAlign !== blockValue) {
+            el.style.textAlign = blockValue;
+            el.style.setProperty('--align-value', blockValue);
+            console.log('✅ Applied', currentDisplay, 'text-align:', blockValue);
+          }
+          break;
+      }
+      
+      // ✅ Сохраняем текущее состояние
+      lastState = currentState;
+      
+    } finally {
+      // ✅ Сбрасываем флаг
+      isUpdating = false;
+    }
+  }
+
+  if (typeof model !== 'undefined') {
+    let updateTimeout;
+    let updateCount = 0;
+    const MAX_UPDATES = 5;
+    
+    const debouncedUpdate = () => {
+      clearTimeout(updateTimeout);
+      
+      updateCount++;
+      if (updateCount > MAX_UPDATES) {
+        console.warn('⚠️ Too many updates, throttling...');
+        updateTimeout = setTimeout(() => {
+          updateCount = 0;
+          updateGroup(model);
+        }, 500);
+        return;
+      }
+      
+      updateTimeout = setTimeout(() => {
+        updateCount = 0;
+        updateGroup(model);
+      }, 50);
+    };
+    
+    model.on('change:traits', () => {
+      console.log('🔄 Traits changed');
+      debouncedUpdate();
+    });
+    
+    const editor = model.em;
+    if (editor) {
+      const sm = editor.StyleManager;
+      if (sm) {
+        sm.on('property:update', (property) => {
+          if (property.get('property') === 'display') {
+            console.log('🔄 Display changed via StyleManager');
+            debouncedUpdate();
+          }
+        });
+      }
+    }
+    
+    setTimeout(() => {
+      console.log('🎬 Initial group update');
+      updateGroup(model);
+    }, 100);
+  }
+`,
   traits: [
     {
       type: 'repeater',
@@ -63,65 +254,84 @@ export const Button: ComponentConfig = {
       id: 'group-align',
       type: 'select',
       name: 'group-align',
-      label: 'Group Align',
-      changeProp: true, // ✅ ДОБАВЬТЕ это
-      value: 'flex-start', // ✅ ДОБАВЬТЕ начальное значение
+      label: 'Align Items', // ✅ Изменено название
+      changeProp: true,
+      value: 'center', // ✅ По умолчанию center
       options: [
-        { id: 'flex-start', name: 'Left', value: 'flex-start' }, // ✅ ДОБАВЬТЕ value
+        { id: 'flex-start', name: 'Start', value: 'flex-start' },
         { id: 'center', name: 'Center', value: 'center' },
-        { id: 'flex-end', name: 'Right', value: 'flex-end' }
+        { id: 'flex-end', name: 'End', value: 'flex-end' }
       ]
     }
   ],
-  script: `
-  function updateGroup(model) {
-    if (!model || typeof model.getEl !== 'function') return;
-    
-    const el = model.getEl();
-    if (!el) {
-      console.warn('❌ Group element not found');
-      return;
-    }
-    
-    const alignTrait = model.getTrait('group-align');
-    console.log('🎯 Group Align Trait:', alignTrait);
-    
-    if (alignTrait) {
-      const value = alignTrait.getValue();
-      console.log('📍 Align value:', value);
-      
-      const finalValue = value || 'flex-start';
-      el.style.justifyContent = finalValue;
-      
-      console.log('✅ Applied justifyContent:', finalValue);
-      
-      // ✅ Также сохраняем в стили модели для экспорта
-      model.addStyle({ 'justify-content': finalValue });
-    } else {
-      console.warn('❌ group-align trait not found');
-    }
-  }
+  //   script: `
+  //   function updateGroup(model) {
+  //     if (!model || typeof model.getEl !== 'function') return;
 
-  if (typeof model !== 'undefined') {
-    // Слушаем изменения traits
-    model.on('change:traits', () => {
-      console.log('🔄 Traits changed');
-      setTimeout(() => updateGroup(model), 0);
-    });
-    
-    // Слушаем изменения атрибутов (для changeProp: true)
-    model.on('change:attributes', () => {
-      console.log('🔄 Attributes changed');
-      setTimeout(() => updateGroup(model), 0);
-    });
-    
-    // Первоначальная синхронизация
-    setTimeout(() => {
-      console.log('🎬 Initial group update');
-      updateGroup(model);
-    }, 0);
-  }
-`,
+  //     const el = model.getEl();
+  //     if (!el) return;
+
+  //     const alignTrait = model.getTrait('group-align');
+  //     if (!alignTrait) return;
+
+  //     const alignValue = alignTrait.getValue() || 'flex-start';
+  //     const currentDisplay = model.getStyle('display') || 'flex';
+
+  //     console.log('🎯 Display:', currentDisplay, 'Align:', alignValue);
+
+  //     // Сбрасываем все возможные свойства выравнивания
+  //     el.style.justifyContent = '';
+  //     el.style.justifyItems = '';
+  //     el.style.textAlign = '';
+
+  //     // Применяем правильное свойство в зависимости от display
+  //     switch (currentDisplay) {
+  //       case 'flex':
+  //         el.style.justifyContent = alignValue;
+  //         model.addStyle({ 'justify-content': alignValue });
+  //         break;
+
+  //       case 'grid':
+  //         // Для grid используем justify-items
+  //         const gridAlign = alignValue === 'flex-start' ? 'start'
+  //                         : alignValue === 'flex-end' ? 'end'
+  //                         : alignValue; // center остается center
+  //         el.style.justifyItems = gridAlign;
+  //         model.addStyle({ 'justify-items': gridAlign });
+  //         break;
+
+  //       case 'block':
+  //       case 'inline-block':
+  //         // Для block используем text-align
+  //         const textAlign = alignValue === 'flex-start' ? 'left'
+  //       : alignValue === 'flex-end' ? 'right'
+  //       : 'center';
+  //         el.style.textAlign = textAlign;
+  //         model.addStyle({ 'text-align': textAlign });
+  //         break;
+  //     }
+
+  //     model.addAttributes({
+  //       'data-align': alignValue,
+  //       'data-display': currentDisplay
+  //     });
+
+  //     console.log('✅ Applied alignment for', currentDisplay);
+  //   }
+
+  //   if (typeof model !== 'undefined') {
+  //     model.on('change:traits', () => {
+  //       setTimeout(() => updateGroup(model), 0);
+  //     });
+
+  //     model.on('change:style', () => {
+  //       console.log('🔄 Style changed');
+  //       setTimeout(() => updateGroup(model), 0);
+  //     });
+
+  //     setTimeout(() => updateGroup(model), 100);
+  //   }
+  // `,
   icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
     <path fill-rule="evenodd" clip-rule="evenodd" d="M0 5.33334C0 2.38781 2.38781 0 5.33334 0C8.27885 0 10.6667 2.38781 10.6667 5.33334C10.6667 8.27885 8.27885 10.6667 5.33334 10.6667C2.38781 10.6667 0 8.27885 0 5.33334ZM5.33334 9.33334C3.1242 9.33334 1.33334 7.54248 1.33334 5.33334C1.33334 3.1242 3.1242 1.33334 5.33334 1.33334C7.54248 1.33334 9.33334 3.1242 9.33334 5.33334C9.33334 7.54248 7.54248 9.33334 5.33334 9.33334ZM0 24V13.3334H10.6667V24H0ZM1.33334 22.6666V14.6666H9.33334V22.6666H1.33334ZM24 10.6667L18 0L12 10.6667H24ZM21.7203 9.33334L18 2.71964L14.2797 9.33334H21.7203ZM17.3334 24V19.3334H12.6666V18H17.3334V13.3334H18.6666V18H23.3334V19.3334H18.6666V24H17.3334Z" fill="white"/>
     </svg>`,
@@ -206,20 +416,6 @@ export const Button: ComponentConfig = {
               { id: 'auto', label: 'Auto', name: '', value: 'auto' }
             ]
           },
-          // {
-          //   id: 'justify-items',
-          //   name: 'Justify Items',
-          //   property: '--justify-items',
-          //   type: 'radio',
-          //   default: 'stretch',
-          //   options: [
-          //     { id: 'start', label: 'Start', value: 'start', name: '' },
-          //     { id: 'end', label: 'End', value: 'end', name: '' },
-          //     { id: 'center', label: 'Center', value: 'center', name: '' },
-          //     { id: 'stretch', label: 'Stretch', value: 'stretch', name: '' },
-          //     { id: 'normal', label: 'Normal', value: 'normal', name: '' }
-          //   ]
-          // },
           {
             id: 'justify-content',
             name: 'Justify Content',
