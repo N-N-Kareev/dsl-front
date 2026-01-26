@@ -5,7 +5,7 @@ import { Section } from './_components/section';
 import { Row } from './_components/row';
 import { Column } from './_components/column';
 import { Grid } from './_components/grid';
-import { Button, SingleButtonConfig } from './_components/button';
+import { SingleButtonConfig } from './_components/button';
 import { ChoiceChips } from './_components/choice-chips';
 import { Select } from './_components/select';
 import { Number } from './_components/number';
@@ -48,6 +48,7 @@ import { Tabs } from './_components/tabs';
 import { Calendar } from './_components/calendar';
 import { CheckboxGroup } from './_components/checkbox-group';
 import { mappableTypes } from '../editor/utils/codeGenerators';
+import { Button } from './_components/button-group';
 
 interface BaseStyleProperty {
   id: string;

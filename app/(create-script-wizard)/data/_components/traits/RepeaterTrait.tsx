@@ -14,8 +14,6 @@ interface RepeaterItem {
   icon: string;
 }
 
-// components/traits/RepeaterTrait.tsx
-
 export const RepeaterTrait = ({ trait }) => {
   const editor = useEditor();
   const selectedComponent = editor.getSelected();
@@ -54,7 +52,6 @@ export const RepeaterTrait = ({ trait }) => {
       if (IconComponent) {
         console.warn('⚠️ Using alternative icon:', alternativeName);
       } else {
-        // Используем первую доступную иконку как fallback
         const firstIcon = Object.keys(AllIcons)[0];
         console.warn('⚠️ Using fallback icon:', firstIcon);
         IconComponent = AllIcons[firstIcon as keyof typeof AllIcons];
@@ -78,7 +75,6 @@ export const RepeaterTrait = ({ trait }) => {
     return getIconDataUrl(iconMeta.name);
   };
 
-  // ✅ ИСПРАВЛЕНО: Синхронизация БЕЗ автоматических событий
   const syncItems = useCallback(() => {
     const container = getItemsContainer();
     if (!container) return;
@@ -119,25 +115,18 @@ export const RepeaterTrait = ({ trait }) => {
     setItems(filtered);
   }, [getItemsContainer, childType, labelTraitName, iconTraitName]);
 
-  // ✅ ИСПРАВЛЕНО: Синхронизация ТОЛЬКО при монтировании и изменении selectedComponent
   useEffect(() => {
     console.log('🎬 Initial sync');
     syncItems();
+  }, [selectedComponent]);
 
-    // НЕ подписываемся на события - это создает цикл!
-    // Синхронизация будет происходить вручную после изменений
-  }, [selectedComponent]); // ← Убрали syncItems из зависимостей!
-
-  // Обновление label
   const handleLabelChange = (id: string, newVal: string) => {
     console.log('📝 Label change:', id, newVal);
 
-    // Обновляем локальный стейт
     setItems((prev) =>
       prev.map((item) => (item.id === id ? { ...item, label: newVal } : item))
     );
 
-    // Обновляем компонент
     updateComponentProperty(id, labelTraitName, newVal);
   };
 
@@ -152,7 +141,6 @@ export const RepeaterTrait = ({ trait }) => {
       )
     );
 
-    // Обновляем компонент
     updateComponentProperty(id, iconTraitName, newIconUrl);
   };
 
@@ -169,13 +157,11 @@ export const RepeaterTrait = ({ trait }) => {
     const child = container.components().models.find((c) => c.getId() === id);
     if (!child) return;
 
-    // Обновляем trait
     const childTrait = child.getTrait(propName);
     if (childTrait) {
       childTrait.setValue(value);
     }
 
-    // ОБРАБОТКА ИКОНКИ
     if (propName === iconTraitName) {
       let imageComponent =
         child.findType('image-icon')[0] ||
@@ -200,7 +186,6 @@ export const RepeaterTrait = ({ trait }) => {
       child.setAttributes({ [propName]: value });
     }
 
-    // ОБРАБОТКА ТЕКСТА
     if (propName === labelTraitName) {
       const textComp = child.find('.button-label')[0];
       if (textComp) {
@@ -217,8 +202,6 @@ export const RepeaterTrait = ({ trait }) => {
       }
       child.setAttributes({ value });
     }
-
-    // НЕ вызываем syncItems здесь! Локальный стейт уже обновлен
   };
 
   const handleAdd = () => {
@@ -246,7 +229,6 @@ export const RepeaterTrait = ({ trait }) => {
       }, 50);
     }
 
-    // ✅ Ручная синхронизация после добавления
     setTimeout(() => syncItems(), 100);
 
     setNewItemLabel('');
@@ -260,7 +242,6 @@ export const RepeaterTrait = ({ trait }) => {
     if (child) {
       child.remove();
 
-      // ✅ Ручная синхронизация после удаления
       setTimeout(() => syncItems(), 50);
     }
   };
