@@ -4,7 +4,7 @@ export const Icon: ComponentConfig = {
   id: 'image-icon',
   type: 'image-icon',
   label: 'Icon',
-  category: 'Childrens',
+  category: 'Main',
   content: {
     tagName: 'img',
     attributes: {
