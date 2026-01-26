@@ -4,7 +4,7 @@ export const PieChart: ComponentConfig = {
   id: 'pie-chart-json',
   type: 'pie-chart-json',
   label: 'Pie Chart',
-  category: 'Main',
+  category: 'Charts',
   content: {
     tagName: 'div',
     attributes: {
