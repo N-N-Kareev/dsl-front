@@ -16,9 +16,19 @@ export const Button: ComponentConfig = {
     components: [
       {
         type: 'custom-button-item',
-        traits: [{ name: 'label', value: 'Enter Text' }]
-      } // Создаем один дефолтный чекбокс
-    ] //
+        // ✅ ДОБАВЬТЕ начальные traits
+        traits: [
+          {
+            name: 'text',
+            value: 'Enter Text' // ← Начальное значение
+          }
+        ],
+        // ✅ ДОБАВЬТЕ начальные attributes
+        attributes: {
+          value: 'Button 1'
+        }
+      }
+    ]
   },
   styles: `
     ${SingleButtonConfig.styles}
@@ -47,7 +57,7 @@ export const Button: ComponentConfig = {
       // Конфигурация для RepeaterTrait:
       itemId: 'custom-button-item', // Создаем элементы типа 'custom-button-item'
       itemLabel: 'text', // В инпуте редактируем трейт 'text'
-      defaultLabel: 'New Button'
+      defaultLabel: 'Enter text'
     },
     {
       type: 'select',

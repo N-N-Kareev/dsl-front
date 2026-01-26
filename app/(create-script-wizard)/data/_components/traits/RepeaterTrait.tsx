@@ -75,6 +75,8 @@ export const RepeaterTrait = ({ trait }) => {
     return getIconDataUrl(iconMeta.name);
   };
 
+  // RepeaterTrait.tsx
+
   const syncItems = useCallback(() => {
     const container = getItemsContainer();
     if (!container) return;
@@ -82,13 +84,44 @@ export const RepeaterTrait = ({ trait }) => {
     const children = container.components();
     const mapped = children.map((child) => {
       let labelVal = '';
+
+      // 1. Пробуем получить из trait
       const childLabelTrait = child.getTrait(labelTraitName);
-      labelVal = childLabelTrait
-        ? childLabelTrait.getValue()
-        : child.get(labelTraitName) ||
+      if (childLabelTrait) {
+        labelVal = childLabelTrait.getValue();
+      }
+
+      // 2. Если trait пустой, пробуем из attributes
+      if (!labelVal) {
+        labelVal =
+          child.get(labelTraitName) ||
           child.getAttributes()[labelTraitName] ||
           '';
+      }
 
+      // 3. Если всё ещё пусто, пробуем из content кнопки
+      if (!labelVal) {
+        const labelComp = child.find('.button-label')?.[0];
+        if (labelComp) {
+          // Получаем textContent из компонента
+          const textNode = labelComp.components().models[0];
+          if (textNode) {
+            labelVal = textNode.get('content') || '';
+          }
+        }
+      }
+
+      // 4. Если ВСЁ ЕЩЁ пусто - используем defaultLabel
+      if (!labelVal) {
+        labelVal = defaultLabel;
+
+        // ✅ И СРАЗУ УСТАНАВЛИВАЕМ trait для этой кнопки
+        if (childLabelTrait) {
+          childLabelTrait.setValue(labelVal);
+        }
+      }
+
+      // === ИКОНКА ===
       let iconVal = '';
       const childIconTrait = child.getTrait(iconTraitName);
       if (childIconTrait) {
@@ -112,8 +145,15 @@ export const RepeaterTrait = ({ trait }) => {
         ? mapped.filter((_, i) => children.at(i).get('type') === childType)
         : mapped;
 
+    console.log('✅ Synced items:', filtered);
     setItems(filtered);
-  }, [getItemsContainer, childType, labelTraitName, iconTraitName]);
+  }, [
+    getItemsContainer,
+    childType,
+    labelTraitName,
+    iconTraitName,
+    defaultLabel
+  ]);
 
   useEffect(() => {
     console.log('🎬 Initial sync');

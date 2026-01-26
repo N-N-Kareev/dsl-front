@@ -57,10 +57,6 @@ export const SingleButtonConfig: ComponentConfig = {
       if (labelEl && textTrait) {
         const text = textTrait.getValue() || 'Enter text';
         
-        // ✅ ИСПРАВЛЕНО: Обновляем только textContent DOM-элемента
-        if (labelEl.textContent !== text) {
-          labelEl.textContent = text;
-        }
 
         // ✅ ИСПРАВЛЕНО: Синхронизируем GrapesJS компонент БЕЗ пересоздания
         const labelComp = model.find('.button-label')?.[0];
@@ -954,47 +950,5 @@ export const SingleButtonConfig: ComponentConfig = {
   icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
     <path fill-rule="evenodd" clip-rule="evenodd" d="M0 5.33334C0 2.38781 2.38781 0 5.33334 0C8.27885 0 10.6667 2.38781 10.6667 5.33334C10.6667 8.27885 8.27885 10.6667 5.33334 10.6667C2.38781 10.6667 0 8.27885 0 5.33334ZM5.33334 9.33334C3.1242 9.33334 1.33334 7.54248 1.33334 5.33334C1.33334 3.1242 3.1242 1.33334 5.33334 1.33334C7.54248 1.33334 9.33334 3.1242 9.33334 5.33334C9.33334 7.54248 7.54248 9.33334 5.33334 9.33334ZM0 24V13.3334H10.6667V24H0ZM1.33334 22.6666V14.6666H9.33334V22.6666H1.33334ZM24 10.6667L18 0L12 10.6667H24ZM21.7203 9.33334L18 2.71964L14.2797 9.33334H21.7203ZM17.3334 24V19.3334H12.6666V18H17.3334V13.3334H18.6666V18H23.3334V19.3334H18.6666V24H17.3334Z" fill="white"/>
     </svg>`,
-  traits: [
-    {
-      id: 'text',
-      name: 'text',
-      type: 'text',
-      label: 'Button Text',
-      changeProp: true,
-      value: 'Enter text'
-    },
-    {
-      id: 'axis',
-      name: 'Axis',
-      type: 'select',
-      label: 'Axis',
-      changeProp: true,
-      value: 'row',
-      options: [
-        { id: 'row', name: 'Horizontal', value: 'row' },
-        { id: 'column', name: 'Vertical', value: 'column' }
-      ]
-    },
-    {
-      id: 'button-position',
-      name: 'buttonPosition',
-      label: 'Text Position',
-      type: 'select',
-      changeProp: true,
-      value: 'left',
-      options: [
-        { id: 'left', name: 'Left', value: 'left' },
-        { id: 'right', name: 'Right', value: 'right' }
-      ]
-    },
-    {
-      id: 'select-icon',
-      name: 'selectIcon',
-      label: 'Select Icon',
-      type: 'select-icon',
-      changeProp: true,
-      value:
-        'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTgiIGhlaWdodD0iMTgiIHZpZXdCb3g9IjAgMCAxOCAxOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTkgMEM0LjAyOTQ3IDAgMCA0LjAyOTQ3IDAgOUMwIDEzLjk3MDggNC4wMjk0NyAxOCA5IDE4QzEzLjk3MDggMTggMTggMTMuOTcwOCAxOCA5QzE4IDQuMDI5NDcgMTMuOTcwOCAwIDkgMFpNOSAxNi44OTI3QzQuNjU3NzggMTYuODkyNyAxLjEyNSAxMy4zNDIyIDEuMTI1IDguOTk5OTZDMS4xMjUgNC42NTc3NSA0LjY1Nzc4IDEuMTI0OTYgOSAxLjEyNDk2QzEzLjM0MjIgMS4xMjQ5NiAxNi44NzUgNC42NTc3NiAxNi44NzUgOC45OTk5NkMxNi44NzUgMTMuMzQyMiAxMy4zNDIyIDE2Ljg5MjcgOSAxNi44OTI3Wk0xMi41OTE4IDUuNzA2ODRMNy4zMTEzNiAxMS4wMjA1TDQuOTMzMzkgOC42NDI1M0M0LjcxMzczIDguNDIyODggNC4zNTc2NyA4LjQyMjg4IDQuMTM3NzMgOC42NDI1M0MzLjkxODA4IDguODYyMTkgMy45MTgwOCA5LjIxODI1IDQuMTM3NzMgOS40Mzc5MUw2LjkyMTgzIDEyLjIyMjNDNy4xNDE0OCAxMi40NDE3IDcuNDk3NTQgMTIuNDQxNyA3LjcxNzQ4IDEyLjIyMjNDNy43NDI3OSAxMi4xOTcgNy43NjQ0NyAxIiBmaWxsPSJ3aGl0ZSIvPgo8L3N2Zz4K'
-    }
-  ]
+  traits: []
 };
