@@ -626,7 +626,7 @@ export function generateWidgetJS(canvasComponents: CanvasComponent[]): string {
 var canvasComponents = ${componentsJSON};
 
 // ========================================
-// HELPER FUNCTIONS
+// 1. HELPER FUNCTIONS
 // ========================================
 
 function copyAllStyles(sourceElement, targetElement) {
@@ -642,17 +642,14 @@ function copyAllStylesRecursive(sourceElement, targetElement) {
   if (sourceElement.style.cssText) {
     targetElement.style.cssText = sourceElement.style.cssText;
   }
-
   var computedStyles = window.getComputedStyle(sourceElement);
   for (var i = 0; i < computedStyles.length; i++) {
     var propertyName = computedStyles[i];
     var propertyValue = computedStyles.getPropertyValue(propertyName);
-
     if (!propertyName.startsWith('--')) {
       targetElement.style.setProperty(propertyName, propertyValue);
     }
   }
-
   var cssText = computedStyles.cssText || '';
   var allProps = cssText.split(';');
   allProps.forEach(function(prop) {
@@ -666,10 +663,8 @@ function copyAllStylesRecursive(sourceElement, targetElement) {
       }
     }
   });
-
   var sourceChildren = sourceElement.children;
   var targetChildren = targetElement.children;
-
   for (var i = 0; i < sourceChildren.length && i < targetChildren.length; i++) {
     copyAllStylesRecursive(sourceChildren[i], targetChildren[i]);
   }
@@ -677,7 +672,6 @@ function copyAllStylesRecursive(sourceElement, targetElement) {
 
 function copyAllStylesDeep(sourceElement, targetElement) {
   var excludeProps = ['display', 'visibility'];
-
   if (sourceElement.style.cssText) {
     var inlineStyles = sourceElement.style.cssText.split(';');
     inlineStyles.forEach(function(style) {
@@ -686,7 +680,6 @@ function copyAllStylesDeep(sourceElement, targetElement) {
         if (parts.length >= 2) {
           var prop = parts[0].trim();
           var val = parts.slice(1).join(':').trim();
-
           if (prop && val && excludeProps.indexOf(prop) === -1) {
             targetElement.style.setProperty(prop, val);
           }
@@ -694,33 +687,20 @@ function copyAllStylesDeep(sourceElement, targetElement) {
       }
     });
   }
-
   var computedStyles = window.getComputedStyle(sourceElement);
-
   for (var i = 0; i < computedStyles.length; i++) {
     var propName = computedStyles[i];
-
-    if (excludeProps.indexOf(propName) > -1) {
-      continue;
-    }
-
+    if (excludeProps.indexOf(propName) > -1) continue;
     try {
-      if (propName !== 'cssText' &&
-          propName !== 'length' &&
-          propName !== 'parentRule') {
-
+      if (propName !== 'cssText' && propName !== 'length' && propName !== 'parentRule') {
         var propValue = computedStyles.getPropertyValue(propName);
         var propPriority = computedStyles.getPropertyPriority(propName);
-
         if (propValue) {
           targetElement.style.setProperty(propName, propValue, propPriority);
         }
       }
-    } catch (e) {
-      // Ignore read-only properties
-    }
+    } catch (e) { }
   }
-
   var cssText = computedStyles.cssText || '';
   var allProps = cssText.split(';');
   allProps.forEach(function(prop) {
@@ -734,10 +714,8 @@ function copyAllStylesDeep(sourceElement, targetElement) {
       }
     }
   });
-
   var sourceChildren = sourceElement.children;
   var targetChildren = targetElement.children;
-
   for (var j = 0; j < sourceChildren.length && j < targetChildren.length; j++) {
     copyAllStylesDeep(sourceChildren[j], targetChildren[j]);
   }
@@ -756,12 +734,11 @@ function clearChartClones(chartContainer) {
 }
 
 // ========================================
-// CHART POINTS RENDERING & SYNC
+// 2. CHART LOGIC (Render & Points)
 // ========================================
 
 function renderChartPoints(element, chartData, chartInstance) {
   if (!chartInstance) return;
-
   if (element.isRenderingPoints) return;
   element.isRenderingPoints = true;
 
@@ -772,10 +749,7 @@ function renderChartPoints(element, chartData, chartInstance) {
   }
 
   var pointsContainer = element.querySelector('[data-component-type="points"]');
-
-  if (!pointsContainer) {
-    pointsContainer = element.querySelector('.chart-points-container');
-  }
+  if (!pointsContainer) pointsContainer = element.querySelector('.chart-points-container');
 
   if (!pointsContainer) {
     pointsContainer = document.createElement('div');
@@ -801,15 +775,12 @@ function renderChartPoints(element, chartData, chartInstance) {
 
   chartData.forEach(function(series, seriesIdx) {
     if (!series.points || series.points.length === 0) return;
-
     var datasetMeta = chartInstance.getDatasetMeta(seriesIdx);
     if (!datasetMeta || !datasetMeta.data) return;
-
     var seriesColor = series.color || '#4170FF';
 
     series.points.forEach(function(pointData, pointIdx) {
       if (pointData.value == null) return;
-
       var chartPoint = datasetMeta.data[pointIdx];
       if (!chartPoint || chartPoint.skip) return;
 
@@ -835,54 +806,41 @@ function renderChartPoints(element, chartData, chartInstance) {
       point.style.pointerEvents = 'auto';
       point.style.boxShadow = '0 2px 4px rgba(0,0,0,0.2)';
       point.style.zIndex = '10';
-
       point.title = series.name + ': ' + pointData.label + ' = ' + pointData.value;
 
       point.addEventListener('click', function(e) {
         e.stopPropagation();
-
         document.querySelectorAll('.chart-point').forEach(function(p) {
           p.classList.remove('selected');
           p.style.transform = 'translate(-50%, -50%) scale(1)';
           p.style.zIndex = '10';
         });
-
         this.classList.add('selected');
         this.style.transform = 'translate(-50%, -50%) scale(1.8)';
         this.style.zIndex = '100';
 
         var pointsContainer = element.querySelector('[data-component-type="points"]');
-
         if (pointsContainer) {
           var clickEvent = new MouseEvent('click', {
-            bubbles: true,
-            cancelable: true,
-            view: window,
-            clientX: e.clientX,
-            clientY: e.clientY,
-            button: 0
+            bubbles: true, cancelable: true, view: window,
+            clientX: e.clientX, clientY: e.clientY, button: 0
           });
-
           pointsContainer.dispatchEvent(clickEvent);
         }
 
         if (window.WZ && typeof window.WZ.emitEvent === 'function') {
           window.WZ.emitEvent('POINT_CLICK', {
-            seriesIndex: seriesIdx,
-            seriesId: series.id,
-            seriesName: series.name,
-            pointIndex: pointIdx,
-            pointData: pointData
+            seriesIndex: seriesIdx, seriesId: series.id, seriesName: series.name,
+            pointIndex: pointIdx, pointData: pointData
           });
         }
       });
-
+      
       point.addEventListener('mouseenter', function() {
         this.style.transform = 'translate(-50%, -50%) scale(1.6)';
         this.style.boxShadow = '0 4px 12px rgba(0,0,0,0.4)';
         this.style.zIndex = '50';
       });
-
       point.addEventListener('mouseleave', function() {
         if (!this.classList.contains('selected')) {
           this.style.transform = 'translate(-50%, -50%) scale(1)';
@@ -890,40 +848,32 @@ function renderChartPoints(element, chartData, chartInstance) {
           this.style.zIndex = '10';
         }
       });
-
       pointsContainer.appendChild(point);
     });
   });
 
-  setTimeout(function() {
-    element.isRenderingPoints = false;
-  }, 100);
+  setTimeout(function() { element.isRenderingPoints = false; }, 100);
 }
 
 function syncPointsToChart(element, chartInstance) {
   if (!chartInstance || !element) return;
-
   var pointsContainer = element.querySelector('[data-component-type="points"]');
   if (!pointsContainer) return;
 
   var observer = new MutationObserver(function(mutations) {
     var needsUpdate = false;
-
     mutations.forEach(function(mutation) {
       if (mutation.type === 'attributes' && mutation.target.classList.contains('chart-point')) {
         needsUpdate = true;
-
         var point = mutation.target;
         var seriesIdx = parseInt(point.getAttribute('data-series-index'));
         var pointIdx = parseInt(point.getAttribute('data-point-index'));
 
         if (mutation.attributeName === 'style' || mutation.attributeName === 'data-value') {
           var newValue = parseFloat(point.getAttribute('data-value'));
-
           if (!isNaN(newValue) && chartInstance.data.datasets[seriesIdx]) {
             chartInstance.data.datasets[seriesIdx].data[pointIdx] = newValue;
           }
-
           var newColor = point.style.backgroundColor;
           if (newColor && chartInstance.data.datasets[seriesIdx]) {
             if (!Array.isArray(chartInstance.data.datasets[seriesIdx].backgroundColor)) {
@@ -935,74 +885,51 @@ function syncPointsToChart(element, chartInstance) {
         }
       }
     });
-
-    if (needsUpdate) {
-      chartInstance.update('none');
-    }
+    if (needsUpdate) chartInstance.update('none');
   });
 
   observer.observe(pointsContainer, {
-    attributes: true,
-    attributeFilter: ['style', 'data-value', 'data-label'],
-    subtree: true
+    attributes: true, attributeFilter: ['style', 'data-value', 'data-label'], subtree: true
   });
-
   element.pointsObserver = observer;
 }
 
 function setupCanvasClickHandler(element, chartInstance, pointsContainer) {
   var canvas = chartInstance.canvas;
-
-  if (canvas.clickHandler) {
-    canvas.removeEventListener('click', canvas.clickHandler);
-  }
+  if (canvas.clickHandler) canvas.removeEventListener('click', canvas.clickHandler);
 
   var clickHandler = function(event) {
     var rect = canvas.getBoundingClientRect();
     var x = event.clientX - rect.left;
     var y = event.clientY - rect.top;
-
     var clickedPoint = null;
     var clickRadius = 10;
 
     chartInstance.data.datasets.forEach(function(dataset, seriesIdx) {
       var meta = chartInstance.getDatasetMeta(seriesIdx);
-
       if (!meta || !meta.data) return;
-
       meta.data.forEach(function(chartPoint, pointIdx) {
         if (chartPoint.skip) return;
-
         var dx = x - chartPoint.x;
         var dy = y - chartPoint.y;
         var distance = Math.sqrt(dx * dx + dy * dy);
-
         if (distance <= clickRadius) {
           clickedPoint = {
-            seriesIndex: seriesIdx,
-            pointIndex: pointIdx,
-            x: chartPoint.x,
-            y: chartPoint.y,
-            distance: distance
+            seriesIndex: seriesIdx, pointIndex: pointIdx,
+            x: chartPoint.x, y: chartPoint.y, distance: distance
           };
         }
       });
     });
 
     if (clickedPoint) {
-      var selector = '[data-series-index="' + clickedPoint.seriesIndex + '"]' +
-                     '[data-point-index="' + clickedPoint.pointIndex + '"]';
+      var selector = '[data-series-index="' + clickedPoint.seriesIndex + '"][data-point-index="' + clickedPoint.pointIndex + '"]';
       var htmlPoint = pointsContainer.querySelector(selector);
-
       if (htmlPoint) {
         var clickEvent = new MouseEvent('click', {
-          bubbles: true,
-          cancelable: true,
-          view: window,
-          clientX: event.clientX,
-          clientY: event.clientY
+          bubbles: true, cancelable: true, view: window,
+          clientX: event.clientX, clientY: event.clientY
         });
-
         htmlPoint.dispatchEvent(clickEvent);
       }
     }
@@ -1015,56 +942,35 @@ function setupCanvasClickHandler(element, chartInstance, pointsContainer) {
 window.updateChartPoint = function(chartElementId, seriesIndex, pointIndex, updates) {
   var chartElement = document.getElementById(chartElementId);
   if (!chartElement) return;
-
   var pointsContainer = chartElement.querySelector('[data-component-type="points"]');
   if (!pointsContainer) return;
-
   var selector = '[data-series-index="' + seriesIndex + '"][data-point-index="' + pointIndex + '"]';
   var point = pointsContainer.querySelector(selector);
-
   if (!point) return;
 
-  if (updates.value !== undefined) {
-    point.setAttribute('data-value', updates.value);
-  }
-
+  if (updates.value !== undefined) point.setAttribute('data-value', updates.value);
   if (updates.label !== undefined) {
     point.setAttribute('data-label', updates.label);
     point.title = point.title.replace(/: .* = /, ': ' + updates.label + ' = ');
   }
-
-  if (updates.color !== undefined) {
-    point.style.backgroundColor = updates.color;
-  }
-
+  if (updates.color !== undefined) point.style.backgroundColor = updates.color;
   if (updates.size !== undefined) {
     point.style.width = updates.size + 'px';
     point.style.height = updates.size + 'px';
   }
-
-  if (updates.visible !== undefined) {
-    point.style.display = updates.visible ? 'block' : 'none';
-  }
+  if (updates.visible !== undefined) point.style.display = updates.visible ? 'block' : 'none';
 };
-
 window.renderChartPoints = renderChartPoints;
-
-// ========================================
-// CHART RENDERING WITH LAYERS
-// ========================================
 
 function renderChartWithLayers(element) {
   var storage = element.chartDataStorage;
-
   var hasX = storage.X && storage.X.length > 0;
   var hasY = storage.Y && storage.Y.length > 0;
-
   if (!hasX || !hasY) return;
 
   function parseAxisData(rawData) {
     if (!rawData) return [];
     if (!Array.isArray(rawData)) return [rawData];
-
     return rawData.map(function(row) {
       var val = Array.isArray(row) ? row[0] : row;
       if (val == null || val === '') return null;
@@ -1076,11 +982,8 @@ function renderChartWithLayers(element) {
   var xLabels = [];
   for (var i = 0; i < storage.X.length; i++) {
     var parsed = parseAxisData(storage.X[i]);
-    if (parsed.length > xLabels.length) {
-      xLabels = parsed;
-    }
+    if (parsed.length > xLabels.length) xLabels = parsed;
   }
-
   if (xLabels.length === 0) return;
 
   var chartData = [];
@@ -1089,81 +992,41 @@ function renderChartWithLayers(element) {
   for (var yIdx = 0; yIdx < storage.Y.length; yIdx++) {
     var yRawData = storage.Y[yIdx];
     if (!yRawData) continue;
-
     var parsedY = parseAxisData(yRawData);
     var minLen = Math.min(xLabels.length, parsedY.length);
     var points = [];
     var color = colors[yIdx % colors.length];
-
     for (var i = 0; i < minLen; i++) {
-      points.push({
-        label: String(xLabels[i]),
-        value: parsedY[i] || 0,
-        color: color
-      });
+      points.push({ label: String(xLabels[i]), value: parsedY[i] || 0, color: color });
     }
-
-    chartData.push({
-      id: 'y-axis-' + yIdx,
-      name: 'Series ' + (yIdx + 1),
-      color: color,
-      points: points
-    });
+    chartData.push({ id: 'y-axis-' + yIdx, name: 'Series ' + (yIdx + 1), color: color, points: points });
   }
 
   var layerNames = storage.layerNames || {};
   var layerGroupIndex = 0;
-
   Object.keys(storage.layers).forEach(function(layerId) {
     var layerSeriesArray = storage.layers[layerId];
     for (var lIdx = 0; lIdx < layerSeriesArray.length; lIdx++) {
       var layerRawData = layerSeriesArray[lIdx];
       if (!layerRawData) continue;
-
       var parsedLayerY = parseAxisData(layerRawData);
       var minLen = Math.min(xLabels.length, parsedLayerY.length);
       var points = [];
       var colorIndex = (storage.Y.length + layerGroupIndex + lIdx) % colors.length;
       var color = colors[colorIndex];
-
       for (var i = 0; i < minLen; i++) {
-        points.push({
-          label: String(xLabels[i]),
-          value: parsedLayerY[i] || 0,
-          color: color
-        });
+        points.push({ label: String(xLabels[i]), value: parsedLayerY[i] || 0, color: color });
       }
-
       var uniqueKey = layerId + '_' + lIdx;
       var name = layerNames[uniqueKey] || ('Layer ' + layerId + (lIdx > 0 ? ' (' + (lIdx + 1) + ')' : ''));
-
-      chartData.push({
-        id: layerId + '-' + lIdx,
-        name: name,
-        color: color,
-        points: points
-      });
+      chartData.push({ id: layerId + '-' + lIdx, name: name, color: color, points: points });
     }
     layerGroupIndex++;
   });
 
-  var canvas = element.querySelector('canvas');
-
-  if (!canvas) {
-    canvas = element.querySelector('[data-chart-element]');
-  }
-
-  if (!canvas) {
-    var canvases = element.getElementsByTagName('canvas');
-    if (canvases.length > 0) canvas = canvases[0];
-  }
-
-  if (!canvas && element.shadowRoot) {
-    canvas = element.shadowRoot.querySelector('canvas');
-  }
-
+  var canvas = element.querySelector('canvas') || element.querySelector('[data-chart-element]');
+  if (!canvas && element.shadowRoot) canvas = element.shadowRoot.querySelector('canvas');
   if (!canvas) return;
-
   if (chartData.length === 0) return;
 
   var chartType = element.getAttribute('data-chart-type') || 'line';
@@ -1173,16 +1036,8 @@ function renderChartWithLayers(element) {
 
   if (canvas.chartInstance) {
     try {
-      if (canvas.clickHandler) {
-        canvas.removeEventListener('click', canvas.clickHandler);
-        canvas.clickHandler = null;
-      }
-
-      if (canvas.hoverHandler) {
-        canvas.removeEventListener('mousemove', canvas.hoverHandler);
-        canvas.hoverHandler = null;
-      }
-
+      if (canvas.clickHandler) canvas.removeEventListener('click', canvas.clickHandler);
+      if (canvas.hoverHandler) canvas.removeEventListener('mousemove', canvas.hoverHandler);
       canvas.chartInstance.destroy();
     } catch (e) {}
     canvas.chartInstance = null;
@@ -1191,16 +1046,11 @@ function renderChartWithLayers(element) {
   try {
     if (typeof window.renderChart === 'function') {
       window.renderChart(canvas, chartData, chartType, title, subTitle, infoText, element);
-
       setTimeout(function() {
         if (canvas.chartInstance) {
           renderChartPoints(element, chartData, canvas.chartInstance);
-
           var pointsContainer = element.querySelector('[data-component-type="points"]');
-          if (pointsContainer) {
-            setupCanvasClickHandler(element, canvas.chartInstance, pointsContainer);
-          }
-
+          if (pointsContainer) setupCanvasClickHandler(element, canvas.chartInstance, pointsContainer);
           if (!element.pointsSyncEnabled) {
             syncPointsToChart(element, canvas.chartInstance);
             element.pointsSyncEnabled = true;
@@ -1212,76 +1062,264 @@ function renderChartWithLayers(element) {
 }
 
 // ========================================
-// CONTAINER STATE MANAGEMENT
+// 3. CORE LOGIC (Process, Update, Wait)
 // ========================================
 
-var containerState = {
-  processing: {},
-  initialized: {}
-};
+var containerState = { processing: {}, initialized: {} };
 
 function isContainerReady(elementId) {
   var container = document.getElementById(elementId);
   if (!container) return false;
-
   var parent = container.parentElement;
   if (!parent) return false;
-
   var templateId = container.getAttribute('data-template-id') || elementId;
   var clones = parent.querySelectorAll('[data-cloned-from="' + templateId + '"]');
-
   return clones.length > 0;
 }
 
 function waitForContainer(elementId, callback, maxAttempts) {
   maxAttempts = maxAttempts || 20;
   var attempts = 0;
-
   function check() {
     attempts++;
-
-    if (isContainerReady(elementId)) {
-      callback();
-    } else if (attempts < maxAttempts) {
-      setTimeout(check, 50);
-    } else {
-      callback();
-    }
+    if (isContainerReady(elementId)) callback();
+    else if (attempts < maxAttempts) setTimeout(check, 50);
+    else callback();
   }
-
   check();
 }
-
-// ========================================
-// COMPONENT HANDLERS
-// ========================================
 
 var componentHandlers = {
 ${handlersCode}
 };
-
-// ========================================
-// DEBOUNCE & QUEUE MANAGEMENT
-// ========================================
 
 var updateQueue = {};
 var updateTimers = {};
 
 function debounceUpdate(wzComponentName, callback, delay) {
   delay = delay || 50;
-
-  if (updateTimers[wzComponentName]) {
-    clearTimeout(updateTimers[wzComponentName]);
-  }
-
+  if (updateTimers[wzComponentName]) clearTimeout(updateTimers[wzComponentName]);
   updateTimers[wzComponentName] = setTimeout(function() {
     callback();
     delete updateTimers[wzComponentName];
   }, delay);
 }
 
+// ПЕРЕМЕЩЕНЫ ВВЕРХ, ЧТОБЫ БЫТЬ ДОСТУПНЫМИ ДЛЯ ИНИЦИАЛИЗАЦИИ
+function updateComponent(mapping, data) {
+    var containerSelector = mapping.containerSelector || mapping.selector;
+    var element = null;
+
+    if (mapping.type === 'chart-axis-x' || mapping.type === 'chart-axis-y' || mapping.type === 'chart-layer') {
+      var virtualComp = canvasComponents.find(function(c) { return c.id === mapping.id; });
+      if (virtualComp && virtualComp.attributes && virtualComp.attributes['data-chart-id']) {
+        var chartId = virtualComp.attributes['data-chart-id'];
+        element = document.getElementById(chartId);
+      } else {
+        return;
+      }
+    } else {
+      var elementById = document.getElementById(mapping.id);
+      if (elementById) element = elementById;
+      else element = document.querySelector(containerSelector);
+    }
+
+    if (!element) {
+      console.warn('updateComponent: element not found for', mapping.type, mapping.id);
+      return;
+    }
+    if (element.closest('[data-cloned-from]')) return;
+
+    var handler = componentHandlers[mapping.type] || componentHandlers['default'];
+    var config = {};
+
+    // --- KEY FIX ---
+    if (mapping.columnName) config.columnName = mapping.columnName;
+    if (mapping.rawResponseNames) config.rawResponseNames = mapping.rawResponseNames;
+
+    if (mapping.type === 'chart-axis-x') config.axis = 'X';
+    else if (mapping.type === 'chart-axis-y') config.axis = 'Y';
+    else if (mapping.type === 'chart-layer') {
+        var virtualComp = canvasComponents.find(function(c) { return c.id === mapping.id; });
+        if (virtualComp && virtualComp.attributes) config.layerId = virtualComp.attributes['data-layer-id'];
+    }
+
+    try {
+      handler(element, data, config);
+    } catch (error) {
+      console.error('updateComponent handler error:', error);
+    }
+}
+
+function clearComponent(mapping) {
+    var containerSelector = mapping.containerSelector || mapping.selector;
+    var element = document.querySelector(containerSelector);
+    if (!element) return;
+    if (element.tagName === 'INPUT' || element.tagName === 'TEXTAREA') element.value = '';
+    else element.textContent = '';
+}
+
+function processMapping(wzComponentName, filters, mapping) {
+    WZ.getMappingDataByFilter(wzComponentName, { filters: filters }, function(response) {
+        if (!response || response.length === 0) return;
+
+        var numRows = 0;
+        if (response[0] && response[0].content) numRows = response[0].content.length;
+        if (numRows === 0) {
+            clearComponent(mapping);
+            return;
+        }
+
+        var processedData = [];
+        for (var i = 0; i < numRows; i++) {
+            var rowData = [];
+            for (var j = 0; j < response.length; j++) {
+                var content = response[j].content;
+                if (content && content[i]) {
+                    var val = Array.isArray(content[i]) ? content[i][0] : content[i];
+                    rowData.push(val);
+                } else {
+                    rowData.push(null);
+                }
+            }
+            processedData.push(rowData);
+        }
+
+        var storageId = response[0].storageId;
+        // --- KEY FIX ---
+        var columnName = response[0].columnName || response[0].label || null;
+        var rawResponseNames = null;
+
+        if (response.length > 1) {
+            var columnNames = response.map(function(r) { return r.columnName || r.label || 'Column'; });
+            if (mapping.type === 'th') columnName = columnNames;
+            else columnName = columnNames.join(', ');
+            rawResponseNames = columnNames;
+        } else {
+            rawResponseNames = [columnName];
+        }
+
+        if (mapping.type === 'th' && !columnName && storageId) {
+            WZ.getStorage(storageId, function(storage) {
+                if (storage && storage.columns) {
+                    var column = storage.columns.find(function(col) { return col.id === wzComponentName || col.name === wzComponentName; });
+                    columnName = column ? column.name : wzComponentName;
+                } else {
+                    columnName = wzComponentName;
+                }
+                var extendedMapping = {
+                    selector: mapping.selector,
+                    containerSelector: mapping.containerSelector,
+                    type: mapping.type,
+                    id: mapping.id,
+                    columnName: columnName,
+                    rawResponseNames: [columnName]
+                };
+                updateComponent(extendedMapping, processedData);
+            });
+            return;
+        }
+
+        var extendedMapping = {
+            selector: mapping.selector,
+            containerSelector: mapping.containerSelector,
+            type: mapping.type,
+            id: mapping.id,
+            columnName: columnName || wzComponentName,
+            rawResponseNames: rawResponseNames
+        };
+        updateComponent(extendedMapping, processedData);
+    });
+}
+
+function fetchAndProcess(wzComponentName, filters) {
+    filters = filters || [];
+    if (typeof window.WZ === 'undefined') return;
+    var mapping = wzComponentMap[wzComponentName];
+    if (!mapping) return;
+    var isContainer = mapping.type === 'container';
+    if (isContainer) {
+        processMapping(wzComponentName, filters, mapping);
+    } else {
+        debounceUpdate(wzComponentName, function() {
+            processMapping(wzComponentName, filters, mapping);
+        }, 100);
+    }
+}
+
+function initializeBindings() {
+  WZ.bindComponents(function(components) {
+      if (!components || components.length === 0) return;
+      var containers = [];
+      var others = [];
+
+      components.forEach(function(wzComp) {
+          var wzName = wzComp.name || wzComp.Name;
+          if (wzComponentMap[wzName]) {
+              if (wzComponentMap[wzName].type === 'container') {
+                  containers.push({ name: wzName, id: wzComponentMap[wzName].id });
+              } else {
+                  others.push(wzName);
+              }
+          }
+      });
+
+      containers.sort(function(a, b) {
+          var elemA = document.getElementById(a.id);
+          var elemB = document.getElementById(b.id);
+          if (!elemA || !elemB) return 0;
+          if (elemA.contains(elemB)) return -1;
+          if (elemB.contains(elemA)) return 1;
+          return 0;
+      });
+
+      var containerDelay = 0;
+      containers.forEach(function(container) {
+          setTimeout(function() { fetchAndProcess(container.name); }, containerDelay);
+          containerDelay += 100;
+      });
+
+      var childrenDelay = containerDelay + 200;
+      setTimeout(function() {
+          others.forEach(function(wzName) { fetchAndProcess(wzName); });
+      }, childrenDelay);
+  });
+
+  WZ.addEventListener('*', function(event) {
+      try {
+          var eventData = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
+          if (eventData.type === "FILTER_MAPPING_DATA") {
+              var allComponents = Object.keys(wzComponentMap);
+              var containers = allComponents.filter(function(name) { return wzComponentMap[name].type === 'container'; });
+              var others = allComponents.filter(function(name) { return wzComponentMap[name].type !== 'container'; });
+              var delay = 0;
+              containers.forEach(function(name) {
+                  setTimeout(function() { fetchAndProcess(name, eventData.filters || []); }, delay);
+                  delay += 100;
+              });
+              setTimeout(function() {
+                  others.forEach(function(name) { fetchAndProcess(name, eventData.filters || []); });
+              }, delay + 200);
+          }
+          if (eventData.type === "REFRESH_DATA") {
+              var allComponents = Object.keys(wzComponentMap);
+              var containers = allComponents.filter(function(name) { return wzComponentMap[name].type === 'container'; });
+              var others = allComponents.filter(function(name) { return wzComponentMap[name].type !== 'container'; });
+              var delay = 0;
+              containers.forEach(function(name) {
+                  setTimeout(function() { fetchAndProcess(name); }, delay);
+                  delay += 100;
+              });
+              setTimeout(function() {
+                  others.forEach(function(name) { fetchAndProcess(name); });
+              }, delay + 200);
+          }
+      } catch (e) {}
+  });
+}
+
 // ========================================
-// WZ COMPONENT MAPPING
+// 4. INIT & EXECUTION (AT THE BOTTOM)
 // ========================================
 
 var wzComponentMap = {};
@@ -1300,22 +1338,11 @@ WZ.getComponents(function(wzComponents) {
 
         if (element) {
           var componentType = element.getAttribute('data-component-type');
-
           if (componentType) {
-            canvasComp = {
-              id: wzDomId,
-              type: componentType,
-              selector: wzSelector
-            };
-
-            if (componentType === 'chart-axis-x' ||
-                componentType === 'chart-axis-y' ||
-                componentType === 'chart-layer' ||
-                componentType === 'points') {
+            canvasComp = { id: wzDomId, type: componentType, selector: wzSelector };
+            if (componentType === 'chart-axis-x' || componentType === 'chart-axis-y' || componentType === 'chart-layer' || componentType === 'points') {
               var chartId = element.getAttribute('data-chart-id');
-              if (chartId) {
-                canvasComp.chartId = chartId;
-              }
+              if (chartId) canvasComp.chartId = chartId;
             }
           } else {
             canvasComp = canvasComponents.find(function(c) { return c.id === wzDomId; });
@@ -1339,277 +1366,1017 @@ WZ.getComponents(function(wzComponents) {
 
 WZ.getWidget(function(widget) {});
 
-function initializeBindings() {
-  WZ.bindComponents(function(components) {
-      if (!components || components.length === 0) return;
-
-      var containers = [];
-      var others = [];
-
-      components.forEach(function(wzComp) {
-          var wzName = wzComp.name || wzComp.Name;
-          if (wzComponentMap[wzName]) {
-              if (wzComponentMap[wzName].type === 'container') {
-                  containers.push({
-                      name: wzName,
-                      id: wzComponentMap[wzName].id
-                  });
-              } else {
-                  others.push(wzName);
-              }
-          }
-      });
-
-      containers.sort(function(a, b) {
-          var elemA = document.getElementById(a.id);
-          var elemB = document.getElementById(b.id);
-
-          if (!elemA || !elemB) return 0;
-
-          if (elemA.contains(elemB)) return -1;
-          if (elemB.contains(elemA)) return 1;
-
-          return 0;
-      });
-
-      var containerDelay = 0;
-      containers.forEach(function(container, index) {
-          setTimeout(function() {
-              fetchAndProcess(container.name);
-          }, containerDelay);
-          containerDelay += 100;
-      });
-
-      var childrenDelay = containerDelay + 200;
-      setTimeout(function() {
-          others.forEach(function(wzName) {
-              fetchAndProcess(wzName);
-          });
-      }, childrenDelay);
-  });
-
-  WZ.addEventListener('*', function(event) {
-      try {
-          var eventData = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
-
-          if (eventData.type === "FILTER_MAPPING_DATA") {
-              var allComponents = Object.keys(wzComponentMap);
-              var containers = allComponents.filter(function(name) {
-                  return wzComponentMap[name].type === 'container';
-              });
-              var others = allComponents.filter(function(name) {
-                  return wzComponentMap[name].type !== 'container';
-              });
-
-              var delay = 0;
-              containers.forEach(function(name) {
-                  setTimeout(function() {
-                      fetchAndProcess(name, eventData.filters || []);
-                  }, delay);
-                  delay += 100;
-              });
-
-              setTimeout(function() {
-                  others.forEach(function(name) {
-                      fetchAndProcess(name, eventData.filters || []);
-                  });
-              }, delay + 200);
-          }
-
-          if (eventData.type === "REFRESH_DATA") {
-              var allComponents = Object.keys(wzComponentMap);
-              var containers = allComponents.filter(function(name) {
-                  return wzComponentMap[name].type === 'container';
-              });
-              var others = allComponents.filter(function(name) {
-                  return wzComponentMap[name].type !== 'container';
-              });
-
-              var delay = 0;
-              containers.forEach(function(name) {
-                  setTimeout(function() {
-                      fetchAndProcess(name);
-                  }, delay);
-                  delay += 100;
-              });
-
-              setTimeout(function() {
-                  others.forEach(function(name) {
-                      fetchAndProcess(name);
-                  });
-              }, delay + 200);
-          }
-      } catch (e) {}
-  });
-}
-
-function fetchAndProcess(wzComponentName, filters) {
-    filters = filters || [];
-    if (typeof window.WZ === 'undefined') return;
-
-    var mapping = wzComponentMap[wzComponentName];
-    if (!mapping) return;
-
-    var isContainer = mapping.type === 'container';
-
-    if (isContainer) {
-        processMapping(wzComponentName, filters, mapping);
-    } else {
-        debounceUpdate(wzComponentName, function() {
-            processMapping(wzComponentName, filters, mapping);
-        }, 100);
-    }
-}
-
-function processMapping(wzComponentName, filters, mapping) {
-    WZ.getMappingDataByFilter(wzComponentName, { filters: filters }, function(response) {
-        if (!response || response.length === 0) return;
-
-        var numRows = 0;
-        if (response[0] && response[0].content) {
-            numRows = response[0].content.length;
-        }
-
-        if (numRows === 0) {
-            clearComponent(mapping);
-            return;
-        }
-
-        var processedData = [];
-        for (var i = 0; i < numRows; i++) {
-            var rowData = [];
-
-            for (var j = 0; j < response.length; j++) {
-                var content = response[j].content;
-                if (content && content[i]) {
-                    var val = Array.isArray(content[i]) ? content[i][0] : content[i];
-                    rowData.push(val);
-                } else {
-                    rowData.push(null);
-                }
-            }
-            processedData.push(rowData);
-        }
-
-        var storageId = response[0].storageId;
-        var columnName = response[0].columnName || response[0].label || null;
-
-        // Для th собираем массив имён колонок (мультимаппинг)
-        if (mapping.type === 'th' && response.length > 1) {
-            var columnNames = response.map(function(r) {
-                return r.columnName || r.label || 'Column';
-            });
-            columnName = columnNames; // Массив вместо строки
-        } else if (response.length > 1) {
-            var columnNames = response.map(function(r) {
-                return r.columnName || r.label || 'Column';
-            });
-            columnName = columnNames.join(', ');
-        }
-
-        if (mapping.type === 'th') {
-            if (!columnName && storageId) {
-                WZ.getStorage(storageId, function(storage) {
-                    if (storage && storage.columns) {
-                        var column = storage.columns.find(function(col) {
-                            return col.id === wzComponentName || col.name === wzComponentName;
-                        });
-                        columnName = column ? column.name : wzComponentName;
-                    } else {
-                        columnName = wzComponentName;
-                    }
-
-                    var extendedMapping = {
-                        selector: mapping.selector,
-                        containerSelector: mapping.containerSelector,
-                        type: mapping.type,
-                        id: mapping.id,
-                        columnName: columnName
-                    };
-                    updateComponent(extendedMapping, processedData);
-                });
-                return;
-            }
-
-            var extendedMapping = {
-                selector: mapping.selector,
-                containerSelector: mapping.containerSelector,
-                type: mapping.type,
-                id: mapping.id,
-                columnName: columnName || wzComponentName
-            };
-            updateComponent(extendedMapping, processedData);
-        } else {
-            updateComponent(mapping, processedData);
-        }
-    });
-}
-
-function updateComponent(mapping, data) {
-    var containerSelector = mapping.containerSelector || mapping.selector;
-    var element = null;
-
-    if (mapping.type === 'chart-axis-x' || mapping.type === 'chart-axis-y' || mapping.type === 'chart-layer') {
-      var virtualComp = canvasComponents.find(function(c) { return c.id === mapping.id; });
-      if (virtualComp && virtualComp.attributes && virtualComp.attributes['data-chart-id']) {
-        var chartId = virtualComp.attributes['data-chart-id'];
-        element = document.getElementById(chartId);
-      } else {
-        return;
-      }
-    } else {
-      var elementById = document.getElementById(mapping.id);
-
-      if (elementById) {
-        element = elementById;
-      } else {
-        element = document.querySelector(containerSelector);
-      }
-    }
-
-    if (!element) {
-      console.warn('updateComponent: element not found for', mapping.type, mapping.id);
-      return;
-    }
-
-    if (element.closest('[data-cloned-from]')) return;
-
-    var handler = componentHandlers[mapping.type] || componentHandlers['default'];
-    var config = {};
-
-    if (mapping.type === 'th') {
-      config.columnName = mapping.columnName;
-      console.log('updateComponent th:', mapping.id, 'columnName:', config.columnName, 'data:', data);
-    } else if (mapping.type === 'chart-axis-x') {
-      config.axis = 'X';
-    } else if (mapping.type === 'chart-axis-y') {
-      config.axis = 'Y';
-    } else if (mapping.type === 'chart-layer') {
-        var virtualComp = canvasComponents.find(function(c) { return c.id === mapping.id; });
-        if (virtualComp && virtualComp.attributes) config.layerId = virtualComp.attributes['data-layer-id'];
-    }
-
-    try {
-      handler(element, data, config);
-    } catch (error) {
-      console.error('updateComponent handler error:', error);
-    }
-}
-
-function clearComponent(mapping) {
-    var containerSelector = mapping.containerSelector || mapping.selector;
-    var element = document.querySelector(containerSelector);
-    if (!element) return;
-    if (element.tagName === 'INPUT' || element.tagName === 'TEXTAREA') element.value = '';
-    else element.textContent = '';
-}
-
 window.uiRenderComponent = function(config, values) {
     var data = values.map(function(v) { return [v]; });
     updateComponent(config, data);
 };
 `.trim();
 }
+
+// export function generateWidgetJS(canvasComponents: CanvasComponent[]): string {
+//   const componentsWithType = canvasComponents.map((comp) => ({
+//     ...comp,
+//     attributes: {
+//       ...comp.attributes,
+//       'data-component-type': comp.type
+//     }
+//   }));
+
+//   const componentsJSON = JSON.stringify(componentsWithType);
+//   const usedTypes = new Set(canvasComponents.map((c) => c.type));
+//   const handlerEntries: string[] = [];
+
+//   usedTypes.forEach((type) => {
+//     if (HANDLER_TEMPLATES[type as keyof typeof HANDLER_TEMPLATES]) {
+//       handlerEntries.push(
+//         `  '${type}': ${HANDLER_TEMPLATES[type as keyof typeof HANDLER_TEMPLATES]}`
+//       );
+//     }
+//   });
+
+//   handlerEntries.push(`  'default': ${DEFAULT_HANDLER}`);
+//   const handlersCode = handlerEntries.join(',\n');
+
+//   return `
+// var canvasComponents = ${componentsJSON};
+
+// // ========================================
+// // HELPER FUNCTIONS
+// // ========================================
+
+// function copyAllStyles(sourceElement, targetElement) {
+//   var computedStyles = window.getComputedStyle(sourceElement);
+//   for (var i = 0; i < computedStyles.length; i++) {
+//     var propertyName = computedStyles[i];
+//     var propertyValue = computedStyles.getPropertyValue(propertyName);
+//     targetElement.style.setProperty(propertyName, propertyValue);
+//   }
+// }
+
+// function copyAllStylesRecursive(sourceElement, targetElement) {
+//   if (sourceElement.style.cssText) {
+//     targetElement.style.cssText = sourceElement.style.cssText;
+//   }
+
+//   var computedStyles = window.getComputedStyle(sourceElement);
+//   for (var i = 0; i < computedStyles.length; i++) {
+//     var propertyName = computedStyles[i];
+//     var propertyValue = computedStyles.getPropertyValue(propertyName);
+
+//     if (!propertyName.startsWith('--')) {
+//       targetElement.style.setProperty(propertyName, propertyValue);
+//     }
+//   }
+
+//   var cssText = computedStyles.cssText || '';
+//   var allProps = cssText.split(';');
+//   allProps.forEach(function(prop) {
+//     var trimmed = prop.trim();
+//     if (trimmed.startsWith('--')) {
+//       var colonIndex = trimmed.indexOf(':');
+//       if (colonIndex > -1) {
+//         var varName = trimmed.substring(0, colonIndex).trim();
+//         var varValue = trimmed.substring(colonIndex + 1).trim();
+//         targetElement.style.setProperty(varName, varValue);
+//       }
+//     }
+//   });
+
+//   var sourceChildren = sourceElement.children;
+//   var targetChildren = targetElement.children;
+
+//   for (var i = 0; i < sourceChildren.length && i < targetChildren.length; i++) {
+//     copyAllStylesRecursive(sourceChildren[i], targetChildren[i]);
+//   }
+// }
+
+// function copyAllStylesDeep(sourceElement, targetElement) {
+//   var excludeProps = ['display', 'visibility'];
+
+//   if (sourceElement.style.cssText) {
+//     var inlineStyles = sourceElement.style.cssText.split(';');
+//     inlineStyles.forEach(function(style) {
+//       if (style.trim()) {
+//         var parts = style.split(':');
+//         if (parts.length >= 2) {
+//           var prop = parts[0].trim();
+//           var val = parts.slice(1).join(':').trim();
+
+//           if (prop && val && excludeProps.indexOf(prop) === -1) {
+//             targetElement.style.setProperty(prop, val);
+//           }
+//         }
+//       }
+//     });
+//   }
+
+//   var computedStyles = window.getComputedStyle(sourceElement);
+
+//   for (var i = 0; i < computedStyles.length; i++) {
+//     var propName = computedStyles[i];
+
+//     if (excludeProps.indexOf(propName) > -1) {
+//       continue;
+//     }
+
+//     try {
+//       if (propName !== 'cssText' &&
+//           propName !== 'length' &&
+//           propName !== 'parentRule') {
+
+//         var propValue = computedStyles.getPropertyValue(propName);
+//         var propPriority = computedStyles.getPropertyPriority(propName);
+
+//         if (propValue) {
+//           targetElement.style.setProperty(propName, propValue, propPriority);
+//         }
+//       }
+//     } catch (e) {
+//       // Ignore read-only properties
+//     }
+//   }
+
+//   var cssText = computedStyles.cssText || '';
+//   var allProps = cssText.split(';');
+//   allProps.forEach(function(prop) {
+//     var trimmed = prop.trim();
+//     if (trimmed.startsWith('--')) {
+//       var colonIndex = trimmed.indexOf(':');
+//       if (colonIndex > -1) {
+//         var varName = trimmed.substring(0, colonIndex).trim();
+//         var varValue = trimmed.substring(colonIndex + 1).trim();
+//         targetElement.style.setProperty(varName, varValue);
+//       }
+//     }
+//   });
+
+//   var sourceChildren = sourceElement.children;
+//   var targetChildren = targetElement.children;
+
+//   for (var j = 0; j < sourceChildren.length && j < targetChildren.length; j++) {
+//     copyAllStylesDeep(sourceChildren[j], targetChildren[j]);
+//   }
+// }
+
+// function clearChartClones(chartContainer) {
+//   var parentContainer = chartContainer.parentElement;
+//   var existingClones = parentContainer.querySelectorAll('[data-cloned="true"]');
+//   existingClones.forEach(function(clone) {
+//     var canvas = clone.querySelector('canvas');
+//     if (canvas && canvas.chartInstance) {
+//       canvas.chartInstance.destroy();
+//     }
+//     clone.remove();
+//   });
+// }
+
+// // ========================================
+// // CHART POINTS RENDERING & SYNC
+// // ========================================
+
+// function renderChartPoints(element, chartData, chartInstance) {
+//   if (!chartInstance) return;
+
+//   if (element.isRenderingPoints) return;
+//   element.isRenderingPoints = true;
+
+//   if (element.pointsObserver) {
+//     element.pointsObserver.disconnect();
+//     element.pointsObserver = null;
+//     element.pointsSyncEnabled = false;
+//   }
+
+//   var pointsContainer = element.querySelector('[data-component-type="points"]');
+
+//   if (!pointsContainer) {
+//     pointsContainer = element.querySelector('.chart-points-container');
+//   }
+
+//   if (!pointsContainer) {
+//     pointsContainer = document.createElement('div');
+//     pointsContainer.className = 'chart-points-container';
+//     pointsContainer.setAttribute('data-component-type', 'points');
+//     pointsContainer.style.position = 'absolute';
+//     pointsContainer.style.top = '0';
+//     pointsContainer.style.left = '0';
+//     pointsContainer.style.width = '100%';
+//     pointsContainer.style.height = '100%';
+//     pointsContainer.style.pointerEvents = 'none';
+//     pointsContainer.style.zIndex = '10';
+//     element.appendChild(pointsContainer);
+//   }
+
+//   var existingPoints = pointsContainer.querySelectorAll('.chart-point');
+//   existingPoints.forEach(function(point) { point.remove(); });
+
+//   if (!chartData || chartData.length === 0) {
+//     element.isRenderingPoints = false;
+//     return;
+//   }
+
+//   chartData.forEach(function(series, seriesIdx) {
+//     if (!series.points || series.points.length === 0) return;
+
+//     var datasetMeta = chartInstance.getDatasetMeta(seriesIdx);
+//     if (!datasetMeta || !datasetMeta.data) return;
+
+//     var seriesColor = series.color || '#4170FF';
+
+//     series.points.forEach(function(pointData, pointIdx) {
+//       if (pointData.value == null) return;
+
+//       var chartPoint = datasetMeta.data[pointIdx];
+//       if (!chartPoint || chartPoint.skip) return;
+
+//       var point = document.createElement('div');
+//       point.className = 'chart-point';
+//       point.setAttribute('data-series-index', seriesIdx);
+//       point.setAttribute('data-point-index', pointIdx);
+//       point.setAttribute('data-series-id', series.id || 'series-' + seriesIdx);
+//       point.setAttribute('data-value', pointData.value);
+//       point.setAttribute('data-label', pointData.label);
+
+//       point.style.position = 'absolute';
+//       point.style.left = chartPoint.x + 'px';
+//       point.style.top = chartPoint.y + 'px';
+//       point.style.width = '12px';
+//       point.style.height = '12px';
+//       point.style.backgroundColor = pointData.color || seriesColor;
+//       point.style.border = '2px solid white';
+//       point.style.borderRadius = '50%';
+//       point.style.transform = 'translate(-50%, -50%)';
+//       point.style.cursor = 'pointer';
+//       point.style.transition = 'all 0.2s ease';
+//       point.style.pointerEvents = 'auto';
+//       point.style.boxShadow = '0 2px 4px rgba(0,0,0,0.2)';
+//       point.style.zIndex = '10';
+
+//       point.title = series.name + ': ' + pointData.label + ' = ' + pointData.value;
+
+//       point.addEventListener('click', function(e) {
+//         e.stopPropagation();
+
+//         document.querySelectorAll('.chart-point').forEach(function(p) {
+//           p.classList.remove('selected');
+//           p.style.transform = 'translate(-50%, -50%) scale(1)';
+//           p.style.zIndex = '10';
+//         });
+
+//         this.classList.add('selected');
+//         this.style.transform = 'translate(-50%, -50%) scale(1.8)';
+//         this.style.zIndex = '100';
+
+//         var pointsContainer = element.querySelector('[data-component-type="points"]');
+
+//         if (pointsContainer) {
+//           var clickEvent = new MouseEvent('click', {
+//             bubbles: true,
+//             cancelable: true,
+//             view: window,
+//             clientX: e.clientX,
+//             clientY: e.clientY,
+//             button: 0
+//           });
+
+//           pointsContainer.dispatchEvent(clickEvent);
+//         }
+
+//         if (window.WZ && typeof window.WZ.emitEvent === 'function') {
+//           window.WZ.emitEvent('POINT_CLICK', {
+//             seriesIndex: seriesIdx,
+//             seriesId: series.id,
+//             seriesName: series.name,
+//             pointIndex: pointIdx,
+//             pointData: pointData
+//           });
+//         }
+//       });
+
+//       point.addEventListener('mouseenter', function() {
+//         this.style.transform = 'translate(-50%, -50%) scale(1.6)';
+//         this.style.boxShadow = '0 4px 12px rgba(0,0,0,0.4)';
+//         this.style.zIndex = '50';
+//       });
+
+//       point.addEventListener('mouseleave', function() {
+//         if (!this.classList.contains('selected')) {
+//           this.style.transform = 'translate(-50%, -50%) scale(1)';
+//           this.style.boxShadow = '0 2px 4px rgba(0,0,0,0.2)';
+//           this.style.zIndex = '10';
+//         }
+//       });
+
+//       pointsContainer.appendChild(point);
+//     });
+//   });
+
+//   setTimeout(function() {
+//     element.isRenderingPoints = false;
+//   }, 100);
+// }
+
+// function syncPointsToChart(element, chartInstance) {
+//   if (!chartInstance || !element) return;
+
+//   var pointsContainer = element.querySelector('[data-component-type="points"]');
+//   if (!pointsContainer) return;
+
+//   var observer = new MutationObserver(function(mutations) {
+//     var needsUpdate = false;
+
+//     mutations.forEach(function(mutation) {
+//       if (mutation.type === 'attributes' && mutation.target.classList.contains('chart-point')) {
+//         needsUpdate = true;
+
+//         var point = mutation.target;
+//         var seriesIdx = parseInt(point.getAttribute('data-series-index'));
+//         var pointIdx = parseInt(point.getAttribute('data-point-index'));
+
+//         if (mutation.attributeName === 'style' || mutation.attributeName === 'data-value') {
+//           var newValue = parseFloat(point.getAttribute('data-value'));
+
+//           if (!isNaN(newValue) && chartInstance.data.datasets[seriesIdx]) {
+//             chartInstance.data.datasets[seriesIdx].data[pointIdx] = newValue;
+//           }
+
+//           var newColor = point.style.backgroundColor;
+//           if (newColor && chartInstance.data.datasets[seriesIdx]) {
+//             if (!Array.isArray(chartInstance.data.datasets[seriesIdx].backgroundColor)) {
+//               chartInstance.data.datasets[seriesIdx].backgroundColor = [];
+//             }
+//             chartInstance.data.datasets[seriesIdx].backgroundColor[pointIdx] = newColor;
+//             chartInstance.data.datasets[seriesIdx].borderColor = newColor;
+//           }
+//         }
+//       }
+//     });
+
+//     if (needsUpdate) {
+//       chartInstance.update('none');
+//     }
+//   });
+
+//   observer.observe(pointsContainer, {
+//     attributes: true,
+//     attributeFilter: ['style', 'data-value', 'data-label'],
+//     subtree: true
+//   });
+
+//   element.pointsObserver = observer;
+// }
+
+// function setupCanvasClickHandler(element, chartInstance, pointsContainer) {
+//   var canvas = chartInstance.canvas;
+
+//   if (canvas.clickHandler) {
+//     canvas.removeEventListener('click', canvas.clickHandler);
+//   }
+
+//   var clickHandler = function(event) {
+//     var rect = canvas.getBoundingClientRect();
+//     var x = event.clientX - rect.left;
+//     var y = event.clientY - rect.top;
+
+//     var clickedPoint = null;
+//     var clickRadius = 10;
+
+//     chartInstance.data.datasets.forEach(function(dataset, seriesIdx) {
+//       var meta = chartInstance.getDatasetMeta(seriesIdx);
+
+//       if (!meta || !meta.data) return;
+
+//       meta.data.forEach(function(chartPoint, pointIdx) {
+//         if (chartPoint.skip) return;
+
+//         var dx = x - chartPoint.x;
+//         var dy = y - chartPoint.y;
+//         var distance = Math.sqrt(dx * dx + dy * dy);
+
+//         if (distance <= clickRadius) {
+//           clickedPoint = {
+//             seriesIndex: seriesIdx,
+//             pointIndex: pointIdx,
+//             x: chartPoint.x,
+//             y: chartPoint.y,
+//             distance: distance
+//           };
+//         }
+//       });
+//     });
+
+//     if (clickedPoint) {
+//       var selector = '[data-series-index="' + clickedPoint.seriesIndex + '"]' +
+//                      '[data-point-index="' + clickedPoint.pointIndex + '"]';
+//       var htmlPoint = pointsContainer.querySelector(selector);
+
+//       if (htmlPoint) {
+//         var clickEvent = new MouseEvent('click', {
+//           bubbles: true,
+//           cancelable: true,
+//           view: window,
+//           clientX: event.clientX,
+//           clientY: event.clientY
+//         });
+
+//         htmlPoint.dispatchEvent(clickEvent);
+//       }
+//     }
+//   };
+
+//   canvas.clickHandler = clickHandler;
+//   canvas.addEventListener('click', clickHandler);
+// }
+
+// window.updateChartPoint = function(chartElementId, seriesIndex, pointIndex, updates) {
+//   var chartElement = document.getElementById(chartElementId);
+//   if (!chartElement) return;
+
+//   var pointsContainer = chartElement.querySelector('[data-component-type="points"]');
+//   if (!pointsContainer) return;
+
+//   var selector = '[data-series-index="' + seriesIndex + '"][data-point-index="' + pointIndex + '"]';
+//   var point = pointsContainer.querySelector(selector);
+
+//   if (!point) return;
+
+//   if (updates.value !== undefined) {
+//     point.setAttribute('data-value', updates.value);
+//   }
+
+//   if (updates.label !== undefined) {
+//     point.setAttribute('data-label', updates.label);
+//     point.title = point.title.replace(/: .* = /, ': ' + updates.label + ' = ');
+//   }
+
+//   if (updates.color !== undefined) {
+//     point.style.backgroundColor = updates.color;
+//   }
+
+//   if (updates.size !== undefined) {
+//     point.style.width = updates.size + 'px';
+//     point.style.height = updates.size + 'px';
+//   }
+
+//   if (updates.visible !== undefined) {
+//     point.style.display = updates.visible ? 'block' : 'none';
+//   }
+// };
+
+// window.renderChartPoints = renderChartPoints;
+
+// // ========================================
+// // CHART RENDERING WITH LAYERS
+// // ========================================
+
+// function renderChartWithLayers(element) {
+//   var storage = element.chartDataStorage;
+
+//   var hasX = storage.X && storage.X.length > 0;
+//   var hasY = storage.Y && storage.Y.length > 0;
+
+//   if (!hasX || !hasY) return;
+
+//   function parseAxisData(rawData) {
+//     if (!rawData) return [];
+//     if (!Array.isArray(rawData)) return [rawData];
+
+//     return rawData.map(function(row) {
+//       var val = Array.isArray(row) ? row[0] : row;
+//       if (val == null || val === '') return null;
+//       var num = Number(String(val).replace(',', '.'));
+//       return Number.isFinite(num) ? num : String(val);
+//     }).filter(function(v) { return v !== null; });
+//   }
+
+//   var xLabels = [];
+//   for (var i = 0; i < storage.X.length; i++) {
+//     var parsed = parseAxisData(storage.X[i]);
+//     if (parsed.length > xLabels.length) {
+//       xLabels = parsed;
+//     }
+//   }
+
+//   if (xLabels.length === 0) return;
+
+//   var chartData = [];
+//   var colors = ['#4170FF', '#FF6B6B', '#51CF66', '#FCC419', '#845EF7', '#F06595'];
+
+//   for (var yIdx = 0; yIdx < storage.Y.length; yIdx++) {
+//     var yRawData = storage.Y[yIdx];
+//     if (!yRawData) continue;
+
+//     var parsedY = parseAxisData(yRawData);
+//     var minLen = Math.min(xLabels.length, parsedY.length);
+//     var points = [];
+//     var color = colors[yIdx % colors.length];
+
+//     for (var i = 0; i < minLen; i++) {
+//       points.push({
+//         label: String(xLabels[i]),
+//         value: parsedY[i] || 0,
+//         color: color
+//       });
+//     }
+
+//     chartData.push({
+//       id: 'y-axis-' + yIdx,
+//       name: 'Series ' + (yIdx + 1),
+//       color: color,
+//       points: points
+//     });
+//   }
+
+//   var layerNames = storage.layerNames || {};
+//   var layerGroupIndex = 0;
+
+//   Object.keys(storage.layers).forEach(function(layerId) {
+//     var layerSeriesArray = storage.layers[layerId];
+//     for (var lIdx = 0; lIdx < layerSeriesArray.length; lIdx++) {
+//       var layerRawData = layerSeriesArray[lIdx];
+//       if (!layerRawData) continue;
+
+//       var parsedLayerY = parseAxisData(layerRawData);
+//       var minLen = Math.min(xLabels.length, parsedLayerY.length);
+//       var points = [];
+//       var colorIndex = (storage.Y.length + layerGroupIndex + lIdx) % colors.length;
+//       var color = colors[colorIndex];
+
+//       for (var i = 0; i < minLen; i++) {
+//         points.push({
+//           label: String(xLabels[i]),
+//           value: parsedLayerY[i] || 0,
+//           color: color
+//         });
+//       }
+
+//       var uniqueKey = layerId + '_' + lIdx;
+//       var name = layerNames[uniqueKey] || ('Layer ' + layerId + (lIdx > 0 ? ' (' + (lIdx + 1) + ')' : ''));
+
+//       chartData.push({
+//         id: layerId + '-' + lIdx,
+//         name: name,
+//         color: color,
+//         points: points
+//       });
+//     }
+//     layerGroupIndex++;
+//   });
+
+//   var canvas = element.querySelector('canvas');
+
+//   if (!canvas) {
+//     canvas = element.querySelector('[data-chart-element]');
+//   }
+
+//   if (!canvas) {
+//     var canvases = element.getElementsByTagName('canvas');
+//     if (canvases.length > 0) canvas = canvases[0];
+//   }
+
+//   if (!canvas && element.shadowRoot) {
+//     canvas = element.shadowRoot.querySelector('canvas');
+//   }
+
+//   if (!canvas) return;
+
+//   if (chartData.length === 0) return;
+
+//   var chartType = element.getAttribute('data-chart-type') || 'line';
+//   var title = element.getAttribute('data-title') || 'Chart';
+//   var subTitle = element.getAttribute('data-sub-title') || '';
+//   var infoText = element.getAttribute('data-info-text') || '';
+
+//   if (canvas.chartInstance) {
+//     try {
+//       if (canvas.clickHandler) {
+//         canvas.removeEventListener('click', canvas.clickHandler);
+//         canvas.clickHandler = null;
+//       }
+
+//       if (canvas.hoverHandler) {
+//         canvas.removeEventListener('mousemove', canvas.hoverHandler);
+//         canvas.hoverHandler = null;
+//       }
+
+//       canvas.chartInstance.destroy();
+//     } catch (e) {}
+//     canvas.chartInstance = null;
+//   }
+
+//   try {
+//     if (typeof window.renderChart === 'function') {
+//       window.renderChart(canvas, chartData, chartType, title, subTitle, infoText, element);
+
+//       setTimeout(function() {
+//         if (canvas.chartInstance) {
+//           renderChartPoints(element, chartData, canvas.chartInstance);
+
+//           var pointsContainer = element.querySelector('[data-component-type="points"]');
+//           if (pointsContainer) {
+//             setupCanvasClickHandler(element, canvas.chartInstance, pointsContainer);
+//           }
+
+//           if (!element.pointsSyncEnabled) {
+//             syncPointsToChart(element, canvas.chartInstance);
+//             element.pointsSyncEnabled = true;
+//           }
+//         }
+//       }, 300);
+//     }
+//   } catch (error) {}
+// }
+
+// // ========================================
+// // CONTAINER STATE MANAGEMENT
+// // ========================================
+
+// var containerState = {
+//   processing: {},
+//   initialized: {}
+// };
+
+// function isContainerReady(elementId) {
+//   var container = document.getElementById(elementId);
+//   if (!container) return false;
+
+//   var parent = container.parentElement;
+//   if (!parent) return false;
+
+//   var templateId = container.getAttribute('data-template-id') || elementId;
+//   var clones = parent.querySelectorAll('[data-cloned-from="' + templateId + '"]');
+
+//   return clones.length > 0;
+// }
+
+// function waitForContainer(elementId, callback, maxAttempts) {
+//   maxAttempts = maxAttempts || 20;
+//   var attempts = 0;
+
+//   function check() {
+//     attempts++;
+
+//     if (isContainerReady(elementId)) {
+//       callback();
+//     } else if (attempts < maxAttempts) {
+//       setTimeout(check, 50);
+//     } else {
+//       callback();
+//     }
+//   }
+
+//   check();
+// }
+
+// // ========================================
+// // COMPONENT HANDLERS
+// // ========================================
+
+// var componentHandlers = {
+// ${handlersCode}
+// };
+
+// // ========================================
+// // DEBOUNCE & QUEUE MANAGEMENT
+// // ========================================
+
+// var updateQueue = {};
+// var updateTimers = {};
+
+// function debounceUpdate(wzComponentName, callback, delay) {
+//   delay = delay || 50;
+
+//   if (updateTimers[wzComponentName]) {
+//     clearTimeout(updateTimers[wzComponentName]);
+//   }
+
+//   updateTimers[wzComponentName] = setTimeout(function() {
+//     callback();
+//     delete updateTimers[wzComponentName];
+//   }, delay);
+// }
+
+// // ========================================
+// // WZ COMPONENT MAPPING
+// // ========================================
+
+// var wzComponentMap = {};
+
+// WZ.getComponents(function(wzComponents) {
+//     if (!wzComponents || wzComponents.length === 0) return;
+
+//     wzComponents.forEach(function(wzComp) {
+//         var wzName = wzComp.name || wzComp.Name;
+//         var wzSelector = wzComp.selector;
+//         if (!wzSelector) return;
+
+//         var wzDomId = wzSelector.replace('#', '');
+//         var element = document.querySelector(wzSelector);
+//         var canvasComp = null;
+
+//         if (element) {
+//           var componentType = element.getAttribute('data-component-type');
+
+//           if (componentType) {
+//             canvasComp = {
+//               id: wzDomId,
+//               type: componentType,
+//               selector: wzSelector
+//             };
+
+//             if (componentType === 'chart-axis-x' ||
+//                 componentType === 'chart-axis-y' ||
+//                 componentType === 'chart-layer' ||
+//                 componentType === 'points') {
+//               var chartId = element.getAttribute('data-chart-id');
+//               if (chartId) {
+//                 canvasComp.chartId = chartId;
+//               }
+//             }
+//           } else {
+//             canvasComp = canvasComponents.find(function(c) { return c.id === wzDomId; });
+//           }
+//         } else {
+//           canvasComp = canvasComponents.find(function(c) { return c.id === wzDomId; });
+//         }
+
+//         if (canvasComp) {
+//           wzComponentMap[wzName] = {
+//             selector: wzSelector,
+//             containerSelector: canvasComp.chartId ? '#' + canvasComp.chartId : wzSelector,
+//             type: canvasComp.type,
+//             id: canvasComp.id
+//           };
+//         }
+//     });
+
+//     initializeBindings();
+// });
+
+// WZ.getWidget(function(widget) {});
+
+// function initializeBindings() {
+//   WZ.bindComponents(function(components) {
+//       if (!components || components.length === 0) return;
+
+//       var containers = [];
+//       var others = [];
+
+//       components.forEach(function(wzComp) {
+//           var wzName = wzComp.name || wzComp.Name;
+//           if (wzComponentMap[wzName]) {
+//               if (wzComponentMap[wzName].type === 'container') {
+//                   containers.push({
+//                       name: wzName,
+//                       id: wzComponentMap[wzName].id
+//                   });
+//               } else {
+//                   others.push(wzName);
+//               }
+//           }
+//       });
+
+//       containers.sort(function(a, b) {
+//           var elemA = document.getElementById(a.id);
+//           var elemB = document.getElementById(b.id);
+
+//           if (!elemA || !elemB) return 0;
+
+//           if (elemA.contains(elemB)) return -1;
+//           if (elemB.contains(elemA)) return 1;
+
+//           return 0;
+//       });
+
+//       var containerDelay = 0;
+//       containers.forEach(function(container, index) {
+//           setTimeout(function() {
+//               fetchAndProcess(container.name);
+//           }, containerDelay);
+//           containerDelay += 100;
+//       });
+
+//       var childrenDelay = containerDelay + 200;
+//       setTimeout(function() {
+//           others.forEach(function(wzName) {
+//               fetchAndProcess(wzName);
+//           });
+//       }, childrenDelay);
+//   });
+
+//   WZ.addEventListener('*', function(event) {
+//       try {
+//           var eventData = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
+
+//           if (eventData.type === "FILTER_MAPPING_DATA") {
+//               var allComponents = Object.keys(wzComponentMap);
+//               var containers = allComponents.filter(function(name) {
+//                   return wzComponentMap[name].type === 'container';
+//               });
+//               var others = allComponents.filter(function(name) {
+//                   return wzComponentMap[name].type !== 'container';
+//               });
+
+//               var delay = 0;
+//               containers.forEach(function(name) {
+//                   setTimeout(function() {
+//                       fetchAndProcess(name, eventData.filters || []);
+//                   }, delay);
+//                   delay += 100;
+//               });
+
+//               setTimeout(function() {
+//                   others.forEach(function(name) {
+//                       fetchAndProcess(name, eventData.filters || []);
+//                   });
+//               }, delay + 200);
+//           }
+
+//           if (eventData.type === "REFRESH_DATA") {
+//               var allComponents = Object.keys(wzComponentMap);
+//               var containers = allComponents.filter(function(name) {
+//                   return wzComponentMap[name].type === 'container';
+//               });
+//               var others = allComponents.filter(function(name) {
+//                   return wzComponentMap[name].type !== 'container';
+//               });
+
+//               var delay = 0;
+//               containers.forEach(function(name) {
+//                   setTimeout(function() {
+//                       fetchAndProcess(name);
+//                   }, delay);
+//                   delay += 100;
+//               });
+
+//               setTimeout(function() {
+//                   others.forEach(function(name) {
+//                       fetchAndProcess(name);
+//                   });
+//               }, delay + 200);
+//           }
+//       } catch (e) {}
+//   });
+// }
+
+// // ✅ ИСПРАВЛЕННАЯ ФУНКЦИЯ processMapping (добавляет columnName и rawResponseNames)
+// function processMapping(wzComponentName, filters, mapping) {
+//     WZ.getMappingDataByFilter(wzComponentName, { filters: filters }, function(response) {
+//         if (!response || response.length === 0) return;
+
+//         var numRows = 0;
+//         if (response[0] && response[0].content) {
+//             numRows = response[0].content.length;
+//         }
+
+//         if (numRows === 0) {
+//             clearComponent(mapping);
+//             return;
+//         }
+
+//         var processedData = [];
+//         for (var i = 0; i < numRows; i++) {
+//             var rowData = [];
+//             for (var j = 0; j < response.length; j++) {
+//                 var content = response[j].content;
+//                 if (content && content[i]) {
+//                     var val = Array.isArray(content[i]) ? content[i][0] : content[i];
+//                     rowData.push(val);
+//                 } else {
+//                     rowData.push(null);
+//                 }
+//             }
+//             processedData.push(rowData);
+//         }
+
+//         var storageId = response[0].storageId;
+
+//         // --- FIX: Определение имени колонки для ВСЕХ типов, не только TH ---
+//         var columnName = response[0].columnName || response[0].label || null;
+
+//         // Если это мультимаппинг, собираем имена
+//         var rawResponseNames = null;
+//         if (response.length > 1) {
+//             var columnNames = response.map(function(r) {
+//                 return r.columnName || r.label || 'Column';
+//             });
+//             if (mapping.type === 'th') {
+//                 columnName = columnNames;
+//             } else {
+//                 columnName = columnNames.join(', '); // Для простых компонентов берем строку
+//             }
+//             rawResponseNames = columnNames;
+//         } else {
+//             rawResponseNames = [columnName];
+//         }
+
+//         if (mapping.type === 'th' && !columnName && storageId) {
+//             WZ.getStorage(storageId, function(storage) {
+//                 if (storage && storage.columns) {
+//                     var column = storage.columns.find(function(col) {
+//                         return col.id === wzComponentName || col.name === wzComponentName;
+//                     });
+//                     columnName = column ? column.name : wzComponentName;
+//                 } else {
+//                     columnName = wzComponentName;
+//                 }
+
+//                 var extendedMapping = {
+//                     selector: mapping.selector,
+//                     containerSelector: mapping.containerSelector,
+//                     type: mapping.type,
+//                     id: mapping.id,
+//                     columnName: columnName,
+//                     rawResponseNames: [columnName] // Добавляем массив имен
+//                 };
+//                 updateComponent(extendedMapping, processedData);
+//             });
+//             return;
+//         }
+
+//         // --- FIX: Передаем columnName и rawResponseNames ДЛЯ ВСЕХ компонентов ---
+//         var extendedMapping = {
+//             selector: mapping.selector,
+//             containerSelector: mapping.containerSelector,
+//             type: mapping.type,
+//             id: mapping.id,
+//             columnName: columnName || wzComponentName, // Имя колонки теперь передается
+//             rawResponseNames: rawResponseNames // И массив всех имен тоже
+//         };
+//         updateComponent(extendedMapping, processedData);
+//     });
+// }
+
+// function updateComponent(mapping, data) {
+//     var containerSelector = mapping.containerSelector || mapping.selector;
+//     var element = null;
+
+//     if (mapping.type === 'chart-axis-x' || mapping.type === 'chart-axis-y' || mapping.type === 'chart-layer') {
+//       var virtualComp = canvasComponents.find(function(c) { return c.id === mapping.id; });
+//       if (virtualComp && virtualComp.attributes && virtualComp.attributes['data-chart-id']) {
+//         var chartId = virtualComp.attributes['data-chart-id'];
+//         element = document.getElementById(chartId);
+//       } else {
+//         return;
+//       }
+//     } else {
+//       var elementById = document.getElementById(mapping.id);
+
+//       if (elementById) {
+//         element = elementById;
+//       } else {
+//         element = document.querySelector(containerSelector);
+//       }
+//     }
+
+//     if (!element) {
+//       console.warn('updateComponent: element not found for', mapping.type, mapping.id);
+//       return;
+//     }
+
+//     if (element.closest('[data-cloned-from]')) return;
+
+//     var handler = componentHandlers[mapping.type] || componentHandlers['default'];
+//     var config = {};
+
+//     // --- FIX: Теперь передаем columnName в config ВСЕГДА, если он есть ---
+//     if (mapping.columnName) {
+//         config.columnName = mapping.columnName;
+//     }
+//     // --- FIX: Передаем массив всех имен колонок (для мультимаппинга) ---
+//     if (mapping.rawResponseNames) {
+//         config.rawResponseNames = mapping.rawResponseNames;
+//     }
+
+//     if (mapping.type === 'chart-axis-x') {
+//       config.axis = 'X';
+//     } else if (mapping.type === 'chart-axis-y') {
+//       config.axis = 'Y';
+//     } else if (mapping.type === 'chart-layer') {
+//         var virtualComp = canvasComponents.find(function(c) { return c.id === mapping.id; });
+//         if (virtualComp && virtualComp.attributes) config.layerId = virtualComp.attributes['data-layer-id'];
+//     }
+
+//     try {
+//       handler(element, data, config);
+//     } catch (error) {
+//       console.error('updateComponent handler error:', error);
+//     }
+// }
+
+// function clearComponent(mapping) {
+//     var containerSelector = mapping.containerSelector || mapping.selector;
+//     var element = document.querySelector(containerSelector);
+//     if (!element) return;
+//     if (element.tagName === 'INPUT' || element.tagName === 'TEXTAREA') element.value = '';
+//     else element.textContent = '';
+// }
+
+// window.uiRenderComponent = function(config, values) {
+//     var data = values.map(function(v) { return [v]; });
+//     updateComponent(config, data);
+// };
+// `.trim();
+// }
 
 export function collectCanvasComponents(
   comp: Component,
@@ -1618,10 +2385,6 @@ export function collectCanvasComponents(
   const componentType = comp.get('type') || 'component';
   const tagName = comp.get('tagName')?.toLowerCase();
   const componentId = comp.getId();
-
-  // ========================================
-  // CHART COMPONENT (с дочерними X/Y/Layers)
-  // ========================================
   if (componentType === 'chart') {
     const rawAttributes = comp.getAttributes() || {};
     const cleanAttributes: Record<string, any> = {};
@@ -1657,7 +2420,6 @@ export function collectCanvasComponents(
 
     console.log('✅ [Collect] Added chart component:', componentId);
 
-    // Ищем дочерние компоненты (оси и слои)
     const children = comp.components();
 
     children.forEach((child: Component) => {
@@ -1681,7 +2443,6 @@ export function collectCanvasComponents(
         console.log(`✅ [Collect] Added ${childType} for chart:`, componentId);
       }
 
-      // ✅ ДОБАВЛЕНО: Сбор слоёв
       if (childType === 'chart-layer') {
         const layerAttrs = child.getAttributes();
         components.push({
@@ -1700,11 +2461,7 @@ export function collectCanvasComponents(
         console.log(`✅ [Collect] Added chart-layer for chart:`, componentId);
       }
     });
-  }
-  // ========================================
-  // CHECKBOX-GROUP COMPONENT
-  // ========================================
-  else if (componentType === 'checkbox-group') {
+  } else if (componentType === 'checkbox-group') {
     const rawAttributes = comp.getAttributes() || {};
     const cleanAttributes: Record<string, any> = {};
 
