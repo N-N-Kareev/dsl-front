@@ -387,63 +387,123 @@ export const HANDLER_TEMPLATES = {
 
   'custom-button': `function(element, data, config) {
     if (!element || !data || data.length === 0) return;
+
+    // --- 1. ЛОГИКА ДЛЯ РЕПИТЕРА (НОВАЯ) ---
+    // Если кнопка внутри клона (уже создана контейнером), пропускаем создание, 
+    // но если нужно обновить текст, мы не делаем return сразу, а проверяем контекст.
+    if (element.closest('[data-cloned-from]')) {
+        return; 
+    }
+
+    var parentContainer = element.closest('[data-component-type="container"]');
     
-    // Если это контейнер кнопок
-    if (element.classList.contains('button-group-container')) {
-      var existingButtons = Array.from(element.querySelectorAll('.component-button[data-cloned="true"]'));
-      existingButtons.forEach(function(btn) { btn.remove(); });
-      
-      var templateButton = element.querySelector('.component-button:not([data-cloned="true"])');
-      if (!templateButton) {
-        console.warn('custom-button: No template button found in', element.id);
-        return;
-      }
-      
-      // Скрываем шаблон
-      templateButton.style.display = 'none';
-      templateButton.setAttribute('data-is-template', 'true');
-      
-      // Создаём клоны для каждой записи
-      data.forEach(function(row, index) {
-        var value = Array.isArray(row) ? row[0] : row;
-        if (value == null) value = 'Button ' + (index + 1);
-        
-        var buttonClone = templateButton.cloneNode(true);
-        buttonClone.removeAttribute('id');
-        buttonClone.setAttribute('data-cloned', 'true');
-        buttonClone.setAttribute('data-row-index', index);
-        buttonClone.setAttribute('value', value);
-        buttonClone.setAttribute('data-text', value);
-        buttonClone.style.display = '';
-        
-        // Обновляем текст кнопки
-        var labelSpan = buttonClone.querySelector('.button-label');
-        if (labelSpan) {
-          labelSpan.textContent = value;
-        } else {
-          buttonClone.textContent = value;
+    // Если кнопка внутри шаблона контейнера (но еще не клонирована)
+    if (parentContainer) {
+        var containerId = parentContainer.id;
+        var elementId = element.id;
+
+        // Ждем, пока контейнер создаст клоны
+        waitForContainer(containerId, function() {
+            var componentType = element.getAttribute('data-component-type') || 'custom-button';
+            // Ищем все клоны этой кнопки по original-id
+            var repeaterItems = document.querySelectorAll('[data-cloned-from] [data-component-type="' + componentType + '"][data-original-id="' + elementId + '"]');
+
+            if (repeaterItems.length > 0) {
+                repeaterItems.forEach(function(item) {
+                    var container = item.closest('[data-row-index]');
+                    if (container) {
+                        var index = parseInt(container.getAttribute('data-row-index'));
+                        if (data[index] !== undefined) {
+                            var val = Array.isArray(data[index]) ? data[index][0] : data[index];
+                            var textVal = val != null ? String(val) : '';
+                            
+                            // Обновляем текст кнопки-клона
+                            var labelSpan = item.querySelector('.button-label');
+                            if (labelSpan) {
+                                labelSpan.textContent = textVal;
+                            } else {
+                                item.textContent = textVal;
+                            }
+                            
+                            // Обновляем value (важно для обработчика клика)
+                            item.setAttribute('value', textVal);
+                            item.setAttribute('data-text', textVal);
+                            
+                            // Можно явно обновить события, если нужно
+                            if (typeof setupComponentEvents === 'function') {
+                                setupComponentEvents(item, componentType, item.id);
+                            }
+                        }
+                    }
+                });
+                return; // Успешно обновили клоны
+            }
+            
+            // Если клоны не найдены (странно, но бывает), запускаем стандартную логику
+            processButtonStandard(element, data);
+        });
+    } else {
+        processButtonStandard(element, data);
+    }
+    
+    // --- 2. СТАНДАРТНАЯ ЛОГИКА (ВЫНЕСЕНА В ФУНКЦИЮ) ---
+    function processButtonStandard(element, data) {
+        // Если это контейнер кнопок (группа)
+        if (element.classList.contains('button-group-container')) {
+          var existingButtons = Array.from(element.querySelectorAll('.component-button[data-cloned="true"]'));
+          existingButtons.forEach(function(btn) { btn.remove(); });
+          
+          var templateButton = element.querySelector('.component-button:not([data-cloned="true"])');
+          if (!templateButton) {
+            templateButton = element.querySelector('.component-button[data-is-template="true"]');
+          }
+
+          if (!templateButton) {
+            console.warn('custom-button: No template button found in', element.id);
+            return;
+          }
+          
+          templateButton.style.display = 'none';
+          templateButton.setAttribute('data-is-template', 'true');
+          
+          data.forEach(function(row, index) {
+            var value = Array.isArray(row) ? row[0] : row;
+            if (value == null) value = 'Button ' + (index + 1);
+            
+            var buttonClone = templateButton.cloneNode(true);
+            buttonClone.removeAttribute('id');
+            buttonClone.setAttribute('data-cloned', 'true');
+            buttonClone.setAttribute('data-row-index', index);
+            buttonClone.setAttribute('value', value);
+            buttonClone.setAttribute('data-text', value);
+            buttonClone.style.display = '';
+            
+            var labelSpan = buttonClone.querySelector('.button-label');
+            if (labelSpan) {
+              labelSpan.textContent = value;
+            } else {
+              buttonClone.textContent = value;
+            }
+            
+            copyAllStylesDeep(templateButton, buttonClone);
+            element.appendChild(buttonClone); // MutationObserver сам навесит события
+          });
+          
+        } else if (element.classList.contains('component-button') || element.getAttribute('data-component-type') === 'custom-button') {
+          // Одиночная кнопка (вне контейнера)
+          var value = Array.isArray(data[0]) ? data[0][0] : data[0];
+          if (value == null) value = 'Button';
+          
+          element.setAttribute('value', value);
+          element.setAttribute('data-text', value);
+          
+          var labelSpan = element.querySelector('.button-label');
+          if (labelSpan) {
+            labelSpan.textContent = value;
+          } else {
+            element.textContent = value;
+          }
         }
-        
-        // Копируем стили
-        copyAllStylesDeep(templateButton, buttonClone);
-        
-        element.appendChild(buttonClone);
-      });
-      
-    } else if (element.classList.contains('component-button')) {
-      // Если это одиночная кнопка
-      var value = Array.isArray(data[0]) ? data[0][0] : data[0];
-      if (value == null) value = 'Button';
-      
-      element.setAttribute('value', value);
-      element.setAttribute('data-text', value);
-      
-      var labelSpan = element.querySelector('.button-label');
-      if (labelSpan) {
-        labelSpan.textContent = value;
-      } else {
-        element.textContent = value;
-      }
     }
   }`,
   // Остальные хендлеры БЕЗ изменений
