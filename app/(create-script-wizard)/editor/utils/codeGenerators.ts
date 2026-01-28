@@ -625,6 +625,9 @@ export function generateWidgetJS(canvasComponents: CanvasComponent[]): string {
   return `
 var canvasComponents = ${componentsJSON};
 
+window.componentsWithActions = window.componentsWithActions || {};
+var componentsWithActions = window.componentsWithActions;
+
 // ========================================
 // 1. HELPER FUNCTIONS
 // ========================================
@@ -809,32 +812,56 @@ function renderChartPoints(element, chartData, chartInstance) {
       point.title = series.name + ': ' + pointData.label + ' = ' + pointData.value;
 
       point.addEventListener('click', function(e) {
-        e.stopPropagation();
-        document.querySelectorAll('.chart-point').forEach(function(p) {
-          p.classList.remove('selected');
-          p.style.transform = 'translate(-50%, -50%) scale(1)';
-          p.style.zIndex = '10';
-        });
-        this.classList.add('selected');
-        this.style.transform = 'translate(-50%, -50%) scale(1.8)';
-        this.style.zIndex = '100';
+  e.stopPropagation();
+  document.querySelectorAll('.chart-point').forEach(function(p) {
+    p.classList.remove('selected');
+    p.style.transform = 'translate(-50%, -50%) scale(1)';
+    p.style.zIndex = '10';
+  });
+  this.classList.add('selected');
+  this.style.transform = 'translate(-50%, -50%) scale(1.8)';
+  this.style.zIndex = '100';
 
-        var pointsContainer = element.querySelector('[data-component-type="points"]');
-        if (pointsContainer) {
-          var clickEvent = new MouseEvent('click', {
-            bubbles: true, cancelable: true, view: window,
-            clientX: e.clientX, clientY: e.clientY, button: 0
-          });
-          pointsContainer.dispatchEvent(clickEvent);
-        }
+  // Твой существующий emit
+  if (window.WZ && typeof window.WZ.emitEvent === 'function') {
+    window.WZ.emitEvent('POINT_CLICK', {
+      seriesIndex: seriesIdx, seriesId: series.id, seriesName: series.name,
+      pointIndex: pointIdx, pointData: pointData
+    });
+  }
 
-        if (window.WZ && typeof window.WZ.emitEvent === 'function') {
-          window.WZ.emitEvent('POINT_CLICK', {
-            seriesIndex: seriesIdx, seriesId: series.id, seriesName: series.name,
-            pointIndex: pointIdx, pointData: pointData
-          });
-        }
+  // === НОВОЕ: ТРИГГЕРИМ ACTION НА СВЯЗАННОМ КОМПОНЕНТЕ ===
+  var chartId = element.id; // 'itpx'
+  var actionCompInfo = componentsWithActions[chartId].find(comp => comp.wzComp.action === 'OPEN_DASHBOARD');
+  
+  if (actionCompInfo) {
+    var targetElement = document.querySelector(actionCompInfo.wzComp.selector); // '#i3pc'
+    if (targetElement) {
+      console.log('🎯 Triggering OPEN_DASHBOARD action on:', actionCompInfo.wzName);
+      
+      // 1. Устанавливаем нужное значение в dataset элемента
+      targetElement.dataset.grapxY = pointData.value;
+      
+      // 2. Создаём и диспатчим клик именно как WZ ожидает
+      var wzClickEvent = new MouseEvent('click', {
+        bubbles: true,
+        cancelable: true,
+        view: window,
+        clientX: e.clientX,
+        clientY: e.clientY,
+        button: 0
       });
+      
+      // 3. Диспатчим клик на целевой элемент
+      targetElement.dispatchEvent(wzClickEvent);
+      console.log('✅ Click dispatched to OPEN_DASHBOARD component!');
+      
+    } else {
+      console.warn('Target element not found:', actionCompInfo.wzComp.selector);
+    }
+  }
+});
+
       
       point.addEventListener('mouseenter', function() {
         this.style.transform = 'translate(-50%, -50%) scale(1.6)';
@@ -852,7 +879,65 @@ function renderChartPoints(element, chartData, chartInstance) {
     });
   });
 
-  setTimeout(function() { element.isRenderingPoints = false; }, 100);
+  setTimeout(function() { 
+    element.isRenderingPoints = false; 
+    
+    // ====== БИНДИМ КОМПОНЕНТЫ ПОСЛЕ СОЗДАНИЯ ТОЧЕК ======
+    var chartId = element.id;
+    console.log('Points rendered for chart:', chartId);
+    console.log('Looking for components with actions...');
+    
+    if (componentsWithActions[chartId]) {
+      console.log('Found components with actions for this chart:', componentsWithActions[chartId]);
+      
+      componentsWithActions[chartId].forEach(function(compInfo) {
+        var wzComp = compInfo.wzComp;
+        var wzName = compInfo.wzName;
+        
+        // Получаем данные маппинга
+        WZ.getMappingData(wzName, function(mappingData) {
+          console.log('Mapping data for', wzName, ':', mappingData);
+          
+          if (mappingData && mappingData.length > 0) {
+            var dataContent = mappingData[0].content;
+            var columnName = wzComp.parameters && wzComp.parameters[0] 
+              ? wzComp.parameters[0].columnName 
+              : 'value';
+            
+            var pointsContainer = element.querySelector('[data-component-type="points"]');
+            if (!pointsContainer) {
+              console.warn('Points container not found');
+              return;
+            }
+            
+            var points = pointsContainer.querySelectorAll('.chart-point');
+            console.log('Binding', points.length, 'points with column:', columnName);
+            
+            // ДОБАВЛЯЕМ DATASET К КАЖДОЙ ТОЧКЕ
+            points.forEach(function(point, index) {
+              if (dataContent[index]) {
+                var value = Array.isArray(dataContent[index]) 
+                  ? dataContent[index][0] 
+                  : dataContent[index];
+                
+                point.dataset[columnName] = value;
+                console.log('Added dataset to point', index, ':', columnName, '=', value);
+              }
+            });
+            
+            // ТЕПЕРЬ БИНДИМ КОМПОНЕНТ
+            console.log('Calling WZ.bindComponents for:', wzName);
+            WZ.bindComponents(function(boundComponents) {
+              console.log('✅ Successfully bound chart point component:', wzName, boundComponents);
+            }, [wzComp]);
+          }
+        });
+      });
+    } else {
+      console.log('No components with actions found for chart:', chartId);
+    }
+  }, 100);
+
 }
 
 function syncPointsToChart(element, chartInstance) {
@@ -1325,30 +1410,74 @@ function initializeBindings() {
 var wzComponentMap = {};
 
 WZ.getComponents(function(wzComponents) {
-    if (!wzComponents || wzComponents.length === 0) return;
+    console.log('=== WZ.getComponents Response ===');
+    console.log('Total WZ components:', wzComponents ? wzComponents.length : 0);
+    console.log('WZ components:', wzComponents);
+    
+    if (!wzComponents || wzComponents.length === 0) {
+        console.warn('No WZ components received!');
+        return;
+    }
 
-    wzComponents.forEach(function(wzComp) {
+    wzComponents.forEach(function(wzComp, index) {
         var wzName = wzComp.name || wzComp.Name;
         var wzSelector = wzComp.selector;
-        if (!wzSelector) return;
+        
+        console.log('--- WZ Component', index + 1, '---');
+        console.log('Name:', wzName);
+        console.log('Selector:', wzSelector);
+        console.log('Has action:', !!wzComp.action);
+
+        if (!wzSelector) {
+            console.warn('No selector for component:', wzName);
+            return;
+        }
 
         var wzDomId = wzSelector.replace('#', '');
         var element = document.querySelector(wzSelector);
         var canvasComp = null;
 
+        console.log('Element found:', !!element);
+
         if (element) {
           var componentType = element.getAttribute('data-component-type');
-          if (componentType) {
-            canvasComp = { id: wzDomId, type: componentType, selector: wzSelector };
-            if (componentType === 'chart-axis-x' || componentType === 'chart-axis-y' || componentType === 'chart-layer' || componentType === 'points') {
-              var chartId = element.getAttribute('data-chart-id');
-              if (chartId) canvasComp.chartId = chartId;
+          console.log('Component type from DOM:', componentType);
+          
+          // ====== ДЛЯ ВИРТУАЛЬНЫХ КОМПОНЕНТОВ ======
+          if (componentType === 'chart-axis-x' || componentType === 'chart-axis-y' || componentType === 'chart-layer') {
+            var chartId = element.getAttribute('data-chart-id');
+            console.log('Virtual component detected, chart ID:', chartId);
+            
+            if (chartId && wzComp.action) {
+              // СОХРАНЯЕМ ИНФОРМАЦИЮ О КОМПОНЕНТЕ ДЛЯ ПОСЛЕДУЮЩЕГО БИНДИНГА
+              console.log('Saving component with action for chart:', chartId);
+              if (!componentsWithActions[chartId]) {
+                componentsWithActions[chartId] = [];
+              }
+              componentsWithActions[chartId].push({
+                wzComp: wzComp,
+                wzName: wzName,
+                componentType: componentType
+              });
+              console.log('Saved. Total components for this chart:', componentsWithActions[chartId].length);
             }
+            
+            canvasComp = {
+              id: wzDomId,
+              type: componentType,
+              selector: wzSelector,
+              chartId: chartId
+            };
+          } else if (componentType) {
+            canvasComp = { id: wzDomId, type: componentType, selector: wzSelector };
           } else {
             canvasComp = canvasComponents.find(function(c) { return c.id === wzDomId; });
+            console.log('Canvas component from array:', canvasComp);
           }
         } else {
+          console.log('Element not in DOM, searching in canvasComponents array');
           canvasComp = canvasComponents.find(function(c) { return c.id === wzDomId; });
+          console.log('Canvas component found:', canvasComp);
         }
 
         if (canvasComp) {
@@ -1358,11 +1487,18 @@ WZ.getComponents(function(wzComponents) {
             type: canvasComp.type,
             id: canvasComp.id
           };
+          console.log('Mapped component:', wzName, '→', wzComponentMap[wzName]);
+        } else {
+          console.warn('Could not map component:', wzName);
         }
     });
 
+    console.log('=== Components with actions ===', componentsWithActions);
+    console.log('=== Final wzComponentMap ===', wzComponentMap);
+    
     initializeBindings();
 });
+
 
 WZ.getWidget(function(widget) {});
 
