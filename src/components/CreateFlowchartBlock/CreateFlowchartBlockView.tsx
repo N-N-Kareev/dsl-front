@@ -161,7 +161,9 @@ export const CreateFlowchartBlockView = ({
             />
           </div>
         )}
-        <ComponentsSidebar />
+        <div className="flex flex-row shrink min-h-0">
+          <ComponentsSidebar />
+        </div>
         <ConfigModeModal
           isOpen={showModal}
           mode={configMode}

@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
 import { useDrop, useDragLayer } from "react-dnd";
 import GjsEditor, { Editor } from "@grapesjs/react";
 import { store } from "@/src/store/store";
@@ -25,6 +25,71 @@ interface TabEditorProps {
   tabId: string;
   targetSection: "CONFIGURATION" | "BLOCK";
 }
+//@ts-ignore
+const injectStylesToComponents = (editor: Editor) => {
+  const componentTypes = editor.DomComponents.getTypes();
+  //@ts-ignore
+  componentTypes.forEach((componentType) => {
+    const component = editor.DomComponents.getType(componentType.id);
+
+    if (component && component.model) {
+      // Находим стили для этого компонента из твоего массива components
+      const componentConfig = components.find(
+        (c: any) => c.type === componentType.id,
+      );
+
+      if (componentConfig && componentConfig.styles) {
+        // Добавляем стили к компоненту
+        const originalInit = component.model.init;
+        component.model.init = function () {
+          if (originalInit) {
+            originalInit.apply(this);
+          }
+
+          // Добавляем стили к компоненту
+          this.setStyle(componentConfig.styles);
+        };
+      }
+    }
+  });
+};
+//@ts-ignore
+const registerCleanComponents = (editor: Editor) => {
+  components.forEach((comp: any) => {
+    // Очищаем от функций и script
+    if (!comp.component) return;
+    const cleanDef = JSON.parse(
+      JSON.stringify(comp.component, (key, value) => {
+        if (typeof value === "function") return undefined;
+        if (key === "script") return undefined;
+        if (
+          value &&
+          typeof value === "object" &&
+          value.constructor !== Object
+        ) {
+          return undefined;
+        }
+        return value;
+      }),
+    );
+
+    // Восстанавливаем интерактивность
+    if (cleanDef.model?.defaults) {
+      cleanDef.model.defaults = {
+        ...cleanDef.model.defaults,
+        draggable: true,
+        resizable: true,
+        selectable: true,
+        editable: true,
+        droppable: true,
+        hoverable: true,
+        highlightable: true,
+      };
+    }
+
+    editor.DomComponents.addType(comp.type, cleanDef);
+  });
+};
 
 export const TabEditor: React.FC<TabEditorProps> = ({
   sectionId,
@@ -32,12 +97,13 @@ export const TabEditor: React.FC<TabEditorProps> = ({
   tabId,
   targetSection,
 }) => {
-  const editorRef = React.useRef<Editor | null>(null);
+  const editorRef = React.useRef<typeof Editor | null>(null);
   const elementsRef = React.useRef<TabElement[]>([]);
   const syncingRef = React.useRef(false);
   const overlayRef = React.useRef<HTMLElement | null>(null);
   const isInitializedRef = React.useRef(false);
-  const syncInitDoneRef = React.useRef(false); // ✅ чтобы начальный синк не повторять
+  const syncInitDoneRef = React.useRef(false);
+  const prevElementsRef = React.useRef<TabElement[]>([]);
 
   const scriptBlockDraft = useSelector(
     (state: State) => state.scriptBlockDraft,
@@ -46,18 +112,68 @@ export const TabEditor: React.FC<TabEditorProps> = ({
   const currentType =
     targetSection === "BLOCK" ? "blockSections" : "configurationSections";
 
-  const elements: TabElement[] =
+  let elements: TabElement[] =
     scriptBlockDraft?.[currentType]
       .find((section) => section.draftId === sectionId)
       ?.tabs.find((tab) => tab.draftId === tabId)?.elements || [];
 
   elementsRef.current = elements;
 
-  console.log("%c[TabEditor] render", "color:#0bf", {
-    sectionId,
-    tabId,
-    elementsCount: elements.length,
-  });
+  React.useEffect(() => {
+    const editor = editorRef.current;
+    if (!editor || !isInitializedRef.current) return;
+
+    // Сравниваем текущие и предыдущие элементы
+    const prevIds = new Set(prevElementsRef.current.map((el) => el.draftId));
+    const currentIds = new Set(elements.map((el) => el.draftId));
+
+    // Находим новые элементы
+    const newElements = elements.filter((el) => !prevIds.has(el.draftId));
+
+    if (newElements.length > 0) {
+      //@ts-ignore
+      const wrapper = editor.DomComponents.getWrapper();
+
+      newElements.forEach((el) => {
+        const gjsType = (
+          Object.keys(typeMap) as Array<keyof typeof typeMap>
+        ).find((key) => typeMap[key] === el.type);
+
+        const gjsComponentConfig = gjsType
+          ? components.find((c: any) => c.type === gjsType)
+          : null;
+
+        if (!gjsComponentConfig) {
+          console.warn(`⚠️ [TabEditor] No config for type: ${gjsType}`);
+          return;
+        }
+
+        wrapper.append({
+          type: gjsComponentConfig.type,
+          attributes: {
+            "data-draft-id": el.draftId,
+          },
+          style: {
+            position: "absolute",
+            top: `${el.y}px`,
+            left: `${el.x}px`,
+            width: `${el.width * 50}px`,
+            height: `${el.height * 50}px`,
+          },
+        });
+      });
+    }
+
+    // Обновляем предыдущие элементы
+    prevElementsRef.current = [...elements];
+  }, [elements, tabId]); // Зависимость только от elements
+
+  useEffect(() => {
+    elements =
+      scriptBlockDraft?.[currentType]
+        .find((section) => section.draftId === sectionId)
+        ?.tabs.find((tab) => tab.draftId === tabId)?.elements || [];
+  }, [scriptBlockDraft]);
 
   const { isDragging } = useDragLayer((monitor) => ({
     isDragging: monitor.isDragging(),
@@ -65,7 +181,7 @@ export const TabEditor: React.FC<TabEditorProps> = ({
 
   const [{ isOver }, drop] = useDrop({
     accept: "ELEMENT",
-    drop: (item: TabElement | AnyGrapeComponent, monitor) => {
+    drop: (item: TabElement | any, monitor) => {
       const offset = monitor.getClientOffset();
       if (!offset) return;
 
@@ -75,8 +191,6 @@ export const TabEditor: React.FC<TabEditorProps> = ({
       const rect = dropTarget.getBoundingClientRect();
       const x = offset.x - rect.left;
       const y = offset.y - rect.top;
-
-      console.log("%c[TabEditor] DROP", "color:#fa0", { tabId, item, x, y });
 
       if (!("styleConfig" in item) && "draftId" in item) {
         // перетаскивание уже существующего элемента
@@ -101,8 +215,6 @@ export const TabEditor: React.FC<TabEditorProps> = ({
         );
         element.x = x;
         element.y = y;
-
-        console.log("[TabEditor] Creating element draft:", element);
 
         store.dispatch(
           createElementDraftAction({
@@ -130,17 +242,12 @@ export const TabEditor: React.FC<TabEditorProps> = ({
   React.useEffect(() => {
     const editor = editorRef.current;
     if (!editor) return;
-
+    //@ts-ignore
     const iframe = editor.Canvas.getFrameEl();
     if (!iframe) return;
 
     const iframeBody = iframe.contentDocument?.body;
     const disable = isDragging || isOver;
-
-    console.log("%c[TabEditor] iframe pointerEvents", "color:#f0f", {
-      tabId,
-      disable,
-    });
 
     iframe.style.pointerEvents = disable ? "none" : "auto";
     if (iframeBody) iframeBody.style.pointerEvents = disable ? "none" : "auto";
@@ -152,11 +259,6 @@ export const TabEditor: React.FC<TabEditorProps> = ({
       .map((comp: any) => comp.styles)
       .join("\n\n");
 
-    console.log(
-      "%c[TabEditor] allComponentStyles length",
-      "color:#0a0",
-      styles.length,
-    );
     return styles;
   }, []);
 
@@ -167,10 +269,10 @@ export const TabEditor: React.FC<TabEditorProps> = ({
         type: "local",
         autosave: true, // Автосохранение при изменениях
         autoload: true, // Автозагрузка при init
-        stepsBeforeSave: 1, // Сохранять после 1 изменения
+        stepsBeforeSave: 1,
         options: {
           local: {
-            key: `gjs-tab-${scriptBlockDraftId}-${sectionId}-${tabId}`, // ✅ Уникальный ключ на таб
+            key: `gjs-tab-${scriptBlockDraftId}-${sectionId}-${tabId}`,
           },
         },
       },
@@ -199,15 +301,30 @@ export const TabEditor: React.FC<TabEditorProps> = ({
       `,
       },
       plugins: [
+        //@ts-ignore
         (editor: Editor) => {
-          console.log("%c[TabEditor] plugin init", "color:#0ff", { tabId });
-
           registerComponents(editor);
 
-          editor.on("load", () => {
-            console.log("%c[TabEditor] editor.load", "color:#0ff", { tabId });
+          registerCleanComponents(editor);
 
+          injectStylesToComponents(editor);
+          editor.on("load", () => {
             const iframe = editor.Canvas.getFrameEl();
+
+            if (iframe?.contentDocument && allComponentStyles) {
+              // Проверь что стили действительно добавляются
+              const beforeCount =
+                iframe.contentDocument.querySelectorAll("style").length;
+
+              const styleElement =
+                iframe.contentDocument.createElement("style");
+              styleElement.setAttribute("data-component-styles", "true");
+              styleElement.textContent = allComponentStyles;
+              iframe.contentDocument.head.appendChild(styleElement);
+
+              const afterCount =
+                iframe.contentDocument.querySelectorAll("style").length;
+            }
 
             if (iframe?.contentDocument && allComponentStyles) {
               const styleElement =
@@ -215,11 +332,16 @@ export const TabEditor: React.FC<TabEditorProps> = ({
               styleElement.setAttribute("data-component-styles", "true");
               styleElement.textContent = allComponentStyles;
               iframe.contentDocument.head.appendChild(styleElement);
-
-              console.log("✅ Styles injected into iframe for tab:", tabId);
             }
 
             const wrapper = editor.getWrapper();
+
+            const existingIds = new Set(
+              wrapper
+                .components()
+                .map((comp: any) => comp.getAttributes()["data-draft-id"]),
+            );
+
             if (wrapper) {
               wrapper.setStyle({
                 position: "relative",
@@ -246,12 +368,37 @@ export const TabEditor: React.FC<TabEditorProps> = ({
               }
             }
 
+            elements.forEach((el) => {
+              if (!existingIds.has(el.draftId)) {
+                const gjsType = (
+                  Object.keys(typeMap) as Array<keyof typeof typeMap>
+                ).find((key) => typeMap[key] === el.type);
+
+                const gjsComponentConfig = gjsType
+                  ? components.find((c: any) => c.type === gjsType)
+                  : null;
+
+                if (gjsComponentConfig) {
+                  wrapper.append({
+                    type: gjsComponentConfig.type,
+                    attributes: {
+                      "data-draft-id": el.draftId,
+                    },
+                    style: {
+                      position: "absolute",
+                      top: `${el.y}px`,
+                      left: `${el.x}px`,
+                      width: `${el.width * 50}px`,
+                      height: `${el.height * 50}px`,
+                    },
+                  });
+                }
+              }
+            });
+
+            prevElementsRef.current = [...elements];
+
             isInitializedRef.current = true;
-            console.log(
-              "%c[TabEditor] editor fully initialized",
-              "color:#0ff",
-              { tabId },
-            );
           });
         },
       ],
@@ -260,29 +407,18 @@ export const TabEditor: React.FC<TabEditorProps> = ({
   );
 
   const onEditor = React.useCallback(
+    //@ts-ignore
     (editor: Editor) => {
       editorRef.current = editor;
-
-      console.log("%c[TabEditor] onEditor", "color:#0ff", { tabId });
-
+      //@ts-ignore
       editor.on("component:drag:end", (component) => {
         const view = component.target?.views?.[0];
         const draftId = view?.attr?.["data-draft-id"];
-
-        console.log("%c[TabEditor] component:drag:end", "color:#fa0", {
-          tabId,
-          draftId,
-          component,
-        });
 
         const targetElem = elementsRef.current.find(
           (el) => el.draftId === draftId,
         );
         if (!targetElem) {
-          console.warn(
-            "[TabEditor] drag:end — targetElem not found in elementsRef",
-            { draftId, elementsRef: elementsRef.current },
-          );
           return;
         }
 
@@ -303,35 +439,24 @@ export const TabEditor: React.FC<TabEditorProps> = ({
           ),
         );
       });
-
+      //@ts-ignore
       editor.on("component:remove", (component) => {
         if (syncingRef.current) return;
 
         const draftId = component.getAttributes()["data-draft-id"];
-        console.log("%c[TabEditor] component:remove", "color:#f55", {
-          tabId,
-          draftId,
-        });
         if (!draftId) return;
 
         store.dispatch(
           deleteElementTabDraftAction(scriptBlockDraftId, draftId),
         );
       });
-
+      //@ts-ignore
       editor.on("component:selected", (cmp) => {
         const draftId = cmp.getAttributes()["data-draft-id"];
-        console.log("%c[TabEditor] component:selected", "color:#5f5", {
-          tabId,
-          draftId,
-        });
         if (draftId) store.dispatch(selectElement(draftId));
       });
 
       editor.on("component:deselected", () => {
-        console.log("%c[TabEditor] component:deselected", "color:#5f5", {
-          tabId,
-        });
         store.dispatch(selectElement(null));
       });
     },
@@ -342,22 +467,11 @@ export const TabEditor: React.FC<TabEditorProps> = ({
   React.useEffect(() => {
     const editor = editorRef.current;
     if (!editor || !isInitializedRef.current || syncInitDoneRef.current) {
-      console.log("%c[TabEditor] initial sync skipped", "color:#888", {
-        tabId,
-        ready: !!editor,
-        init: isInitializedRef.current,
-        done: syncInitDoneRef.current,
-      });
       return;
     }
 
-    console.log("%c[TabEditor] initial sync START", "color:#0f0", {
-      tabId,
-      elementsCount: elements.length,
-    });
-
     syncingRef.current = true;
-
+    //@ts-ignore
     const wrapper = editor.DomComponents.getWrapper();
     wrapper.components().reset(); // очищаем только при самом первом синке
 
@@ -371,15 +485,8 @@ export const TabEditor: React.FC<TabEditorProps> = ({
         : null;
 
       if (!gjsComponentConfig) {
-        console.warn(`⚠️ [TabEditor] No config for type: ${gjsType}`);
         return;
       }
-
-      console.log("%c[TabEditor] initial add component", "color:#0f0", {
-        tabId,
-        draftId: el.draftId,
-        type: gjsComponentConfig.type,
-      });
 
       wrapper.append({
         type: gjsComponentConfig.type,
@@ -398,13 +505,11 @@ export const TabEditor: React.FC<TabEditorProps> = ({
 
     syncingRef.current = false;
     syncInitDoneRef.current = true;
-
-    console.log("%c[TabEditor] initial sync END", "color:#0f0", { tabId });
   }, [elements, tabId]);
 
   React.useEffect(() => {
     return () => {
-      console.log("%c[TabEditor] unmount", "color:#f0f", { tabId });
+      store.dispatch(selectElement(null));
       const overlay = document.getElementById(`drop-overlay-${tabId}`);
       if (overlay?.parentElement) {
         overlay.parentElement.removeChild(overlay);
@@ -433,6 +538,7 @@ export const TabEditor: React.FC<TabEditorProps> = ({
       <GjsEditor
         grapesjs="https://unpkg.com/grapesjs@0.21.8/dist/grapes.min.js"
         grapesjsCss="https://unpkg.com/grapesjs@0.21.8/dist/css/grapes.min.css"
+        //@ts-ignore
         options={gjsOptions}
         onEditor={onEditor}
       >

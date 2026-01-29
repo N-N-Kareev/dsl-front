@@ -17,6 +17,7 @@ import { ConfigurationSection, SectionUIState } from "./ConfigurationSection";
 import { useSearchParams } from "next/navigation";
 import { openSnackBarAction } from "@/src/store/actions/openSnackBar";
 import { SnackType } from "@/src/store/counter/snackBarSlice";
+import { selectElement } from "@/src/store/slices/selectedElementSlice";
 
 interface ConfigurationSectionsSidebarProps {
   scriptBlockDraftId?: string | null;
@@ -139,7 +140,7 @@ export const ConfigurationSectionsComponent: React.FC<
   }, [sections]);
 
   useEffect(() => {
-    if (blockMode === "create" && sections?.length === 0) {
+    if (blockMode === "create" || sections?.length === 0) {
       if (!scriptBlockDraftId) return;
       const nextIndex = getNextIndexForSections(sections);
       store.dispatch(
@@ -182,6 +183,7 @@ export const ConfigurationSectionsComponent: React.FC<
       return;
     }
     store.dispatch(deleteSectionDraftAction(scriptBlockDraftId, sectionId));
+    store.dispatch(selectElement(null));
   };
 
   const deleteTab = (tabId: string) => {
@@ -206,7 +208,6 @@ export const ConfigurationSectionsComponent: React.FC<
         ),
       );
       return;
-      return;
     }
 
     // Находим индекс удаляемой вкладки
@@ -224,6 +225,7 @@ export const ConfigurationSectionsComponent: React.FC<
 
     // Затем удаляем вкладку из стора
     store.dispatch(deleteTabDraftAction(scriptBlockDraftId, tabId));
+    store.dispatch(selectElement(null));
   };
 
   const renameTab = (
@@ -282,6 +284,7 @@ export const ConfigurationSectionsComponent: React.FC<
         style={{
           borderColor: "#3D3AB8",
           maxHeight: "95%",
+          maxWidth: mode === "SCRIPT_WIZARD" ? "100%" : "50%",
           // resize: mode === "SCRIPT_WIZARD" ? "vertical" : "both",
           // height: sections && sections?.length > 1 ? "100%" : "auto",
           height: "auto",

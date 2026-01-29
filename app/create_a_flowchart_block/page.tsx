@@ -12,9 +12,13 @@ import { CreateFlowchartBlockView } from '@/src/components/CreateFlowchartBlock/
 import { createBlockDraftAction } from '@/src/store/actions/ScriptBlockDraft/createBlockDraftAction';
 import { getScriptDraftById } from '@/src/store/actions/getScriptDraftById';
 import { getScriptBlockDraftAction } from '@/src/store/actions/ScriptBlockDraft/getScriptBlockDraftAction';
+import { createSectionDraftAction } from '@/src/store/actions/ScriptBlockDraft/createSectionDraftAction';
 
 const CreateFlowchartBlock = () => {
   const { isFullscreenMode } = useAppSelector((state) => state.common);
+  const scriptBlockDraft = useSelector(
+    (state: State) => state.scriptBlockDraft
+  );
 
   const [scriptDraftId, setScripDraftId] = useState<string>('');
   const [scriptBlockDraftId, setScripBlockDraftId] = useState<string>('');
@@ -55,10 +59,6 @@ const CreateFlowchartBlock = () => {
     }
   }, [scriptDraftId]);
 
-  const scriptBlockDraft = useSelector(
-    (state: State) => state.scriptBlockDraft
-  );
-
   return (
     scriptBlockDraft && (
       <div
@@ -68,7 +68,6 @@ const CreateFlowchartBlock = () => {
           isFullscreenMode &&
             'top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2'
         )}
-        style={{}}
       >
         <div
           className={classNames(

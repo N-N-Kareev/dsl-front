@@ -11,6 +11,7 @@ import { useSelector } from "react-redux";
 import { State } from "@/src/store/initialState";
 import { WidgetTemplateDraft } from "@/src/store/counter/widgetTemplateDraftSlice";
 import { WidgetConfigurationElementsMetaValueSidebar } from "./WidgetConfigurationElementsMetaValueSidebar";
+import { ComponentsSidebar } from "../CreateFlowchartBlock/CreateBlockSidebar/CreateBlockSidebar";
 
 export const WidgetView = ({
   name,
@@ -108,7 +109,7 @@ export const WidgetView = ({
             widgetTemplateDraftId={widgetTemplateDraft.draftId}
           />
         ) : (
-          <WidgetComponentsSidebar />
+          <ComponentsSidebar />
         )}
       </Box>
     </Box>

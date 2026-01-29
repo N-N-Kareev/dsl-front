@@ -3,8 +3,8 @@ import widgetEditorSlice from './slices/widgetEditor.slice';
 
 const store = configureStore({
   reducer: {
-    widgetEditor: widgetEditorSlice,
-  },
+    widgetEditor: widgetEditorSlice
+  }
 });
 
 export default store;
