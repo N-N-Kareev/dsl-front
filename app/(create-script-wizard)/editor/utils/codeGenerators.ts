@@ -849,7 +849,7 @@ function renderChartPoints(element, chartData, chartInstance) {
               mappingValues.push({
                 dashboardParameterId: param.dashboardParameterId,
                 columnName: columnName,
-                value: value
+                mappingValueString: value
               });
             }
           }.bind(this));
@@ -1445,6 +1445,19 @@ WZ.getComponents(function(wzComponents) {
         if (element) {
           var componentType = element.getAttribute('data-component-type');
           console.log('Component type from DOM:', componentType);
+
+        if (wzComp.action && (componentType === 'custom-button' || element.classList.contains('component-button'))) {
+          var wzDomId = wzSelector.replace('#', '');
+          if (!componentsWithActions[wzDomId]) {
+            componentsWithActions[wzDomId] = [];
+          }
+          componentsWithActions[wzDomId].push({
+            wzComp: wzComp,
+            wzName: wzName,
+            componentType: componentType
+          });
+          console.log('✅ Action registered for button:', wzDomId);
+        }
 
           // ====== ДЛЯ ВИРТУАЛЬНЫХ КОМПОНЕНТОВ ======
           if (componentType === 'chart-axis-x' || componentType === 'chart-axis-y' || componentType === 'chart-layer') {
