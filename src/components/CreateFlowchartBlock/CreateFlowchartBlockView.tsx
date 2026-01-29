@@ -35,9 +35,9 @@ export const CreateFlowchartBlockView = ({
     setBlockData(scriptBlockDraft);
   }, [scriptBlockDraft]);
   const [showSettingSidebar, setShowSettingSidebar] = useState(false);
-  const [showModal, setShowModal] = useState(false);
   const [configMode, setConfigMode] = useState<"RIGHT" | "CENTER">("CENTER");
-  const [showConfigSidebar, setShowConfigSidebar] = useState(false);
+  const [showModeModal, setShowModeModal] = useState(false);
+  const [showConfig, setShowConfig] = useState(false);
 
   const toggleSettingSidebar = () => {
     setShowSettingSidebar((prev) => !prev);
@@ -119,8 +119,8 @@ export const CreateFlowchartBlockView = ({
               onDropElement={addElement}
               onUpdateElements={updateElements}
               toggleSettingSidebar={toggleSettingSidebar}
-              onOpenModal={() => setShowModal(true)}
-              openConfiguration={() => setShowConfigSidebar(true)}
+              onOpenModal={() => setShowModeModal(true)}
+              openConfiguration={() => {}}
             />
           </div>
         </div>
@@ -137,13 +137,22 @@ export const CreateFlowchartBlockView = ({
             }))
           }
         /> */}
-        <ConfigurationSectionsComponent
+        {/* <ConfigurationSectionsComponent
           sections={scriptBlockDraft?.configurationSections || null}
           scriptBlockDraftId={scriptBlockDraft?.draftId}
           onClose={() => setShowConfigSidebar(false)}
           mode="CENTER"
           type="CONFIGURATION"
           isOpen={showConfigSidebar}
+          targetSection="CONFIGURATION"
+        />*/}
+        <ConfigurationSectionsComponent
+          sections={scriptBlockDraft?.configurationSections || null}
+          scriptBlockDraftId={scriptBlockDraft?.draftId}
+          onClose={() => setShowConfig(false)}
+          mode={configMode}
+          type="CONFIGURATION"
+          isOpen={showConfig}
           targetSection="CONFIGURATION"
         />
         {showSettingSidebar && blockData && (
@@ -165,10 +174,14 @@ export const CreateFlowchartBlockView = ({
           <ComponentsSidebar />
         </div>
         <ConfigModeModal
-          isOpen={showModal}
+          isOpen={showModeModal}
           mode={configMode}
           onChangeMode={setConfigMode}
-          onClose={() => setShowModal(false)}
+          onClose={() => setShowModeModal(false)}
+          onOk={() => {
+            setShowModeModal(false);
+            setShowConfig(true);
+          }}
         />
       </div>
     </DndProvider>

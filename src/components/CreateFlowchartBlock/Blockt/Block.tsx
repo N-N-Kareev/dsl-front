@@ -414,8 +414,8 @@ export const Block = ({
               {scriptBlockDraft.content?.configuration && (
                 <div
                   className="w-6 h-6 flex items-center justify-center cursor-pointer"
-                  // onClick={onOpenModal}
-                  onClick={openConfiguration}
+                  onClick={onOpenModal}
+                  //onClick={openConfiguration}
                 >
                   <SettingsOutlinedIcon sx={{ fontSize: 26 }} />
                 </div>
