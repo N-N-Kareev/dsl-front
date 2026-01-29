@@ -1446,7 +1446,7 @@ WZ.getComponents(function(wzComponents) {
           var componentType = element.getAttribute('data-component-type');
           console.log('Component type from DOM:', componentType);
 
-        if (wzComp.action && (componentType === 'custom-button' || element.classList.contains('component-button'))) {
+        if (wzComp.action && (componentType === 'custom-button' || componentType === 'label-text' || element.classList.contains('component-button'))) {
           var wzDomId = wzSelector.replace('#', '');
           if (!componentsWithActions[wzDomId]) {
             componentsWithActions[wzDomId] = [];
