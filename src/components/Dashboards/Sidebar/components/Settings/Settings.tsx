@@ -30,7 +30,7 @@ export const Settings: React.FC = () => {
 
   if (!settings) return null;
 
-  const { data: departments } = departmentsAPI.useGetAllQuery();
+  const { data: departments } = departmentsAPI?.useGetAllQuery();
   const { data: widgetTemplates } = widgetsAPI.useGetWidgetTemplatesQuery(
     { departmentId: department as string },
     { skip: !departments },

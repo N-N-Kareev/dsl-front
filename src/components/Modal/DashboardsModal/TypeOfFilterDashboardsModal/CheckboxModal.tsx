@@ -103,7 +103,11 @@ const CheckboxModal = ({ checkboxProps }: { checkboxProps: CheckboxProps }) => {
             Show Header
           </TypographyMontserrat500>
           <Box paddingLeft="24px">
-            <Switch value={showHeader} onClick={handleShowHeader} />
+            <Switch
+              checked={showHeader}
+              value={showHeader}
+              onClick={handleShowHeader}
+            />
           </Box>
         </Stack>
       </Stack>

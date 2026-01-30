@@ -127,7 +127,11 @@ const SearchModal = ({ searchProps }: { searchProps: SearchProps }) => {
             Show Header
           </TypographyMontserrat500>
           <Box paddingLeft="24px">
-            <Switch value={showHeader} onClick={handleShowHeader} />
+            <Switch
+              checked={showHeader}
+              value={showHeader}
+              onClick={handleShowHeader}
+            />
           </Box>
         </Stack>
       </Stack>
@@ -250,6 +254,7 @@ const SearchModal = ({ searchProps }: { searchProps: SearchProps }) => {
           </TypographyMontserrat500>
           <Box paddingLeft="24px">
             <Switch
+              checked={searchByClickOnButton}
               value={searchByClickOnButton}
               onClick={handleSearchByClickOnButton}
             />

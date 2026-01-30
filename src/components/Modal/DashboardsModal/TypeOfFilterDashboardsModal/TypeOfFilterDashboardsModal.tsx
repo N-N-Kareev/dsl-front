@@ -434,18 +434,10 @@ const TypeOfFilterDashboardsModal = ({
             (t) => t.name === filter.table?.value,
           );
 
-          console.log("currentTable", currentTable);
-
-          console.log("currentTable?.columns", currentTable?.columns);
-
-          // INTEGER, REAL, TEXT, RICH_TEXT, DATE, SELECT, DASHBOARD, EXTERNAL_SELECT, STORAGE_CARD,
-          // STORAGE_CARD_LITE, BOOLEAN, FILE, BUTTON, SCRIPT, COLOR, LINK, TASK, DOCUMENT, PROGRESS,
-          //  NUMBER, RATING, MAIL, PHONE, GRAPH, IMAGE, PANEL_DATA
-
           const typeFilters: Record<string, string[] | null> = {
             Buttons: [
               "TEXT",
-              "NUMBER",
+              "REAL",
               "EXTERNAL_SELECT",
               "SELECT",
               "INTEGER",
@@ -464,7 +456,7 @@ const TypeOfFilterDashboardsModal = ({
             Date: ["DATE"],
             Select: [
               "TEXT",
-              "NUMBER",
+              "REAL",
               "EXTERNAL_SELECT",
               "SELECT",
               "RATING",
@@ -533,30 +525,6 @@ const TypeOfFilterDashboardsModal = ({
         <BigLightBlueButton sx={{ height: "30px" }} onClick={handleAddFilter}>
           +
         </BigLightBlueButton>
-
-        {/* <Stack
-          direction="row"
-          padding="20px 23px"
-          sx={{
-            background: "#FFFFFF26",
-            gap: "17px",
-            borderRadius: "6px",
-            width: "100%",
-          }}
-        >
-          <TypographyMontserrat600 fontSize="14px">
-            IF UNIQUE &gt;
-          </TypographyMontserrat600>
-          <Box
-            width="275px"
-            height="34px"
-            borderRadius="4px"
-            sx={{ background: "#FFFFFF26" }}
-          />
-          <TypographyMontserrat600 fontSize="14px">
-            SHOW LIST
-          </TypographyMontserrat600>
-        </Stack> */}
 
         <Stack direction="column" gap="5px" alignItems="start" width="100%">
           <TypographyMontserrat600>Filter Type</TypographyMontserrat600>

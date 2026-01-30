@@ -108,7 +108,11 @@ const SelectModal = ({ selectProps }: { selectProps: SelectProps }) => {
             Show Header
           </TypographyMontserrat500>
           <Box paddingLeft="24px">
-            <Switch value={showHeader} onClick={handleShowHeader} />
+            <Switch
+              checked={showHeader}
+              value={showHeader}
+              onClick={handleShowHeader}
+            />
           </Box>
         </Stack>
       </Stack>
@@ -229,7 +233,11 @@ const SelectModal = ({ selectProps }: { selectProps: SelectProps }) => {
           <TypographyMontserrat500 fontSize="14px">
             Multiple Choice
           </TypographyMontserrat500>
-          <Switch value={multipleChoice} onClick={handleMultipleChoice} />
+          <Switch
+            checked={multipleChoice}
+            value={multipleChoice}
+            onClick={handleMultipleChoice}
+          />
         </Stack>
       </Stack>
     </Stack>

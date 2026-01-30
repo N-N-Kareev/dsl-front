@@ -124,7 +124,11 @@ const DateModal = ({ dateProps }: { dateProps: DateProps }) => {
             Show Header
           </TypographyMontserrat500>
           <Box paddingLeft="24px">
-            <Switch value={showHeader} onClick={handleShowHeader} />
+            <Switch
+              checked={showHeader}
+              value={showHeader}
+              onClick={handleShowHeader}
+            />
           </Box>
         </Stack>
       </Stack>
@@ -247,6 +251,7 @@ const DateModal = ({ dateProps }: { dateProps: DateProps }) => {
           </TypographyMontserrat500>
           <Box paddingLeft="24px">
             <Switch
+              checked={searchByClickOnButton}
               value={searchByClickOnButton}
               onClick={handleSearchByClickOnButton}
             />

@@ -253,7 +253,7 @@ export const Header = ({
         true,
       ),
     );
-    router.push(sanitizePath(`/dashboards/?departmentId=${department}`));
+    // router.push(sanitizePath(`/dashboards/?departmentId=${department}`));
   }, [
     createdDashboard,
     dashboard,
@@ -365,7 +365,7 @@ export const Header = ({
       ),
     );
     dispatch(dashboardActions.clearTempDashboard());
-    router.push(sanitizePath(`/dashboards/?departmentId=${department}`));
+    // router.push(sanitizePath(`/dashboards/?departmentId=${department}`));
   }, [
     createdDashboard,
     dashboard,

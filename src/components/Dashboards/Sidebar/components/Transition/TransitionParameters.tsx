@@ -43,12 +43,22 @@ const TransitionParameters = ({
     } else if (activeModalId) {
       store.dispatch(getDashboardParametersAction(activeModalId));
     }
-  }, [activePageId]);
+  }, [activePageId, activeModalId]);
 
-  const [columnNames, setColumnNames] = useState<OptionType[]>([]);
+  const [parameters, setParameters] = useState(
+    dashboardParameters?.content || [],
+  );
+
+  useEffect(() => {
+    if (dashboardParameters?.content) {
+      setParameters(dashboardParameters.content);
+    }
+  }, [dashboardParameters?.content]);
+
   const [columnSelections, setColumnSelections] = useState<{
     [dashboardParameterId: string]: OptionType | null;
   }>({});
+
   const onColumnNameChange = (
     dashboardParameterId: string,
     selectedOption: OptionType | null,
@@ -59,28 +69,44 @@ const TransitionParameters = ({
     }));
   };
 
+  const [columnNames, setColumnNames] = useState<OptionType[]>([]);
+
   useEffect(() => {
-    const func = async () => {
-      if (toolbar.settings?.widgetId) {
-        const mappings = await getMappingsWidgetDraft(
-          toolbar.settings?.widgetId,
+    const loadColumns = async () => {
+      if (!toolbar.settings?.widgetId) return;
+
+      const mappingsResponse = await getMappingsWidgetDraft(
+        toolbar.settings.widgetId,
+      );
+
+      if (!mappingsResponse?.mappings?.length) return;
+
+      const columnsMap = new Map<string, OptionType>();
+
+      for (const mapping of mappingsResponse.mappings) {
+        const db = await getMetaDescriptionBdRequest(
+          mapping.storageId,
+          mapping.databaseId,
         );
-        if (mappings) {
-          const db = await getMetaDescriptionBdRequest(
-            mappings.mappings[0].storageId,
-            mappings.mappings[0].databaseId,
-          );
-          const filteredDb = db.tables.filter(
-            (table: any) => table.name === mappings.mappings[0].tableName,
-          );
-          const formattedDb = filteredDb[0].columns
-            .filter((column: any) => column.nullable === true)
-            .map((i: any) => ({ label: i.name, value: i.name }));
-          setColumnNames(formattedDb);
-        }
+
+        const table = db.tables.find((t: any) => t.name === mapping.tableName);
+
+        if (!table) continue;
+
+        table.columns
+          .filter((column: any) => column.nullable === true)
+          .forEach((column: any) => {
+            columnsMap.set(column.name, {
+              label: column.name,
+              value: column.name,
+            });
+          });
       }
+
+      setColumnNames(Array.from(columnsMap.values()));
     };
-    func();
+
+    loadColumns();
   }, [toolbar.settings?.widgetId]);
 
   const onCloseClick = () => {
@@ -96,20 +122,10 @@ const TransitionParameters = ({
     dispatch(appActions.openTransitionToPageOrModal(true));
   };
 
-  const [parameters, setParameters] = useState(
-    dashboardParameters?.content || [],
-  );
-
   const parametersForRequest = parameters.map((param) => ({
     dashboardParameterId: param.id,
     columnName: columnSelections[param.id]?.value || "",
   }));
-
-  useEffect(() => {
-    if (dashboardParameters?.content) {
-      setParameters(dashboardParameters.content);
-    }
-  }, [dashboardParameters?.content]);
 
   const saveParameters = async () => {
     if (
@@ -120,8 +136,8 @@ const TransitionParameters = ({
     ) {
       if (activePageId) {
         await updatingTransmittedParametersRequest(
-          toolbar.settings?.widgetId,
-          activeComponent?.componentId,
+          toolbar.settings.widgetId,
+          activeComponent.componentId,
           activePageId,
           isTransition,
           parametersForRequest,
@@ -131,8 +147,8 @@ const TransitionParameters = ({
       }
       if (activeModalId) {
         await updatingTransmittedParametersRequest(
-          toolbar.settings?.widgetId,
-          activeComponent?.componentId,
+          toolbar.settings.widgetId,
+          activeComponent.componentId,
           activeModalId,
           isTransition,
           parametersForRequest,
@@ -164,8 +180,9 @@ const TransitionParameters = ({
           <CrossWithBorder />
         </IconButtonWithoutBackground>
       </Stack>
-      {parameters.map((parameter, index) => (
-        <Stack direction="row" gap="6px" key={index}>
+
+      {parameters.map((parameter) => (
+        <Stack direction="row" gap="6px" key={parameter.id}>
           <Stack
             direction="row"
             justifyContent="center"
@@ -181,11 +198,7 @@ const TransitionParameters = ({
               {parameter.name}
             </TypographyMontserrat500>
           </Stack>
-          <Box
-            sx={{
-              width: "100%",
-            }}
-          >
+          <Box sx={{ width: "100%" }}>
             <Select
               label=""
               onChange={(option) => onColumnNameChange(parameter.id, option)}
