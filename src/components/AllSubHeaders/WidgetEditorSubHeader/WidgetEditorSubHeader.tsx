@@ -228,7 +228,8 @@ const WidgetEditorSubHeader = ({
         </SimpleMUIButton>
         <BackMUIButton
           onClick={() =>
-            router.push(sanitizePath(`/widgets?departmentId=${departmentId}`))
+            // router.push(sanitizePath(`/widgets?departmentId=${departmentId}`))
+            router.back()
           }
         >
           <TypographyMontserrat500 sx={{ color: "white", fontSize: "16px" }}>

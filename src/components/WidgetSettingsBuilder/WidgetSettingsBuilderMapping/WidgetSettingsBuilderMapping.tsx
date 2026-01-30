@@ -12,13 +12,16 @@ import {
 } from "@mui/material";
 import { Box } from "@mui/system";
 import { ArrowRightIcon } from "@mui/x-date-pickers";
-import React from "react";
+import React, { useEffect } from "react";
 import SettingsBuilderCSSUI from "../SettingsBuilderCSSUI/SettingsBuilderCSSUI";
 import { useRouter } from "next/navigation";
 import { sanitizePath } from "@/src/helpers/basePrefix";
 import { useAppSelector } from "@/src/hooks/typedAsyncThunk";
 import { store } from "@/src/store/store";
 import { updateWidgetTemplateDraftMappingsAction } from "@/src/store/actions/updateWidgetTemplateDraftMappingsAction";
+import { getWidgetTemplateDraftMappingConfigurationsAction } from "@/src/store/actions/WidgetTemplateDraftMappingConfigurations/getWidgetTemplateDraftMappingConfigurationsAction";
+import { useSelector } from "react-redux";
+import { State } from "@/src/store/initialState";
 
 const WidgetSettingsBuilderMapping = ({
   widgetTemplateDraftId,
@@ -29,14 +32,47 @@ const WidgetSettingsBuilderMapping = ({
   widgetTemplateId: string;
   departmentId: string;
 }) => {
-  const [activeMappingButton, setActiveMappingButton] =
-    React.useState<string>();
-
+  const [activeMappingButton, setActiveMappingButton] = React.useState<
+    string | null
+  >(null);
+  const initializedRef = React.useRef(false);
   const router = useRouter();
 
   const widgetTemplateDraftMappings = useAppSelector(
     (state) => state.widgetTemplateDraftMappings,
   );
+
+  const widgetTemplateDraftMappingConfigurations = useSelector(
+    (state: State) => state.widgetTemplateDraftMappingConfigurations,
+  );
+
+  const sortedMappings = React.useMemo(
+    () =>
+      Array.isArray(widgetTemplateDraftMappings?.mappings)
+        ? [...widgetTemplateDraftMappings.mappings].sort((a, b) =>
+            a.name.localeCompare(b.name, undefined, {
+              numeric: true,
+              sensitivity: "base",
+            }),
+          )
+        : [],
+    [widgetTemplateDraftMappings?.mappings],
+  );
+
+  useEffect(() => {
+    if (!initializedRef.current && sortedMappings.length > 0) {
+      initializedRef.current = true;
+      const first = sortedMappings[0];
+      setActiveMappingButton(first.draftId);
+      store.dispatch(
+        getWidgetTemplateDraftMappingConfigurationsAction(
+          widgetTemplateDraftId,
+          "MAPPING",
+          first.draftId,
+        ),
+      );
+    }
+  }, [sortedMappings, widgetTemplateDraftId]);
 
   const handleToggleRequired = (
     widgetTemplateDraftId: string,
@@ -94,15 +130,6 @@ const WidgetSettingsBuilderMapping = ({
       ),
     );
   };
-
-  const sortedMappings = Array.isArray(widgetTemplateDraftMappings?.mappings)
-    ? [...widgetTemplateDraftMappings.mappings].sort((a, b) =>
-        a.name.localeCompare(b.name, undefined, {
-          numeric: true,
-          sensitivity: "base",
-        }),
-      )
-    : [];
 
   const types: string[] = [
     "INTEGER",
@@ -195,22 +222,11 @@ const WidgetSettingsBuilderMapping = ({
                 },
               }}
             >
-              {types.map((type: any) => (
+              {types.map((type) => (
                 <MenuItem
                   key={type}
                   value={type}
                   selected={mapping.types?.includes(type)}
-                  sx={{
-                    backgroundColor: mapping.types?.includes(type)
-                      ? "#3D3AB8 !important"
-                      : "transparent",
-                    "&.Mui-selected": {
-                      backgroundColor: "#3D3AB8 !important",
-                    },
-                    "&:hover": {
-                      backgroundColor: "#5A57E0 !important",
-                    },
-                  }}
                 >
                   {type}
                 </MenuItem>
@@ -277,29 +293,50 @@ const WidgetSettingsBuilderMapping = ({
               </MediumMUIButton>
             </Box>
             <IconButton
-              onClick={() =>
-                setActiveMappingButton(
-                  activeMappingButton === mapping.sourceId
-                    ? ""
-                    : mapping.sourceId,
-                )
-              }
+              onClick={async () => {
+                const requestData = await store.dispatch(
+                  getWidgetTemplateDraftMappingConfigurationsAction(
+                    widgetTemplateDraftId,
+                    "MAPPING",
+                    mapping.draftId,
+                  ),
+                );
+                console.log("requestData", requestData);
+
+                if (activeMappingButton === mapping.draftId) {
+                  setActiveMappingButton(null);
+                  return;
+                } else {
+                  if (
+                    //@ts-ignore
+                    requestData.sections &&
+                    //@ts-ignore
+                    requestData.sections.length > 0
+                  ) {
+                    setActiveMappingButton(mapping.draftId);
+                    return;
+                  }
+                }
+              }}
             >
-              {activeMappingButton !== mapping.sourceId ? (
+              {activeMappingButton !== mapping.draftId ? (
                 <ArrowUpIcon />
               ) : (
                 <ArrowRightIcon sx={{ color: "white" }} />
               )}
             </IconButton>
           </Box>
-          {activeMappingButton === mapping.sourceId && (
-            <Box sx={{ marginLeft: "50px" }}>
-              <SettingsBuilderCSSUI
-                isCSSUI
-                widgetTemplateMappingDraftId={mapping.draftId}
-              />
-            </Box>
-          )}
+
+          {activeMappingButton === mapping.draftId &&
+            widgetTemplateDraftMappingConfigurations.sections &&
+            widgetTemplateDraftMappingConfigurations.sections.length > 0 && (
+              <Box sx={{ marginLeft: "50px" }}>
+                <SettingsBuilderCSSUI
+                  isCSSUI
+                  widgetTemplateMappingDraftId={mapping.draftId}
+                />
+              </Box>
+            )}
         </Box>
       ))}
     </Box>

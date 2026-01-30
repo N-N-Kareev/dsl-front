@@ -1,3 +1,5 @@
+"use client";
+
 import { useAppDispatch, useAppSelector } from "@/src/hooks/typedAsyncThunk";
 import { appActions } from "@/src/store/slices/app.slice";
 import {
@@ -23,7 +25,6 @@ interface WidgetFile {
   contentType: string;
 }
 
-// Извлекаем fileVersion из htmlRootUrl
 const extractFileVersion = (htmlRootUrl: string): string | null => {
   try {
     const match = htmlRootUrl.match(/\/versions\/([^/]+)\//);
@@ -34,7 +35,6 @@ const extractFileVersion = (htmlRootUrl: string): string | null => {
   }
 };
 
-// Генерация blob URL с навигацией и wz.js
 const generatePreviewUrl = (
   html: string,
   css: string,
@@ -46,59 +46,6 @@ const generatePreviewUrl = (
 ) => {
   if (!html) return "";
 
-  // КРИТИЧНО: Скрипт для навигации и внедрения wz.js
-  const navigationScript = `
-    <script>
-      window.widgetId = "${widgetId}";
-      window.sessionId = "${sessionId}";
-      window.widgetTemplateId = "${widgetTemplateId}";
-
-      // Слушаем команды от родительского окна (для внедрения wz.js)
-      window.addEventListener('message', function(event) {
-        if (event.data?.type === 'INJECT_WZ_JS' && event.data?.wzJsUrl) {
-          if (document.querySelector('script[src*="wz.js"]')) {
-            console.log('✅ wz.js already loaded');
-            return;
-          }
-
-          const script = document.createElement('script');
-          script.src = event.data.wzJsUrl;
-          script.async = true;
-          script.onload = () => console.log('✅ wz.js loaded successfully');
-          script.onerror = () => console.error('❌ Failed to load wz.js');
-          document.head.appendChild(script);
-        }
-      });
-
-      // Перехватываем клики по ссылкам для навигации между страницами
-      document.addEventListener('click', function(e) {
-        const link = e.target.closest('a');
-        if (link) {
-          const target = link.getAttribute('data-href') || link.getAttribute('href');
-          
-          if (target && (target.endsWith('.html') || (!target.startsWith('http') && !target.startsWith('#')))) {
-            e.preventDefault();
-            e.stopPropagation();
-            
-            window.parent.postMessage({ 
-              type: 'NAVIGATE_TO_FILE', 
-              target: target,
-              widgetId: "${widgetId}"
-            }, '*');
-            
-            console.log('📤 Navigation request sent:', target);
-          }
-        }
-      }, true);
-      
-      console.log('✅ Widget navigation script loaded');
-    </script>
-  `;
-
-  const wzJs = `
-    <script src="https://app.wizquant.com/lowcode/dashboard-service/api/v1/static/wz.js?widgetTemplateId=${widgetTemplateId}&widgetId=${widgetId}&sessionId=${sessionId}&apiKey=${apiKey}"></script>
-  `;
-
   const source = `
     <!DOCTYPE html>
     <html lang="en">
@@ -109,11 +56,10 @@ const generatePreviewUrl = (
         body { margin: 0; padding: 20px; font-family: sans-serif; }
         ${css}
       </style>
-      ${wzJs}
+      <script src="https://app.wizquant.com/lowcode/dashboard-service/api/v1/static/wz.js?widgetTemplateId=${widgetTemplateId}&widgetId=${widgetId}&sessionId=${sessionId}&apiKey=${apiKey}"></script>
     </head>
     <body>
       ${html}
-      ${navigationScript}
       <script>
         try {
           if (document.readyState === 'loading') {
@@ -158,20 +104,14 @@ const WidgetItem: React.FC<WidgetItemProps> = ({
 
   const [widgetFiles, setWidgetFiles] = useState<WidgetFile[]>([]);
 
-  // Загружаем список файлов виджета
   useEffect(() => {
     const loadWidgetFiles = async () => {
       if (!widget.widgetTemplateId || !widget.htmlRootUrl) return;
 
-      console.log(`🔍 [Widget ${widget.id}] Loading files...`);
-
       const fileVersion =
         (widget as any).fileVersion || extractFileVersion(widget.htmlRootUrl);
 
-      if (!fileVersion) {
-        console.error("❌ Could not extract fileVersion from htmlRootUrl");
-        return;
-      }
+      if (!fileVersion) return;
 
       const files = await getPublishedWidgetTemplateFilesRequest(
         widget.widgetTemplateId,
@@ -179,9 +119,6 @@ const WidgetItem: React.FC<WidgetItemProps> = ({
       );
 
       if (files?.content) {
-        console.log(
-          `✅ [Widget ${widget.id}] Files loaded (${files.content.length} files)`,
-        );
         setWidgetFiles(files.content);
       }
     };
@@ -189,7 +126,6 @@ const WidgetItem: React.FC<WidgetItemProps> = ({
     loadWidgetFiles();
   }, [widget.widgetTemplateId, widget.htmlRootUrl, widget.id]);
 
-  // Загружаем контент файлов
   useEffect(() => {
     if (!widgetFiles?.length) return;
 
@@ -212,14 +148,8 @@ const WidgetItem: React.FC<WidgetItemProps> = ({
         });
       }
 
-      // Устанавливаем активные файлы по умолчанию
-      if (file.contentType === "text/html" && !activeHtmlId) {
-        if (file.name === "index.html") {
-          setActiveHtmlId(file.id);
-        } else if (!activeHtmlId) {
-          setActiveHtmlId(file.id);
-        }
-      }
+      if (file.contentType === "text/html" && !activeHtmlId)
+        setActiveHtmlId(file.id);
       if (file.contentType === "text/css" && !activeCssId)
         setActiveCssId(file.id);
       if (file.contentType === "text/javascript" && !activeJsId)
@@ -227,76 +157,6 @@ const WidgetItem: React.FC<WidgetItemProps> = ({
     });
   }, [widgetFiles]);
 
-  // Обработчик навигации между страницами
-  useEffect(() => {
-    const handleMessage = (event: MessageEvent) => {
-      if (
-        event.data?.type === "NAVIGATE_TO_FILE" &&
-        event.data?.widgetId === widget.id &&
-        widgetFiles
-      ) {
-        const target = event.data.target;
-        console.log(
-          `📥 [Widget ${widget.id}] Navigation message received:`,
-          target,
-        );
-
-        let foundFile = widgetFiles.find(
-          (f) => f.id === target || f.name === target,
-        );
-
-        if (
-          !foundFile &&
-          typeof target === "string" &&
-          !target.endsWith(".html")
-        ) {
-          foundFile = widgetFiles.find(
-            (f) => f.name === `${target}.html` || f.name === target,
-          );
-        }
-
-        if (foundFile && foundFile.contentType === "text/html") {
-          console.log(
-            `✅ [Widget ${widget.id}] Navigating to:`,
-            foundFile.name,
-          );
-
-          setActiveHtmlId(foundFile.id);
-
-          const baseName =
-            foundFile.name.substring(0, foundFile.name.lastIndexOf(".")) ||
-            foundFile.name;
-
-          const cssFile = widgetFiles.find(
-            (f) => f.name === `${baseName}.css` && f.contentType === "text/css",
-          );
-          const jsFile = widgetFiles.find(
-            (f) =>
-              f.name === `${baseName}.js` &&
-              f.contentType === "text/javascript",
-          );
-
-          if (cssFile) setActiveCssId(cssFile.id);
-          if (jsFile) setActiveJsId(jsFile.id);
-        } else {
-          console.warn(
-            `⚠️ [Widget ${widget.id}] Navigation failed: File not found for target:`,
-            target,
-          );
-        }
-      }
-    };
-
-    window.addEventListener("message", handleMessage);
-    console.log(`👂 [Widget ${widget.id}] Message listener attached`);
-
-    return () => {
-      window.removeEventListener("message", handleMessage);
-      console.log(`🔇 [Widget ${widget.id}] Message listener removed`);
-    };
-  }, [widgetFiles, widget.id]);
-
-  // Комбинируем контент для превью
   const htmlCombined = useMemo(
     () => (activeHtmlId ? htmlMap[activeHtmlId] || "" : ""),
     [htmlMap, activeHtmlId],
@@ -315,20 +175,11 @@ const WidgetItem: React.FC<WidgetItemProps> = ({
   const [apiKey, setApiKey] = useState<string | null>(null);
 
   useEffect(() => {
-    const fetchApiKeyAsync = async () => {
-      const fetchedApiKey = await fetchApiKey();
-      setApiKey(fetchedApiKey);
-    };
-
-    fetchApiKeyAsync();
+    fetchApiKey().then(setApiKey);
   }, []);
 
-  // Генерируем preview URL
   useEffect(() => {
-    if (!htmlCombined) {
-      setPreviewUrl("");
-      return;
-    }
+    if (!htmlCombined || !apiKey) return;
 
     const url = generatePreviewUrl(
       htmlCombined,
@@ -340,7 +191,6 @@ const WidgetItem: React.FC<WidgetItemProps> = ({
       apiKey,
     );
 
-    console.log(`🔗 [Widget ${widget.id}] Generated blob URL`);
     setPreviewUrl(url);
     setIsLoading(false);
     onWidgetLoad(widget.id);
@@ -355,6 +205,7 @@ const WidgetItem: React.FC<WidgetItemProps> = ({
     widget.id,
     dashboard?.sessionId,
     widget.widgetTemplateId,
+    apiKey,
   ]);
 
   const onWidgetClick = (widget: DashboardWidget) => async () => {
@@ -429,7 +280,7 @@ const WidgetItem: React.FC<WidgetItemProps> = ({
       )}
       {previewUrl && (
         <iframe
-          key={previewUrl}
+          key={`${dashboard?.sessionId}_${widget.id}`}
           src={previewUrl}
           width="100%"
           style={{
