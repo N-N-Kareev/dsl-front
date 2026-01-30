@@ -891,66 +891,194 @@ export const HANDLER_TEMPLATES = {
 
   var th = element.tagName === 'TH' ? element : element.closest('th');
   if (!th) return;
+
   var table = th.closest('table');
   if (!table) return;
 
+  var thead = table.querySelector('thead');
+  var tbody = table.querySelector('tbody');
+  if (!thead || !tbody) return;
+
   var headerRow = th.parentElement;
   var thId = th.id || th.getAttribute('data-original-id');
-  if (!thId) { thId = 'th-' + Date.now(); th.id = thId; }
 
+  if (!thId) {
+    thId = 'th-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9);
+    th.id = thId;
+  }
+
+  // Сохраняем оригинальный индекс ДО клонирования
+  var originalColumnIndex = Array.from(headerRow.children).indexOf(th);
+
+  // Мультимаппинг: определяем количество колонок
+  var numColumns = data.length === 0 ? 1 : (Array.isArray(data[0]) ? data[0].length : 1);
+  console.log('th: Processing', numColumns, 'column(s) for', thId);
+
+  // Удаляем существующие клоны этого th
   var existingClones = headerRow.querySelectorAll('[data-cloned-from="' + thId + '"]');
-  existingClones.forEach(function(cl) { cl.remove(); });
+  existingClones.forEach(function(clone) { clone.remove(); });
 
-  var numColumns = data.length > 0 ? data.length : 1;
-  if (config && Array.isArray(config.columnName)) numColumns = config.columnName.length;
-
+  // Скрываем оригинал и делаем его шаблоном
   th.style.display = 'none';
   th.setAttribute('data-is-template', 'true');
+  th.setAttribute('data-original-column-index', originalColumnIndex);
 
+  // Создаём клоны th для каждой колонки
+  var createdThs = [];
   for (var colIdx = 0; colIdx < numColumns; colIdx++) {
-    var colName = '';
-    if (config && Array.isArray(config.columnName)) {
-        colName = config.columnName[colIdx];
-    } else {
-        var row = data[colIdx];
-        colName = Array.isArray(row) ? row[0] : row;
-    }
-    colName = colName != null ? String(colName) : '';
-
     var thClone = th.cloneNode(true);
     thClone.removeAttribute('id');
-    thClone.removeAttribute('data-is-template');
     thClone.setAttribute('data-cloned-from', thId);
+    thClone.setAttribute('data-column-index', colIdx);
     thClone.style.display = '';
 
-    // [TRANSITION DATA]
-    thClone.setAttribute('data-value', colName);
-    var safeKey = colName.replace(/[^a-zA-Z0-9_-]/g, '');
-    thClone.setAttribute('data-' + safeKey, colName);
-    if (thClone.dataset) thClone.dataset[safeKey] = colName;
+    // Определяем имя колонки
+    var colName = config && config.columnName ?
+      (Array.isArray(config.columnName) ? config.columnName[colIdx] : config.columnName) :
+      'Column ' + (colIdx + 1);
 
+    // Обновляем текст заголовка в клоне
     var thContentSpan = thClone.querySelector('.th-content span');
-    if (thContentSpan) thContentSpan.textContent = colName;
-    else thClone.textContent = colName;
+    if (thContentSpan) {
+      thContentSpan.textContent = colName;
+    } else {
+      var sortBtn = thClone.querySelector('.sort-btn');
+      if (sortBtn) {
+        var updated = false;
+        thClone.childNodes.forEach(function(node) {
+          if (node.nodeType === 3) {
+            node.textContent = colName + ' ';
+            updated = true;
+          }
+        });
+        if (!updated) {
+          var textNode = document.createTextNode(colName + ' ');
+          thClone.insertBefore(textNode, sortBtn);
+        }
+      } else {
+        thClone.textContent = colName;
+      }
+    }
 
-    headerRow.insertBefore(thClone, th);
+    createdThs.push(thClone);
   }
-  headerRow.appendChild(th);
+
+  // Вставляем клоны на место оригинального th
+  var insertReference = th.nextSibling;
+  createdThs.forEach(function(thClone) {
+    if (insertReference) {
+      headerRow.insertBefore(thClone, insertReference);
+    } else {
+      headerRow.appendChild(thClone);
+    }
+  });
+
+  // Обрабатываем данные tbody для каждой колонки
+  var rows = Array.from(tbody.querySelectorAll('tr'));
+  var existingRowCount = rows.length;
+
+  // Удаляем старые td на месте оригинальной колонки
+  rows.forEach(function(row) {
+    var cells = Array.from(row.querySelectorAll('td'));
+    if (cells[originalColumnIndex]) {
+      cells[originalColumnIndex].remove();
+    }
+  });
+
+  for (var colIdx = 0; colIdx < numColumns; colIdx++) {
+    // Извлекаем данные для текущей колонки
+    var columnData = data.map(function(row) {
+      if (Array.isArray(row)) {
+        var cellData = row[colIdx];
+        if (typeof cellData === 'object' && cellData !== null) {
+          return cellData.values ? cellData.values[0] : (cellData.value || Object.values(cellData)[0] || '-');
+        }
+        return cellData != null ? String(cellData) : '-';
+      } else if (typeof row === 'object' && row !== null) {
+        return row.values ? row.values[0] : (row.value || Object.values(row)[0] || '-');
+      }
+      return row != null ? String(row) : '-';
+    });
+
+    var targetColumnIndex = originalColumnIndex + colIdx;
+
+    // Заполняем существующие строки
+    for (var rowIdx = 0; rowIdx < existingRowCount; rowIdx++) {
+      var targetRow = rows[rowIdx];
+      var cells = Array.from(targetRow.querySelectorAll('td'));
+
+      // Значение для этой ячейки (данные или прочерк)
+      var cellValue = rowIdx < columnData.length ? columnData[rowIdx] : '-';
+
+      var newCell = document.createElement('td');
+      newCell.textContent = cellValue;
+
+      // Вставляем на правильную позицию
+      if (cells[targetColumnIndex]) {
+        targetRow.insertBefore(newCell, cells[targetColumnIndex]);
+      } else {
+        // Добавляем недостающие пустые ячейки если нужно
+        while (cells.length < targetColumnIndex) {
+          var emptyCell = document.createElement('td');
+          emptyCell.textContent = '-';
+          targetRow.appendChild(emptyCell);
+          cells.push(emptyCell);
+        }
+        targetRow.appendChild(newCell);
+      }
+    }
+  }
+
+  // Делаем таблицу адаптивной с горизонтальным скроллом
+  var tableWrapper = table.parentElement;
+  if (tableWrapper && tableWrapper.classList.contains('table-wrapper')) {
+    tableWrapper.style.overflowX = 'auto';
+    tableWrapper.style.maxWidth = '100%';
+  } else {
+    table.style.display = 'block';
+    table.style.overflowX = 'auto';
+    table.style.maxWidth = '100%';
+  }
+
+  // Устанавливаем минимальную ширину для всех th и td
+  var allThs = headerRow.querySelectorAll('th:not([data-is-template="true"])');
+  allThs.forEach(function(header) {
+    header.style.minWidth = '100px';
+    header.style.whiteSpace = 'nowrap';
+  });
+
+  rows.forEach(function(row) {
+    var cells = row.querySelectorAll('td');
+    cells.forEach(function(cell) {
+      cell.style.minWidth = '100px';
+      cell.style.whiteSpace = 'nowrap';
+    });
+  });
+
+  if (typeof initTableSortStandalone === 'function') {
+    setTimeout(function() { initTableSortStandalone(); }, 50);
+  }
 }`,
 
   table: `function(element, data, config) {
-    if (!element || !data) return;
+    if (!element || !data || data.length === 0) return;
+
     var wrapper = element.classList && element.classList.contains('table-wrapper') ? element : element.querySelector('.table-wrapper');
     if (!wrapper) wrapper = element.closest('.table-wrapper');
-    if (wrapper) {
-       var textVal = 'Table';
-       if (data.length > 0) textVal = String(data[0]);
-       wrapper.setAttribute('data-value', textVal);
-       if (config && config.columnName) {
-           var safeKey = config.columnName.replace(/[^a-zA-Z0-9_-]/g, '');
-           wrapper.setAttribute('data-' + safeKey, textVal);
-           if (wrapper.dataset) wrapper.dataset[safeKey] = textVal;
-       }
+    if (!wrapper) return;
+
+    var tableHeader = wrapper.querySelector('.table-header');
+
+    if (tableHeader && data.length > 0) {
+      var firstValue = Array.isArray(data[0]) ? data[0][0] : data[0];
+      var headerText = 'Table';
+
+      if (typeof firstValue === 'object' && firstValue !== null) {
+        headerText = firstValue.values ? firstValue.values[0] : (firstValue.value || firstValue.name || Object.values(firstValue)[0] || 'Table');
+      } else {
+        headerText = firstValue != null ? String(firstValue) : 'Table';
+      }
+      tableHeader.textContent = headerText;
     }
   }`,
 
@@ -1008,11 +1136,6 @@ export const HANDLER_TEMPLATES = {
         if (numColumns > 1 && colName) colName += ' ' + (colIdx + 1);
         chartHandler(element, columnData, { axis: 'Y', mappingIndex: mappingIndex, columnName: colName });
      }
-  }`,
-
-  'chart-layer': `function(element, data, config) {
-     var chartHandler = componentHandlers['chart'];
-     if (chartHandler) chartHandler(element, data, config);
   }`,
 
   points: `function(element, data, config) {
