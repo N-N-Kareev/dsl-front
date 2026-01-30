@@ -6,7 +6,7 @@ import CustomSelect from "@/src/components/WidgetSettingsBuilder/SettingsBuilder
 import { TypographyMontserrat500 } from "@/src/styles/muiStyledGlobal";
 import { IconButton, SelectChangeEvent, Switch } from "@mui/material";
 import { Box, Stack } from "@mui/system";
-import React, { useState } from "react";
+import React from "react";
 import { SliderProps } from "./interface";
 
 const SliderModal = ({ sliderProps }: { sliderProps: SliderProps }) => {
@@ -104,7 +104,11 @@ const SliderModal = ({ sliderProps }: { sliderProps: SliderProps }) => {
             Show Header
           </TypographyMontserrat500>
           <Box paddingLeft="24px">
-            <Switch value={showHeader} onClick={handleShowHeader} />
+            <Switch
+              checked={showHeader}
+              value={showHeader}
+              onClick={handleShowHeader}
+            />
           </Box>
         </Stack>
       </Stack>

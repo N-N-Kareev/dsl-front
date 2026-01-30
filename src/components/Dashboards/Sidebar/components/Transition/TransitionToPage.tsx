@@ -1,4 +1,5 @@
 "use client";
+
 import ComponentRepo from "@/public/icons/ComponentRepo.icon";
 import CrossWithBorder from "@/public/icons/CrossWithBorder.icon";
 import { appActions } from "@/src/store/slices/app.slice";
@@ -17,10 +18,13 @@ import { store } from "@/src/store/store";
 import { getDashboards } from "@/src/store/actions/getDashboards";
 import { DashboardsData } from "@/src/store/counter/dashboardsSlice";
 import { State } from "@/src/store/initialState";
+import { WidgetDraftComponent } from "@/src/store/slices/dashboard.slice";
 
 const TransitionToPage = ({
+  activeComponent,
   setActivePageId,
 }: {
+  activeComponent: WidgetDraftComponent | null;
   setActivePageId: React.Dispatch<React.SetStateAction<string | null>>;
 }) => {
   const dispatch = useDispatch();
@@ -55,6 +59,25 @@ const TransitionToPage = ({
     })) ?? [];
 
   const [activePage, setActivePage] = useState<any>();
+
+  useEffect(() => {
+    if (!activeComponent?.targetId) return;
+    if (!dashboards?.content?.length) return;
+
+    const dashboard = dashboards.content.find(
+      (item) => item.id === activeComponent.targetId,
+    );
+
+    if (!dashboard) return;
+
+    const option = {
+      label: dashboard.name,
+      value: dashboard.id,
+    };
+
+    setActivePage(option);
+    setActivePageId(dashboard.id);
+  }, [activeComponent, dashboards]);
 
   const onPageChange = (option: any) => {
     setActivePage(option);

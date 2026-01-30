@@ -98,7 +98,7 @@ const SettingsBuilderCSSUI = ({
   const [openSections, setOpenSections] = useState<boolean[]>([]);
 
   useEffect(() => {
-    setOpenSections(sections.map(() => false));
+    setOpenSections(sections.map((_, index) => index === 0));
   }, [sections]);
 
   const toggleSection = (index: number) => {
@@ -140,16 +140,6 @@ const SettingsBuilderCSSUI = ({
       }}
     >
       {sections.length === 0 ? (
-        // <Skeleton
-        //   variant="rectangular"
-        //   width={350}
-        //   height={60}
-        //   animation="pulse"
-        //   sx={{
-        //     bgcolor: "#FFFFFF26",
-        //     borderRadius: "6px",
-        //   }}
-        // />
         <CircularProgress />
       ) : (
         <Box

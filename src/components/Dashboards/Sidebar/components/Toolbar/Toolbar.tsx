@@ -69,10 +69,16 @@ export const Toolbar: React.FC<ToolbarProps> = ({
               />
             )}
             {transitionToPageOrModal.transitionToPage && (
-              <TransitionToPage setActivePageId={setActivePageId} />
+              <TransitionToPage
+                activeComponent={activeComponent}
+                setActivePageId={setActivePageId}
+              />
             )}
             {transitionToPageOrModal.transitionToModal && (
-              <TransitionToModal setActiveModalId={setActiveModalId} />
+              <TransitionToModal
+                activeComponent={activeComponent}
+                setActiveModalId={setActiveModalId}
+              />
             )}
             {transitionToPageOrModal.transitionParameters && (
               <TransitionParameters

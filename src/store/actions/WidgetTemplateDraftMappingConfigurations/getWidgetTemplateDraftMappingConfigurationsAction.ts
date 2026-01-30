@@ -25,6 +25,7 @@ export const getWidgetTemplateDraftMappingConfigurationsAction =
 
       if (data !== null) {
         dispatch(getWidgetTemplateDraftMappingConfigurations(data));
+        return data;
       }
     } catch (e) {
       return console.log(e);

@@ -83,6 +83,10 @@ export interface WidgetDraftComponent {
   description: string;
   targetId: string;
   action: string;
+  parameters: {
+    dashboardParameterId: string;
+    columnName: string;
+  }[];
 }
 export interface WidgetDraftComponents {
   content: WidgetDraftComponent[];

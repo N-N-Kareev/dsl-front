@@ -10,10 +10,7 @@ import { Switch } from "@mui/material";
 import { Stack } from "@mui/system";
 import React, { useEffect, useState } from "react";
 import { LightBlueIconButton } from "@/src/styles/muiButtonStyles";
-import {
-  IWidgetMappingFilter,
-  IWidgetMappings,
-} from "@/src/models/IWidgetTemplate";
+import { IWidgetMappings } from "@/src/models/IWidgetTemplate";
 import { OptionType, Select } from "../../../UI/Select/Select";
 import FilterByParameter from "./FilterByParameter";
 import FilterByValue from "./FilterByValue";
@@ -31,37 +28,13 @@ const WidgetFilterTabTable = ({
   widgetMapping: IWidgetMappings | null;
   actualMappingIdForSettings: string;
 }) => {
-  const [findWidgetMapping, setFindWidgetMapping] = useState<
-    | {
-        draftId: string;
-        sourceId: string;
-        widgetTemplateMappingId: string;
-        index: number;
-        storageId: string;
-        databaseId: string;
-        tableName: string;
-        columnName: string;
-        filterConjunctionType: string;
-        filterLastOnly: boolean;
-        filterByUserId: boolean;
-        filters: IWidgetMappingFilter[];
-      }
-    | undefined
-  >(undefined);
+  const [findWidgetMapping, setFindWidgetMapping] = useState<any>(undefined);
 
-  const [filterConjunctionType, setFilterConjunctionType] = useState<boolean>(
-    findWidgetMapping?.filterConjunctionType === "OR",
-  );
-
-  const [filterLastOnly, setFilterLastOnly] = useState(
-    !!findWidgetMapping?.filterLastOnly,
-  );
-
-  const [filterByUserId, setFilterByUserId] = useState(
-    !!findWidgetMapping?.filterByUserId,
-  );
-
-  const [filterMapping, setFilterMapping] = useState<any>();
+  const [filterConjunctionType, setFilterConjunctionType] =
+    useState<boolean>(false);
+  const [filterLastOnly, setFilterLastOnly] = useState(false);
+  const [filterByUserId, setFilterByUserId] = useState(false);
+  const [filterMapping, setFilterMapping] = useState<any[]>([]);
 
   useEffect(() => {
     if (actualMappingIdForSettings) {
@@ -84,77 +57,86 @@ const WidgetFilterTabTable = ({
   });
 
   useEffect(() => {
-    if (filterConjunctionType) {
-      setActiveFilter({
-        label: filterMapping[0].type,
-        value: filterMapping[0].type,
-      });
+    if (!findWidgetMapping) return;
+
+    const isOr = findWidgetMapping.filterConjunctionType === "OR";
+    const savedFilters = findWidgetMapping.filters ?? [];
+
+    setFilterConjunctionType(isOr);
+    setFilterLastOnly(!!findWidgetMapping.filterLastOnly);
+    setFilterByUserId(!!findWidgetMapping.filterByUserId);
+
+    if (savedFilters.length > 0) {
+      const mapped = savedFilters.map((f: any) => ({
+        ...f,
+        id: uuidv4(),
+      }));
+      setFilterMapping(mapped);
+
+      if (isOr) {
+        setActiveFilter({
+          label: mapped[0].type,
+          value: mapped[0].type,
+        });
+      }
+      return;
     }
-  }, [filterConjunctionType, actualMappingIdForSettings, filterMapping]);
 
-  useEffect(() => {
-    if (findWidgetMapping) {
-      setFilterConjunctionType(
-        findWidgetMapping.filterConjunctionType === "OR",
-      );
-      setFilterLastOnly(!!findWidgetMapping.filterLastOnly);
-      setFilterByUserId(!!findWidgetMapping.filterByUserId);
-      setFilterMapping(() => {
-        const filters = findWidgetMapping?.filters;
-
-        if (filters && filters.length > 0) {
-          return filters.map((item: any) => ({ ...item, id: uuidv4() }));
-        }
-
-        if (findWidgetMapping?.filterConjunctionType === "OR") {
-          return [{ id: uuidv4(), type: activeFilter }];
-        }
-
-        if (filters?.length === 0) {
-          return [
-            { id: uuidv4(), type: "BY_PARAMETER" },
-            { id: uuidv4(), type: "BY_VALUE" },
-            { id: uuidv4(), type: "BY_INDEX" },
-          ];
-        }
-      });
+    if (isOr) {
+      const id = uuidv4();
+      setFilterMapping([{ id, type: "BY_PARAMETER" }]);
+      setActiveFilter({ label: "BY_PARAMETER", value: "BY_PARAMETER" });
+    } else {
+      setFilterMapping([]);
     }
-  }, [findWidgetMapping, actualMappingIdForSettings]);
+  }, [findWidgetMapping]);
+
+  const isEmptyFilter = (f: any) =>
+    f && !f.dashboardParameterDraftId && !f.compareType && !f.value;
 
   const onFilterConjunctionType = () => {
-    setFilterConjunctionType(!filterConjunctionType);
-    if (!filterConjunctionType) {
-      setFilterMapping([filterMapping[0]]);
-    }
+    setFilterConjunctionType((prev) => {
+      const next = !prev;
+
+      setFilterMapping((current) => {
+        if (next) {
+          if (current.length === 0) {
+            const id = uuidv4();
+            setActiveFilter({
+              label: "BY_PARAMETER",
+              value: "BY_PARAMETER",
+            });
+            return [{ id, type: "BY_PARAMETER" }];
+          }
+          return [current[0]];
+        }
+
+        if (current.length === 1 && isEmptyFilter(current[0])) {
+          return [];
+        }
+
+        return current;
+      });
+
+      return next;
+    });
   };
 
-  const onFilterLastOnly = () => {
-    setFilterLastOnly(!filterLastOnly);
-  };
-
-  const onFilterByUserId = () => {
-    setFilterByUserId(!filterByUserId);
-  };
-
-  const onFilterChange = (option: any) => {
-    setActiveFilter(option);
-  };
+  const onFilterLastOnly = () => setFilterLastOnly((p) => !p);
+  const onFilterByUserId = () => setFilterByUserId((p) => !p);
+  const onFilterChange = (option: any) => setActiveFilter(option);
 
   const onFilterParameterChange = (
     dashboardParameterDraftId: string,
     id: string,
   ) => {
-    setFilterMapping((prev: any) => {
-      const filtered = prev.filter((fm: any) => fm.id !== id);
-      return [
-        ...filtered,
-        {
-          id,
-          type: "BY_PARAMETER",
-          dashboardParameterDraftId,
-        },
-      ];
-    });
+    setFilterMapping((prev) =>
+      prev.map((f) =>
+        f.id === id
+          ? { id, type: "BY_PARAMETER", dashboardParameterDraftId }
+          : f,
+      ),
+    );
   };
 
   const onFilterValueChange = (
@@ -162,20 +144,11 @@ const WidgetFilterTabTable = ({
     value: string,
     id: string,
   ) => {
-    setFilterMapping((prev: any) => {
-      const filtered = prev.filter((fm: any) => fm.id !== id);
-
-      return [
-        {
-          // draftId: widgetMapping?.mappings[0].draftId,
-          id: id,
-          type: "BY_VALUE",
-          compareType: compareType,
-          value: value,
-        },
-        ...filtered,
-      ];
-    });
+    setFilterMapping((prev) =>
+      prev.map((f) =>
+        f.id === id ? { id, type: "BY_VALUE", compareType, value } : f,
+      ),
+    );
   };
 
   const onFilterIndexChange = (
@@ -183,61 +156,26 @@ const WidgetFilterTabTable = ({
     value: string,
     id: string,
   ) => {
-    setFilterMapping((prev: any) => {
-      const filtered = prev.filter((fm: any) => fm.id !== id);
-
-      return [
-        {
-          // draftId: widgetMapping?.mappings[0].draftId,
-          id: id,
-          type: "BY_INDEX",
-          compareType: compareType,
-          value: value,
-        },
-        ...filtered,
-      ];
-    });
-  };
-
-  const handleAddByParameter = () => {
-    setFilterMapping((prev: any) => [
-      ...prev,
-      {
-        id: uuidv4(),
-        type: "BY_PARAMETER",
-      },
-    ]);
-  };
-
-  const handleAddByValue = () => {
-    setFilterMapping((prev: any) => [
-      ...prev,
-      {
-        id: uuidv4(),
-        type: "BY_VALUE",
-      },
-    ]);
-  };
-
-  const handleAddByIndex = () => {
-    setFilterMapping((prev: any) => [
-      ...prev,
-      {
-        id: uuidv4(),
-        type: "BY_INDEX",
-      },
-    ]);
-  };
-
-  const handleRemoveFilter = (id: string) => {
-    setFilterMapping((prev: any) =>
-      prev.filter((filter: any) => filter.id !== id),
+    setFilterMapping((prev) =>
+      prev.map((f) =>
+        f.id === id ? { id, type: "BY_INDEX", compareType, value } : f,
+      ),
     );
   };
 
-  const onlyFilterMapping = filterMapping?.filter(
-    (i: any) => i.type === activeFilter.label,
-  )[0];
+  const handleAddByParameter = () =>
+    setFilterMapping((p) => [...p, { id: uuidv4(), type: "BY_PARAMETER" }]);
+  const handleAddByValue = () =>
+    setFilterMapping((p) => [...p, { id: uuidv4(), type: "BY_VALUE" }]);
+  const handleAddByIndex = () =>
+    setFilterMapping((p) => [...p, { id: uuidv4(), type: "BY_INDEX" }]);
+
+  const handleRemoveFilter = (id: string) =>
+    setFilterMapping((p) => p.filter((f) => f.id !== id));
+
+  const onlyFilterMapping =
+    filterMapping.find((i) => i.type === activeFilter.label) ??
+    filterMapping[0];
 
   return (
     <div className="flex flex-col bg-dsl-dark">
@@ -295,9 +233,15 @@ const WidgetFilterTabTable = ({
             </Stack>
           ) : (
             <Stack gap="23px" direction="column">
+              {filterMapping.filter((i) => i.type === "BY_PARAMETER").length ===
+                0 && (
+                <TypographyMontserrat600 fontSize={14}>
+                  Key Context
+                </TypographyMontserrat600>
+              )}
               {filterMapping
-                ?.filter((i: any) => i.type === "BY_PARAMETER")
-                .map((i: any, index: number) => (
+                .filter((i) => i.type === "BY_PARAMETER")
+                .map((i, index) => (
                   <FilterByParameter
                     key={index}
                     id={i.id}
@@ -318,9 +262,15 @@ const WidgetFilterTabTable = ({
                   <PlusIcon color="rgba(255, 255, 255, 1)" />
                 </LightBlueIconButton>
               </Stack>
+              {filterMapping.filter((i) => i.type === "BY_VALUE").length ===
+                0 && (
+                <TypographyMontserrat600 fontSize={14}>
+                  Filter by Value
+                </TypographyMontserrat600>
+              )}
               {filterMapping
-                ?.filter((i: any) => i.type === "BY_VALUE")
-                .map((i: any, index: number) => (
+                .filter((i) => i.type === "BY_VALUE")
+                .map((i, index) => (
                   <FilterByValue
                     key={index}
                     id={i.id}
@@ -342,9 +292,15 @@ const WidgetFilterTabTable = ({
                   <PlusIcon color="rgba(255, 255, 255, 1)" />
                 </LightBlueIconButton>
               </Stack>
+              {filterMapping.filter((i) => i.type === "BY_INDEX").length ===
+                0 && (
+                <TypographyMontserrat600 fontSize={14}>
+                  Filter by Index
+                </TypographyMontserrat600>
+              )}
               {filterMapping
-                ?.filter((i: any) => i.type === "BY_INDEX")
-                .map((i: any, index: number) => (
+                .filter((i) => i.type === "BY_INDEX")
+                .map((i, index) => (
                   <FilterByIndex
                     key={index}
                     id={i.id}
@@ -401,41 +357,25 @@ const WidgetFilterTabTable = ({
             </BigLightBlueButton>
             <BigLightBlueButton
               onClick={() => {
-                if (filterConjunctionType) {
-                  store.dispatch(
-                    updateWidgetDraftMappingAction(
-                      findWidgetMapping?.storageId,
-                      findWidgetMapping?.tableName,
-                      findWidgetMapping?.columnName,
-                      widgetDraftId,
-                      findWidgetMapping?.draftId,
-                      filterConjunctionType,
-                      filterLastOnly,
-                      filterByUserId,
-                      [onlyFilterMapping].map(
-                        ({ id: _, ...rest }: { id: any; [key: string]: any }) =>
-                          rest,
-                      ),
-                    ),
-                  );
-                } else {
-                  store.dispatch(
-                    updateWidgetDraftMappingAction(
-                      findWidgetMapping?.storageId,
-                      findWidgetMapping?.tableName,
-                      findWidgetMapping?.columnName,
-                      widgetDraftId,
-                      findWidgetMapping?.draftId,
-                      filterConjunctionType,
-                      filterLastOnly,
-                      filterByUserId,
-                      filterMapping.map(
-                        ({ id: _, ...rest }: { id: any; [key: string]: any }) =>
-                          rest,
-                      ),
-                    ),
-                  );
-                }
+                const payload = filterConjunctionType
+                  ? onlyFilterMapping
+                    ? [{ ...onlyFilterMapping, id: undefined }]
+                    : []
+                  : filterMapping.map(({ id, ...rest }) => rest);
+
+                store.dispatch(
+                  updateWidgetDraftMappingAction(
+                    findWidgetMapping?.storageId,
+                    findWidgetMapping?.tableName,
+                    findWidgetMapping?.columnName,
+                    widgetDraftId,
+                    findWidgetMapping?.draftId,
+                    filterConjunctionType,
+                    filterLastOnly,
+                    filterByUserId,
+                    payload,
+                  ),
+                );
               }}
             >
               <TypographyMontserrat500 fontSize="16px">
