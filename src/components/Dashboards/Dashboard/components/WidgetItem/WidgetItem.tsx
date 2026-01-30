@@ -46,6 +46,36 @@ const generatePreviewUrl = (
 ) => {
   if (!html) return "";
 
+  const navigationScript = `
+    <script>
+      window.widgetId = "${widgetId}";
+      window.sessionId = "${sessionId}";
+      window.widgetTemplateId = "${widgetTemplateId}";
+      window.addEventListener('message', function(event) {
+        if (event.data?.type === 'INJECT_WZ_JS' && event.data?.wzJsUrl) {
+          if (document.querySelector('script[src*="wz.js"]')) return;
+          const script = document.createElement('script');
+          script.src = event.data.wzJsUrl;
+          script.async = true;
+          document.head.appendChild(script);
+        }
+      });
+      document.addEventListener('click', function(e) {
+        const link = e.target.closest('a');
+        if (link) {
+          const target = link.getAttribute('data-href') || link.getAttribute('href');
+          if (target && (target.endsWith('.html') || (!target.startsWith('http') && !target.startsWith('#')))) {
+            e.preventDefault();
+            e.stopPropagation();
+            window.parent.postMessage({ type: 'NAVIGATE_TO_FILE', target: target, widgetId: "${widgetId}" }, '*');
+          }
+        }
+      }, true);
+    </script>
+  `;
+
+  const wzJs = `<script src="https://app.wizquant.com/lowcode/dashboard-service/api/v1/static/wz.js?widgetTemplateId=${widgetTemplateId}&widgetId=${widgetId}&sessionId=${sessionId}&apiKey=${apiKey}"></script>`;
+
   const source = `
     <!DOCTYPE html>
     <html lang="en">
@@ -56,29 +86,23 @@ const generatePreviewUrl = (
         body { margin: 0; padding: 20px; font-family: sans-serif; }
         ${css}
       </style>
-      <script src="https://app.wizquant.com/lowcode/dashboard-service/api/v1/static/wz.js?widgetTemplateId=${widgetTemplateId}&widgetId=${widgetId}&sessionId=${sessionId}&apiKey=${apiKey}"></script>
+      ${wzJs}
     </head>
     <body>
       ${html}
+      ${navigationScript}
       <script>
         try {
           if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', function () {
-              ${js}
-            });
-          } else {
-            (function () { ${js} })();
-          }
-        } catch (e) {
-          console.error('JS execution error:', e);
-        }
+            document.addEventListener('DOMContentLoaded', function () { ${js} });
+          } else { (function () { ${js} })(); }
+        } catch (e) { console.error('JS execution error:', e); }
       </script>
     </body>
     </html>
   `;
 
-  const blob = new Blob([source], { type: "text/html" });
-  return URL.createObjectURL(blob);
+  return URL.createObjectURL(new Blob([source], { type: "text/html" }));
 };
 
 const WidgetItem: React.FC<WidgetItemProps> = ({
@@ -93,42 +117,39 @@ const WidgetItem: React.FC<WidgetItemProps> = ({
 
   const [isLoading, setIsLoading] = useState(true);
   const [previewUrl, setPreviewUrl] = useState("");
-
   const [htmlMap, setHtmlMap] = useState<Record<string, string>>({});
   const [cssMap, setCssMap] = useState<Record<string, string>>({});
   const [jsMap, setJsMap] = useState<Record<string, string>>({});
-
   const [activeHtmlId, setActiveHtmlId] = useState<string | null>(null);
   const [activeCssId, setActiveCssId] = useState<string | null>(null);
   const [activeJsId, setActiveJsId] = useState<string | null>(null);
-
   const [widgetFiles, setWidgetFiles] = useState<WidgetFile[]>([]);
+  const [apiKey, setApiKey] = useState<string | null>(null);
 
+  // Fetch API key
+  useEffect(() => {
+    fetchApiKey().then(setApiKey);
+  }, []);
+
+  // Load widget files
   useEffect(() => {
     const loadWidgetFiles = async () => {
       if (!widget.widgetTemplateId || !widget.htmlRootUrl) return;
-
       const fileVersion =
         (widget as any).fileVersion || extractFileVersion(widget.htmlRootUrl);
-
       if (!fileVersion) return;
-
       const files = await getPublishedWidgetTemplateFilesRequest(
         widget.widgetTemplateId,
         fileVersion,
       );
-
-      if (files?.content) {
-        setWidgetFiles(files.content);
-      }
+      if (files?.content) setWidgetFiles(files.content);
     };
-
     loadWidgetFiles();
-  }, [widget.widgetTemplateId, widget.htmlRootUrl, widget.id]);
+  }, [widget.widgetTemplateId, widget.htmlRootUrl]);
 
+  // Load file content
   useEffect(() => {
-    if (!widgetFiles?.length) return;
-
+    if (!widgetFiles.length) return;
     widgetFiles.forEach((file) => {
       const setter =
         file.contentType === "text/html"
@@ -138,16 +159,10 @@ const WidgetItem: React.FC<WidgetItemProps> = ({
             : file.contentType === "text/javascript"
               ? setJsMap
               : null;
-
-      if (setter) {
-        getCodeFromWidgetTemplateFile(file.id, (code) => {
-          setter((prev) => ({
-            ...prev,
-            [file.id]: code as string,
-          }));
-        });
-      }
-
+      if (setter)
+        getCodeFromWidgetTemplateFile(file.id, (code) =>
+          setter((prev) => ({ ...prev, [file.id]: code as string })),
+        );
       if (file.contentType === "text/html" && !activeHtmlId)
         setActiveHtmlId(file.id);
       if (file.contentType === "text/css" && !activeCssId)
@@ -157,30 +172,63 @@ const WidgetItem: React.FC<WidgetItemProps> = ({
     });
   }, [widgetFiles]);
 
+  // Navigation listener
+  useEffect(() => {
+    const handleMessage = (event: MessageEvent) => {
+      if (
+        event.data?.type === "NAVIGATE_TO_FILE" &&
+        event.data?.widgetId === widget.id &&
+        widgetFiles
+      ) {
+        const target = event.data.target;
+        let foundFile = widgetFiles.find(
+          (f) => f.id === target || f.name === target,
+        );
+        if (
+          !foundFile &&
+          typeof target === "string" &&
+          !target.endsWith(".html")
+        ) {
+          foundFile = widgetFiles.find(
+            (f) => f.name === `${target}.html` || f.name === target,
+          );
+        }
+        if (foundFile && foundFile.contentType === "text/html") {
+          setActiveHtmlId(foundFile.id);
+          const baseName = foundFile.name.split(".")[0];
+          const cssFile = widgetFiles.find(
+            (f) => f.name === `${baseName}.css` && f.contentType === "text/css",
+          );
+          const jsFile = widgetFiles.find(
+            (f) =>
+              f.name === `${baseName}.js` &&
+              f.contentType === "text/javascript",
+          );
+          if (cssFile) setActiveCssId(cssFile.id);
+          if (jsFile) setActiveJsId(jsFile.id);
+        }
+      }
+    };
+    window.addEventListener("message", handleMessage);
+    return () => window.removeEventListener("message", handleMessage);
+  }, [widgetFiles]);
+
   const htmlCombined = useMemo(
     () => (activeHtmlId ? htmlMap[activeHtmlId] || "" : ""),
     [htmlMap, activeHtmlId],
   );
-
   const cssCombined = useMemo(
     () => (activeCssId ? cssMap[activeCssId] || "" : ""),
     [cssMap, activeCssId],
   );
-
   const jsCombined = useMemo(
     () => (activeJsId ? jsMap[activeJsId] || "" : ""),
     [jsMap, activeJsId],
   );
 
-  const [apiKey, setApiKey] = useState<string | null>(null);
-
-  useEffect(() => {
-    fetchApiKey().then(setApiKey);
-  }, []);
-
+  // Generate preview
   useEffect(() => {
     if (!htmlCombined || !apiKey) return;
-
     const url = generatePreviewUrl(
       htmlCombined,
       cssCombined,
@@ -190,11 +238,9 @@ const WidgetItem: React.FC<WidgetItemProps> = ({
       widget.widgetTemplateId,
       apiKey,
     );
-
     setPreviewUrl(url);
     setIsLoading(false);
     onWidgetLoad(widget.id);
-
     return () => {
       if (url) URL.revokeObjectURL(url);
     };
@@ -224,10 +270,7 @@ const WidgetItem: React.FC<WidgetItemProps> = ({
         e.preventDefault();
         dispatch(dashboardActions.setMenuTargetEl(widget));
         dispatch(
-          dashboardActions.setContextMenuCoords({
-            x: e.clientX,
-            y: e.clientY,
-          }),
+          dashboardActions.setContextMenuCoords({ x: e.clientX, y: e.clientY }),
         );
       }}
       onDoubleClick={onWidgetClick(widget)}
@@ -237,32 +280,23 @@ const WidgetItem: React.FC<WidgetItemProps> = ({
         position: "relative",
         pointerEvents: "all",
         overflow: "hidden",
-        background: "rgba(255, 255, 255, 0.1)",
+        background: "rgba(255,255,255,0.1)",
         WebkitBackdropFilter: !viewMode ? "blur(6px)" : "none",
         borderRadius: 8,
         transition: "all 0.2s ease",
         border: isColliding
-          ? "1.5px solid rgba(255, 80, 80, 0.55)"
-          : "1px solid rgba(255, 255, 255, 0.06)",
+          ? "1.5px solid rgba(255,80,80,0.55)"
+          : "1px solid rgba(255,255,255,0.06)",
         boxShadow: isColliding
-          ? `0 0 0 1px rgba(255, 80, 80, 0.35), 0 0 18px rgba(255, 80, 80, 0.45), inset 0 0 8px rgba(255, 80, 80, 0.25)`
+          ? "0 0 0 1px rgba(255,80,80,0.35),0 0 18px rgba(255,80,80,0.45),inset 0 0 8px rgba(255,80,80,0.25)"
           : !viewMode
-            ? "0 0px 10px rgba(216, 216, 216, 0.18)"
+            ? "0 0px 10px rgba(216,216,216,0.18)"
             : "none",
         backdropFilter: isColliding
           ? "blur(6px)"
           : !viewMode
             ? "blur(6px)"
             : "none",
-      }}
-      onMouseEnter={(e) => {
-        if (viewMode) return;
-        e.currentTarget.style.boxShadow =
-          "8px 8px 20px rgba(207, 200, 200, 0.15)";
-      }}
-      onMouseLeave={(e) => {
-        if (viewMode) return;
-        e.currentTarget.style.boxShadow = "0 4px 10px rgba(0,0,0,0.1)";
       }}
     >
       {isLoading && (
@@ -273,14 +307,14 @@ const WidgetItem: React.FC<WidgetItemProps> = ({
             position: "absolute",
             top: "50%",
             left: "50%",
-            transform: "translate(-50%, -50%)",
+            transform: "translate(-50%,-50%)",
             zIndex: 10,
           }}
         />
       )}
       {previewUrl && (
         <iframe
-          key={`${dashboard?.sessionId}_${widget.id}`}
+          key={previewUrl}
           src={previewUrl}
           width="100%"
           style={{

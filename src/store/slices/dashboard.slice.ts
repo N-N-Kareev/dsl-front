@@ -9,7 +9,7 @@ import {
   WidgetGeneratorSettings,
 } from "@/src/requests/Dashboard/WidgetGenerator/interfaces";
 
-type WidgetType =
+export type WidgetType =
   | "PIE_CHART"
   | "LINE_CHART"
   | "BAR_CHART"
