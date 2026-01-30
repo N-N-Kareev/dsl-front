@@ -22,25 +22,7 @@ export const customTemplates: any[] = [
     styles: `
       body {
         /* Используем Flow-root или Block, чтобы избежать проблем с dnd на пустой холст */
-        display: block; 
-        width: 100%;
-        min-height: 100vh;
-        margin: 0;
-        background-color: #3D3AB81A;
-        border: 1px solid #3D3AB899;
-      }
-      `
-  },
-  {
-    name: 'About Page',
-    component: `
-      <div class="container mx-auto p-4">
-      </div>
-    `,
-    styles: `
-      body {
-        /* Используем Flow-root или Block, чтобы избежать проблем с dnd на пустой холст */
-        display: block; 
+        display: block;
         width: 100%;
         min-height: 100vh;
         margin: 0;
@@ -49,6 +31,24 @@ export const customTemplates: any[] = [
       }
       `
   }
+  // {
+  //   name: 'About Page',
+  //   component: `
+  //     <div class="container mx-auto p-4">
+  //     </div>
+  //   `,
+  //   styles: `
+  //     body {
+  //       /* Используем Flow-root или Block, чтобы избежать проблем с dnd на пустой холст */
+  //       display: block;
+  //       width: 100%;
+  //       min-height: 100vh;
+  //       margin: 0;
+  //       background-color: #3D3AB81A;
+  //       border: 1px solid #3D3AB899;
+  //     }
+  //     `
+  // }
 ];
 
 export const bodyStyleSectors = [
@@ -590,7 +590,7 @@ export const gjsOptions: EditorConfig = {
     }
 
     .gjs-hovered:not(.gjs-selected) {
-      outline: 2px solid #3D3AB8 !important; 
+      outline: 2px solid #3D3AB8 !important;
       outline-offset: 0;
       box-shadow: inset 0 0 0 9999px #3D3AB840 !important;
     }
@@ -598,7 +598,7 @@ export const gjsOptions: EditorConfig = {
     .gjs-selected {
       box-shadow: inset 0 0 0 9999px #FA000E1A !important;
     }
-    
+
     img.gjs-hovered, video.gjs-hovered {
        outline: 2px solid #3D3AB8 !important;
        filter: sepia(30%) hue-rotate(190deg) saturate(500%);
@@ -610,9 +610,9 @@ export const gjsOptions: EditorConfig = {
 
     .text-input-container.gjs-hovered,
     .text-input-container.gjs-selected {
-      position: relative !important; 
-      z-index: auto !important;      
-      transform: none !important;    
+      position: relative !important;
+      z-index: auto !important;
+      transform: none !important;
       isolation: isolate;
     }
     .text-input.gjs-hovered, .text-input.gjs-selected {
@@ -710,7 +710,6 @@ export const specialTypes = [
   'pie-chart-json',
   'bar-chart',
   'mui-link',
-  'tr',
   'th',
   'thead',
   'tbody',
@@ -718,7 +717,7 @@ export const specialTypes = [
   'checkbox-label',
   'chart-axis-x',
   'chart-axis-y',
-  'chart-layer'
+  'points'
 ];
 
 export const zoomOptions = [

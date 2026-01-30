@@ -5,7 +5,7 @@ import { Section } from './_components/section';
 import { Row } from './_components/row';
 import { Column } from './_components/column';
 import { Grid } from './_components/grid';
-import { Button, SingleButtonConfig } from './_components/button';
+import { SingleButtonConfig } from './_components/button';
 import { ChoiceChips } from './_components/choice-chips';
 import { Select } from './_components/select';
 import { Number } from './_components/number';
@@ -48,6 +48,7 @@ import { Tabs } from './_components/tabs';
 import { Calendar } from './_components/calendar';
 import { CheckboxGroup } from './_components/checkbox-group';
 import { mappableTypes } from '../editor/utils/codeGenerators';
+import { Button } from './_components/button-group';
 
 interface BaseStyleProperty {
   id: string;
@@ -361,6 +362,15 @@ const executeScript = (model: any, script: any, context = model.view.el) => {
 export function registerComponents(editor: Editor) {
   const registeredTypes = new Set();
 
+  // ✅ ДОБАВЬТЕ ПРОВЕРКУ КАСТОМНОГО TRAIT ТИПА
+  const traitManager = editor.TraitManager;
+  const hasSelectIcon = traitManager.getType('select-icon');
+
+  if (!hasSelectIcon) {
+    console.warn('⚠️ Custom trait type "select-icon" is not registered!');
+    console.warn('Please register it before calling registerComponents()');
+  }
+
   const updateStyleTarget = (
     componentId: string,
     selector: string,
@@ -548,6 +558,20 @@ export function registerComponents(editor: Editor) {
       if (!attributes['data-component-type']) {
         model.addAttributes({
           'data-component-type': 'chart'
+        });
+        model.append({
+          type: 'points',
+          tagName: 'div',
+          attributes: {
+            'data-chart-id': chartId,
+            'data-component-type': 'points',
+            style: 'display: none;'
+          },
+          draggable: false,
+          droppable: false,
+          selectable: false,
+          layerable: false,
+          hoverable: false
         });
       }
     }
@@ -981,7 +1005,8 @@ export function registerComponents(editor: Editor) {
       return;
     }
 
-    let traits = config.traits || [];
+    // ✅ ИСПРАВЛЕНО: Глубокое копирование traits
+    let traits = config.traits ? JSON.parse(JSON.stringify(config.traits)) : [];
 
     editor.Components.addType(config.type, {
       isComponent: (el) => {

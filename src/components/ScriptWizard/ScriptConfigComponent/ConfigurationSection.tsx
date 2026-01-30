@@ -67,9 +67,7 @@ export const ConfigurationSection: React.FC<Props> = ({
     }
 
     const bottoms = tab.elements.map((el) => el.y + el.height * 50);
-
     const maxBottom = Math.max(...bottoms);
-
     const needed = Math.min(800, Math.max(400, maxBottom + 40));
 
     if (ui.autoHeight !== needed) {
@@ -142,123 +140,139 @@ export const ConfigurationSection: React.FC<Props> = ({
         </button>
       </div>
 
-      {ui.isExpanded && (
-        <>
-          <div className="flex items-center gap-1 mt-2 px-4 overflow-x-auto scrollbar-none">
-            {section.tabs.map((tab, i) =>
-              ui.editingTabIndex === i ? (
-                <input
-                  key={tab.draftId}
-                  autoFocus
-                  value={ui.editingTabValue}
-                  className="bg-[#5D5AE0] text-white px-2 py-1 text-sm rounded"
-                  onChange={(e) =>
-                    updateUI(section.draftId, {
-                      editingTabValue: e.target.value,
-                    })
-                  }
-                  onBlur={() => {
+      {/* {ui.isExpanded && ( */}
+      <div
+        style={{
+          display: ui.isExpanded ? "block" : "none",
+        }}
+      >
+        <div className="flex items-center gap-1 mt-2 px-4 overflow-x-auto scrollbar-none">
+          {section.tabs.map((tab, i) =>
+            ui.editingTabIndex === i ? (
+              <input
+                key={tab.draftId}
+                autoFocus
+                value={ui.editingTabValue}
+                className="bg-[#5D5AE0] text-white px-2 py-1 text-sm rounded"
+                onChange={(e) =>
+                  updateUI(section.draftId, {
+                    editingTabValue: e.target.value,
+                  })
+                }
+                onBlur={() => {
+                  renameTab(tab.draftId, i, ui.editingTabValue, tab.name);
+                  updateUI(section.draftId, {
+                    editingTabIndex: null,
+                    editingTabValue: "",
+                  });
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
                     renameTab(tab.draftId, i, ui.editingTabValue, tab.name);
                     updateUI(section.draftId, {
                       editingTabIndex: null,
                       editingTabValue: "",
                     });
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      renameTab(tab.draftId, i, ui.editingTabValue, tab.name);
-                      updateUI(section.draftId, {
-                        editingTabIndex: null,
-                        editingTabValue: "",
-                      });
-                    }
-                  }}
-                />
-              ) : (
-                <div
-                  key={tab.draftId}
-                  className={classNames(
-                    "flex items-center gap-1 px-3 py-1 cursor-pointer text-sm whitespace-nowrap rounded-t-md",
-                    ui.activeTabIndex === i
-                      ? "bg-[#5D5AE0] text-white"
-                      : "bg-transparent text-white",
-                  )}
-                  onClick={() =>
-                    updateUI(section.draftId, { activeTabIndex: i })
                   }
-                  onDoubleClick={() =>
-                    updateUI(section.draftId, {
-                      editingTabIndex: i,
-                      editingTabValue: tab.name,
-                    })
-                  }
+                }}
+              />
+            ) : (
+              <div
+                key={tab.draftId}
+                className={classNames(
+                  "flex items-center gap-1 px-3 py-1 cursor-pointer text-sm whitespace-nowrap rounded-t-md",
+                  ui.activeTabIndex === i
+                    ? "bg-[#5D5AE0] text-white"
+                    : "bg-transparent text-white",
+                )}
+                onClick={() => updateUI(section.draftId, { activeTabIndex: i })}
+                onDoubleClick={() =>
+                  updateUI(section.draftId, {
+                    editingTabIndex: i,
+                    editingTabValue: tab.name,
+                  })
+                }
+              >
+                <span>{tab.name || "No name"}</span>
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    deleteTab(tab.draftId);
+                  }}
                 >
-                  <span>{tab.name || "No name"}</span>
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      deleteTab(tab.draftId);
-                    }}
-                  >
-                    <CloseIcon fontSize="small" />
-                  </button>
-                </div>
-              ),
-            )}
+                  <CloseIcon fontSize="small" />
+                </button>
+              </div>
+            ),
+          )}
 
-            <button
-              onClick={() => addTab(section.draftId)}
-              className="text-white text-sm px-2 h-7 w-7 rounded-md bg-[#4170FF] hover:opacity-90 flex items-center justify-center"
-            >
-              <AddIcon fontSize="small" />
-            </button>
-          </div>
-
-          <div
-            className="overflow-hidden mt-2 resize"
-            style={{
-              height: ui.autoHeight ?? 400,
-              maxHeight: 700,
-              minHeight: 400,
-              borderColor: "#3D3AB8",
-              borderTopWidth: "1px",
-              position: "relative",
-              display: "flex",
-              flexDirection: "column",
-              padding: 0,
-              resize: "vertical",
-            }}
-            onMouseUp={(e) => {
-              const h = (e.currentTarget as HTMLDivElement).offsetHeight;
-              updateUI(section.draftId, { autoHeight: h });
-            }}
+          <button
+            onClick={() => addTab(section.draftId)}
+            className="text-white text-sm px-2 h-7 w-7 rounded-md bg-[#4170FF] hover:opacity-90 flex items-center justify-center"
           >
-            <TabEditor
-              sectionId={section.draftId}
-              scriptBlockDraftId={scriptBlockDraftId}
-              tabId={section.tabs[ui.activeTabIndex]?.draftId}
-              targetSection={targetSection}
-            />
+            <AddIcon fontSize="small" />
+          </button>
+        </div>
 
+        <div
+          className="overflow-hidden mt-2 resize"
+          style={{
+            height: ui.autoHeight ?? 400,
+            maxHeight: 700,
+            minHeight: 400,
+            borderColor: "#3D3AB8",
+            borderTopWidth: "1px",
+            position: "relative",
+            display: "flex",
+            flexDirection: "column",
+            padding: 0,
+            resize: "vertical",
+          }}
+          onMouseUp={(e) => {
+            const h = (e.currentTarget as HTMLDivElement).offsetHeight;
+            updateUI(section.draftId, { autoHeight: h });
+          }}
+        >
+          {/* ✅ КРИТИЧЕСКИ ВАЖНО: Рендерим ВСЕ табы, но показываем только активный */}
+          {section.tabs.map((tab, index) => (
             <div
+              key={tab.draftId} // ✅ Стабильный key на основе tabId
               style={{
-                position: "absolute",
-                bottom: 10,
-                right: 10,
-                zIndex: 50,
+                display: ui.activeTabIndex === index ? "flex" : "none",
+                flexDirection: "column",
+                flexGrow: 1,
+                height: "100%",
+                width: "100%",
               }}
             >
-              <button
-                className="w-8 h-8 flex items-center justify-center text-white bg-[#563dff] rounded hover:opacity-90"
-                title="Remove section"
-                onClick={() => deleteSection(section.draftId)}
-              >
-                <CloseIcon className="text-white" fontSize="small" />
-              </button>
+              <TabEditor
+                sectionId={section.draftId}
+                scriptBlockDraftId={scriptBlockDraftId}
+                tabId={tab.draftId}
+                targetSection={targetSection}
+              />
             </div>
+          ))}
+
+          <div
+            style={{
+              position: "absolute",
+              bottom: 10,
+              right: 10,
+              zIndex: 50,
+            }}
+          >
+            <button
+              className="w-8 h-8 flex items-center justify-center text-white bg-[#563dff] rounded hover:opacity-90"
+              title="Remove section"
+              onClick={() => deleteSection(section.draftId)}
+            >
+              <CloseIcon className="text-white" fontSize="small" />
+            </button>
           </div>
-        </>
-      )}
+        </div>
+      </div>
+      {/* )} */}
     </div>
   );
 };

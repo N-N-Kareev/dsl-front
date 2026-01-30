@@ -6,7 +6,7 @@ import { Box, TextField, IconButton } from '@mui/material';
 import { IconPickerModal } from '@/src/components/CreateFlowchartBlock/IconPickerModal/IconPickerModal';
 import { iconsStore } from '@/src/helpers/getIconsHelper';
 import { renderToStaticMarkup } from 'react-dom/server';
-import * as AllIcons from '../../../../../public/icons';
+import * as AllIcons from '../../../../../public/icons/flowchartBlock';
 
 interface RepeaterItem {
   id: string;
@@ -29,32 +29,44 @@ export const RepeaterTrait = ({ trait }) => {
   const iconTraitName = trait.get('itemIcon') || 'selectIcon';
   const defaultLabel = trait.get('defaultLabel') || 'New Item';
 
-  // --- ВАЖНО: Функция получения контейнера с элементами ---
   const getItemsContainer = useCallback(() => {
     if (!selectedComponent) return null;
-
-    // 1. Сначала проверяем прямых детей (обычный случай)
     const directChildren = selectedComponent.components();
-
-    // Если у нас компонент-группа (Button Group), то дети лежат внутри .button-group-container
-    // Проверяем, есть ли внутри контейнер-обертка
     const containerWrapper = directChildren.models.find((c) =>
       c.getClasses().includes('button-group-container')
     );
-
-    if (containerWrapper) {
-      return containerWrapper; // Возвращаем обертку, внутри которой лежат кнопки
-    }
-
-    return selectedComponent; // Если обертки нет, возвращаем сам компонент
+    if (containerWrapper) return containerWrapper;
+    return selectedComponent;
   }, [selectedComponent]);
 
   const getIconDataUrl = (iconName: string) => {
-    //@ts-ignore
-    const IconComponent = AllIcons[iconName];
-    if (!IconComponent) return null;
-    const svgString = renderToStaticMarkup(<IconComponent />);
-    return `data:image/svg+xml;base64,${btoa(svgString)}`;
+    let IconComponent = AllIcons[iconName as keyof typeof AllIcons];
+
+    if (!IconComponent) {
+      console.error('❌ Icon not found:', iconName);
+
+      // Попробуем найти альтернативную иконку (например, с цифрой "2")
+      const alternativeName = iconName.replace(/Icon$/, '2Icon');
+      IconComponent = AllIcons[alternativeName as keyof typeof AllIcons];
+
+      if (IconComponent) {
+        console.warn('⚠️ Using alternative icon:', alternativeName);
+      } else {
+        const firstIcon = Object.keys(AllIcons)[0];
+        console.warn('⚠️ Using fallback icon:', firstIcon);
+        IconComponent = AllIcons[firstIcon as keyof typeof AllIcons];
+      }
+
+      if (!IconComponent) return null;
+    }
+
+    try {
+      const svgString = renderToStaticMarkup(<IconComponent />);
+      return `data:image/svg+xml;base64,${btoa(svgString)}`;
+    } catch (error) {
+      console.error('❌ Error generating icon:', error);
+      return null;
+    }
   };
 
   const processIconSelection = (iconId: string): string | null => {
@@ -63,22 +75,49 @@ export const RepeaterTrait = ({ trait }) => {
     return getIconDataUrl(iconMeta.name);
   };
 
-  // --- СИНХРОНИЗАЦИЯ ---
   const syncItems = useCallback(() => {
-    const container = getItemsContainer(); // ИСПОЛЬЗУЕМ ФУНКЦИЮ
+    const container = getItemsContainer();
     if (!container) return;
 
-    const children = container.components(); // Берем детей из правильного контейнера
-
+    const children = container.components();
     const mapped = children.map((child) => {
       let labelVal = '';
+
+      // 1. Пробуем получить из trait
       const childLabelTrait = child.getTrait(labelTraitName);
-      labelVal = childLabelTrait
-        ? childLabelTrait.getValue()
-        : child.get(labelTraitName) ||
+      if (childLabelTrait) {
+        labelVal = childLabelTrait.getValue();
+      }
+
+      // 2. Если trait пустой, пробуем из attributes
+      if (!labelVal) {
+        labelVal =
+          child.get(labelTraitName) ||
           child.getAttributes()[labelTraitName] ||
           '';
+      }
 
+      // 3. Если всё ещё пусто, пробуем из content кнопки
+      if (!labelVal) {
+        const labelComp = child.find('.button-label')?.[0];
+        if (labelComp) {
+          // Получаем textContent из компонента
+          const textNode = labelComp.components().models[0];
+          if (textNode) {
+            labelVal = textNode.get('content') || '';
+          }
+        }
+      }
+
+      if (!labelVal) {
+        labelVal = defaultLabel;
+
+        if (childLabelTrait) {
+          childLabelTrait.setValue(labelVal);
+        }
+      }
+
+      // === ИКОНКА ===
       let iconVal = '';
       const childIconTrait = child.getTrait(iconTraitName);
       if (childIconTrait) {
@@ -101,40 +140,43 @@ export const RepeaterTrait = ({ trait }) => {
       childType !== '*'
         ? mapped.filter((_, i) => children.at(i).get('type') === childType)
         : mapped;
+
+    console.log('✅ Synced items:', filtered);
     setItems(filtered);
-  }, [getItemsContainer, childType, labelTraitName, iconTraitName]);
+  }, [
+    getItemsContainer,
+    childType,
+    labelTraitName,
+    iconTraitName,
+    defaultLabel
+  ]);
 
   useEffect(() => {
+    console.log('🎬 Initial sync');
     syncItems();
-    const upEvent = 'component:update';
-    const attrEvent = 'component:update:attributes';
-    const collEvent = 'component:collection'; // Это событие может не всплывать от внуков, но GrapesJS обычно пробрасывает
+  }, [selectedComponent]);
 
-    editor.on(upEvent, syncItems);
-    editor.on(attrEvent, syncItems);
-    editor.on(collEvent, syncItems);
-
-    return () => {
-      editor.off(upEvent, syncItems);
-      editor.off(attrEvent, syncItems);
-      editor.off(collEvent, syncItems);
-    };
-  }, [syncItems, editor]);
-
-  // --- ОБНОВЛЕНИЕ ---
   const handleLabelChange = (id: string, newVal: string) => {
+    console.log('📝 Label change:', id, newVal);
+
     setItems((prev) =>
       prev.map((item) => (item.id === id ? { ...item, label: newVal } : item))
     );
+
     updateComponentProperty(id, labelTraitName, newVal);
   };
 
+  // Обновление icon
   const handleIconChange = (id: string, newIconUrl: string) => {
+    console.log('🎨 Icon change:', id, newIconUrl.substring(0, 50));
+
+    // Обновляем локальный стейт
     setItems((prev) =>
       prev.map((item) =>
         item.id === id ? { ...item, icon: newIconUrl } : item
       )
     );
+
     updateComponentProperty(id, iconTraitName, newIconUrl);
   };
 
@@ -143,7 +185,9 @@ export const RepeaterTrait = ({ trait }) => {
     propName: string,
     value: string
   ) => {
-    const container = getItemsContainer(); // ИЩЕМ В ПРАВИЛЬНОМ КОНТЕЙНЕРЕ
+    console.log('🔄 Updating:', id, propName);
+
+    const container = getItemsContainer();
     if (!container) return;
 
     const child = container.components().models.find((c) => c.getId() === id);
@@ -155,27 +199,44 @@ export const RepeaterTrait = ({ trait }) => {
     }
 
     if (propName === iconTraitName) {
-      let imageComponent = child.findType('image-icon')[0];
-      if (!imageComponent) imageComponent = child.find('.button-icon')[0];
-      if (!imageComponent) imageComponent = child.find('img')[0];
+      let imageComponent =
+        child.findType('image-icon')[0] ||
+        child.find('.button-icon')[0] ||
+        child.find('img')[0];
 
       if (imageComponent) {
-        imageComponent.addAttributes({ src: value });
+        imageComponent.setAttributes({ src: value });
         imageComponent.set('src', value);
+
+        const imgEl = imageComponent.getEl();
+        if (imgEl) {
+          imgEl.setAttribute('src', value);
+          imgEl.src = value;
+        }
+
+        if (imageComponent.view) {
+          imageComponent.view.render();
+        }
       }
-      child.addAttributes({ [propName]: value });
+
+      child.setAttributes({ [propName]: value });
     }
 
     if (propName === labelTraitName) {
       const textComp = child.find('.button-label')[0];
       if (textComp) {
-        if (textComp.is('text')) textComp.set('content', value);
-        else {
+        if (textComp.is('text')) {
+          textComp.set('content', value);
+        } else {
           const inner = textComp.components().models[0];
-          if (inner && inner.is('text')) inner.set('content', value);
-          else textComp.components(value);
+          if (inner && inner.is('text')) {
+            inner.set('content', value);
+          } else {
+            textComp.components(value);
+          }
         }
       }
+      child.setAttributes({ value });
     }
   };
 
@@ -204,6 +265,8 @@ export const RepeaterTrait = ({ trait }) => {
       }, 50);
     }
 
+    setTimeout(() => syncItems(), 100);
+
     setNewItemLabel('');
     setNewItemIcon('');
   };
@@ -212,15 +275,16 @@ export const RepeaterTrait = ({ trait }) => {
     const container = getItemsContainer();
     if (!container) return;
     const child = container.components().models.find((c) => c.getId() === id);
-    child?.remove();
+    if (child) {
+      child.remove();
+
+      setTimeout(() => syncItems(), 50);
+    }
   };
 
   const handleIconSelectFromModal = (iconId: string) => {
     const iconSrc = processIconSelection(iconId);
-    if (!iconSrc) {
-      console.warn('Could not generate icon URL for id:', iconId);
-      return;
-    }
+    if (!iconSrc) return;
 
     if (activePickerId === 'new') {
       setNewItemIcon(iconSrc);
@@ -237,46 +301,52 @@ export const RepeaterTrait = ({ trait }) => {
     setIsIconPickerOpen(true);
   };
 
-  // const IconSelectButton = ({ iconValue, onClick }) => (
-  //   <button
-  //     onClick={onClick}
-  //     title='Select Icon'
-  //     style={{
-  //       display: 'flex',
-  //       alignItems: 'center',
-  //       justifyContent: 'center',
-  //       width: '34px',
-  //       height: '34px',
-  //       flexShrink: 0,
-  //       backgroundColor: '#4170FF33',
-  //       border: '1px solid #4170FF',
-  //       borderRadius: '4px',
-  //       cursor: 'pointer',
-  //       padding: '0'
-  //     }}
-  //   >
-  //     {iconValue ? (
-  //       <img
-  //         src={iconValue}
-  //         alt='Icon'
-  //         style={{ width: '20px', height: '20px', objectFit: 'contain' }}
-  //       />
-  //     ) : (
-  //       <svg
-  //         width='20'
-  //         height='20'
-  //         viewBox='0 0 24 24'
-  //         fill='none'
-  //       >
-  //         <path
-  //           d='M4 5C4 4.73478 4.10536 4.48043 4.29289 4.29289C4.48043 4.10536 4.73478 4 5 4H9C9.26522 4 9.51957 4.10536 9.70711 4.29289C9.89464 4.48043 10 4.73478 10 5V9C10 9.2652 9.89464 9.5196 9.70711 9.7071C9.51957 9.8946 9.26522 10 9 10H5C4.73478 10 4.48043 9.8946 4.29289 9.7071C4.10536 9.5196 4 9.2652 4 9V5ZM14 5C14 4.73478 14.1054 4.48043 14.2929 4.29289C14.4804 4.10536 14.7348 4 15 4H19C19.2652 4 19.5196 4.10536 19.7071 4.29289C19.8946 4.48043 20 4.73478 20 5V7C20 7.26522 19.8946 7.51957 19.7071 7.70711C19.5196 7.89464 19.2652 8 19 8H15C14.7348 8 14.4804 7.89464 14.2929 7.70711C14.1054 7.51957 14 7.26522 14 7V5ZM4 16C4 15.7348 4.10536 15.4804 4.29289 15.2929C4.48043 15.1054 4.73478 15 5 15H9C9.26522 15 9.51957 15.1054 9.70711 15.2929C9.89464 15.4804 10 15.7348 10 16V19C10 19.2652 9.89464 19.5196 9.70711 19.7071C9.51957 19.8946 9.26522 20 9 20H5C4.73478 20 4.48043 19.8946 4.29289 19.7071C4.10536 19.5196 4 19.2652 4 19V16ZM14 13C14 13.7348 14.1054 12.4804 14.2929 12.2929C14.4804 12.1054 14.7348 12 15 12H19C19.2652 12 19.5196 12.1054 19.7071 12.2929C19.8946 12.4804 20 12.7348 20 13V19C20 19.2652 19.8946 19.5196 19.7071 19.7071C19.5196 19.8946 19.2652 20 19 20H15C14.7348 20 14.4804 19.8946 14.2929 19.7071C14.1054 19.5196 14 19.2652 14 19V13Z'
-  //           stroke='white'
-  //           strokeWidth='1.5'
-  //         />
-  //       </svg>
-  //     )}
-  //   </button>
-  // );
+  const IconSelectButton = ({
+    iconValue,
+    onClick
+  }: {
+    iconValue: string;
+    onClick: () => void;
+  }) => (
+    <button
+      onClick={onClick}
+      title='Select Icon'
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        width: '34px',
+        height: '34px',
+        flexShrink: 0,
+        backgroundColor: '#4170FF33',
+        border: '1px solid #4170FF',
+        borderRadius: '4px',
+        cursor: 'pointer',
+        padding: '0'
+      }}
+    >
+      {iconValue ? (
+        <img
+          src={iconValue}
+          alt='Icon'
+          style={{ width: '20px', height: '20px', objectFit: 'contain' }}
+        />
+      ) : (
+        <svg
+          width='20'
+          height='20'
+          viewBox='0 0 24 24'
+          fill='none'
+        >
+          <path
+            d='M4 5C4 4.73478 4.10536 4.48043 4.29289 4.29289C4.48043 4.10536 4.73478 4 5 4H9C9.26522 4 9.51957 4.10536 9.70711 4.29289C9.89464 4.48043 10 4.73478 10 5V9C10 9.2652 9.89464 9.5196 9.70711 9.7071C9.51957 9.8946 9.26522 10 9 10H5C4.73478 10 4.48043 9.8946 4.29289 9.7071C4.10536 9.5196 4 9.2652 4 9V5ZM14 5C14 4.73478 14.1054 4.48043 14.2929 4.29289C14.4804 4.10536 14.7348 4 15 4H19C19.2652 4 19.5196 4.10536 19.7071 4.29289C19.8946 4.48043 20 4.73478 20 5V7C20 7.26522 19.8946 7.51957 19.7071 7.70711C19.5196 7.89464 19.2652 8 19 8H15C14.7348 8 14.4804 7.89464 14.2929 7.70711C14.1054 7.51957 14 7.26522 14 7V5ZM4 16C4 15.7348 4.10536 15.4804 4.29289 15.2929C4.48043 15.1054 4.73478 15 5 15H9C9.26522 15 9.51957 15.1054 9.70711 15.2929C9.89464 15.4804 10 15.7348 10 16V19C10 19.2652 9.89464 19.5196 9.70711 19.7071C9.51957 19.8946 9.26522 20 9 20H5C4.73478 20 4.48043 19.8946 4.29289 19.7071C4.10536 19.5196 4 19.2652 4 19V16ZM14 13C14 13.7348 14.1054 12.4804 14.2929 12.2929C14.4804 12.1054 14.7348 12 15 12H19C19.2652 12 19.5196 12.1054 19.7071 12.2929C19.8946 12.4804 20 12.7348 20 13V19C20 19.2652 19.8946 19.5196 19.7071 19.7071C19.5196 19.8946 19.2652 20 19 20H15C14.7348 20 14.4804 19.8946 14.2929 19.7071C14.1054 19.5196 14 19.2652 14 19V13Z'
+            stroke='white'
+            strokeWidth='1.5'
+          />
+        </svg>
+      )}
+    </button>
+  );
 
   return (
     <>
@@ -308,10 +378,10 @@ export const RepeaterTrait = ({ trait }) => {
               }
             }}
           />
-          {/* <IconSelectButton
+          <IconSelectButton
             iconValue={newItemIcon}
             onClick={() => openIconPicker('new')}
-          /> */}
+          />
           <IconButton
             onClick={handleAdd}
             sx={{
@@ -364,6 +434,10 @@ export const RepeaterTrait = ({ trait }) => {
                   }
                 }}
               />
+              <IconSelectButton
+                iconValue={item.icon}
+                onClick={() => openIconPicker(item.id)}
+              />
               <IconButton
                 onClick={() => handleRemove(item.id)}
                 disabled={items.length <= 1}
@@ -382,7 +456,6 @@ export const RepeaterTrait = ({ trait }) => {
                   height='12'
                   viewBox='0 0 12 12'
                   fill='none'
-                  xmlns='http://www.w3.org/2000/svg'
                 >
                   <path
                     fillRule='evenodd'
@@ -401,7 +474,10 @@ export const RepeaterTrait = ({ trait }) => {
         createPortal(
           <IconPickerModal
             open={isIconPickerOpen}
-            onClose={() => setIsIconPickerOpen(false)}
+            onClose={() => {
+              setIsIconPickerOpen(false);
+              setActivePickerId(null);
+            }}
             onSelect={handleIconSelectFromModal}
             selectedId={null}
           />,
