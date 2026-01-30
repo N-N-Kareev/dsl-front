@@ -1446,7 +1446,7 @@ WZ.getComponents(function(wzComponents) {
           var componentType = element.getAttribute('data-component-type');
           console.log('Component type from DOM:', componentType);
 
-        if (wzComp.action && (componentType === 'custom-button' || componentType === 'label-text' || element.classList.contains('component-button'))) {
+        if (wzComp.action && (componentType === 'custom-button' || componentType === 'label-text' || componentType === 'th' || element.classList.contains('component-button'))) {
           var wzDomId = wzSelector.replace('#', '');
           if (!componentsWithActions[wzDomId]) {
             componentsWithActions[wzDomId] = [];
@@ -1456,7 +1456,7 @@ WZ.getComponents(function(wzComponents) {
             wzName: wzName,
             componentType: componentType
           });
-          console.log('✅ Action registered for button:', wzDomId);
+          console.log('✅ Action registered for table header:', wzDomId);
         }
 
           // ====== ДЛЯ ВИРТУАЛЬНЫХ КОМПОНЕНТОВ ======

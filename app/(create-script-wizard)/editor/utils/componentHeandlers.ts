@@ -893,167 +893,134 @@ export const HANDLER_TEMPLATES = {
   if (!th) return;
 
   var table = th.closest('table');
-  if (!table) return;
-
-  var thead = table.querySelector('thead');
-  var tbody = table.querySelector('tbody');
-  if (!thead || !tbody) return;
+  var tbody = table ? table.querySelector('tbody') : null;
+  if (!table || !tbody) return;
 
   var headerRow = th.parentElement;
-  var thId = th.id || th.getAttribute('data-original-id');
+  var thId = th.id || th.getAttribute('data-original-id') || th.getAttribute('data-cloned-from');
 
-  if (!thId) {
-    thId = 'th-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9);
-    th.id = thId;
+  // Функция для навешивания клика на ячейку (TD)
+  function attachCellAction(td, originalThId, cellValue, colName) {
+    var actions = componentsWithActions[originalThId];
+    if (!actions) return;
+
+    var actionInfo = actions.find(function(a) { return a.wzComp.action === 'OPEN_DASHBOARD'; });
+    if (!actionInfo) return;
+
+    td.style.cursor = 'pointer';
+    // Добавляем эффект при наведении для наглядности
+    td.onmouseenter = function() { this.style.backgroundColor = 'rgba(65, 112, 255, 0.1)'; };
+    td.onmouseleave = function() { this.style.backgroundColor = ''; };
+
+    td.onclick = function(e) {
+      e.stopPropagation();
+      if (window.WZ && typeof window.WZ.sendOpenDashboard === 'function') {
+        var mappingValues = [];
+        var params = actionInfo.wzComp.parameters || [];
+
+        params.forEach(function(param) {
+          var targetCol = param.columnName;
+          // Если параметр экшена совпадает с текущей колонкой — берем значение ячейки
+          // Иначе пытаемся найти в атрибутах (если маппинг сложный)
+          var value = (targetCol === colName || targetCol === config.columnName)
+                      ? cellValue
+                      : td.getAttribute('data-' + targetCol);
+
+          if (value !== undefined && value !== null) {
+            mappingValues.push({
+              dashboardParameterId: param.dashboardParameterId,
+              columnName: targetCol,
+              mappingValueString: String(value)
+            });
+          }
+        });
+
+        console.log('🚀 Table Cell Click: Opening dashboard', actionInfo.wzComp.targetId, mappingValues);
+        window.WZ.sendOpenDashboard(actionInfo.wzComp.targetId, 'OPEN_DASHBOARD', mappingValues);
+      }
+    };
   }
 
-  // Сохраняем оригинальный индекс ДО клонирования
   var originalColumnIndex = Array.from(headerRow.children).indexOf(th);
+  var numColumns = Array.isArray(data[0]) ? data[0].length : 1;
 
-  // Мультимаппинг: определяем количество колонок
-  var numColumns = data.length === 0 ? 1 : (Array.isArray(data[0]) ? data[0].length : 1);
-  console.log('th: Processing', numColumns, 'column(s) for', thId);
-
-  // Удаляем существующие клоны этого th
   var existingClones = headerRow.querySelectorAll('[data-cloned-from="' + thId + '"]');
   existingClones.forEach(function(clone) { clone.remove(); });
 
-  // Скрываем оригинал и делаем его шаблоном
   th.style.display = 'none';
   th.setAttribute('data-is-template', 'true');
-  th.setAttribute('data-original-column-index', originalColumnIndex);
 
-  // Создаём клоны th для каждой колонки
   var createdThs = [];
   for (var colIdx = 0; colIdx < numColumns; colIdx++) {
     var thClone = th.cloneNode(true);
     thClone.removeAttribute('id');
     thClone.setAttribute('data-cloned-from', thId);
-    thClone.setAttribute('data-column-index', colIdx);
     thClone.style.display = '';
 
-    // Определяем имя колонки
     var colName = config && config.columnName ?
       (Array.isArray(config.columnName) ? config.columnName[colIdx] : config.columnName) :
       'Column ' + (colIdx + 1);
 
-    // Обновляем текст заголовка в клоне
     var thContentSpan = thClone.querySelector('.th-content span');
-    if (thContentSpan) {
-      thContentSpan.textContent = colName;
-    } else {
-      var sortBtn = thClone.querySelector('.sort-btn');
-      if (sortBtn) {
-        var updated = false;
-        thClone.childNodes.forEach(function(node) {
-          if (node.nodeType === 3) {
-            node.textContent = colName + ' ';
-            updated = true;
-          }
-        });
-        if (!updated) {
-          var textNode = document.createTextNode(colName + ' ');
-          thClone.insertBefore(textNode, sortBtn);
-        }
-      } else {
-        thClone.textContent = colName;
-      }
-    }
+    if (thContentSpan) thContentSpan.textContent = colName;
+    else thClone.textContent = colName;
 
     createdThs.push(thClone);
   }
 
-  // Вставляем клоны на место оригинального th
   var insertReference = th.nextSibling;
   createdThs.forEach(function(thClone) {
-    if (insertReference) {
-      headerRow.insertBefore(thClone, insertReference);
-    } else {
-      headerRow.appendChild(thClone);
-    }
+    if (insertReference) headerRow.insertBefore(thClone, insertReference);
+    else headerRow.appendChild(thClone);
   });
 
-  // Обрабатываем данные tbody для каждой колонки
   var rows = Array.from(tbody.querySelectorAll('tr'));
-  var existingRowCount = rows.length;
-
-  // Удаляем старые td на месте оригинальной колонки
   rows.forEach(function(row) {
     var cells = Array.from(row.querySelectorAll('td'));
-    if (cells[originalColumnIndex]) {
-      cells[originalColumnIndex].remove();
-    }
+    if (cells[originalColumnIndex]) cells[originalColumnIndex].remove();
   });
 
   for (var colIdx = 0; colIdx < numColumns; colIdx++) {
-    // Извлекаем данные для текущей колонки
-    var columnData = data.map(function(row) {
-      if (Array.isArray(row)) {
-        var cellData = row[colIdx];
-        if (typeof cellData === 'object' && cellData !== null) {
-          return cellData.values ? cellData.values[0] : (cellData.value || Object.values(cellData)[0] || '-');
-        }
-        return cellData != null ? String(cellData) : '-';
-      } else if (typeof row === 'object' && row !== null) {
-        return row.values ? row.values[0] : (row.value || Object.values(row)[0] || '-');
-      }
-      return row != null ? String(row) : '-';
-    });
-
+    var colName = Array.isArray(config.columnName) ? config.columnName[colIdx] : config.columnName;
     var targetColumnIndex = originalColumnIndex + colIdx;
 
-    // Заполняем существующие строки
-    for (var rowIdx = 0; rowIdx < existingRowCount; rowIdx++) {
+    for (var rowIdx = 0; rowIdx < rows.length; rowIdx++) {
       var targetRow = rows[rowIdx];
-      var cells = Array.from(targetRow.querySelectorAll('td'));
+      var cellData = data[rowIdx] ? (Array.isArray(data[rowIdx]) ? data[rowIdx][colIdx] : data[rowIdx]) : '-';
 
-      // Значение для этой ячейки (данные или прочерк)
-      var cellValue = rowIdx < columnData.length ? columnData[rowIdx] : '-';
+      var textVal = '-';
+      if (typeof cellData === 'object' && cellData !== null) {
+          textVal = cellData.values ? cellData.values[0] : (cellData.value || Object.values(cellData)[0] || '-');
+      } else {
+          textVal = cellData != null ? String(cellData) : '-';
+      }
 
       var newCell = document.createElement('td');
-      newCell.textContent = cellValue;
+      newCell.textContent = textVal;
 
-      // Вставляем на правильную позицию
-      if (cells[targetColumnIndex]) {
-        targetRow.insertBefore(newCell, cells[targetColumnIndex]);
+      // СОХРАНЯЕМ ДАННЫЕ В АТРИБУТЫ
+      newCell.setAttribute('data-value', textVal);
+      if (colName) {
+        var safeKey = String(colName).replace(/[^a-zA-Z0-9_-]/g, '');
+        newCell.setAttribute('data-' + safeKey, textVal);
+      }
+
+      // НАВЕШИВАЕМ ЭКШЕН ПЕРЕХОДА (на базе ID заголовка)
+      attachCellAction(newCell, thId, textVal, colName);
+
+      var currentCells = Array.from(targetRow.querySelectorAll('td'));
+      if (currentCells[targetColumnIndex]) {
+        targetRow.insertBefore(newCell, currentCells[targetColumnIndex]);
       } else {
-        // Добавляем недостающие пустые ячейки если нужно
-        while (cells.length < targetColumnIndex) {
-          var emptyCell = document.createElement('td');
-          emptyCell.textContent = '-';
-          targetRow.appendChild(emptyCell);
-          cells.push(emptyCell);
-        }
         targetRow.appendChild(newCell);
       }
     }
   }
 
-  // Делаем таблицу адаптивной с горизонтальным скроллом
-  var tableWrapper = table.parentElement;
-  if (tableWrapper && tableWrapper.classList.contains('table-wrapper')) {
-    tableWrapper.style.overflowX = 'auto';
-    tableWrapper.style.maxWidth = '100%';
-  } else {
-    table.style.display = 'block';
-    table.style.overflowX = 'auto';
-    table.style.maxWidth = '100%';
-  }
-
-  // Устанавливаем минимальную ширину для всех th и td
+  // Стилизация
   var allThs = headerRow.querySelectorAll('th:not([data-is-template="true"])');
-  allThs.forEach(function(header) {
-    header.style.minWidth = '100px';
-    header.style.whiteSpace = 'nowrap';
-  });
-
-  rows.forEach(function(row) {
-    var cells = row.querySelectorAll('td');
-    cells.forEach(function(cell) {
-      cell.style.minWidth = '100px';
-      cell.style.whiteSpace = 'nowrap';
-    });
-  });
+  allThs.forEach(function(h) { h.style.minWidth = '100px'; h.style.whiteSpace = 'nowrap'; });
+  tbody.querySelectorAll('td').forEach(function(c) { c.style.minWidth = '100px'; c.style.whiteSpace = 'nowrap'; });
 
   if (typeof initTableSortStandalone === 'function') {
     setTimeout(function() { initTableSortStandalone(); }, 50);
