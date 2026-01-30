@@ -362,6 +362,10 @@ export const TabEditor: React.FC<TabEditorProps> = ({
                 overlay.style.inset = "0";
                 overlay.style.zIndex = "9999";
                 overlay.style.pointerEvents = "none";
+                canvasEl.parentElement?.style.setProperty(
+                  "--gjs-canvas-top",
+                  "0px",
+                );
                 canvasEl.parentElement.appendChild(overlay);
                 drop(overlay);
                 overlayRef.current = overlay;

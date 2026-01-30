@@ -16,6 +16,7 @@ import { store } from "@/src/store/store";
 import { putConfElementAction } from "@/src/store/actions/ScriptBlockDraft/putConfElementAction";
 import { updateElementTabDraftAction } from "@/src/store/actions/ScriptBlockDraft/updateElementTabDraftAction";
 import { ConfigurationSectionsComponent } from "../ScriptWizard/ScriptConfigComponent/ScriptConfigComponent";
+import { ConfigurationSectionsSidebar } from "./ConfigurationSectionsSidebar/ConfigurationSectionsSidebar";
 
 export const CreateFlowchartBlockView = ({
   create,
@@ -146,15 +147,17 @@ export const CreateFlowchartBlockView = ({
           isOpen={showConfigSidebar}
           targetSection="CONFIGURATION"
         />*/}
-        <ConfigurationSectionsComponent
-          sections={scriptBlockDraft?.configurationSections || null}
-          scriptBlockDraftId={scriptBlockDraft?.draftId}
-          onClose={() => setShowConfig(false)}
-          mode={configMode}
-          type="CONFIGURATION"
-          isOpen={showConfig}
-          targetSection="CONFIGURATION"
-        />
+        {configMode === "CENTER" && (
+          <ConfigurationSectionsComponent
+            sections={scriptBlockDraft?.configurationSections || null}
+            scriptBlockDraftId={scriptBlockDraft?.draftId}
+            onClose={() => setShowConfig(false)}
+            mode={configMode}
+            type="CONFIGURATION"
+            isOpen={showConfig}
+            targetSection="CONFIGURATION"
+          />
+        )}
         {showSettingSidebar && blockData && (
           <div
             style={{
@@ -171,6 +174,17 @@ export const CreateFlowchartBlockView = ({
           </div>
         )}
         <div className="flex flex-row shrink min-h-0">
+          {configMode === "RIGHT" && (
+            <ConfigurationSectionsSidebar
+              sections={scriptBlockDraft?.configurationSections || null}
+              scriptBlockDraftId={scriptBlockDraft?.draftId}
+              onClose={() => setShowConfig(false)}
+              mode={configMode}
+              type="CONFIGURATION"
+              isOpen={showConfig}
+              targetSection="CONFIGURATION"
+            />
+          )}
           <ComponentsSidebar />
         </div>
         <ConfigModeModal
