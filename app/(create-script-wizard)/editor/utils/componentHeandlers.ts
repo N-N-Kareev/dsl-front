@@ -574,6 +574,7 @@ export const HANDLER_TEMPLATES = {
     }
   }
 }`,
+
   'checkbox-label': `function(element, data, config) {
     if (!element || !data || data.length === 0) return;
     var checkboxGroup = element.closest('[data-component-type="checkbox-group"]');
@@ -582,119 +583,139 @@ export const HANDLER_TEMPLATES = {
   }`,
 
   'checkbox-group': `function(element, data, config) {
-    if (!element || !data || data.length === 0) return;
+  if (!element || !data || data.length === 0) return;
 
-    var wrapper = element.querySelector('.checkbox-wrapper');
-    if (!wrapper) return;
+  var wrapper = element.querySelector('.checkbox-wrapper');
+  if (!wrapper) return;
 
-    var container = element;
-    var isOriginal = !wrapper.hasAttribute('data-cloned');
+  var container = element;
+  var numColumns = Array.isArray(data[0]) ? data[0].length : 1;
 
-    if (isOriginal && data.length > 1) {
-      var existingClones = container.querySelectorAll('.checkbox-wrapper[data-cloned="true"]');
-      existingClones.forEach(function(clone) { clone.remove(); });
+  // --- Функция для экшена на Label ---
+  function attachLabelAction(labelEl, groupId, cellValue, colName) {
+    var actions = componentsWithActions[groupId];
+    if (!actions) return;
 
-      var originalDisplay = window.getComputedStyle(wrapper).display;
-      if (originalDisplay === 'none') originalDisplay = 'flex';
+    // Ищем экшен конкретно для компонента checkbox-label
+    var actionInfo = actions.find(function(a) { 
+      return a.componentType === 'checkbox-label' && a.wzComp.action === 'OPEN_DASHBOARD'; 
+    });
 
-      var clones = [];
-      data.forEach(function(row, index) {
-        var labelText = 'Checkbox';
-        var isChecked = false;
+    if (actionInfo && window.WZ && typeof window.WZ.sendOpenDashboard === 'function') {
+      labelEl.style.cursor = 'pointer';
+      
+      labelEl.onclick = function(e) {
+        e.stopPropagation();
+        var mappingValues = [];
+        var params = actionInfo.wzComp.parameters || [];
 
-        if (Array.isArray(row)) {
-          var firstValue = row[0];
-          if (typeof firstValue === 'object' && firstValue !== null) {
-            if (firstValue.values && Array.isArray(firstValue.values)) {
-              labelText = firstValue.values[0] || 'Checkbox';
-            } else {
-              labelText = firstValue.value || firstValue.name || Object.values(firstValue)[0] || 'Checkbox';
-            }
-          } else {
-            labelText = firstValue != null ? String(firstValue) : 'Checkbox';
+        params.forEach(function(param) {
+          var targetCol = param.columnName;
+          // Если параметр совпадает с текущей колонкой - берем текст метки
+          // Иначе пытаемся найти в атрибутах
+          var value = (targetCol === colName || (config && targetCol === config.columnName))
+                      ? cellValue
+                      : labelEl.getAttribute('data-' + targetCol);
+
+          if (value !== undefined && value !== null) {
+            mappingValues.push({
+              dashboardParameterId: param.dashboardParameterId,
+              columnName: targetCol,
+              mappingValueString: String(value)
+            });
           }
-          if (row.length > 1) {
-             var secondValue = row[1];
-             if (typeof secondValue === 'object' && secondValue !== null) {
-               var checkValue = secondValue.values ? secondValue.values[0] : (secondValue.value || Object.values(secondValue)[0]);
-               isChecked = checkValue === true || checkValue === 'true' || checkValue === 1;
-             } else {
-               isChecked = secondValue === true || secondValue === 'true' || secondValue === 1;
-             }
-          }
-        }
+        });
 
-        var textVal = String(labelText);
+        console.log('🚀 Checkbox Label Transition:', mappingValues);
+        window.WZ.sendOpenDashboard(actionInfo.wzComp.targetId, 'OPEN_DASHBOARD', mappingValues);
+      };
+    }
+  }
 
-        var clone = wrapper.cloneNode(true);
-        clone.setAttribute('data-cloned', 'true');
-        clone.setAttribute('data-row-index', index);
-        clone.removeAttribute('id');
+  // --- Очистка ---
+  Array.from(container.querySelectorAll('.checkbox-column-group, .checkbox-wrapper[data-cloned="true"]'))
+       .forEach(function(el) { el.remove(); });
 
-        // [TRANSITION DATA]
-        clone.setAttribute('data-value', textVal);
-        if (config && config.columnName) {
-             var safeKey = config.columnName.replace(/[^a-zA-Z0-9_-]/g, '');
-             clone.setAttribute('data-' + safeKey, textVal);
-             if (clone.dataset) clone.dataset[safeKey] = textVal;
-        }
+  wrapper.style.display = 'none';
+  wrapper.setAttribute('data-is-template', 'true');
 
-        copyAllStylesDeep(wrapper, clone);
-        clone.style.setProperty('display', originalDisplay, 'important');
+  // --- МУЛЬТИМАППИНГ: Создание колонок ---
+  for (var colIdx = 0; colIdx < numColumns; colIdx++) {
+    var colName = (config && config.columnName && Array.isArray(config.columnName)) 
+                  ? config.columnName[colIdx] 
+                  : (config && config.columnName ? config.columnName : 'Column ' + (colIdx + 1));
 
-        var labelEl = clone.querySelector('.checkbox-label');
-        if (labelEl) labelEl.textContent = textVal;
+    // Создаем контейнер для текущей колонки данных
+    var groupDiv = document.createElement('div');
+    groupDiv.className = 'checkbox-column-group';
+    groupDiv.style.display = 'flex';
+    groupDiv.style.flexDirection = 'column';
+    groupDiv.style.gap = '10px';
+    groupDiv.style.marginRight = '20px'; // Отступ между колонками
+    groupDiv.setAttribute('data-column-index', colIdx);
 
-        var inputEl = clone.querySelector('.checkbox-input, input[type="checkbox"]');
-        if (inputEl) {
-          inputEl.checked = isChecked;
-          inputEl.removeAttribute('id');
-          var uniqueId = 'chk-' + index + '-' + Date.now();
-          inputEl.id = uniqueId;
-          if (labelEl) labelEl.setAttribute('for', uniqueId);
-
-          // [TRANSITION DATA INPUT]
-          inputEl.setAttribute('data-value', textVal);
-          if (config && config.columnName) {
-             var safeKey = config.columnName.replace(/[^a-zA-Z0-9_-]/g, '');
-             inputEl.setAttribute('data-' + safeKey, textVal);
-             if (inputEl.dataset) inputEl.dataset[safeKey] = textVal;
-          }
-        }
-        clones.push(clone);
-      });
-
-      wrapper.style.display = 'none';
-      wrapper.setAttribute('data-template', 'true');
-      clones.forEach(function(clone) {
-          container.appendChild(clone);
-          if (typeof setupComponentEvents === 'function') setupComponentEvents(clone, 'checkbox-group');
-      });
-
-    } else if (isOriginal && data.length === 1) {
-      wrapper.style.display = '';
-      wrapper.removeAttribute('data-template');
-      var row = data[0];
+    data.forEach(function(row, rowIndex) {
+      var cellData = Array.isArray(row) ? row[colIdx] : row;
       var labelText = 'Checkbox';
       var isChecked = false;
-      if (Array.isArray(row)) {
-         var firstValue = row[0];
-         labelText = firstValue != null ? String(firstValue) : 'Checkbox';
+
+      // Обработка данных (строка или объект)
+      if (typeof cellData === 'object' && cellData !== null) {
+        labelText = cellData.values ? cellData.values[0] : (cellData.value || cellData.name || 'Checkbox');
+        isChecked = cellData.checked === true || cellData.value === true || cellData.value === 1;
+      } else {
+        labelText = cellData != null ? String(cellData) : 'Checkbox';
+        isChecked = cellData === true || cellData === 'true' || cellData === 1;
       }
+
       var textVal = String(labelText);
+      var clone = wrapper.cloneNode(true);
+      clone.setAttribute('data-cloned', 'true');
+      clone.setAttribute('data-row-index', rowIndex);
+      clone.setAttribute('data-col-index', colIdx);
+      clone.removeAttribute('id');
+      clone.style.display = 'flex';
 
-      // [TRANSITION DATA]
-      element.setAttribute('data-value', textVal);
-      if (config && config.columnName) {
-           var safeKey = config.columnName.replace(/[^a-zA-Z0-9_-]/g, '');
-           element.setAttribute('data-' + safeKey, textVal);
-           if (element.dataset) element.dataset[safeKey] = textVal;
+      // Сохраняем значения в атрибуты (для экшенов и CSS)
+      clone.setAttribute('data-value', textVal);
+      if (colName) {
+        var safeKey = String(colName).replace(/[^a-zA-Z0-9_-]/g, '');
+        clone.setAttribute('data-' + safeKey, textVal);
       }
 
-      var labelEl = wrapper.querySelector('.checkbox-label');
-      if (labelEl) labelEl.textContent = textVal;
-    }
-  }`,
+      // Настройка Input и Label
+      var inputEl = clone.querySelector('.checkbox-input, input[type="checkbox"]');
+      var labelEl = clone.querySelector('.checkbox-label, label');
+
+      if (inputEl) {
+        inputEl.checked = isChecked;
+        var uniqueId = 'chk-' + colIdx + '-' + rowIndex + '-' + Math.floor(Math.random() * 1000);
+        inputEl.id = uniqueId;
+        inputEl.setAttribute('data-value', textVal);
+        
+        if (labelEl) {
+          labelEl.textContent = textVal;
+          labelEl.setAttribute('for', uniqueId);
+          
+          // ВАЖНО: Привязываем экшен перехода на Label
+          attachLabelAction(labelEl, container.id, textVal, colName);
+        }
+      }
+
+      copyAllStylesDeep(wrapper, clone);
+      groupDiv.appendChild(clone);
+    });
+
+    container.appendChild(groupDiv);
+  }
+
+  // Инициализация стандартных событий клика по чекбоксу (смена состояния)
+  if (typeof setupComponentEvents === 'function') {
+    container.querySelectorAll('.checkbox-wrapper[data-cloned="true"]').forEach(function(c) {
+      setupComponentEvents(c, 'checkbox-group');
+    });
+  }
+}`,
 
   tabs: `function(element, data, config) {
     if (!element || !data || data.length === 0) return;
