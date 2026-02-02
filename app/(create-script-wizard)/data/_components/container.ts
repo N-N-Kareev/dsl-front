@@ -46,18 +46,18 @@ export const Container: ComponentConfig = {
     </svg>`,
   traits: [],
   styles: `
-  
   .container-wrapper {
+    /* 1. Переменные, которые уже были в твоем стиле и конфиге */
     --order: 0;
     --flex-grow: 1;
     --flex-shrink: 1;
     --flex-basis: auto;
-    --align-self: stretch;
     --grid-column-start: auto;
     --grid-column-end: auto;
     --grid-row-start: auto;
     --grid-row-end: auto;
     --justify-self: start;
+    --align-self: stretch;
     --text-align: left;
     --position: relative; 
     --top: auto;
@@ -69,17 +69,39 @@ export const Container: ComponentConfig = {
     --grid-template-rows: 1fr;
     --column-gap: 0;
     --row-gap: 0;
-    --justify-items: stretch;
-    --justify-content: stretch;
-    --align-items: stretch;
+
+    /* 2. НЕДОСТАЮЩИЕ ПЕРЕМЕННЫЕ (для синхронизации с твоим styleConfig) */
+    /* В твоем конфиге эти свойства указаны без --, поэтому создаем для них мост */
+    --display: flex;
     --width: 100%;
-    --height: 100%;
+    --height: 100vh;
     --min-width: 50px;
     --min-height: 50px;
     --max-width: 100%;
     --max-height: 100%;
-    --display: flex;
     
+    --justify-content: stretch;
+    --align-items: stretch;
+    --justify-items: stretch;
+    --justify-self: start;
+    /* Добавляем алиасы для свойств, которые в конфиге указаны нативно */
+    /* GrapesJS запишет в инлайн стиль 'width: 100%', а мы заставим CSS приоритетно слушать это */
+
+    /* === ПРИМЕНЕНИЕ ВСЕХ СВОЙСТВ === */
+    
+    /* Flex/Grid контейнер */
+    display: var(--display);
+    justify-content: var(--justify-content);
+    align-items: var(--align-items);
+    justify-items: var(--justify-items);
+    justify-self: var(--justify-self);
+    
+    grid-template-columns: var(--grid-template-columns);
+    grid-template-rows: var(--grid-template-rows);
+    column-gap: var(--column-gap);
+    row-gap: var(--row-gap);
+
+    /* Дочерние элементы (Flex/Grid Children) */
     order: var(--order);
     flex-grow: var(--flex-grow);
     flex-shrink: var(--flex-shrink);
@@ -91,31 +113,24 @@ export const Container: ComponentConfig = {
     grid-row-start: var(--grid-row-start);
     grid-row-end: var(--grid-row-end);
     justify-self: var(--justify-self);
-    justify-items: var(--justify-items);
-    justify-content: var(--justify-content);
-    align-items: var(--align-items);
-    
-    text-align: var(--text-align);
+
+    /* Позиционирование и размеры */
     position: var(--position);
     top: var(--top);
     right: var(--right);
     bottom: var(--bottom);
     left: var(--left);
     z-index: var(--z-index);
-    
+    text-align: var(--text-align);
+
     width: var(--width);
     height: var(--height);
     min-width: var(--min-width);
     min-height: var(--min-height);
     max-width: var(--max-width);
     max-height: var(--max-height);
-    display: var(--display);
-    
-    grid-template-columns: var(--grid-template-columns);
-    grid-template-rows: var(--grid-template-rows);
-    column-gap: var(--column-gap);
-    row-gap: var(--row-gap);
-    
+
+    /* Базовое оформление */
     padding: 16px;
     box-sizing: border-box;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
@@ -129,51 +144,61 @@ export const Container: ComponentConfig = {
       function initializeContainer(model) {
         const wrapper = model.getEl();
         if (!wrapper) return;
+        
+        // Начальные стили, синхронизированные с твоим CSS и styleConfig
         const initialStyles = {
           'width': '100%',
           'height': '100%',
-          'min-width': '50px',
-          'min-height': '50px',
+          'display': 'flex',
+          'justify-content': 'stretch',
+          'align-items': 'stretch',
+          'justify-items': 'stretch',
+          'column-gap': '0',
+          'row-gap': '0',
+          'grid-template-columns': '1fr',
+          'grid-template-rows': '1fr',
+          'position': 'relative',
+          'text-align': 'left',
           '--order': '0',
           '--flex-grow': '1',
           '--flex-shrink': '1',
           '--flex-basis': 'auto',
           '--align-self': 'stretch',
+          '--justify-self': 'start',
           '--grid-column-start': 'auto',
           '--grid-column-end': 'auto',
           '--grid-row-start': 'auto',
           '--grid-row-end': 'auto',
-          '--justify-self': 'start',
-          '--text-align': 'left',
-          '--position': 'relative',
           '--top': 'auto',
           '--right': 'auto',
           '--bottom': 'auto',
           '--left': 'auto',
           '--z-index': 'auto',
-          '--grid-template-columns': '1fr',
-          '--grid-template-rows': '1fr',
-          '--column-gap': '0',
-          '--row-gap': '0',
-          '--justify-items': 'stretch',
-          '--justify-content': 'stretch',
-          '--align-items': 'stretch',
           '--min-width': '50px',
           '--min-height': '50px',
           '--max-width': '100%',
-          '--max-height': '100%',
-          '--display': 'flex'
+          '--max-height': '100%'
         };
+
         model.setStyle(initialStyles);
-        
-        Object.keys(initialStyles).forEach(property => {
-          wrapper.style.setProperty(property, initialStyles[property]);
-        });
-
-
+        applyStylesToElement(wrapper, initialStyles);
         ensureParentHeight(wrapper);
       }
 
+      // Вспомогательная функция для применения стилей и переменных
+      function applyStylesToElement(el, styles) {
+        Object.keys(styles).forEach(prop => {
+          const value = styles[prop];
+          if (prop.startsWith('--')) {
+            el.style.setProperty(prop, value);
+          } else {
+            // Маппим нативное свойство (например, width) в переменную (--width)
+            // Это обеспечит работу твоего CSS: width: var(--width)
+            el.style.setProperty('--' + prop, value);
+            el.style[prop] = value;
+          }
+        });
+      }
 
       function ensureParentHeight(element) {
         let current = element;
@@ -194,38 +219,28 @@ export const Container: ComponentConfig = {
         document.documentElement.style.height = '100%';
       }
 
-
       function updateContainer(model) {
         const wrapper = model.getEl();
         if (!wrapper) return;
 
-
         const styles = model.getStyle() || {};
-        
-        // Применяем стили
-        Object.keys(styles).forEach(property => {
-           // Если это CSS переменная, используем setProperty
-           if (property.startsWith('--')) {
-             wrapper.style.setProperty(property, styles[property]);
-           } else {
-             wrapper.style[property] = styles[property];
-           }
-        });
+        applyStylesToElement(wrapper, styles);
 
-
+        // Специфичная логика для высоты (viewport)
         if (!styles.height || styles.height === '100%') {
           wrapper.style.height = '100vh';
+          wrapper.style.setProperty('--height', '100vh');
         }
 
-
+        // Логика для ширины при ресайзе
         if (!wrapper.classList.contains('resizing')) {
           const currentWidth = styles.width || wrapper.style.width;
           if (!currentWidth || currentWidth === '100%' || currentWidth.includes('%')) {
             wrapper.style.width = '100%';
+            wrapper.style.setProperty('--width', '100%');
           }
         }
       }
-
 
       model.on('loaded', () => {
         setTimeout(() => {
@@ -233,7 +248,6 @@ export const Container: ComponentConfig = {
           updateContainer(model);
         }, 100);
       });
-
 
       model.on('change:style', () => {
         setTimeout(() => updateContainer(model), 10);
@@ -316,7 +330,7 @@ export const Container: ComponentConfig = {
           {
             id: 'justify-self',
             name: 'Justify Self',
-            property: 'justify-self',
+            property: '--justify-self',
             type: 'radio',
             default: 'start',
             options: [
@@ -563,32 +577,28 @@ export const Container: ComponentConfig = {
             name: 'Start Column',
             property: '--grid-column-start',
             type: 'number',
-            default: 'auto',
-            units: ['%', 'px', 'rem', 'vw', 'fr']
+            default: '1'
           },
           {
             id: 'grid-column-end',
             name: 'End Column',
             property: '--grid-column-end',
             type: 'number',
-            default: 'auto',
-            units: ['%', 'px', 'rem', 'vw', 'fr']
+            default: '1'
           },
           {
             id: 'grid-row-start',
             name: 'Start Row',
             property: '--grid-row-start',
             type: 'number',
-            default: 'auto',
-            units: ['%', 'px', 'rem', 'vw', 'fr']
+            default: '1'
           },
           {
             id: 'grid-row-end',
             name: 'End Row',
             property: '--grid-row-end',
             type: 'number',
-            default: 'auto',
-            units: ['%', 'px', 'rem', 'vw', 'fr']
+            default: '1'
           },
           {
             id: 'justify-self',

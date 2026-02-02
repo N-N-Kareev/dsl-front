@@ -824,5 +824,41 @@ export const GridStyleField: React.FC<GridStyleFieldProps> = ({
     );
   }
 
+  if (
+    propId === 'grid-column-start' ||
+    propId === 'grid-column-end' ||
+    propId === 'grid-row-start' ||
+    propId === 'grid-row-end'
+  ) {
+    return (
+      <Box sx={{ width: '100%' }}>
+        <TextField
+          value={value || ''}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder='auto'
+          size='small'
+          type='number'
+          sx={{
+            ...textFieldSx,
+            width: '100%',
+            '& input::-webkit-outer-spin-button, & input::-webkit-inner-spin-button':
+              { '-webkit-appearance': 'none', margin: 0 },
+            '& input[type=number]': { '-moz-appearance': 'textfield' }
+          }}
+          InputProps={{
+            endAdornment: (
+              <InputAdornment position='end'>
+                {renderArrows((d) => {
+                  const current = parseInt(value) || 0;
+                  const next = d === 'up' ? current + 1 : current - 1;
+                  onChange(next.toString());
+                })}
+              </InputAdornment>
+            )
+          }}
+        />
+      </Box>
+    );
+  }
   return null;
 };
