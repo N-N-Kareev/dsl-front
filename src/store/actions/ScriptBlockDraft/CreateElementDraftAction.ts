@@ -12,10 +12,6 @@ export interface CreateElementPayload {
 export const createElementDraftAction =
   ({ scriptBlockDraftId, tabId, element }: CreateElementPayload) =>
   async (dispatch: AppDispatch) => {
-    console.log(
-      "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!ELEMENT createElementDraftAction",
-      element,
-    );
     try {
       const data = await createElementTabDraftRequest(
         element,

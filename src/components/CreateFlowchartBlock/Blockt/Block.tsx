@@ -96,97 +96,6 @@ export const Block = ({
     }
   }, [drop]);
 
-  const handleMouseDown = (e: React.MouseEvent, id: string) => {
-    e.preventDefault();
-    e.stopPropagation();
-
-    const startX = e.clientX;
-    const startY = e.clientY;
-    const element = elements.find((el) => el.draftId === id);
-    if (!element) return;
-
-    const initialX = element.x;
-    const initialY = element.y;
-
-    const onMouseMove = (moveEvent: MouseEvent) => {
-      const deltaX = moveEvent.clientX - startX;
-      const deltaY = moveEvent.clientY - startY;
-
-      const newX = Math.max(
-        0,
-        Math.min(containerSize.width - element.width, initialX + deltaX),
-      );
-      const newY = Math.max(
-        0,
-        Math.min(containerSize.height - element.height, initialY + deltaY),
-      );
-
-      const elRight = newX + element.width;
-      const elBottom = newY + element.height;
-
-      const newContainerWidth = Math.min(
-        window.innerWidth - 100,
-        Math.max(containerSize.width, elRight),
-      );
-      const newContainerHeight = Math.min(
-        window.innerHeight - 200,
-        Math.max(containerSize.height, elBottom),
-      );
-
-      const updated = elements.map((el) =>
-        el.draftId === id
-          ? {
-              ...el,
-              x: newX,
-              y: newY,
-            }
-          : el,
-      );
-
-      // Обновляем контейнер, если элемент выходит за пределы
-      if (
-        newContainerWidth !== containerSize.width ||
-        newContainerHeight !== containerSize.height
-      ) {
-        setContainerSize({
-          width: newContainerWidth,
-          height: newContainerHeight,
-        });
-      }
-
-      onUpdateElements(updated);
-    };
-
-    const onMouseUp = () => {
-      window.removeEventListener("mousemove", onMouseMove);
-      window.removeEventListener("mouseup", onMouseUp);
-    };
-
-    window.addEventListener("mousemove", onMouseMove);
-    window.addEventListener("mouseup", onMouseUp);
-  };
-
-  const handleDoubleClick = (e: React.MouseEvent, id: string) => {
-    e.preventDefault();
-    e.stopPropagation();
-
-    if (containerRef.current) {
-      const containerRect = containerRef.current.getBoundingClientRect();
-
-      setContextMenu({
-        x: e.clientX - containerRect.left,
-        y: e.clientY - containerRect.top,
-        elementId: id,
-      });
-    }
-  };
-
-  const deleteElement = (id: string) => {
-    const updated = elements.filter((el) => el.draftId !== id);
-    onUpdateElements(updated);
-    setContextMenu(null);
-  };
-
   const handleResize = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
@@ -371,20 +280,7 @@ export const Block = ({
               className="relative"
               onMouseEnter={() => setShowTooltip(true)}
               onMouseLeave={() => setShowTooltip(false)}
-            >
-              {/* <div className="w-5 h-5 flex items-center justify-center cursor-pointer ml-1">
-                <InfoOutlinedIcon sx={{ fontSize: 18 }} />
-              </div>
-              {showTooltip && (
-                <div className="absolute top-full left-1/2 -translate-x-1/2 mt-1 px-2 py-1 text-black text-xs rounded shadow whitespace-nowrap z-50">
-                  <TypographyMontserrat400>
-                    {scriptBlockDraft.content
-                      ? scriptBlockDraft.content.text
-                      : "Описание отсутствует"}
-                  </TypographyMontserrat400>
-                </div>
-              )} */}
-            </div>
+            ></div>
 
             <div className="ml-auto flex gap-2 items-center">
               <div
@@ -491,46 +387,6 @@ export const Block = ({
                 overflow: "hidden",
               }}
             >
-              {/* {elements.map((el) => (
-                <div
-                  key={el.draftId}
-                  style={{
-                    position: "absolute",
-                    top: el.y,
-                    left: el.x,
-                    width: el.width,
-                    height: el.height,
-                  }}
-                >
-                  <div
-                    onMouseDown={(e) => handleMouseDown(e, el.draftId)}
-                    onDoubleClick={(e) => handleDoubleClick(e, el.draftId)}
-                    className="cursor-grab relative"
-                    style={{ width: "100%", height: "100%" }}
-                  >
-                    <iframe
-                      src={getIframeUrl(el)}
-                      title={el.type}
-                      style={{
-                        width: "100%",
-                        height: "100%",
-                        border: "none",
-                        pointerEvents: "none",
-                      }}
-                    />
-                    <div
-                      style={{
-                        position: "absolute",
-                        top: 0,
-                        left: 0,
-                        width: "100%",
-                        height: "100%",
-                        pointerEvents: "none",
-                      }}
-                    />
-                  </div>
-                </div>
-              ))} */}
               {scriptBlockDraft.blockSections?.length > 0 ? (
                 <BlockEditorCanvas
                   sectionId={scriptBlockDraft.blockSections?.[0]?.draftId || ""}
@@ -542,24 +398,6 @@ export const Block = ({
                   targetSection="BLOCK"
                 />
               ) : null}
-
-              {/* {contextMenu && (
-                <div
-                  className="absolute border border-gray-300 rounded shadow z-50"
-                  style={{
-                    top: contextMenu.y,
-                    left: contextMenu.x,
-                    backgroundColor: " #3D3AB8",
-                  }}
-                >
-                  <button
-                    onClick={() => deleteElement(contextMenu.elementId)}
-                    className="p-2 hover:bg-blue-100 w-full text-left flex flex-row gap-2"
-                  >
-                    🗑 <TypographyMontserrat400>Delete</TypographyMontserrat400>
-                  </button>
-                </div>
-              )} */}
               <div
                 onMouseDown={(e) => handleResize(e)}
                 className="absolute cursor-nwse-resize z-50 resize-handle"
