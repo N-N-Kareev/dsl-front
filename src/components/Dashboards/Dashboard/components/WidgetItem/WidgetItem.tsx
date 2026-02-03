@@ -280,7 +280,7 @@ const WidgetItem: React.FC<WidgetItemProps> = ({
         position: "relative",
         pointerEvents: "all",
         overflow: "hidden",
-        background: "rgba(255,255,255,0.1)",
+        background: "transparent",
         WebkitBackdropFilter: !viewMode ? "blur(6px)" : "none",
         borderRadius: 8,
         transition: "all 0.2s ease",

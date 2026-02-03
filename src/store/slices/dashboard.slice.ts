@@ -377,6 +377,9 @@ export const dashboardSlice = createSlice({
         state.widgetGenerator = null;
       }
     },
+    clearWidgetGenerator: (state) => {
+      state.widgetGenerator = null;
+    },
   },
 });
 

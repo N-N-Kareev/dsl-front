@@ -92,7 +92,7 @@ const WidgetFilterTabTable = ({
   }, [findWidgetMapping]);
 
   const isEmptyFilter = (f: any) =>
-    f && !f.dashboardParameterDraftId && !f.compareType && !f.value;
+    !f || (!f.dashboardParameterDraftId && !f.compareType && !f.value);
 
   const onFilterConjunctionType = () => {
     setFilterConjunctionType((prev) => {
@@ -133,7 +133,11 @@ const WidgetFilterTabTable = ({
     setFilterMapping((prev) =>
       prev.map((f) =>
         f.id === id
-          ? { id, type: "BY_PARAMETER", dashboardParameterDraftId }
+          ? {
+              ...f,
+              type: "BY_PARAMETER",
+              dashboardParameterDraftId: dashboardParameterDraftId || undefined,
+            }
           : f,
       ),
     );
@@ -146,7 +150,7 @@ const WidgetFilterTabTable = ({
   ) => {
     setFilterMapping((prev) =>
       prev.map((f) =>
-        f.id === id ? { id, type: "BY_VALUE", compareType, value } : f,
+        f.id === id ? { ...f, type: "BY_VALUE", compareType, value } : f,
       ),
     );
   };
@@ -158,7 +162,7 @@ const WidgetFilterTabTable = ({
   ) => {
     setFilterMapping((prev) =>
       prev.map((f) =>
-        f.id === id ? { id, type: "BY_INDEX", compareType, value } : f,
+        f.id === id ? { ...f, type: "BY_INDEX", compareType, value } : f,
       ),
     );
   };
@@ -176,6 +180,22 @@ const WidgetFilterTabTable = ({
   const onlyFilterMapping =
     filterMapping.find((i) => i.type === activeFilter.label) ??
     filterMapping[0];
+
+  const buildFilteredPayload = () => {
+    if (filterConjunctionType) {
+      if (!onlyFilterMapping || isEmptyFilter(onlyFilterMapping)) {
+        return [];
+      }
+      const { id, ...rest } = onlyFilterMapping;
+      return [rest];
+    }
+
+    const filtered = filterMapping
+      .filter((f) => !isEmptyFilter(f))
+      .map(({ id, ...rest }) => rest);
+
+    return filtered.length ? filtered : [];
+  };
 
   return (
     <div className="flex flex-col bg-dsl-dark">
@@ -357,11 +377,7 @@ const WidgetFilterTabTable = ({
             </BigLightBlueButton>
             <BigLightBlueButton
               onClick={() => {
-                const payload = filterConjunctionType
-                  ? onlyFilterMapping
-                    ? [{ ...onlyFilterMapping, id: undefined }]
-                    : []
-                  : filterMapping.map(({ id, ...rest }) => rest);
+                const payload = buildFilteredPayload();
 
                 store.dispatch(
                   updateWidgetDraftMappingAction(
