@@ -10,6 +10,10 @@ import "grapesjs/dist/css/grapes.min.css";
 
 import { WidgetTabEditor } from "./WidgetTabEditor";
 import { SectionDraft } from "@/src/store/counter/widgetDraftConfigurationsSlice";
+import {
+  TypographyMontserrat400,
+  TypographyMontserrat600,
+} from "@/src/styles/muiStyledGlobal";
 
 interface Props {
   section: SectionDraft;
@@ -39,16 +43,10 @@ export const WidgetConfigurationSection: React.FC<Props> = ({
   widgetTemplateDraftId,
 }) => {
   return (
-    <div
-      key={section.draftId}
-      className="flex mt-5 flex-col border"
-      style={{
-        borderColor: "#3D3AB8",
-      }}
-    >
+    <div key={section.draftId} className="flex mt-3 flex-col">
       <div
-        className="flex justify-between items-center px-4 py-2 border-b"
-        style={{ borderColor: "#3D3AB8" }}
+        className="flex justify-between items-center px-4 py-2"
+        style={{ borderColor: "#3c3ab830" }}
       >
         {ui.editingHeader ? (
           <input
@@ -73,7 +71,7 @@ export const WidgetConfigurationSection: React.FC<Props> = ({
           />
         ) : (
           <span
-            className="font-medium text-white cursor-pointer"
+            className="font-medium text-white cursor-pointer text-lg font-bold"
             onDoubleClick={() =>
               updateUI(section.draftId, {
                 editingHeader: true,
@@ -81,7 +79,9 @@ export const WidgetConfigurationSection: React.FC<Props> = ({
               })
             }
           >
-            {section.name || "No name"}
+            <TypographyMontserrat600>
+              {section.name || "No name"}
+            </TypographyMontserrat600>
           </span>
         )}
 
@@ -103,7 +103,7 @@ export const WidgetConfigurationSection: React.FC<Props> = ({
           <div
             className="overflow-hidden mt-2 p-4 resize"
             style={{
-              resize: "vertical",
+              resize: "none",
               borderColor: "#3D3AB8",
               borderTopWidth: "1px",
               position: "relative",
@@ -115,7 +115,7 @@ export const WidgetConfigurationSection: React.FC<Props> = ({
             <WidgetTabEditor
               sectionId={section.draftId}
               tabId={section.tabs[ui.activeTabIndex]?.draftId}
-              targetSection={targetSection}
+              //targetSection={targetSection}
               widgetTemplateDraftId={widgetTemplateDraftId}
             />
             <div

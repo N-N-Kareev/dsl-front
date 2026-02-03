@@ -30,7 +30,6 @@ import { getDashboardParameters } from "@/src/requests/Dashboard/getDashboardPar
 import { sanitizePath } from "@/src/helpers/basePrefix";
 import { createWidgetDraftRequest } from "@/src/requests/Mapping/createWidgetDraftRequest";
 
-// ✅ Функция генерации уникального имени
 function generateUniqueName(
   baseName: string,
   existingItems: { name: string }[],
@@ -50,7 +49,6 @@ function generateUniqueName(
   return nextIndex === 1 ? `${baseName}_1` : `${baseName}_${nextIndex}`;
 }
 
-// ✅ ПОЛНОСТЬЮ ПЕРЕРАБОТАННАЯ функция поиска оптимальной позиции
 function findOptimalPosition(
   widgets: DashboardWidget[],
   containerWidth: number,
@@ -66,7 +64,6 @@ function findOptimalPosition(
     minHeight,
   });
 
-  // Если виджетов нет - занимаем весь дашборд
   if (widgets.length === 0) {
     console.log("✅ Empty dashboard - using full size");
     return {
@@ -77,19 +74,16 @@ function findOptimalPosition(
     };
   }
 
-  // Проверяем, есть ли свободное пространство для виджета заданного размера
   const hasFreeSpace = (
     x: number,
     y: number,
     w: number,
     h: number,
   ): boolean => {
-    // Проверяем границы контейнера
     if (x + w > containerWidth || y + h > containerHeight) {
       return false;
     }
 
-    // Проверяем пересечение с существующими виджетами
     for (const widget of widgets) {
       const hasOverlap = !(
         x + w <= widget.x ||
@@ -106,7 +100,6 @@ function findOptimalPosition(
     return true;
   };
 
-  // Ищем самую большую свободную область
   let bestArea = 0;
   let bestPosition: { x: number; y: number; w: number; h: number } | null =
     null;
@@ -417,7 +410,6 @@ export const Dashboard = ({
     [],
   );
 
-  // ✅ ИСПРАВЛЕНО: Автоматическое добавление виджета с ДЕБАГОМ
   useEffect(() => {
     const addWidgetToDashboard = async () => {
       console.log("🔍 addWidgetToDashboard called", {
@@ -482,7 +474,6 @@ export const Dashboard = ({
 
           addedWidgetIdRef.current = widgetTemplateDraftId;
 
-          // ✅ КРИТИЧНО: Используем реальные размеры или размеры из dashboard
           const containerWidth = dashboardWidth || dashboard.modalWidth || 1920;
           const containerHeight =
             dashboardHeight || dashboard.modalHeight || 1080;
@@ -517,11 +508,9 @@ export const Dashboard = ({
             optimalPosition.y,
             optimalPosition.w,
             optimalPosition.h,
-            undefined,
-            undefined,
+            "",
+            "",
           );
-
-          console.log("✅ Widget draft created:", content);
 
           const widget: DashboardWidget = {
             id: crypto.randomUUID(),
@@ -540,8 +529,6 @@ export const Dashboard = ({
             w: optimalPosition.w,
             h: optimalPosition.h,
           };
-
-          console.log("🎯 Final widget object:", widget);
 
           // Добавляем виджет на дашборд
           dispatch(dashboardActions.addWidget(widget));
@@ -590,8 +577,8 @@ export const Dashboard = ({
     widgetName,
     tempDashboard?.draftId,
     dashboard?.sessionId,
-    dashboard?.modalWidth, // ✅ Добавлено
-    dashboard?.modalHeight, // ✅ Добавлено
+    dashboard?.modalWidth,
+    dashboard?.modalHeight,
     dashboardWidth,
     dashboardHeight,
     dispatch,
@@ -599,7 +586,6 @@ export const Dashboard = ({
     searchParams,
   ]);
 
-  // ✅ Сброс флага при переходе на другой дашборд
   useEffect(() => {
     widgetAddedRef.current = false;
     addedWidgetIdRef.current = null;

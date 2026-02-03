@@ -7,7 +7,6 @@ import { DndProvider } from "react-dnd";
 import { HTML5Backend } from "react-dnd-html5-backend";
 import { SettingSidebar } from "./SettingSideBar/SettingSidebar";
 import { ConfigModeModal } from "./ConfigModeModel/ConfigModeModel";
-import { ConfigurationModalSidebar } from "./ConfigurationModalSidebar/ConfigurationModalSidebar";
 import {
   ScriptBlockDraft,
   TabElement,

@@ -83,10 +83,10 @@ export const WidgetView = ({
           }}
         >
           <WidgetConfigurationSectionsComponent
-            isOpen
-            mode="CENTER"
-            onClose={() => {}}
-            type="CONFIGURATION"
+            //isOpen
+            //mode="CENTER"
+            //onClose={() => {}}
+            //type="CONFIGURATION"
             targetSection="CONFIGURATION"
             widgetTemplateMappingDraftId={widgetTemplateMappingDraftId}
             widgetTemplateDraftId={widgetTemplateDraft.draftId}

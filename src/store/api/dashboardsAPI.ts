@@ -189,7 +189,7 @@ export const dashboardsAPI = baseAPI.injectEndpoints({
       invalidatesTags: ["Dashboards", "Dashboard"],
     }),
     getAllDashboards: builder.query<GetAllResponseBody, GetAllArgs>({
-      query: ({ departmentId, page = 1, size = 10 }) => ({
+      query: ({ departmentId, page = 0, size = 10 }) => ({
         url: "/dashboards",
         method: "GET",
         params: { departmentId, page, size },

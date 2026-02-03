@@ -3,24 +3,16 @@
 import React, { useEffect, useState } from "react";
 import classNames from "classnames";
 import AddIcon from "@mui/icons-material/Add";
-import CloseIcon from "@mui/icons-material/Close";
 
 import { store } from "@/src/store/store";
 import { WidgetConfigurationSection } from "./WidgetConfigurationSection";
 import { createSectionWidgetTemplateDraftConfigurationsAction } from "@/src/store/actions/WidgetTemplateDraftConfigurations/createSectionWidgetTemplateDraftConfigurationsAction";
 import { deleteSectionWidgetTemplateDraftConfigurationsAction } from "@/src/store/actions/WidgetTemplateDraftConfigurations/deleteSectionWidgetTemplateDraftConfigurationsAction";
-import { createTabWidgetTemplateDraftConfigurationsAction } from "@/src/store/actions/WidgetTemplateDraftConfigurations/createTabWidgetTemplateDraftConfigurationsAction";
-import { deleteTabWidgetTemplateDraftConfigurationsAction } from "@/src/store/actions/WidgetTemplateDraftConfigurations/deleteTabWidgetTemplateDraftConfigurationsAction";
-import { updateTabWidgetTemplateDraftConfigurationsAction } from "@/src/store/actions/WidgetTemplateDraftConfigurations/updateTabWidgetTemplateDraftConfigurationsAction";
 import { updateSectionWidgetTemplateDraftConfigurationsAction } from "@/src/store/actions/WidgetTemplateDraftConfigurations/updateSectionWidgetTemplateDraftConfigurationsAction";
 import { SectionDraft } from "@/src/store/counter/widgetDraftConfigurationsSlice";
 
 interface ConfigurationSectionsSidebarProps {
   sections: SectionDraft[] | null;
-  mode: "CENTER" | "RIGHT" | "SCRIPT_WIZARD";
-  onClose?: () => void;
-  type: "CONFIGURATION" | "BLOCK";
-  isOpen?: boolean;
   targetSection: "CONFIGURATION" | "BLOCK";
   widgetTemplateDraftId: string;
   widgetTemplateMappingDraftId?: string;
@@ -38,10 +30,6 @@ export const WidgetConfigurationSectionsComponent: React.FC<
   ConfigurationSectionsSidebarProps
 > = ({
   sections,
-  mode,
-  onClose,
-  type,
-  isOpen,
   targetSection,
   widgetTemplateDraftId,
   widgetTemplateMappingDraftId,
@@ -66,12 +54,11 @@ export const WidgetConfigurationSectionsComponent: React.FC<
     setSectionUIStates(initialUI);
   }, [sections]);
 
-  const updateUI = (id: string, updates: Partial<SectionUIState>) => {
-    setSectionUIStates((prev) => ({
-      ...prev,
-      [id]: { ...prev[id], ...updates },
-    }));
-  };
+  useEffect(() => {
+    if (sections && sections.length < 1) {
+      addSection();
+    }
+  }, [sections]);
 
   const addSection = () => {
     if (!widgetTemplateDraftId) return;
@@ -101,6 +88,13 @@ export const WidgetConfigurationSectionsComponent: React.FC<
     }
   };
 
+  const updateUI = (id: string, updates: Partial<SectionUIState>) => {
+    setSectionUIStates((prev) => ({
+      ...prev,
+      [id]: { ...prev[id], ...updates },
+    }));
+  };
+
   const deleteSection = (sectionId: string) => {
     if (!widgetTemplateDraftId) return;
     store.dispatch(
@@ -125,45 +119,34 @@ export const WidgetConfigurationSectionsComponent: React.FC<
     );
   };
 
-  if (!isOpen && type === "CONFIGURATION") return null;
+  //if (!isOpen && type === "CONFIGURATION") return null;
   return (
     <div
       className="relative flex-1 overflow-hidden"
       style={{
-        maxWidth: "100%",
-        padding: "40px",
+        maxWidth: "50vw",
+        maxHeight: "40vh",
       }}
     >
       <div
         className={classNames(
           "text-white bg-[#2E2BA1] flex-col z-50 overflow-y-auto",
-          mode === "RIGHT" && "w-[26vw] h-[94vh] border-l border-white/20",
-          mode === "CENTER" &&
-            "fixed top-1/2 left-1/2 w-[60vw] transform -translate-x-1/2 -translate-y-1/2 rounded-lg shadow-lg border border-white/20",
-          mode === "SCRIPT_WIZARD" &&
-            "w-full h-full overflow-y-auto rounded-lg",
+
+          "fixed top-1/2 left-1/2 w-[60vw] transform -translate-x-1/2 -translate-y-1/2 shadow-lg ",
         )}
         style={{
-          borderColor: "#3D3AB8",
-          minHeight: "738px",
-          minWidth: "700px",
+          borderColor: "#3c3ab859",
+          height: "500px",
+          width: "500px",
           maxWidth: "80vw",
-          maxHeight: "65%",
+          maxHeight: "65vh",
           overflow: "auto",
-          resize: mode === "SCRIPT_WIZARD" ? "vertical" : "both",
           scrollbarWidth: "none",
-          padding: "0px 10px",
+          padding: "0px 30px",
+          borderBottomLeftRadius: "7px",
+          borderBottomRightRadius: "7px",
         }}
       >
-        <div className="flex items-center justify-between h-45 px-4 py-4 sticky top-0 bg-[#2E2BA1] z-10">
-          <h2 className="text-lg font-semibold">Configuration</h2>
-          {type === "CONFIGURATION" && (
-            <button onClick={onClose} className="text-white hover:opacity-70">
-              <CloseIcon />
-            </button>
-          )}
-        </div>
-
         {sections?.map((section) => {
           const ui = sectionUIStates[section.draftId];
           if (!ui) return null;
