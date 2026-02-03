@@ -609,32 +609,28 @@ export const SingleButtonConfig: ComponentConfig = {
             name: 'Start Column',
             property: '--grid-column-start',
             type: 'number',
-            default: 'auto',
-            units: ['%', 'px', 'rem', 'vw', 'fr']
+            default: '1'
           },
           {
             id: 'grid-column-end',
             name: 'End Column',
             property: '--grid-column-end',
             type: 'number',
-            default: 'auto',
-            units: ['%', 'px', 'rem', 'vw', 'fr']
+            default: '1'
           },
           {
             id: 'grid-row-start',
             name: 'Start Row',
             property: '--grid-row-start',
             type: 'number',
-            default: 'auto',
-            units: ['%', 'px', 'rem', 'vw', 'fr']
+            default: '1'
           },
           {
             id: 'grid-row-end',
             name: 'End Row',
             property: '--grid-row-end',
             type: 'number',
-            default: 'auto',
-            units: ['%', 'px', 'rem', 'vw', 'fr']
+            default: '1'
           },
           {
             id: 'justify-self',
