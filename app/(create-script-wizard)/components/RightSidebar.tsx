@@ -4,7 +4,7 @@ import {
   SelectorsProvider,
   StylesProvider,
   TraitsProvider,
-  useEditorMaybe // [1] ИЗМЕНЕНО: Импортируем безопасный хук
+  useEditorMaybe
 } from '@grapesjs/react';
 import Tab from '@mui/material/Tab';
 import Tabs from '@mui/material/Tabs';
@@ -44,20 +44,16 @@ export default function RightSidebar({
   onTabChange
 }: RightSidebarProps) {
   const theme = useTheme();
-  // [2] ИЗМЕНЕНО: Используем useEditorMaybe вместо useEditor
   const editor = useEditorMaybe();
   const isSmallScreen = useMediaQuery(theme.breakpoints.down(1700));
 
   const [viewMode, setViewMode] = useState<string>('Basic');
 
-  // 1. Авто-переключение и сброс при выборе компонента на холсте
   useEffect(() => {
-    // Эта проверка спасет от ошибок, пока редактор грузится
     if (!editor) return;
 
     const handleComponentChange = () => {
       setViewMode('Basic');
-      // Если пользователь в блоках (1), переключаем на стили (0)
       if (activeTab !== 0) {
         onTabChange(0);
       }
@@ -69,7 +65,6 @@ export default function RightSidebar({
     };
   }, [editor, activeTab, onTabChange]);
 
-  // 2. Сброс режима при переключении вкладок пользователем вручную
   useEffect(() => {
     if (activeTab === 0) {
       setViewMode('Basic');
@@ -124,7 +119,6 @@ export default function RightSidebar({
                 justifyContent: 'center'
               }}
             >
-              {/* SVG иконка стилей */}
               <svg
                 width={isSmallScreen && activeTab === 1 ? '20' : '25'}
                 height={isSmallScreen && activeTab === 1 ? '20' : '24'}
@@ -156,7 +150,6 @@ export default function RightSidebar({
                 justifyContent: 'center'
               }}
             >
-              {/* SVG иконка блоков */}
               <svg
                 width={isSmallScreen && activeTab === 1 ? '16' : '19'}
                 height={isSmallScreen && activeTab === 1 ? '16' : '18'}
