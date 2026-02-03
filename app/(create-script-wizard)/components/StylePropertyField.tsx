@@ -23,7 +23,7 @@ import type {
   PropertySlider,
   PropertyStack
 } from 'grapesjs';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { FlexStyleField } from './FlexStyleField';
 import { GridStyleField } from './GridStyleField';
@@ -82,61 +82,76 @@ export default function StylePropertyField({
   const valueString = hasValue ? value : '';
   const propId = prop.getId();
 
+  //@ts-ignore
   const units = prop.getUnits?.() || [];
   const extendedUnits = [...units, '-'];
   const hasUnits = extendedUnits.length > 1;
 
   const extractValueAndUnit = (val: unknown) => {
     const str = String(val ?? '');
+
     if (str.toLowerCase() === 'auto' || str === '') {
       return { value: '', unit: '-' };
     }
-    const match = str.match(/^(-?\d*\.?\d*)(\D+)?$/);
-    if (match && match[1]) {
-      return { value: match[1], unit: match[2] || units[0] || '-' };
+
+    const match = str.match(/^(-?\d*\.?\d+)(.*)$/);
+
+    if (match) {
+      const numValue = match[1];
+      const unitValue = match[2] || units[0] || '-';
+      return { value: numValue, unit: unitValue };
     }
-    return { value: '', unit: '-' };
+
+    return { value: str, unit: '-' };
   };
 
   const { value: extractedValue, unit: selectedUnit } =
     extractValueAndUnit(valueString);
   const [currentValue, setCurrentValue] = useState<string>(extractedValue);
   const [currentUnit, setCurrentUnit] = useState<string>(selectedUnit);
+  const isTyping = useRef(false);
 
   useEffect(() => {
-    const { value, unit } = extractValueAndUnit(valueString);
-    setCurrentValue(value);
-    setCurrentUnit(unit);
+    if (!isTyping.current) {
+      const { value, unit } = extractValueAndUnit(valueString);
+      setCurrentValue(value);
+      setCurrentUnit(unit);
+    }
   }, [valueString]);
 
   const handleNumberChange = (ev: React.ChangeEvent<HTMLInputElement>) => {
     const newValue = ev.target.value;
+
+    if (currentUnit === '-') return;
+
+    isTyping.current = true;
     setCurrentValue(newValue);
+
     if (newValue === '') {
-      setCurrentUnit('-');
       handleChange('auto');
-      setCurrentValue('auto');
-    } else if (currentUnit === '-') {
-      handleChange('auto');
-      setCurrentValue('auto');
     } else {
       handleChange(newValue + currentUnit);
     }
+
+    setTimeout(() => {
+      isTyping.current = false;
+    }, 10);
   };
 
   const handleUnitChange = (ev: React.ChangeEvent<{ value: unknown }>) => {
     const newUnit = ev.target.value as string;
     setCurrentUnit(newUnit);
+    isTyping.current = false;
+
     if (newUnit === '-') {
-      setCurrentValue('auto');
+      setCurrentValue('');
       handleChange('auto');
-    } else if (currentValue) {
-      handleChange(currentValue + newUnit);
     } else {
-      handleChange('0' + newUnit);
+      const val = currentValue && currentValue !== 'auto' ? currentValue : '0';
+      setCurrentValue(val);
+      handleChange(val + newUnit);
     }
   };
-
   const handleUnitCycle = (direction: 'up' | 'down') => {
     const step = 1;
     let newValue = parseFloat(currentValue) || 0;
@@ -518,7 +533,7 @@ export default function StylePropertyField({
     inputToRender = (
       <TextField
         type={currentUnit === '-' ? 'text' : 'number'}
-        value={currentValue}
+        value={currentUnit === '-' ? 'auto' : currentValue}
         onChange={handleNumberChange}
         style={{
           background: 'rgba(255, 255, 255, 0.1)',
@@ -548,6 +563,7 @@ export default function StylePropertyField({
           }
         }}
         InputProps={{
+          readOnly: currentUnit === '-',
           endAdornment: (
             <InputAdornment
               position='end'
@@ -560,6 +576,7 @@ export default function StylePropertyField({
             >
               <Select
                 value={currentUnit}
+                //@ts-ignore
                 onChange={handleUnitChange}
                 variant='outlined'
                 disableUnderline
@@ -706,11 +723,9 @@ export default function StylePropertyField({
     return <>{inputToRender}</>;
   }
 
-  // --- Исправление: Принудительный Full Width для Grid Template ---
   const isFullWidth =
     prop.isFull() ||
     ['grid-template-columns', 'grid-template-rows'].includes(propId);
-  // -------------------------------------------------------------
 
   return (
     <div
