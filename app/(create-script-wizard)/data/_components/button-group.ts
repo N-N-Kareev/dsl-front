@@ -19,7 +19,7 @@ export const Button: ComponentConfig = {
         // Настройки для первой кнопки
         traits: [
           {
-            name: 'name',
+            name: 'text',
             value: 'Enter text' // ✅ Вернул Enter text
           },
           {
@@ -252,8 +252,10 @@ export const Button: ComponentConfig = {
       type: 'repeater',
       name: 'buttons-list',
       label: 'Manage Buttons',
-      itemId: 'custom-button-item',
-      itemLabel: 'text',
+
+      // Конфигурация для RepeaterTrait:
+      itemId: 'custom-button-item', // Создаем элементы типа 'custom-button-item'
+      itemLabel: 'text', // В инпуте редактируем трейт 'text'
       defaultLabel: 'Enter text'
     },
     {
