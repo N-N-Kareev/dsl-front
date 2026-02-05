@@ -1,4 +1,3 @@
-// components/traits/RepeaterTrait.tsx
 import React, { useEffect, useState, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { useEditor } from '@grapesjs/react';
