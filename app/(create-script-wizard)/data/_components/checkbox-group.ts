@@ -18,8 +18,9 @@ export const CheckboxGroup: ComponentConfig = {
     components: [
       {
         type: 'single-checkbox',
-        traits: [{ name: 'label', value: 'Check-box' }],
+        // ✅ Удаляем traits, пишем сразу в attributes
         attributes: {
+          text: 'Check-box',
           data: 'false'
         }
       }
@@ -30,33 +31,40 @@ export const CheckboxGroup: ComponentConfig = {
     <path d="M7 12L10 15L17 8" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
     <path d="M7 7H7.01" stroke="white" stroke-width="2" stroke-linecap="round"/>
     <path d="M7 17H7.01" stroke="white" stroke-width="2" stroke-linecap="round"/>
-  </svg>`, // Иконка группы
+  </svg>`,
 
   traits: [
     {
-      type: 'repeater', // Используем ваш кастомный трейт RepeaterTrait
+      type: 'repeater',
       name: 'checkbox-list',
       label: 'Manage Checkboxes',
-
-      // Конфигурация для RepeaterTrait:
-      itemId: 'single-checkbox', // Тип создаваемых компонентов
-      itemLabel: 'label', // Имя трейда, который редактируется в инпуте (текст чекбокса)
-      defaultLabel: 'New Checbox' // Дефолтный текст при добавлении
-      // itemIcon: 'icon' - если у чекбокса была бы иконка, можно добавить
+      itemId: 'single-checkbox',
+      // ✅ Должно быть 'text' (согласно вашим логам "Updating: ... text")
+      itemLabel: 'text',
+      defaultLabel: 'New Checkbox'
     },
 
-    // 2. Групповые настройки
     {
+      id: 'group-direction',
       type: 'select',
       name: 'group-direction',
       label: 'Direction',
       changeProp: true,
       options: [
-        { id: 'row', name: 'Horizontal' },
-        { id: 'column', name: 'Vertical' }
+        {
+          id: 'row',
+          name: 'Horizontal',
+          value: ''
+        },
+        {
+          id: 'column',
+          name: 'Vertical',
+          value: ''
+        }
       ]
     },
     {
+      id: 'group-gap',
       type: 'number',
       name: 'group-gap',
       label: 'Gap (px)',
@@ -96,7 +104,7 @@ export const CheckboxGroup: ComponentConfig = {
         if (!model || typeof model.getEl !== 'function') return;
         const el = model.getEl();
         
-        // Получаем значения трейтов или пропсов (changeProp: true пишет в props)
+        // Получаем значения трейтов (логика gap/direction)
         const direction = model.get('group-direction') || 'row'; 
         const gap = model.get('group-gap') || 10;
 
@@ -104,11 +112,13 @@ export const CheckboxGroup: ComponentConfig = {
             el.style.flexDirection = direction;
             el.style.gap = gap + 'px';
         }
+        
+        // Логика обработки атрибутов данных (data_type, data, table_role)
+        // Так как traits для них нет, мы просто гарантируем, что они есть в модели
+        // (Они уже заданы в content.attributes, но при желании здесь можно добавить динамику)
     }
 
-    // Инициализация
     if (typeof model !== 'undefined') {
-        // Слушаем изменения свойств, так как changeProp: true
         model.on('change:group-direction change:group-gap', () => updateGroup(model));
         setTimeout(() => updateGroup(model), 0);
     }

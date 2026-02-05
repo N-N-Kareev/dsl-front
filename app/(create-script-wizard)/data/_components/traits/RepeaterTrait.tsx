@@ -185,7 +185,14 @@ export const RepeaterTrait = ({ trait }) => {
     propName: string,
     value: string
   ) => {
-    console.log('🔄 Updating:', id, propName);
+    console.log(
+      '🔄 Updating component:',
+      id,
+      'Property:',
+      propName,
+      'Value:',
+      value
+    );
 
     const container = getItemsContainer();
     if (!container) return;
@@ -193,11 +200,16 @@ export const RepeaterTrait = ({ trait }) => {
     const child = container.components().models.find((c) => c.getId() === id);
     if (!child) return;
 
+    // 1. Обновляем трейт (если он есть)
     const childTrait = child.getTrait(propName);
     if (childTrait) {
       childTrait.setValue(value);
     }
 
+    // 2. Всегда обновляем атрибут (это то, что слушает наш скрипт в Checkbox через change:attributes)
+    child.addAttributes({ [propName]: value });
+
+    // 3. Специальная логика для ИКОНКИ
     if (propName === iconTraitName) {
       let imageComponent =
         child.findType('image-icon')[0] ||
@@ -207,37 +219,27 @@ export const RepeaterTrait = ({ trait }) => {
       if (imageComponent) {
         imageComponent.setAttributes({ src: value });
         imageComponent.set('src', value);
-
-        const imgEl = imageComponent.getEl();
-        if (imgEl) {
-          imgEl.setAttribute('src', value);
-          imgEl.src = value;
-        }
-
-        if (imageComponent.view) {
-          imageComponent.view.render();
-        }
+        if (imageComponent.view) imageComponent.view.render();
       }
-
-      child.setAttributes({ [propName]: value });
     }
 
+    // 4. Специальная логика для ТЕКСТА (label/text)
     if (propName === labelTraitName) {
-      const textComp = child.find('.button-label')[0];
+      // Пытаемся найти вложенный элемент для текста (для кнопок с .button-label)
+      const textComp =
+        child.find('.button-label')[0] || child.find('.checkbox-label')[0];
+
       if (textComp) {
-        if (textComp.is('text')) {
-          textComp.set('content', value);
-        } else {
-          const inner = textComp.components().models[0];
-          if (inner && inner.is('text')) {
-            inner.set('content', value);
-          } else {
-            textComp.components(value);
-          }
-        }
+        textComp.set('content', value);
+        if (textComp.view) textComp.view.render();
+      } else {
+        // Если вложенного компонента нет, обновляем контент самого элемента
+        child.set('content', value);
       }
-      child.setAttributes({ value });
     }
+
+    // ВАЖНО: Принудительно триггерим событие, чтобы скрипт во фрейме сработал
+    child.trigger('change:attributes');
   };
 
   const handleAdd = () => {
@@ -248,11 +250,12 @@ export const RepeaterTrait = ({ trait }) => {
 
     const newComponent = container.append({
       type: childType,
-      [labelTraitName]: labelToAdd,
-      [iconTraitName]: newItemIcon,
       attributes: {
-        [iconTraitName]: newItemIcon
-      }
+        [labelTraitName]: labelToAdd, // записываем 'text'
+        [iconTraitName]: newItemIcon // записываем 'data' или 'selectIcon'
+      },
+      [labelTraitName]: labelToAdd,
+      [iconTraitName]: newItemIcon
     })[0];
 
     if (newComponent && newItemIcon) {
