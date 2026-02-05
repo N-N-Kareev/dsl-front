@@ -17,6 +17,8 @@ import { publishScriptBlockDraftRequest } from "@/src/requests/ScriptBlockDraft/
 // import { store } from "@/src/store/store";
 import { ScriptDraft } from "@/src/store/counter/scriptDraft";
 import { getScriptBlockDraftAction } from "@/src/store/actions/ScriptBlockDraft/getScriptBlockDraftAction";
+import { store } from "@/src/store/store";
+import { selectElement } from "@/src/store/slices/selectedElementSlice";
 
 export const ScriptWizardSubHeader = ({
   name,
@@ -39,6 +41,7 @@ export const ScriptWizardSubHeader = ({
   const handleSave = async () => {
     try {
       publishScriptBlockDraftRequest(scriptDraft.draftId, name);
+      store.dispatch(selectElement(null));
       router.back();
     } catch (err) {
       console.error("Error saving script:", err);
@@ -82,7 +85,13 @@ export const ScriptWizardSubHeader = ({
         </div>
       ) : ( */}
       <div className="flex gap-3">
-        <Button onClick={() => router.back()} color="secondary">
+        <Button
+          onClick={() => {
+            store.dispatch(selectElement(null));
+            router.back();
+          }}
+          color="secondary"
+        >
           Back
         </Button>
         <Button disabled={isLoadingCreate} onClick={handleSave}>

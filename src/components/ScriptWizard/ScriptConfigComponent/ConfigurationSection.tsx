@@ -233,10 +233,9 @@ export const ConfigurationSection: React.FC<Props> = ({
             updateUI(section.draftId, { autoHeight: h });
           }}
         >
-          {/* ✅ КРИТИЧЕСКИ ВАЖНО: Рендерим ВСЕ табы, но показываем только активный */}
           {section.tabs.map((tab, index) => (
             <div
-              key={tab.draftId} // ✅ Стабильный key на основе tabId
+              key={tab.draftId}
               style={{
                 display: ui.activeTabIndex === index ? "flex" : "none",
                 flexDirection: "column",

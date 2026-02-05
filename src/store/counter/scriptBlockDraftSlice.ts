@@ -136,6 +136,10 @@ export const scriptBlockDraftSlice = createSlice({
     },
     getScriptBlockDraft: (state, action: PayloadAction<ScriptBlockDraft>) => {
       const { payload } = action;
+      console.log(
+        "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!SCRIPT BLOCK DRAFT REDUCER",
+        payload,
+      );
       return (state = payload);
     },
     updateTabNameLocal: (

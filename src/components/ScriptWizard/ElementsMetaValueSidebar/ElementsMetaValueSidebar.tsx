@@ -32,12 +32,11 @@ export function ElementsMetaValueSidebar() {
         element.draftId,
         element.x,
         element.y,
-        undefined,
         element.name,
         element.width,
         element.height,
         { ...element.metadata, [key]: value },
-        element.value,
+        //element.value,
       ),
     );
   };
@@ -49,15 +48,17 @@ export function ElementsMetaValueSidebar() {
         element.draftId,
         element.x,
         element.y,
-        undefined,
         element.name,
         element.width,
         element.height,
-        element.metadata,
+        //element.metadata,
         { ...element.value, [key]: value },
+        //undefined,
       ),
     );
   };
+
+  console.log("Rendering ElementsMetaValueSidebar for element:", element);
 
   return (
     <div
@@ -71,43 +72,45 @@ export function ElementsMetaValueSidebar() {
       >
         Element Settings
       </TypographyMontserrat400>
-
-      {/* METADATA */}
-      {Object.entries(element.metadata).map(([key, val]) => (
-        <div
-          key={key}
-          className="p-2 rounded hover:bg-gray-600 flex flex-col gap-2"
-        >
-          <TypographyMontserrat400 fontSize="14px">
-            {key}
-          </TypographyMontserrat400>
-          <RenderField
-            type={element.type}
-            keyProp={key}
-            value={val}
-            onChange={handleChangeMetadata}
-          />
-        </div>
-      ))}
-
+      METADATA
+      {element?.metadata
+        ? Object?.entries(element?.metadata)?.map(([key, val]) => (
+            <div
+              key={key}
+              className="p-2 rounded hover:bg-gray-600 flex flex-col gap-2"
+            >
+              <TypographyMontserrat400 fontSize="14px">
+                {key}
+              </TypographyMontserrat400>
+              <RenderField
+                type={element.type}
+                keyProp={key}
+                value={val}
+                onChange={handleChangeMetadata}
+              />
+            </div>
+          ))
+        : null}
       {/* VALUE */}
-      {Object.entries(element.value).map(([key, val]) => (
-        <div
-          key={key}
-          className="p-2 rounded hover:bg-gray-600 flex flex-col gap-2"
-          // style={{ backgroundColor: "#191e26" }}
-        >
-          <TypographyMontserrat400 fontSize="14px">
-            {key}
-          </TypographyMontserrat400>
-          <RenderField
-            type={element.type}
-            keyProp={key}
-            value={val}
-            onChange={handleChangeValue}
-          />
-        </div>
-      ))}
+      {element?.value
+        ? Object?.entries(element?.value)?.map(([key, val]) => (
+            <div
+              key={key}
+              className="p-2 rounded hover:bg-gray-600 flex flex-col gap-2"
+              // style={{ backgroundColor: "#191e26" }}
+            >
+              <TypographyMontserrat400 fontSize="14px">
+                {key}
+              </TypographyMontserrat400>
+              <RenderField
+                type={element.type}
+                keyProp={key}
+                value={val}
+                onChange={handleChangeValue}
+              />
+            </div>
+          ))
+        : null}
     </div>
   );
 }

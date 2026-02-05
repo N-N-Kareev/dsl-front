@@ -1,16 +1,16 @@
-import { openSnackBarAction } from '../store/actions/openSnackBar';
-import { SnackType } from '../store/counter/snackBarSlice';
-import { store } from '../store/store';
+import { openSnackBarAction } from "../store/actions/openSnackBar";
+import { SnackType } from "../store/counter/snackBarSlice";
+import { store } from "../store/store";
 
 export const getDashboardsRequest = async (
   page: number,
   departmentId: string,
   groupId?: string,
   size?: number,
-  setLoading?: React.Dispatch<React.SetStateAction<boolean>>
+  setLoading?: React.Dispatch<React.SetStateAction<boolean>>,
 ) => {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
-  const accessToken = sessionStorage.getItem('accessToken');
+  const accessToken = sessionStorage.getItem("accessToken");
   const redirectUrl = String(process.env.NEXT_PUBLIC_REDIRECT_URL);
 
   const updatedPage = page - 1;
@@ -20,7 +20,7 @@ export const getDashboardsRequest = async (
     return null;
   } else {
     const headers = {
-      Authorization: `Bearer ${accessToken}`
+      Authorization: `Bearer ${accessToken}`,
     };
 
     try {
@@ -33,9 +33,9 @@ export const getDashboardsRequest = async (
             ? `${API_URL}/dashboards?departmentId=${departmentId}&size=${size}&page=${updatedPage}`
             : `${API_URL}/dashboards?departmentId=${departmentId}&size=10&page=${updatedPage}`,
         {
-          method: 'GET',
-          headers
-        }
+          method: "GET",
+          headers,
+        },
       );
 
       const data = await response.json();
@@ -48,7 +48,11 @@ export const getDashboardsRequest = async (
       }
     } catch (e) {
       store.dispatch(
-        openSnackBarAction(SnackType.error, 'Oops, something went wrong!', true)
+        openSnackBarAction(
+          SnackType.error,
+          "Oops, something went wrong!",
+          true,
+        ),
       );
       return console.log(e);
     }

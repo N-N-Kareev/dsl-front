@@ -7,7 +7,6 @@ import { DndProvider } from "react-dnd";
 import { HTML5Backend } from "react-dnd-html5-backend";
 import { SettingSidebar } from "./SettingSideBar/SettingSidebar";
 import { ConfigModeModal } from "./ConfigModeModel/ConfigModeModel";
-import { ConfigurationModalSidebar } from "./ConfigurationModalSidebar/ConfigurationModalSidebar";
 import {
   ScriptBlockDraft,
   TabElement,
@@ -16,6 +15,7 @@ import { store } from "@/src/store/store";
 import { putConfElementAction } from "@/src/store/actions/ScriptBlockDraft/putConfElementAction";
 import { updateElementTabDraftAction } from "@/src/store/actions/ScriptBlockDraft/updateElementTabDraftAction";
 import { ConfigurationSectionsComponent } from "../ScriptWizard/ScriptConfigComponent/ScriptConfigComponent";
+import { ConfigurationSectionsSidebar } from "./ConfigurationSectionsSidebar/ConfigurationSectionsSidebar";
 
 export const CreateFlowchartBlockView = ({
   create,
@@ -35,9 +35,9 @@ export const CreateFlowchartBlockView = ({
     setBlockData(scriptBlockDraft);
   }, [scriptBlockDraft]);
   const [showSettingSidebar, setShowSettingSidebar] = useState(false);
-  const [showModal, setShowModal] = useState(false);
   const [configMode, setConfigMode] = useState<"RIGHT" | "CENTER">("CENTER");
-  const [showConfigSidebar, setShowConfigSidebar] = useState(false);
+  const [showModeModal, setShowModeModal] = useState(false);
+  const [showConfig, setShowConfig] = useState(false);
 
   const toggleSettingSidebar = () => {
     setShowSettingSidebar((prev) => !prev);
@@ -119,8 +119,8 @@ export const CreateFlowchartBlockView = ({
               onDropElement={addElement}
               onUpdateElements={updateElements}
               toggleSettingSidebar={toggleSettingSidebar}
-              onOpenModal={() => setShowModal(true)}
-              openConfiguration={() => setShowConfigSidebar(true)}
+              onOpenModal={() => setShowModeModal(true)}
+              openConfiguration={() => {}}
             />
           </div>
         </div>
@@ -137,7 +137,7 @@ export const CreateFlowchartBlockView = ({
             }))
           }
         /> */}
-        <ConfigurationSectionsComponent
+        {/* <ConfigurationSectionsComponent
           sections={scriptBlockDraft?.configurationSections || null}
           scriptBlockDraftId={scriptBlockDraft?.draftId}
           onClose={() => setShowConfigSidebar(false)}
@@ -145,7 +145,18 @@ export const CreateFlowchartBlockView = ({
           type="CONFIGURATION"
           isOpen={showConfigSidebar}
           targetSection="CONFIGURATION"
-        />
+        />*/}
+        {configMode === "CENTER" && (
+          <ConfigurationSectionsComponent
+            sections={scriptBlockDraft?.configurationSections || null}
+            scriptBlockDraftId={scriptBlockDraft?.draftId}
+            onClose={() => setShowConfig(false)}
+            mode={configMode}
+            type="CONFIGURATION"
+            isOpen={showConfig}
+            targetSection="CONFIGURATION"
+          />
+        )}
         {showSettingSidebar && blockData && (
           <div
             style={{
@@ -161,12 +172,29 @@ export const CreateFlowchartBlockView = ({
             />
           </div>
         )}
-        <ComponentsSidebar />
+        <div className="flex flex-row shrink min-h-0">
+          {configMode === "RIGHT" && (
+            <ConfigurationSectionsSidebar
+              sections={scriptBlockDraft?.configurationSections || null}
+              scriptBlockDraftId={scriptBlockDraft?.draftId}
+              onClose={() => setShowConfig(false)}
+              mode={configMode}
+              type="CONFIGURATION"
+              isOpen={showConfig}
+              targetSection="CONFIGURATION"
+            />
+          )}
+          <ComponentsSidebar />
+        </div>
         <ConfigModeModal
-          isOpen={showModal}
+          isOpen={showModeModal}
           mode={configMode}
           onChangeMode={setConfigMode}
-          onClose={() => setShowModal(false)}
+          onClose={() => setShowModeModal(false)}
+          onOk={() => {
+            setShowModeModal(false);
+            setShowConfig(true);
+          }}
         />
       </div>
     </DndProvider>
