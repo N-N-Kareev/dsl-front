@@ -6,6 +6,7 @@ interface ConfigModeModalProps {
   mode: "RIGHT" | "CENTER";
   onChangeMode: (mode: "RIGHT" | "CENTER") => void;
   onClose: () => void;
+  onOk: () => void;
 }
 
 export const ConfigModeModal: React.FC<ConfigModeModalProps> = ({
@@ -13,6 +14,7 @@ export const ConfigModeModal: React.FC<ConfigModeModalProps> = ({
   mode,
   onChangeMode,
   onClose,
+  onOk,
 }) => {
   if (!isOpen) return null;
 
@@ -59,6 +61,15 @@ export const ConfigModeModal: React.FC<ConfigModeModalProps> = ({
             />
             <TypographyMontserrat400>Centre Modal</TypographyMontserrat400>
           </label>
+        </div>
+
+        <div className="flex justify-end gap-3">
+          <button
+            className="px-4 py-2 rounded bg-blue-600 text-white"
+            onClick={onOk}
+          >
+            OK
+          </button>
         </div>
       </div>
     </div>

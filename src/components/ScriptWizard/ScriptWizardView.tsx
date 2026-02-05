@@ -18,7 +18,7 @@ export default function ScriptWizardView() {
 
   return (
     <DndProvider backend={HTML5Backend}>
-      <div className="flex flex-row h-full shrink overflow-hidden min-h-0">
+      <div className="flex flex-row h-screen overflow-hidden">
         <div className="flex flex-col w-full overflow-hidden">
           <ScriptWizardSubHeader
             name={scriptDraft.name || ""}
@@ -28,9 +28,12 @@ export default function ScriptWizardView() {
             <ScriptWizardBlock />
           </div>
         </div>
-        <div className="flex flex-row h-full shrink min-h-0">
-          <ComponentsSidebar />
-          {selectedElementId ? <ElementsMetaValueSidebar /> : null}
+        <div className="flex flex-row shrink min-h-0">
+          {selectedElementId ? (
+            <ElementsMetaValueSidebar />
+          ) : (
+            <ComponentsSidebar />
+          )}
         </div>
       </div>
     </DndProvider>

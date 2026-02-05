@@ -17,6 +17,7 @@ import { ConfigurationSection, SectionUIState } from "./ConfigurationSection";
 import { useSearchParams } from "next/navigation";
 import { openSnackBarAction } from "@/src/store/actions/openSnackBar";
 import { SnackType } from "@/src/store/counter/snackBarSlice";
+import { selectElement } from "@/src/store/slices/selectedElementSlice";
 
 interface ConfigurationSectionsSidebarProps {
   scriptBlockDraftId?: string | null;
@@ -139,7 +140,7 @@ export const ConfigurationSectionsComponent: React.FC<
   }, [sections]);
 
   useEffect(() => {
-    if (blockMode === "create" && sections?.length === 0) {
+    if (blockMode === "create" || sections?.length === 0) {
       if (!scriptBlockDraftId) return;
       const nextIndex = getNextIndexForSections(sections);
       store.dispatch(
@@ -182,6 +183,7 @@ export const ConfigurationSectionsComponent: React.FC<
       return;
     }
     store.dispatch(deleteSectionDraftAction(scriptBlockDraftId, sectionId));
+    store.dispatch(selectElement(null));
   };
 
   const deleteTab = (tabId: string) => {
@@ -206,7 +208,6 @@ export const ConfigurationSectionsComponent: React.FC<
         ),
       );
       return;
-      return;
     }
 
     // Находим индекс удаляемой вкладки
@@ -224,6 +225,7 @@ export const ConfigurationSectionsComponent: React.FC<
 
     // Затем удаляем вкладку из стора
     store.dispatch(deleteTabDraftAction(scriptBlockDraftId, tabId));
+    store.dispatch(selectElement(null));
   };
 
   const renameTab = (
@@ -269,11 +271,18 @@ export const ConfigurationSectionsComponent: React.FC<
   if (!isOpen && type === "CONFIGURATION") return null;
 
   return (
-    <div className="relative flex-1 overflow-hidden" style={{ padding: 40 }}>
+    <div
+      className={classNames(
+        "relative overflow-hidden",
+        mode === "RIGHT" ? "fixed inset-0 z-40" : "flex-1",
+      )}
+      style={mode === "RIGHT" ? { height: "100vh" } : { padding: 40 }}
+    >
       <div
         className={classNames(
           "text-white bg-[#2E2BA1] flex flex-col z-50 w-full h-full hide-scrollbar",
-          mode === "RIGHT" && "w-[26vw] h-[94vh] border-l border-white/20",
+          mode === "RIGHT" &&
+            "absolute right-0 top-0 h-full w-[26vw] border-l border-white/20",
           mode === "CENTER" &&
             "fixed top-1/2 left-1/2 w-[60vw] transform -translate-x-1/2 -translate-y-1/2 shadow-lg border border-white/20",
           mode === "SCRIPT_WIZARD" &&
@@ -281,10 +290,11 @@ export const ConfigurationSectionsComponent: React.FC<
         )}
         style={{
           borderColor: "#3D3AB8",
-          maxHeight: "95%",
-          // resize: mode === "SCRIPT_WIZARD" ? "vertical" : "both",
-          // height: sections && sections?.length > 1 ? "100%" : "auto",
-          height: "auto",
+          ...(mode !== "RIGHT" && {
+            maxHeight: "95%",
+            maxWidth: mode === "SCRIPT_WIZARD" ? "100%" : "50%",
+            height: "auto",
+          }),
         }}
       >
         <div className="flex items-center justify-between px-4 py-4 sticky top-0 bg-[#2E2BA1] z-10">

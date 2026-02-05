@@ -6,6 +6,7 @@ export interface BaseGrapeComponent {
   type: string;
   label: string;
   category: string;
+  script?: string;
 }
 
 // Календарь (сложный компонент)
@@ -60,7 +61,7 @@ export interface UIComponent extends BaseGrapeComponent {
 export type SimpleGrapeComponent = BaseGrapeComponent;
 
 // Универсальный тип для всех компонентов
-export type AnyGrapeComponent = SimpleGrapeComponent | UIComponent;
+export type AnyGrapeComponent = UIComponent | SimpleGrapeComponent;
 
 // Состояние
 interface GrapeComponentsState {

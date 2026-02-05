@@ -50,7 +50,7 @@ export const updateElementTabDraftRequest = async (
         store.dispatch(openSnackBarAction(SnackType.error, data.message, true));
       }
     } catch (e) {
-      return console.log(e);
+      return console.error(e);
     }
   }
 };

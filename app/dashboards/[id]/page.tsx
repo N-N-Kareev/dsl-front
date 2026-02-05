@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { use, useEffect } from 'react';
 import { DashboardView } from '@/app/dashboards/[id]/dashboard.view';
 import classNames from 'classnames';
 import { useParams, useSearchParams } from 'next/navigation';
@@ -9,7 +9,6 @@ import PageTransitionEffect from '@/src/components/Dashboards/Dashboard/componen
 
 export default function Page() {
   const searchParams = useSearchParams();
-
   const params = useParams<{ id: string }>();
 
   const dashboardId = params?.id as string;
