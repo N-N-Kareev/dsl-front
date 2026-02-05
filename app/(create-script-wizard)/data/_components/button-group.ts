@@ -16,14 +16,22 @@ export const Button: ComponentConfig = {
     components: [
       {
         type: 'custom-button-item',
+        // Настройки для первой кнопки
         traits: [
           {
-            name: 'text',
-            value: 'Enter Text'
+            name: 'name',
+            value: 'Enter text' // ✅ Вернул Enter text
+          },
+          {
+            name: 'data',
+            value: 'Купить'
           }
         ],
         attributes: {
-          value: 'Button 1'
+          name: 'Enter text', // ✅ Вернул Enter text
+          data: 'Купить',
+          'data-type': 'String',
+          'data-table-role': 'true'
         }
       }
     ]
@@ -244,10 +252,8 @@ export const Button: ComponentConfig = {
       type: 'repeater',
       name: 'buttons-list',
       label: 'Manage Buttons',
-
-      // Конфигурация для RepeaterTrait:
-      itemId: 'custom-button-item', // Создаем элементы типа 'custom-button-item'
-      itemLabel: 'text', // В инпуте редактируем трейт 'text'
+      itemId: 'custom-button-item',
+      itemLabel: 'text',
       defaultLabel: 'Enter text'
     },
     {

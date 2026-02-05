@@ -11,7 +11,11 @@ export const SingleButtonConfig: ComponentConfig = {
     attributes: {
       class: 'component-button',
       value: 'Enter text',
-      disabled: 'false'
+      disabled: 'false',
+      name: 'Enter text',
+      data: 'Купить',
+      'data-type': 'String',
+      'data-table-role': 'true'
     },
     components: [
       {
@@ -48,43 +52,42 @@ export const SingleButtonConfig: ComponentConfig = {
     if (!buttonEl) return;
 
     const traits = model.getTraits();
+    const attrs = model.getAttributes();
 
     try {
-      // === 1. TEXT UPDATE ===
-      const labelComp = model.find('.button-label')?.[0];
+      // === 1. TEXT UPDATE (NAME -> CONTENT) ===
+      const nameTrait = traits.find(t => t.getName() === 'name');
+      const nameValue = nameTrait ? nameTrait.getValue() : null;
       
+      // ✅ Фолбек теперь 'Enter text'
+      const text = nameValue || attrs.name || 'Enter text';
+      
+      const labelComp = model.find('.button-label')?.[0];
       if (labelComp) {
-        // Проверяем текст в трейтах, если пусто — берем из атрибутов (актуально для первой кнопки)
-        const textTrait = traits.find(t => t.getName() === 'text');
-        const textValue = textTrait ? textTrait.getValue() : null;
-        const attrValue = model.getAttributes().value;
-        
-        const text = textValue || attrValue || 'Enter text';
-        
-        // Обновляем визуальное представление в DOM
         const labelEl = labelComp.getEl();
         if (labelEl && labelEl.textContent !== text) {
           labelEl.textContent = text;
         }
-
-        // Обновляем модель компонентов GrapesJS для корректного экспорта HTML
         const currentContent = labelComp.components().models[0]?.get('content');
         if (currentContent !== text) {
            labelComp.components().reset(); 
            labelComp.append(text);
         }
-
-        // Синхронизируем атрибуты родительской модели (без повторного триггера, если значение то же)
-        if (model.getAttributes().value !== text) {
-          model.setAttributes({ 
-            ...model.getAttributes(),
-            value: text,
-            'data-text': text
-          });
-        }
       }
 
-      // === 2. ICON UPDATE ===
+      // === 2. VALUE UPDATE (DATA -> VALUE) ===
+      const dataTrait = traits.find(t => t.getName() === 'data');
+      const dataValue = dataTrait ? dataTrait.getValue() : null;
+      const finalValue = dataValue || attrs.data || '';
+
+      if (buttonEl.getAttribute('value') !== finalValue) {
+        buttonEl.setAttribute('value', finalValue);
+      }
+      if (attrs.value !== finalValue) {
+        model.addAttributes({ value: finalValue });
+      }
+
+      // === 3. ICON UPDATE ===
       const iconEl = buttonEl.querySelector('.button-icon');
       const iconTrait = traits.find(t => t.getName() === 'selectIcon');
       
@@ -98,19 +101,15 @@ export const SingleButtonConfig: ComponentConfig = {
           if (iconEl.getAttribute('src') !== src) {
             iconEl.setAttribute('src', src);
           }
-
           const iconComp = model.findType('image-icon')?.[0];
-          if (iconComp) {
-            if (iconComp.get('src') !== src) {
-              iconComp.set('src', src);
-              iconComp.setAttributes({ src });
-              if (iconComp.view) iconComp.view.render();
-            }
+          if (iconComp && iconComp.get('src') !== src) {
+            iconComp.set('src', src);
+            iconComp.setAttributes({ src });
           }
         }
       }
 
-      // === 3. FLEX DIRECTION ===
+      // === 4. FLEX DIRECTION ===
       const isColumn = traits.find(t => t.getName() === 'axis')?.getValue() === 'column';
       const buttonPosition = traits.find(t => t.getName() === 'buttonPosition')?.getValue() || 'left';
 
@@ -140,7 +139,6 @@ export const SingleButtonConfig: ComponentConfig = {
   function init() {
     if (typeof model === 'undefined' || !model) return;
     
-    // Первоначальная синхронизация
     setTimeout(() => updateButton(model), 0);
     
     let updateTimeout;
@@ -149,22 +147,9 @@ export const SingleButtonConfig: ComponentConfig = {
       updateTimeout = setTimeout(() => updateButton(model), 10);
     };
 
-    // Слушаем изменения трейтов и атрибутов (важно для первой кнопки в репитере)
     model.on('change:traits', debouncedUpdate);
     model.on('change:attributes', debouncedUpdate);
     model.on('component:update', debouncedUpdate);
-
-    // Следим за иконкой
-    const iconComp = model.findType('image-icon')?.[0];
-    if (iconComp) {
-      iconComp.on('change:attributes', () => {
-        const iconEl = model.getEl()?.querySelector('.button-icon');
-        const newSrc = iconComp.getAttributes()['src'];
-        if (iconEl && newSrc && iconEl.getAttribute('src') !== newSrc) {
-          iconEl.setAttribute('src', newSrc);
-        }
-      });
-    }
   }
 
   init();
