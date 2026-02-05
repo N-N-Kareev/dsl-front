@@ -6,6 +6,7 @@ import { getDashboards } from "@/src/store/actions/getDashboards";
 import { DashboardsData } from "@/src/store/counter/dashboardsSlice";
 import { State } from "@/src/store/initialState";
 import { appActions } from "@/src/store/slices/app.slice";
+import { WidgetDraftComponent } from "@/src/store/slices/dashboard.slice";
 import { store } from "@/src/store/store";
 import {
   BigGreyButton,
@@ -19,8 +20,10 @@ import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
 const TransitionToModal = ({
+  activeComponent,
   setActiveModalId,
 }: {
+  activeComponent: WidgetDraftComponent | null;
   setActiveModalId: React.Dispatch<React.SetStateAction<string | null>>;
 }) => {
   const dispatch = useDispatch();
@@ -55,6 +58,25 @@ const TransitionToModal = ({
     })) ?? [];
 
   const [activePage, setActivePage] = useState<any>();
+
+  useEffect(() => {
+    if (!activeComponent?.targetId) return;
+    if (!dashboards?.content?.length) return;
+
+    const dashboard = dashboards.content.find(
+      (item) => item.id === activeComponent.targetId,
+    );
+
+    if (!dashboard) return;
+
+    const option = {
+      label: dashboard.name,
+      value: dashboard.id,
+    };
+
+    setActivePage(option);
+    setActiveModalId(dashboard.id);
+  }, [activeComponent, dashboards]);
 
   const onPageChange = (option: any) => {
     setActivePage(option);

@@ -4,7 +4,7 @@ export const Number: ComponentConfig = {
   id: 'number-input',
   type: 'Number',
   label: 'Number',
-  category: 'Main',
+  category: 'Inputs',
   content: {
     tagName: 'div',
     attributes: {

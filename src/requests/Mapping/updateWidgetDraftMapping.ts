@@ -1,3 +1,7 @@
+import { openSnackBarAction } from "@/src/store/actions/openSnackBar";
+import { SnackType } from "@/src/store/counter/snackBarSlice";
+import { store } from "@/src/store/store";
+
 export const updateWidgetDraftMapping = async (
   storageId: string | undefined,
   tableName: string | undefined,
@@ -41,7 +45,12 @@ export const updateWidgetDraftMapping = async (
       const data = await response.json();
 
       if (response.ok) {
+        store.dispatch(
+          openSnackBarAction(SnackType.success, "Saved successfully", true),
+        );
         return data;
+      } else {
+        store.dispatch(openSnackBarAction(SnackType.error, data.message, true));
       }
     } catch (e) {
       return console.log(e);

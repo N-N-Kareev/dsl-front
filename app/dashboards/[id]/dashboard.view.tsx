@@ -10,6 +10,7 @@ import { dashboardActions } from '@/src/store/slices/dashboard.slice';
 import { useDispatch } from 'react-redux';
 import { Settings } from '@/src/components/Dashboards/Sidebar/components/Settings/Settings';
 import { useSearchParams } from 'next/navigation';
+import { appActions } from '@/src/store/slices/app.slice';
 
 export const DashboardView = ({ create }: { create?: boolean }) => {
   const { toolbar } = useAppSelector((state) => state.common);
@@ -26,6 +27,26 @@ export const DashboardView = ({ create }: { create?: boolean }) => {
       dispatch(dashboardActions.clearWidgets());
     }
   }, [create]);
+
+  useEffect(() => {
+    return () => {
+      dispatch(dashboardActions.clearWidgets());
+      dispatch(dashboardActions.setTempDashboard(null));
+      dispatch(dashboardActions.setDashboard(null));
+      dispatch(
+        dashboardActions.linkStorageToWidget({
+          widgetId: null,
+          storageId: null
+        })
+      );
+      dispatch(dashboardActions.setView('DASHBOARD'));
+      dispatch(appActions.closeToolbarSettings());
+      dispatch(appActions.setToolbarIsOpen(true));
+      dispatch(dashboardActions.setContextMenuCoords(null));
+      dispatch(appActions.openTransition(false));
+      dispatch(appActions.openTransitionToPageOrModal(false));
+    };
+  }, []);
 
   return (
     <div className='flex h-full gap-2'>

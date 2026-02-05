@@ -374,64 +374,64 @@ const Grid: React.FC<ICanvasGridProps> = ({
 
   const onOpenTransitionToPageOrModal = async () => {
     try {
-      if (!menuTargetEl.sourceId) {
-        const { content } = await getWidgetDraft({
-          dashboardId: String(tempDashboard?.draftId),
-          //@ts-ignore
-          // sessionId: tempDashboard.sessionId,
-          sessionId: dashboard?.sessionId,
-        }).unwrap();
+      // if (!menuTargetEl.sourceId) {
+      const { content } = await getWidgetDraft({
+        dashboardId: String(tempDashboard?.draftId),
+        //@ts-ignore
+        // sessionId: tempDashboard.sessionId,
+        sessionId: dashboard?.sessionId,
+      }).unwrap();
 
-        const widgets: DashboardWidget[] = content.map((widget) => ({
-          id: widget.sourceId,
-          x: widget.x,
-          y: widget.y,
-          w: widget.width,
-          h: widget.height,
-          name: widget.name,
-          sourceId: widget.draftId,
-          htmlRootUrl: widget.htmlRootUrl,
-          widgetTemplateId: widget.widgetTemplateId,
-          type: "INFO_BLOCK",
-          preferredWidth: 200,
-          preferredHeight: 200,
-        }));
+      const widgets: DashboardWidget[] = content.map((widget) => ({
+        id: widget.sourceId,
+        x: widget.x,
+        y: widget.y,
+        w: widget.width,
+        h: widget.height,
+        name: widget.name,
+        sourceId: widget.draftId,
+        htmlRootUrl: widget.htmlRootUrl,
+        widgetTemplateId: widget.widgetTemplateId,
+        type: "INFO_BLOCK",
+        preferredWidth: 200,
+        preferredHeight: 200,
+      }));
 
-        const findWidget = widgets.find(
-          (widgetItem) => widgetItem.id === menuTargetEl.id,
-        );
+      const findWidget = widgets.find(
+        (widgetItem) => widgetItem.id === menuTargetEl.id,
+      );
 
-        if (!findWidget) return;
+      if (!findWidget) return;
 
-        dispatch(
-          appActions.openToolbarSettings({
-            widgetTemplateId: findWidget.widgetTemplateId,
-            widgetId: String(findWidget.sourceId),
-          }),
-        );
-        dispatch(
-          appActions.setToolbarOrder({
-            type: "list",
-          }),
-        );
-        dispatch(appActions.openTransition(true));
-        dispatch(appActions.openTransitionToPageOrModal(true));
-        dispatch(dashboardActions.addWidgets(widgets));
-      } else {
-        dispatch(
-          appActions.openToolbarSettings({
-            widgetTemplateId: menuTargetEl.widgetTemplateId,
-            widgetId: menuTargetEl.sourceId,
-          }),
-        );
-        dispatch(
-          appActions.setToolbarOrder({
-            type: "list",
-          }),
-        );
-        dispatch(appActions.openTransition(true));
-        dispatch(appActions.openTransitionToPageOrModal(true));
-      }
+      dispatch(
+        appActions.openToolbarSettings({
+          widgetTemplateId: findWidget.widgetTemplateId,
+          widgetId: String(findWidget.sourceId),
+        }),
+      );
+      dispatch(
+        appActions.setToolbarOrder({
+          type: "list",
+        }),
+      );
+      dispatch(appActions.openTransition(true));
+      dispatch(appActions.openTransitionToPageOrModal(true));
+      dispatch(dashboardActions.addWidgets(widgets));
+      // } else {
+      //   dispatch(
+      //     appActions.openToolbarSettings({
+      //       widgetTemplateId: menuTargetEl.widgetTemplateId,
+      //       widgetId: menuTargetEl.sourceId,
+      //     }),
+      //   );
+      //   dispatch(
+      //     appActions.setToolbarOrder({
+      //       type: "list",
+      //     }),
+      //   );
+      //   dispatch(appActions.openTransition(true));
+      //   dispatch(appActions.openTransitionToPageOrModal(true));
+      // }
     } catch (error) {
       console.log(error);
     }

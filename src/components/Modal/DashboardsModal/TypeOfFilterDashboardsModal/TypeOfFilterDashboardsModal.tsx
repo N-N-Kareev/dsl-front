@@ -15,10 +15,10 @@ import { SettingIcon } from "@/public/icons/Setting.icon";
 import { store } from "@/src/store/store";
 import { appActions } from "@/src/store/slices/app.slice";
 import TypeModal from "./TypeModal";
-import { useAppSelector } from "@/src/hooks/typedAsyncThunk";
+import { useAppDispatch, useAppSelector } from "@/src/hooks/typedAsyncThunk";
 import { storagesAPI } from "@/src/store/api/storagesAPI";
 import { useSearchParams } from "next/navigation";
-import { getCurrentStorageDbAction } from "@/src/store/actions/getCurrentStorageDbAction";
+import { getCurrentStorageDbRequest } from "@/src/requests/getCurrentStorageDbRequest";
 import { CustomInput } from "@/src/components/common/CustomInput/CustomInput";
 import { createWidgetGeneratorAction } from "@/src/store/actions/WidgetGenerator/createWidgetGeneratorAction";
 import { WidgetGeneratorMapping } from "@/src/requests/Dashboard/WidgetGenerator/interfaces";
@@ -27,9 +27,11 @@ import { updateWidgetGeneratorAction } from "@/src/store/actions/WidgetGenerator
 import {
   dashboardActions,
   DashboardWidget,
+  WidgetType,
 } from "@/src/store/slices/dashboard.slice";
 import { getWidgetTemplateById } from "@/src/requests/getWidgetTemplateById";
 import { createWidgetDraftRequest } from "@/src/requests/Mapping/createWidgetDraftRequest";
+import { dashboardsAPI } from "@/src/store/api/dashboardsAPI";
 
 const TypeOfFilterDashboardsModal = ({
   dashboardRect,
@@ -38,21 +40,12 @@ const TypeOfFilterDashboardsModal = ({
   widgetGeneratorId?: string;
   dashboardRect: DOMRect | null;
 }) => {
-  useEffect(() => {
-    if (widgetGeneratorId) {
-      store.dispatch(getWidgetGeneratorByIdAction(widgetGeneratorId));
-    }
-  }, [widgetGeneratorId]);
-
   const searchParams = useSearchParams();
   const departmentId = searchParams.get("departmentId");
-  const {
-    widgetGenerator,
-    dashboard,
-    currentStorageDb,
-    widgets,
-    tempDashboard,
-  } = useAppSelector((state) => state.dashboard);
+
+  const { widgetGenerator, dashboard, widgets, tempDashboard } = useAppSelector(
+    (state) => state.dashboard,
+  );
 
   const { data: storages } = storagesAPI.useGetAllStoragesQuery(
     { departmentId: departmentId as string },
@@ -75,6 +68,10 @@ const TypeOfFilterDashboardsModal = ({
     { storage: undefined, table: undefined, column: undefined },
   ]);
 
+  const [storageDbByStorageId, setStorageDbByStorageId] = useState<
+    Record<string, any>
+  >({});
+
   const [name, setName] = useState("");
   const types = ["Slider", "Buttons", "Checkbox", "Date", "Select", "Input"];
   const [openModal, setOpenModal] = useState(false);
@@ -96,6 +93,18 @@ const TypeOfFilterDashboardsModal = ({
   const [checkboxColor, setCheckboxColor] = useState("#4170FF");
   const [icon, setIcon] = useState("");
   const [activeSelect, setActiveSelect] = useState("#4170FF");
+  const [createDraftFromDashboard] =
+    dashboardsAPI.useCreateDraftFromDashboardMutation();
+  const [publish] = dashboardsAPI.usePublishDraftMutation();
+  const [getWidgetDraft] = dashboardsAPI.useGetWidgetDraftMutation();
+
+  const dispatch = useAppDispatch();
+
+  useEffect(() => {
+    if (widgetGeneratorId) {
+      store.dispatch(getWidgetGeneratorByIdAction(widgetGeneratorId));
+    }
+  }, [widgetGeneratorId]);
 
   useEffect(() => {
     if (widgetGenerator) {
@@ -131,15 +140,33 @@ const TypeOfFilterDashboardsModal = ({
     if (widgetGenerator?.mappings && storages?.content) {
       const mappedFilters: FilterBlock[] = widgetGenerator.mappings.map(
         (mapItem) => {
-          const storage = storages.content.find(
+          const storageMeta = storages.content.find(
             (s) => s.id === mapItem.storageId,
           );
+
+          if (
+            mapItem.storageId &&
+            storageMeta?.databaseId &&
+            !storageDbByStorageId[mapItem.storageId]
+          ) {
+            getCurrentStorageDbRequest(
+              mapItem.storageId,
+              storageMeta.databaseId,
+            ).then((db) => {
+              if (mapItem.storageId) {
+                setStorageDbByStorageId((prev) => ({
+                  ...prev,
+                  [mapItem.storageId as string]: db,
+                }));
+              }
+            });
+          }
 
           return {
             storage: mapItem.storageId
               ? {
                   value: mapItem.storageId,
-                  label: storage?.name || "Unknown storage",
+                  label: storageMeta?.name ?? "Unknown",
                 }
               : undefined,
             table: mapItem.tableName
@@ -195,30 +222,36 @@ const TypeOfFilterDashboardsModal = ({
   };
 
   const close = () => {
+    dispatch(dashboardActions.clearWidgetGenerator());
     store.dispatch(appActions.clearModalContent());
   };
 
-  const handleAddFilter = () => {
+  const handleAddFilter = () =>
     setFilters([
       ...filters,
       { storage: undefined, table: undefined, column: undefined },
     ]);
-  };
 
-  const handleRemoveFilter = (index: number) => {
+  const handleRemoveFilter = (index: number) =>
     setFilters((prev) => prev.filter((_, i) => i !== index));
-  };
 
-  const handleChangeStorage = (index: number, value: OptionType) => {
+  const handleChangeStorage = async (index: number, value: OptionType) => {
     const updated = [...filters];
     updated[index].storage = value;
     updated[index].table = undefined;
     updated[index].column = undefined;
-    const databaseId = storages?.content.find(
-      (storage) => storage.id === value.value,
-    )?.databaseId;
-    store.dispatch(getCurrentStorageDbAction(value.value, databaseId));
     setFilters(updated);
+
+    const storageMeta = storages?.content.find((s) => s.id === value.value);
+    if (!storageMeta?.databaseId) return;
+
+    if (!storageDbByStorageId[value.value]) {
+      const db = await getCurrentStorageDbRequest(
+        value.value,
+        storageMeta.databaseId,
+      );
+      setStorageDbByStorageId((prev) => ({ ...prev, [value.value]: db }));
+    }
   };
 
   const handleChangeTable = (index: number, value: OptionType) => {
@@ -266,7 +299,7 @@ const TypeOfFilterDashboardsModal = ({
           w: widgetWidth,
           h: widgetHeight,
           widgetTemplateId: widgetTemplate.id,
-          type: "INFO_BLOCK",
+          type: "INFO_BLOCK" as WidgetType,
           preferredWidth: widgetWidth,
           preferredHeight: widgetHeight,
           name: widgetTemplate.name,
@@ -361,9 +394,10 @@ const TypeOfFilterDashboardsModal = ({
             "",
             "",
           );
-          const widget = {
-            id: crypto.randomUUID(),
-            type: newWidget.type,
+
+          const widget: DashboardWidget = {
+            id: content.sourceId,
+            type: "INFO_BLOCK",
             preferredWidth: content.preferredWidth || content.width,
             preferredHeight: content.preferredHeight || content.height,
             name: content.name,
@@ -380,6 +414,45 @@ const TypeOfFilterDashboardsModal = ({
         }
       }
     }
+
+    if (tempDashboard && dashboard) {
+      await publish({
+        draftId: tempDashboard.draftId,
+        groupId: tempDashboard.groupId,
+        name: tempDashboard.name,
+        description: tempDashboard.description,
+        columns: tempDashboard.columns,
+        rows: tempDashboard.rows,
+        publicAccess: tempDashboard.publicAccess,
+        modalWidth: tempDashboard.modalWidth,
+        modalHeight: tempDashboard.modalHeight,
+      }).unwrap();
+      const updateDashboardDraft = await createDraftFromDashboard({
+        sourceId: dashboard.id,
+      }).unwrap();
+      dispatch(dashboardActions.setTempDashboard(updateDashboardDraft));
+      const { content } = await getWidgetDraft({
+        dashboardId: String(updateDashboardDraft?.draftId),
+      }).unwrap();
+      const updateWidgets: DashboardWidget[] = content.map((widget) => ({
+        id: widget.sourceId,
+        x: widget.x,
+        y: widget.y,
+        w: widget.width,
+        h: widget.height,
+        name: widget.name,
+        sourceId: widget.draftId,
+        htmlRootUrl: widget.htmlRootUrl,
+        widgetTemplateId: widget.widgetTemplateId,
+        type: "INFO_BLOCK",
+        preferredWidth: 200,
+        preferredHeight: 200,
+      }));
+
+      dispatch(dashboardActions.addWidgets(updateWidgets));
+    }
+    dispatch(dashboardActions.clearWidgetGenerator());
+    dispatch(appActions.clearModalContent());
   };
 
   return (
@@ -424,33 +497,30 @@ const TypeOfFilterDashboardsModal = ({
         marginTop="11px"
       >
         {filters.map((filter, index) => {
+          const currentDb = filter.storage
+            ? storageDbByStorageId[filter.storage.value]
+            : undefined;
+
           const tableOptions: OptionType[] =
-            currentStorageDb?.tables.map((t) => ({
+            currentDb?.tables.map((t: any) => ({
               label: t.name,
               value: t.name,
             })) ?? [];
 
-          const currentTable = currentStorageDb?.tables.find(
-            (t) => t.name === filter.table?.value,
+          const currentTable = currentDb?.tables.find(
+            (t: any) => t.name === filter.table?.value,
           );
-
-          console.log("currentTable", currentTable);
-
-          console.log("currentTable?.columns", currentTable?.columns);
-
-          // INTEGER, REAL, TEXT, RICH_TEXT, DATE, SELECT, DASHBOARD, EXTERNAL_SELECT, STORAGE_CARD,
-          // STORAGE_CARD_LITE, BOOLEAN, FILE, BUTTON, SCRIPT, COLOR, LINK, TASK, DOCUMENT, PROGRESS,
-          //  NUMBER, RATING, MAIL, PHONE, GRAPH, IMAGE, PANEL_DATA
 
           const typeFilters: Record<string, string[] | null> = {
             Buttons: [
               "TEXT",
-              "NUMBER",
+              "REAL",
               "EXTERNAL_SELECT",
               "SELECT",
               "INTEGER",
               "RATING",
               "PROGRESS",
+              "NUMBER",
             ],
             Slider: ["NUMBER", "RATING", "PROGRESS", "DATE"],
             Checkbox: [
@@ -464,12 +534,13 @@ const TypeOfFilterDashboardsModal = ({
             Date: ["DATE"],
             Select: [
               "TEXT",
-              "NUMBER",
+              "REAL",
               "EXTERNAL_SELECT",
               "SELECT",
               "RATING",
               "PROGRESS",
               "INTEGER",
+              "NUMBER",
             ],
             Input: null,
           };
@@ -478,11 +549,11 @@ const TypeOfFilterDashboardsModal = ({
           const columnOptions: OptionType[] =
             currentTable?.columns
               ?.filter(
-                (col) =>
+                (col: any) =>
                   col.nullable &&
                   (!allowedTypes || allowedTypes.includes(col.type)),
               )
-              .map((col) => ({
+              .map((col: any) => ({
                 label: col.name,
                 value: col.name,
               })) ?? [];
@@ -533,30 +604,6 @@ const TypeOfFilterDashboardsModal = ({
         <BigLightBlueButton sx={{ height: "30px" }} onClick={handleAddFilter}>
           +
         </BigLightBlueButton>
-
-        {/* <Stack
-          direction="row"
-          padding="20px 23px"
-          sx={{
-            background: "#FFFFFF26",
-            gap: "17px",
-            borderRadius: "6px",
-            width: "100%",
-          }}
-        >
-          <TypographyMontserrat600 fontSize="14px">
-            IF UNIQUE &gt;
-          </TypographyMontserrat600>
-          <Box
-            width="275px"
-            height="34px"
-            borderRadius="4px"
-            sx={{ background: "#FFFFFF26" }}
-          />
-          <TypographyMontserrat600 fontSize="14px">
-            SHOW LIST
-          </TypographyMontserrat600>
-        </Stack> */}
 
         <Stack direction="column" gap="5px" alignItems="start" width="100%">
           <TypographyMontserrat600>Filter Type</TypographyMontserrat600>

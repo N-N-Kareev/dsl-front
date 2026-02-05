@@ -1,35 +1,33 @@
 export const HANDLER_TEMPLATES = {
   container: `function(element, data, config) {
   if (!element || !data) return;
-  
+
   if (element.hasAttribute('data-cloned-from')) {
-      console.log('🛑 [Container] Skip: element is a clone');
+      // console.log('🛑 [Container] Skip: element is a clone');
       return;
   }
-  
-  console.log('📦 [Container] Init Repeater for', data.length, 'rows');
-  
+
+  // console.log('📦 [Container] Init Repeater for', data.length, 'rows');
+
   var parent = element.parentElement;
   var templateId = element.getAttribute('data-template-id') || element.id;
   if (!element.id) element.id = templateId;
-  
+
+  // Очистка старых клонов
   var existingClones = parent.querySelectorAll('[data-cloned-from="' + templateId + '"]');
-  console.log('🗑️ [Container] Removing', existingClones.length, 'old clones for', templateId);
-  existingClones.forEach(function(el) { 
+  existingClones.forEach(function(el) {
     var canvases = el.querySelectorAll('canvas');
     canvases.forEach(function(canvas) {
       if (canvas.chartInstance) {
-        console.log('💥 [Container] Destroying chart instance');
         canvas.chartInstance.destroy();
         canvas.chartInstance = null;
       }
     });
-    el.remove(); 
+    el.remove();
   });
 
   if (data.length === 0) {
       element.style.display = 'none';
-      console.log('⚠️ [Container] No data, hiding template');
       return;
   }
 
@@ -37,75 +35,76 @@ export const HANDLER_TEMPLATES = {
   if (originalDisplay === 'none') {
       originalDisplay = 'flex';
   }
-  
-  element.style.display = 'none'; 
+
+  element.style.display = 'none';
   element.setAttribute('data-is-template', 'true');
   element.setAttribute('data-template-id', templateId);
 
   var fragment = document.createDocumentFragment();
-  
+
   data.forEach(function(row, index) {
       var clone = element.cloneNode(true);
-      
+
       clone.removeAttribute('id');
       clone.removeAttribute('data-is-template');
       clone.removeAttribute('data-template-id');
       clone.setAttribute('data-cloned-from', templateId);
       clone.setAttribute('data-row-index', index);
-      
+
+      var cloneId = templateId + '-row-' + index;
+      clone.id = cloneId;
+      clone.setAttribute('data-component-id', cloneId);
+
       copyAllStylesDeep(element, clone);
       clone.style.setProperty('display', originalDisplay, 'important');
-      
+
       var originalWalker = document.createTreeWalker(
           element,
           NodeFilter.SHOW_ELEMENT,
           null,
           false
       );
-      
+
       var cloneWalker = document.createTreeWalker(
           clone,
           NodeFilter.SHOW_ELEMENT,
           null,
           false
       );
-      
+
       var originalNode;
       var cloneNode;
-      var mappedCount = 0;
-      
+
       while (originalNode = originalWalker.nextNode()) {
           cloneNode = cloneWalker.nextNode();
-          
+
           if (originalNode && cloneNode && originalNode.id) {
               var componentType = originalNode.getAttribute('data-component-type');
               if (componentType) {
                   cloneNode.setAttribute('data-original-id', originalNode.id);
                   cloneNode.setAttribute('data-row-index', index);
-                  mappedCount++;
-                  
+
                   if (cloneNode.tagName === 'CANVAS') {
                       var uniqueId = 'chart-clone-' + templateId + '-row-' + index + '-' + Date.now();
                       cloneNode.id = uniqueId;
                       cloneNode.removeAttribute('data-is-template');
-                      
-                      // Удаляем старый Chart.js экземпляр если есть
+
                       if (cloneNode.chartInstance) {
                           cloneNode.chartInstance.destroy();
                           cloneNode.chartInstance = null;
                       }
-                      
-                      console.log('🎨 [Container] Prepared canvas for chart:', uniqueId);
+                  } else {
+                      // Генерируем уникальный ID для дочерних компонентов, чтобы избежать конфликтов
+                      var newId = (originalNode.id || componentType) + '-row-' + index;
+                      cloneNode.id = newId;
                   }
               }
           }
       }
-      
-      console.log('📋 [Container] Mapped', mappedCount, 'components in clone', index);
-      
+
       var childrenWithId = clone.querySelectorAll('[id]');
-      childrenWithId.forEach(function(child) { 
-          if (child.tagName !== 'CANVAS') {
+      childrenWithId.forEach(function(child) {
+          if (child.tagName !== 'CANVAS' && !child.hasAttribute('data-component-type')) {
               child.removeAttribute('id');
           }
           if (child.hasAttribute('data-template-id')) {
@@ -117,32 +116,33 @@ export const HANDLER_TEMPLATES = {
   });
 
   parent.insertBefore(fragment, element);
-  console.log('✅ [Container] Generated', data.length, 'clones for', templateId);
-  
-  // ✅ КРИТИЧНО: Переинициализируем Chart.js и Table после клонирования
+
+  // Инициализация событий
   setTimeout(function() {
       var allClones = parent.querySelectorAll('[data-cloned-from="' + templateId + '"]');
-      console.log('🔄 [Container] Re-initializing', allClones.length, 'clones');
-      
+
       allClones.forEach(function(cloneEl, idx) {
-          console.log('🔄 [Container] Processing clone', idx);
-          
-          // ✅ Переинициализируем Charts
-          var chartContainers = cloneEl.querySelectorAll('[data-component-id="chart"], [data-component-type="chart"]');
+
+          if (typeof setupComponentEvents === 'function') {
+              setupComponentEvents(cloneEl, 'container', cloneEl.id);
+
+              var interactiveChildren = cloneEl.querySelectorAll('[data-component-type]');
+              interactiveChildren.forEach(function(child) {
+                  var cType = child.getAttribute('data-component-type');
+                  setupComponentEvents(child, cType, child.id);
+              });
+          }
+
+          // Charts re-init
+          var chartContainers = cloneEl.querySelectorAll('[data-component-type="chart"]');
           chartContainers.forEach(function(chartContainer) {
-              console.log('📊 [Container] Found chart in clone', idx);
-              
               var canvas = chartContainer.querySelector('canvas');
               if (canvas) {
-                  console.log('🎨 [Container] Re-initializing chart on canvas:', canvas.id);
-                  
-                  // Уничтожаем старый экземпляр если есть
                   if (canvas.chartInstance) {
                       canvas.chartInstance.destroy();
                       canvas.chartInstance = null;
                   }
-                  
-                  // Вызываем глобальную функцию инициализации если есть
+
                   if (typeof window.initChartComponents === 'function') {
                       window.initChartComponents('chart');
                   } else if (typeof window.initChart === 'function') {
@@ -150,346 +150,546 @@ export const HANDLER_TEMPLATES = {
                   }
               }
           });
-          
-          // ✅ Переинициализируем Bar Charts
-          var barChartContainers = cloneEl.querySelectorAll('[data-component-id="bar-chart"], [data-component-type="bar-chart"]');
-          barChartContainers.forEach(function(chartContainer) {
-              var canvas = chartContainer.querySelector('canvas');
-              if (canvas && typeof window.initBarChartComponents === 'function') {
-                  console.log('📊 [Container] Re-initializing bar chart');
-                  if (canvas.chartInstance) {
-                      canvas.chartInstance.destroy();
-                      canvas.chartInstance = null;
-                  }
-                  window.initBarChartComponents('bar-chart');
-              }
-          });
-          
-          // ✅ Переинициализируем Pie Charts
-          var pieChartContainers = cloneEl.querySelectorAll('[data-component-id="pie-chart-json"], [data-component-type="pie-chart"]');
-          pieChartContainers.forEach(function(chartContainer) {
-              var canvas = chartContainer.querySelector('canvas');
-              if (canvas && typeof window.initPieChartComponents === 'function') {
-                  console.log('🥧 [Container] Re-initializing pie chart');
-                  if (canvas.chartInstance) {
-                      canvas.chartInstance.destroy();
-                      canvas.chartInstance = null;
-                  }
-                  window.initPieChartComponents('pie-chart-json');
-              }
-          });
-          
-          // ✅ Переинициализируем Tables
+
+          // Table re-init
           var tableContainers = cloneEl.querySelectorAll('[data-component-type="table"], .table-wrapper');
           tableContainers.forEach(function(tableContainer) {
-              console.log('📋 [Container] Re-initializing table');
               if (typeof initTableSortStandalone === 'function') {
                   initTableSortStandalone();
               }
           });
       });
-      
-      console.log('✅ [Container] All nested components re-initialized');
   }, 300);
 }`,
 
-  // ✅ LABEL-TEXT - с динамическим определением типа
   'label-text': `function(element, data, config) {
-    if (!element || !data || data.length === 0) return;
-    
-    if (element.closest('[data-cloned-from]')) {
-        console.log('🛑 [Label] Skip: element is inside cloned container');
-        return;
-    }
+  if (!element || !data || data.length === 0) return;
+  if (element.closest('[data-cloned-from]')) return;
 
-    var parentContainer = element.closest('[data-component-type="container"]');
-    
-    if (parentContainer) {
-        var containerId = parentContainer.id;
-        var elementId = element.id;
-        
-        console.log('🔍 [Label] Found parent container:', containerId, 'for element:', elementId);
-        
-        waitForContainer(containerId, function() {
-            // ✅ ИСПРАВЛЕНО: Получаем реальный тип из элемента
-            var componentType = element.getAttribute('data-component-type') || 'label-text';
-            
-            // ✅ КРИТИЧНО: Находим клоны ТОЛЬКО этого конкретного элемента
-            var repeaterItems = document.querySelectorAll('[data-cloned-from] [data-component-type="' + componentType + '"][data-original-id="' + elementId + '"]');
-            
-            if (repeaterItems.length > 0) {
-                var updatedCount = 0;
-                repeaterItems.forEach(function(item) {
-                    var container = item.closest('[data-row-index]');
-                    if (container) {
-                        var index = parseInt(container.getAttribute('data-row-index'));
-                        if (data[index] !== undefined) {
-                            var val = Array.isArray(data[index]) ? data[index][0] : data[index];
-                            item.textContent = val != null ? String(val) : '';
-                            updatedCount++;
-                        }
-                    }
-                });
-                
-                if (updatedCount > 0) {
-                    console.log('🔄 [Label] Updated', updatedCount, 'items for element:', elementId);
-                    return;
-                }
-            }
-            
-            processLabelStandard(element, data);
+  var parentContainer = element.closest('[data-component-type="container"]');
+
+  // Функция для обработки клика и перехода между дашбордами
+  function attachDashboardAction(el, originalId) {
+    var actions = componentsWithActions[originalId];
+    if (!actions) return;
+
+    var actionInfo = actions.find(function(a) { return a.wzComp.action === 'OPEN_DASHBOARD'; });
+    if (!actionInfo) return;
+
+    // Делаем текст визуально кликабельным
+    el.style.cursor = 'pointer';
+
+    // Очищаем старые слушатели через клонирование (если это не ломает верстку)
+    // Либо просто добавляем слушатель, если мы уверены, что el — новый клон
+    el.onclick = function(e) {
+      e.stopPropagation();
+      console.log('🖱️ Label clicked:', originalId);
+
+      if (window.WZ && typeof window.WZ.sendOpenDashboard === 'function') {
+        var mappingValues = [];
+        var params = actionInfo.wzComp.parameters || [];
+
+        params.forEach(function(param) {
+          var colName = param.columnName;
+          // Ищем в dataset по точному имени колонки или в data-value
+          var value = el.dataset[colName] || el.getAttribute('data-value');
+
+          if (value !== undefined && value !== null) {
+            mappingValues.push({
+              dashboardParameterId: param.dashboardParameterId,
+              columnName: colName,
+              mappingValueString: String(value)
+            });
+          }
         });
-    } else {
-        processLabelStandard(element, data);
-    }
-    
-    function processLabelStandard(element, data) {
-        console.log('📊 [Label] Standard processing', data.length, 'rows');
-        var container = element.parentElement;
-        var isOriginal = !element.hasAttribute('data-cloned');
-        
-        if (isOriginal && data.length > 1) {
-          var existingClones = container.querySelectorAll('[data-cloned="true"]');
-          existingClones.forEach(function(clone) { clone.remove(); });
-          
-          var originalDisplay = window.getComputedStyle(element).display;
-          if (originalDisplay === 'none') originalDisplay = 'inline-flex';
-          
-          var clones = [];
-          data.forEach(function(row, index) {
-            var value = Array.isArray(row) ? row[0] : row;
-            var clone = element.cloneNode(true);
-            clone.setAttribute('data-cloned', 'true');
-            clone.setAttribute('data-row-index', index);
-            clone.removeAttribute('id');
-            
-            copyAllStylesDeep(element, clone);
-            clone.style.setProperty('display', originalDisplay, 'important');
-            
-            clone.textContent = value != null ? String(value) : '';
-            clones.push(clone);
-          });
-          
-          element.style.display = 'none';
-          element.setAttribute('data-template', 'true');
-          clones.forEach(function(clone) {
-            container.insertBefore(clone, element.nextSibling);
-          });
-        } else if (isOriginal && data.length === 1) {
-          element.style.display = '';
-          element.removeAttribute('data-template');
-          var value = Array.isArray(data[0]) ? data[0][0] : data[0];
-          element.textContent = value != null ? String(value) : 'N/A';
-        }
-    }
-  }`,
 
-  // ✅ TEXT-INPUT - с динамическим определением типа
+        console.log('🚀 Label: Opening dashboard with values:', mappingValues);
+        window.WZ.sendOpenDashboard(
+          actionInfo.wzComp.targetId,
+          'OPEN_DASHBOARD',
+          mappingValues
+        );
+      }
+    };
+  }
+
+  if (parentContainer) {
+    var containerId = parentContainer.id;
+    var elementId = element.id;
+
+    waitForContainer(containerId, function() {
+      var componentType = element.getAttribute('data-component-type') || 'label-text';
+      var repeaterItems = document.querySelectorAll('[data-cloned-from="' + (parentContainer.getAttribute('data-template-id') || containerId) + '"] [data-component-type="' + componentType + '"][data-original-id="' + elementId + '"]');
+
+      if (repeaterItems.length > 0) {
+        repeaterItems.forEach(function(item) {
+          var container = item.closest('[data-row-index]');
+          if (container) {
+            var index = parseInt(container.getAttribute('data-row-index'));
+            if (data[index] !== undefined) {
+              var val = Array.isArray(data[index]) ? data[index][0] : data[index];
+              var textVal = val != null ? String(val) : '';
+              item.textContent = textVal;
+
+              item.setAttribute('data-value', textVal);
+              if (config && config.columnName) {
+                item.dataset[config.columnName] = textVal;
+              }
+
+              attachDashboardAction(item, elementId);
+            }
+          }
+        });
+        return;
+      }
+      processLabelStandard(element, data, config);
+    });
+  } else {
+    processLabelStandard(element, data, config);
+  }
+
+  function processLabelStandard(element, data, config) {
+    var container = element.parentElement;
+    var isOriginal = !element.hasAttribute('data-cloned');
+    var elementId = element.id;
+
+    if (isOriginal && data.length > 1) {
+      var existingClones = container.querySelectorAll('[data-cloned="true"]');
+      existingClones.forEach(function(clone) { clone.remove(); });
+
+      var originalDisplay = window.getComputedStyle(element).display;
+      if (originalDisplay === 'none') originalDisplay = 'inline-flex';
+
+      data.forEach(function(row, index) {
+        var val = Array.isArray(row) ? row[0] : row;
+        var textVal = val != null ? String(val) : '';
+        var clone = element.cloneNode(true);
+        clone.setAttribute('data-cloned', 'true');
+        clone.setAttribute('data-row-index', index);
+        clone.removeAttribute('id');
+
+        copyAllStylesDeep(element, clone);
+        clone.style.setProperty('display', originalDisplay, 'important');
+        clone.textContent = textVal;
+
+        clone.setAttribute('data-value', textVal);
+        if (config && config.columnName) {
+          clone.dataset[config.columnName] = textVal;
+        }
+
+        container.insertBefore(clone, element.nextSibling);
+        attachDashboardAction(clone, elementId);
+
+        if (typeof setupComponentEvents === 'function') setupComponentEvents(clone, 'label-text');
+      });
+
+      element.style.display = 'none';
+      element.setAttribute('data-template', 'true');
+    } else if (isOriginal && data.length === 1) {
+      element.style.display = '';
+      element.removeAttribute('data-template');
+      var val = Array.isArray(data[0]) ? data[0][0] : data[0];
+      var textVal = val != null ? String(val) : '';
+      element.textContent = textVal;
+
+      element.setAttribute('data-value', textVal);
+      if (config && config.columnName) {
+        element.dataset[config.columnName] = textVal;
+      }
+
+      attachDashboardAction(element, elementId);
+    }
+  }
+}`,
+
   'text-input': `function(element, data, config) {
     if (!element || !data || data.length === 0) return;
 
-    if (element.closest('[data-cloned-from]')) {
-        console.log('🛑 [Input] Skip: element is inside cloned container');
-        return;
-    }
+    if (element.closest('[data-cloned-from]')) return;
 
     var parentContainer = element.closest('[data-component-type="container"]');
-    
+
     if (parentContainer) {
         var containerId = parentContainer.id;
         var elementId = element.id;
-        
-        console.log('🔍 [Input] Found parent container:', containerId, 'for element:', elementId);
-        
+
         waitForContainer(containerId, function() {
-            // ✅ ИСПРАВЛЕНО: Получаем реальный тип из элемента
             var componentType = element.getAttribute('data-component-type') || 'text-input';
-            
-            // ✅ КРИТИЧНО: Находим клоны ТОЛЬКО этого конкретного элемента
             var repeaterItems = document.querySelectorAll('[data-cloned-from] [data-component-type="' + componentType + '"][data-original-id="' + elementId + '"]');
-            
+
             if (repeaterItems.length > 0) {
-                var updatedCount = 0;
                 repeaterItems.forEach(function(item) {
                     var container = item.closest('[data-row-index]');
                     if (container) {
                         var index = parseInt(container.getAttribute('data-row-index'));
                         if (data[index] !== undefined) {
                             var val = Array.isArray(data[index]) ? data[index][0] : data[index];
+                            var textVal = val != null ? String(val) : '';
                             var inputEl = item.querySelector('input, textarea');
                             if (inputEl) {
-                                inputEl.value = val != null ? String(val) : '';
-                                updatedCount++;
+                                inputEl.value = textVal;
+                                // [TRANSITION DATA]
+                                inputEl.setAttribute('data-value', textVal);
+                                if (config && config.columnName) {
+                                    var safeKey = config.columnName.replace(/[^a-zA-Z0-9_-]/g, '');
+                                    inputEl.setAttribute('data-' + safeKey, textVal);
+                                    if (inputEl.dataset) inputEl.dataset[safeKey] = textVal;
+                                }
                             }
                         }
                     }
                 });
-                
-                if (updatedCount > 0) {
-                    console.log('🔄 [Input] Updated', updatedCount, 'items for element:', elementId);
-                    return;
-                }
+                return;
             }
-            
-            processInputStandard(element, data);
+            processInputStandard(element, data, config);
         });
     } else {
-        processInputStandard(element, data);
+        processInputStandard(element, data, config);
     }
-    
-    function processInputStandard(element, data) {
-        console.log('📊 [Input] Standard processing', data.length, 'rows');
+
+    function processInputStandard(element, data, config) {
         var container = element.parentElement;
         var isOriginal = !element.hasAttribute('data-cloned');
-        
+
         if (isOriginal && data.length > 1) {
           var existingClones = container.querySelectorAll('[data-cloned="true"]');
           existingClones.forEach(function(clone) { clone.remove(); });
-          
+
           var originalDisplay = window.getComputedStyle(element).display;
           if (originalDisplay === 'none') originalDisplay = 'block';
-          
+
           var clones = [];
           data.forEach(function(row, index) {
-            var value = Array.isArray(row) ? row[0] : row;
+            var val = Array.isArray(row) ? row[0] : row;
+            var textVal = val != null ? String(val) : '';
             var clone = element.cloneNode(true);
             clone.setAttribute('data-cloned', 'true');
             clone.setAttribute('data-row-index', index);
             clone.removeAttribute('id');
-            
+
             copyAllStylesDeep(element, clone);
             clone.style.setProperty('display', originalDisplay, 'important');
-            
-            var inputEl = clone.querySelector('.text-input, .text-input-multiline, input, textarea');
+
+            var inputEl = clone.querySelector('input, textarea');
             if (inputEl) {
-              inputEl.value = value != null ? String(value) : '';
+              inputEl.value = textVal;
               inputEl.removeAttribute('id');
+              // [TRANSITION DATA]
+              inputEl.setAttribute('data-value', textVal);
+              if (config && config.columnName) {
+                  var safeKey = config.columnName.replace(/[^a-zA-Z0-9_-]/g, '');
+                  inputEl.setAttribute('data-' + safeKey, textVal);
+                  if (inputEl.dataset) inputEl.dataset[safeKey] = textVal;
+              }
             }
             clones.push(clone);
           });
-          
+
           element.style.display = 'none';
           element.setAttribute('data-template', 'true');
           clones.forEach(function(clone) {
             container.insertBefore(clone, element.nextSibling);
+            if (typeof setupComponentEvents === 'function') setupComponentEvents(clone, 'text-input');
           });
         } else if (isOriginal && data.length === 1) {
           element.style.display = '';
           element.removeAttribute('data-template');
-          var value = Array.isArray(data[0]) ? data[0][0] : data[0];
-          var inputEl = element.querySelector('.text-input, .text-input-multiline, input, textarea');
+          var val = Array.isArray(data[0]) ? data[0][0] : data[0];
+          var textVal = val != null ? String(val) : '';
+          var inputEl = element.querySelector('input, textarea');
           if (inputEl) {
-            inputEl.value = value != null ? String(value) : '';
+             inputEl.value = textVal;
+             // [TRANSITION DATA]
+             inputEl.setAttribute('data-value', textVal);
+             if (config && config.columnName) {
+                 var safeKey = config.columnName.replace(/[^a-zA-Z0-9_-]/g, '');
+                 inputEl.setAttribute('data-' + safeKey, textVal);
+                 if (inputEl.dataset) inputEl.dataset[safeKey] = textVal;
+             }
           }
         }
     }
   }`,
 
-  // ✅ CUSTOM-BUTTON - с динамическим определением типа и доп. логами
+  //   'custom-button': `function(element, data, config) {
+  //   if (!element || !data || data.length === 0) return;
+  //   if (element.closest('[data-cloned-from]')) return;
+  //
+  //   var parentContainer = element.closest('[data-component-type="container"]');
+  //
+  //   // Функция для обработки клика и перехода между дашбордами
+  //   function attachDashboardAction(btn, originalId) {
+  //     // Удаляем старые слушатели, если они есть (предотвращаем дублирование)
+  //     var newBtn = btn.cloneNode(true);
+  //     if (btn.parentNode) btn.parentNode.replaceChild(newBtn, btn);
+  //
+  //     newBtn.addEventListener('click', function(e) {
+  //       e.stopPropagation();
+  //       console.log('🖱️ Button clicked:', originalId);
+  //
+  //       var actions = componentsWithActions[originalId];
+  //       if (!actions) {
+  //           console.warn('No actions found for ID:', originalId);
+  //           return;
+  //       }
+  //
+  //       var actionInfo = actions.find(function(a) { return a.wzComp.action === 'OPEN_DASHBOARD'; });
+  //
+  //       if (actionInfo && window.WZ && typeof window.WZ.sendOpenDashboard === 'function') {
+  //         var mappingValues = [];
+  //         var params = actionInfo.wzComp.parameters || [];
+  //
+  //         console.log('Params to map:', params);
+  //         console.log('Button dataset:', newBtn.dataset);
+  //
+  //         params.forEach(function(param) {
+  //           var colName = param.columnName;
+  //           // Ищем значение сначала в dataset (по имени колонки), затем в data-value
+  //           var value = newBtn.dataset[colName] || newBtn.getAttribute('data-value');
+  //
+  //           if (value !== undefined && value !== null) {
+  //             mappingValues.push({
+  //               dashboardParameterId: param.dashboardParameterId,
+  //               columnName: colName,
+  //               mappingValueString: String(value)
+  //             });
+  //           }
+  //         });
+  //
+  //         console.log('🚀 Sending OPEN_DASHBOARD with values:', mappingValues);
+  //
+  //         window.WZ.sendOpenDashboard(
+  //           actionInfo.wzComp.targetId,
+  //           'OPEN_DASHBOARD',
+  //           mappingValues
+  //         );
+  //       }
+  //     });
+  //     return newBtn;
+  //   }
+  //
+  //   if (parentContainer) {
+  //     var containerId = parentContainer.id;
+  //     var elementId = element.id;
+  //
+  //     waitForContainer(containerId, function() {
+  //       var componentType = element.getAttribute('data-component-type') || 'custom-button';
+  //       var repeaterItems = document.querySelectorAll('[data-cloned-from="' + (parentContainer.getAttribute('data-template-id') || containerId) + '"] [data-component-type="' + componentType + '"][data-original-id="' + elementId + '"]');
+  //
+  //       if (repeaterItems.length > 0) {
+  //         repeaterItems.forEach(function(item) {
+  //           var container = item.closest('[data-row-index]');
+  //           if (container) {
+  //             var index = parseInt(container.getAttribute('data-row-index'));
+  //             if (data[index] !== undefined) {
+  //               var val = Array.isArray(data[index]) ? data[index][0] : data[index];
+  //               var textVal = val != null ? String(val) : '';
+  //
+  //               var labelSpan = item.querySelector('.button-label');
+  //               if (labelSpan) labelSpan.textContent = textVal;
+  //               else item.textContent = textVal;
+  //
+  //               // Записываем данные для экшена
+  //               item.setAttribute('data-value', textVal);
+  //               if (config && config.columnName) {
+  //                 item.dataset[config.columnName] = textVal;
+  //               }
+  //
+  //               attachDashboardAction(item, elementId);
+  //             }
+  //           }
+  //         });
+  //         return;
+  //       }
+  //       processButtonStandard(element, data, config);
+  //     });
+  //   } else {
+  //     processButtonStandard(element, data, config);
+  //   }
+  //
+  //   function processButtonStandard(element, data, config) {
+  //     var elementId = element.id;
+  //     if (element.classList.contains('button-group-container')) {
+  //       var existingClones = Array.from(element.querySelectorAll('.component-button[data-cloned="true"]'));
+  //       existingClones.forEach(function(btn) { btn.remove(); });
+  //
+  //       var templateButton = element.querySelector('.component-button:not([data-cloned="true"])')
+  //                         || element.querySelector('.component-button[data-is-template="true"]');
+  //       if (!templateButton) return;
+  //
+  //       templateButton.style.display = 'none';
+  //       templateButton.setAttribute('data-is-template', 'true');
+  //
+  //       data.forEach(function(row, index) {
+  //         var val = Array.isArray(row) ? row[0] : row;
+  //         var textVal = String(val != null ? val : 'Button ' + (index + 1));
+  //
+  //         var buttonClone = templateButton.cloneNode(true);
+  //         buttonClone.removeAttribute('id');
+  //         buttonClone.setAttribute('data-cloned', 'true');
+  //         buttonClone.setAttribute('data-row-index', index);
+  //         buttonClone.setAttribute('data-value', textVal);
+  //
+  //         if (config && config.columnName) {
+  //           buttonClone.dataset[config.columnName] = textVal;
+  //         }
+  //
+  //         buttonClone.style.display = '';
+  //         var labelSpan = buttonClone.querySelector('.button-label');
+  //         if (labelSpan) labelSpan.textContent = textVal;
+  //         else buttonClone.textContent = textVal;
+  //
+  //         copyAllStylesDeep(templateButton, buttonClone);
+  //         element.appendChild(buttonClone);
+  //
+  //         attachDashboardAction(buttonClone, elementId);
+  //       });
+  //     } else {
+  //       var val = Array.isArray(data[0]) ? data[0][0] : data[0];
+  //       var textVal = val != null ? String(val) : 'Button';
+  //
+  //       element.setAttribute('data-value', textVal);
+  //       if (config && config.columnName) {
+  //         element.dataset[config.columnName] = textVal;
+  //       }
+  //
+  //       var labelSpan = element.querySelector('.button-label');
+  //       if (labelSpan) labelSpan.textContent = textVal;
+  //       else element.textContent = textVal;
+  //
+  //       attachDashboardAction(element, elementId);
+  //     }
+  //   }
+  // }`,
+  //
+
   'custom-button': `function(element, data, config) {
-    if (!element || !data || data.length === 0) return;
+  if (!element || !data || data.length === 0) return;
+  if (element.closest('[data-cloned-from]')) return;
 
-    if (element.closest('[data-cloned-from]')) {
-        console.log('🛑 [Button] Skip: element is inside cloned container');
-        return;
-    }
+  var parentContainer = element.closest('[data-component-type="container"]');
 
-    var parentContainer = element.closest('[data-component-type="container"]');
-    
-    if (parentContainer) {
-        var containerId = parentContainer.id;
-        var elementId = element.id;
-        
-        console.log('🔍 [Button] Found parent container:', containerId, 'for element:', elementId);
-        
-        waitForContainer(containerId, function() {
-            // ✅ ИСПРАВЛЕНО: Получаем реальный тип из элемента
-            var componentType = element.getAttribute('data-component-type') || 'custom-button';
-            
-            console.log('🔍 [Button] Looking for clones with type:', componentType, 'and ID:', elementId);
-            
-            // ✅ КРИТИЧНО: Ищем по реальному типу из DOM
-            var repeaterItems = document.querySelectorAll('[data-cloned-from] [data-component-type="' + componentType + '"][data-original-id="' + elementId + '"]');
-            
-            console.log('🔍 [Button] Found', repeaterItems.length, 'clones');
-            
-            if (repeaterItems.length > 0) {
-                var updatedCount = 0;
-                repeaterItems.forEach(function(item) {
-                    var container = item.closest('[data-row-index]');
-                    if (container) {
-                        var index = parseInt(container.getAttribute('data-row-index'));
-                        if (data[index] !== undefined) {
-                            var val = Array.isArray(data[index]) ? data[index][0] : data[index];
-                            var label = item.querySelector('.button-label');
-                            if (label) {
-                                label.textContent = val != null ? String(val) : '';
-                                updatedCount++;
-                            }
-                        }
-                    }
-                });
-                
-                if (updatedCount > 0) {
-                    console.log('🔄 [Button] Updated', updatedCount, 'items for element:', elementId);
-                    return;
-                }
-            }
-            
-            processButtonStandard(element, data);
-        });
-    } else {
-        processButtonStandard(element, data);
-    }
-    
-    function processButtonStandard(element, data) {
-        console.log('📊 [Button] Standard processing', data.length, 'rows');
-        var container = element.parentElement;
-        var isOriginal = !element.hasAttribute('data-cloned');
-        
-        if (isOriginal && data.length > 1) {
-          var existingClones = container.querySelectorAll('[data-cloned="true"]');
-          existingClones.forEach(function(clone) { clone.remove(); });
-          
-          var originalDisplay = window.getComputedStyle(element).display;
-          if (originalDisplay === 'none') originalDisplay = 'block';
-          
-          var clones = [];
-          data.forEach(function(row, index) {
-            var value = Array.isArray(row) ? row[0] : row;
-            var clone = element.cloneNode(true);
-            clone.setAttribute('data-cloned', 'true');
-            clone.setAttribute('data-row-index', index);
-            clone.removeAttribute('id');
-            
-            copyAllStylesDeep(element, clone);
-            clone.style.setProperty('display', originalDisplay, 'important');
-            
-            var buttonLabel = clone.querySelector('.button-label');
-            if (buttonLabel) {
-              buttonLabel.textContent = value != null ? String(value) : '';
-            }
-            clones.push(clone);
-          });
-          
-          element.style.display = 'none';
-          element.setAttribute('data-template', 'true');
-          clones.forEach(function(clone) {
-            container.insertBefore(clone, element.nextSibling);
-          });
-        } else if (isOriginal && data.length === 1) {
-          element.style.display = '';
-          element.removeAttribute('data-template');
-          var value = Array.isArray(data[0]) ? data[0][0] : data[0];
-          var buttonLabel = element.querySelector('.button-label');
-          if (buttonLabel) {
-            buttonLabel.textContent = value != null ? String(value) : '';
+  function attachDashboardAction(btn, originalId) {
+    var newBtn = btn.cloneNode(true);
+    if (btn.parentNode) btn.parentNode.replaceChild(newBtn, btn);
+
+    newBtn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      var actions = componentsWithActions[originalId];
+      if (!actions) return;
+
+      var actionInfo = actions.find(function(a) { return a.wzComp.action === 'OPEN_DASHBOARD'; });
+
+      if (actionInfo && window.WZ && typeof window.WZ.sendOpenDashboard === 'function') {
+        var mappingValues = [];
+        var params = actionInfo.wzComp.parameters || [];
+
+        params.forEach(function(param) {
+          var colName = param.columnName;
+          var value = newBtn.dataset[colName] || newBtn.getAttribute('data-value');
+
+          if (value !== undefined && value !== null) {
+            mappingValues.push({
+              dashboardParameterId: param.dashboardParameterId,
+              columnName: colName,
+              mappingValueString: String(value)
+            });
           }
-        }
-    }
-  }`,
+        });
 
-  // Остальные хендлеры БЕЗ изменений
+        window.WZ.sendOpenDashboard(
+          actionInfo.wzComp.targetId,
+          'OPEN_DASHBOARD',
+          mappingValues
+        );
+        console.log('🚀 Dashboard opened with values:', mappingValues);
+      }
+    });
+    return newBtn;
+  }
+
+  if (parentContainer) {
+    var containerId = parentContainer.id;
+    var elementId = element.id;
+
+    waitForContainer(containerId, function() {
+      var componentType = element.getAttribute('data-component-type') || 'custom-button';
+      var repeaterItems = document.querySelectorAll('[data-cloned-from="' + (parentContainer.getAttribute('data-template-id') || containerId) + '"] [data-component-type="' + componentType + '"][data-original-id="' + elementId + '"]');
+
+      if (repeaterItems.length > 0) {
+        repeaterItems.forEach(function(item) {
+          var container = item.closest('[data-row-index]');
+          if (container) {
+            var index = parseInt(container.getAttribute('data-row-index'));
+            if (data[index] !== undefined) {
+              var val = Array.isArray(data[index]) ? data[index][0] : data[index];
+              var textVal = val != null ? String(val) : '';
+
+              item.setAttribute('data-value', textVal);
+              if (config && config.columnName) {
+                item.dataset[config.columnName] = textVal;
+              }
+
+              attachDashboardAction(item, elementId);
+            }
+          }
+        });
+        return;
+      }
+      processButtonStandard(element, data, config);
+    });
+  } else {
+    processButtonStandard(element, data, config);
+  }
+
+  function processButtonStandard(element, data, config) {
+    var elementId = element.id;
+    if (element.classList.contains('button-group-container')) {
+      var existingClones = Array.from(element.querySelectorAll('.component-button[data-cloned="true"]'));
+      existingClones.forEach(function(btn) { btn.remove(); });
+
+      var templateButton = element.querySelector('.component-button:not([data-cloned="true"])')
+                        || element.querySelector('.component-button[data-is-template="true"]');
+      if (!templateButton) return;
+
+      templateButton.style.display = 'none';
+      templateButton.setAttribute('data-is-template', 'true');
+
+      data.forEach(function(row, index) {
+        var val = Array.isArray(row) ? row[0] : row;
+        var textVal = String(val != null ? val : '');
+
+        var buttonClone = templateButton.cloneNode(true);
+        buttonClone.removeAttribute('id');
+        buttonClone.setAttribute('data-cloned', 'true');
+        buttonClone.setAttribute('data-row-index', index);
+
+        buttonClone.setAttribute('data-value', textVal);
+        if (config && config.columnName) {
+          buttonClone.dataset[config.columnName] = textVal;
+        }
+
+        buttonClone.style.display = '';
+
+        copyAllStylesDeep(templateButton, buttonClone);
+        element.appendChild(buttonClone);
+
+        attachDashboardAction(buttonClone, elementId);
+      });
+    } else {
+      var val = Array.isArray(data[0]) ? data[0][0] : data[0];
+      var textVal = val != null ? String(val) : '';
+
+      element.setAttribute('data-value', textVal);
+      if (config && config.columnName) {
+        element.dataset[config.columnName] = textVal;
+      }
+
+      attachDashboardAction(element, elementId);
+    }
+  }
+}`,
+
   'checkbox-label': `function(element, data, config) {
     if (!element || !data || data.length === 0) return;
     var checkboxGroup = element.closest('[data-component-type="checkbox-group"]');
@@ -499,29 +699,25 @@ export const HANDLER_TEMPLATES = {
 
   'checkbox-group': `function(element, data, config) {
     if (!element || !data || data.length === 0) return;
-    console.log('📊 [Checkbox] Processing', data.length, 'rows');
-    
+
     var wrapper = element.querySelector('.checkbox-wrapper');
-    if (!wrapper) {
-      console.warn('⚠️ [Checkbox] .checkbox-wrapper not found');
-      return;
-    }
-    
+    if (!wrapper) return;
+
     var container = element;
     var isOriginal = !wrapper.hasAttribute('data-cloned');
-    
+
     if (isOriginal && data.length > 1) {
       var existingClones = container.querySelectorAll('.checkbox-wrapper[data-cloned="true"]');
       existingClones.forEach(function(clone) { clone.remove(); });
-      
+
       var originalDisplay = window.getComputedStyle(wrapper).display;
       if (originalDisplay === 'none') originalDisplay = 'flex';
-      
+
       var clones = [];
       data.forEach(function(row, index) {
         var labelText = 'Checkbox';
         var isChecked = false;
-        
+
         if (Array.isArray(row)) {
           var firstValue = row[0];
           if (typeof firstValue === 'object' && firstValue !== null) {
@@ -533,87 +729,92 @@ export const HANDLER_TEMPLATES = {
           } else {
             labelText = firstValue != null ? String(firstValue) : 'Checkbox';
           }
-          
           if (row.length > 1) {
-            var secondValue = row[1];
-            if (typeof secondValue === 'object' && secondValue !== null) {
-              var checkValue = secondValue.values ? secondValue.values[0] : (secondValue.value || Object.values(secondValue)[0]);
-              isChecked = checkValue === true || checkValue === 'true' || checkValue === 1 || checkValue === '1';
-            } else {
-              isChecked = secondValue === true || secondValue === 'true' || secondValue === 1 || secondValue === '1';
-            }
+             var secondValue = row[1];
+             if (typeof secondValue === 'object' && secondValue !== null) {
+               var checkValue = secondValue.values ? secondValue.values[0] : (secondValue.value || Object.values(secondValue)[0]);
+               isChecked = checkValue === true || checkValue === 'true' || checkValue === 1;
+             } else {
+               isChecked = secondValue === true || secondValue === 'true' || secondValue === 1;
+             }
           }
         }
-        
+
+        var textVal = String(labelText);
+
         var clone = wrapper.cloneNode(true);
         clone.setAttribute('data-cloned', 'true');
         clone.setAttribute('data-row-index', index);
         clone.removeAttribute('id');
-        
+
+        // [TRANSITION DATA]
+        clone.setAttribute('data-value', textVal);
+        if (config && config.columnName) {
+             var safeKey = config.columnName.replace(/[^a-zA-Z0-9_-]/g, '');
+             clone.setAttribute('data-' + safeKey, textVal);
+             if (clone.dataset) clone.dataset[safeKey] = textVal;
+        }
+
         copyAllStylesDeep(wrapper, clone);
         clone.style.setProperty('display', originalDisplay, 'important');
-        
+
         var labelEl = clone.querySelector('.checkbox-label');
-        if (labelEl) {
-          labelEl.textContent = String(labelText);
-          labelEl.removeAttribute('id');
-        }
-        
+        if (labelEl) labelEl.textContent = textVal;
+
         var inputEl = clone.querySelector('.checkbox-input, input[type="checkbox"]');
         if (inputEl) {
           inputEl.checked = isChecked;
           inputEl.removeAttribute('id');
-          var uniqueId = 'checkbox-' + index + '-' + Date.now();
+          var uniqueId = 'chk-' + index + '-' + Date.now();
           inputEl.id = uniqueId;
           if (labelEl) labelEl.setAttribute('for', uniqueId);
+
+          // [TRANSITION DATA INPUT]
+          inputEl.setAttribute('data-value', textVal);
+          if (config && config.columnName) {
+             var safeKey = config.columnName.replace(/[^a-zA-Z0-9_-]/g, '');
+             inputEl.setAttribute('data-' + safeKey, textVal);
+             if (inputEl.dataset) inputEl.dataset[safeKey] = textVal;
+          }
         }
-        
         clones.push(clone);
       });
-      
+
       wrapper.style.display = 'none';
       wrapper.setAttribute('data-template', 'true');
-      clones.forEach(function(clone) { container.appendChild(clone); });
-      
+      clones.forEach(function(clone) {
+          container.appendChild(clone);
+          if (typeof setupComponentEvents === 'function') setupComponentEvents(clone, 'checkbox-group');
+      });
+
     } else if (isOriginal && data.length === 1) {
       wrapper.style.display = '';
       wrapper.removeAttribute('data-template');
-      
       var row = data[0];
       var labelText = 'Checkbox';
       var isChecked = false;
-      
       if (Array.isArray(row)) {
-        var firstValue = row[0];
-        if (typeof firstValue === 'object' && firstValue !== null) {
-          labelText = firstValue.values ? firstValue.values[0] : (firstValue.value || firstValue.name || Object.values(firstValue)[0] || 'Checkbox');
-        } else {
-          labelText = firstValue != null ? String(firstValue) : 'Checkbox';
-        }
-        
-        if (row.length > 1) {
-          var secondValue = row[1];
-          if (typeof secondValue === 'object' && secondValue !== null) {
-            var checkValue = secondValue.values ? secondValue.values[0] : (secondValue.value || Object.values(secondValue)[0]);
-            isChecked = checkValue === true || checkValue === 'true' || checkValue === 1 || checkValue === '1';
-          } else {
-            isChecked = secondValue === true || secondValue === 'true' || secondValue === 1 || secondValue === '1';
-          }
-        }
+         var firstValue = row[0];
+         labelText = firstValue != null ? String(firstValue) : 'Checkbox';
       }
-      
+      var textVal = String(labelText);
+
+      // [TRANSITION DATA]
+      element.setAttribute('data-value', textVal);
+      if (config && config.columnName) {
+           var safeKey = config.columnName.replace(/[^a-zA-Z0-9_-]/g, '');
+           element.setAttribute('data-' + safeKey, textVal);
+           if (element.dataset) element.dataset[safeKey] = textVal;
+      }
+
       var labelEl = wrapper.querySelector('.checkbox-label');
-      if (labelEl) labelEl.textContent = String(labelText);
-      
-      var inputEl = wrapper.querySelector('.checkbox-input, input[type="checkbox"]');
-      if (inputEl) inputEl.checked = isChecked;
+      if (labelEl) labelEl.textContent = textVal;
     }
   }`,
 
   tabs: `function(element, data, config) {
     if (!element || !data || data.length === 0) return;
-    console.log('📊 [Tabs] Processing', data.length, 'rows');
-    
+
     var tabsNav = element.querySelector('.tabs-nav');
     var tabsContent = element.querySelector('.tabs-content');
     if (!tabsNav || !tabsContent) return;
@@ -621,222 +822,224 @@ export const HANDLER_TEMPLATES = {
     var existingPanes = tabsContent.querySelectorAll('.tab-pane');
     existingPanes.forEach(function(pane) {
       var canvases = pane.querySelectorAll('canvas');
-      canvases.forEach(function(canvas) {
-        if (canvas.chartInstance) {
-          canvas.chartInstance.destroy();
-          canvas.chartInstance = null;
-        }
-      });
+      canvases.forEach(function(c) { if (c.chartInstance) c.chartInstance.destroy(); });
     });
 
     var templateContent = null;
     var firstPane = tabsContent.querySelector('.tab-pane');
-    
     if (firstPane) {
       var allChildren = Array.from(firstPane.children);
-      templateContent = allChildren.map(function(el) {
-        if (el.classList.contains('placeholder-text')) {
-          var hasRealContent = el.querySelector('[data-component-id], [data-component-type]');
-          if (!hasRealContent && !el.textContent.trim()) return null;
-        }
-        return el.cloneNode(true);
-      }).filter(function(el) { return el !== null; });
+      templateContent = allChildren.map(function(el) { return el.cloneNode(true); });
     }
 
     tabsNav.innerHTML = '';
     tabsContent.innerHTML = '';
-    
+
     data.forEach(function(row, index) {
       var labelText = 'Tab';
       var contentText = '';
-      
       if (Array.isArray(row)) {
         var firstValue = row[0];
-        if (typeof firstValue === 'object' && firstValue !== null) {
-          labelText = firstValue.values ? firstValue.values[0] : (firstValue.value || firstValue.name || Object.values(firstValue)[0] || 'Tab');
-        } else {
-          labelText = firstValue != null ? String(firstValue) : 'Tab';
-        }
-        
-        if (row.length > 1) {
-          var secondValue = row[1];
-          if (typeof secondValue === 'object' && secondValue !== null) {
-            contentText = secondValue.values ? secondValue.values[0] : (secondValue.value || Object.values(secondValue)[0] || '');
-          } else {
-            contentText = secondValue != null ? String(secondValue) : '';
-          }
-        }
+        if (typeof firstValue === 'object' && firstValue !== null) labelText = firstValue.values ? firstValue.values[0] : (firstValue.value || 'Tab');
+        else labelText = firstValue != null ? String(firstValue) : 'Tab';
+
+        if (row.length > 1) contentText = row[1] != null ? String(row[1]) : '';
       }
-      
+
       var tabId = 'tab-' + index + '-' + Date.now();
       var isFirst = index === 0;
-      
+
       var tabButton = document.createElement('button');
       tabButton.className = 'tab-button' + (isFirst ? ' active' : '');
       tabButton.setAttribute('data-tab', tabId);
       tabButton.textContent = labelText;
+      tabButton.setAttribute('data-component-type', 'tab-button');
+
+      // [TRANSITION DATA]
+      var textVal = labelText;
+      tabButton.setAttribute('data-value', textVal);
+      if (config && config.columnName) {
+          var safeKey = config.columnName.replace(/[^a-zA-Z0-9_-]/g, '');
+          tabButton.setAttribute('data-' + safeKey, textVal);
+          if (tabButton.dataset) tabButton.dataset[safeKey] = textVal;
+      }
+
       tabsNav.appendChild(tabButton);
-      
+      if (typeof setupComponentEvents === 'function') setupComponentEvents(tabButton, 'tab-button');
+
       var tabPane = document.createElement('div');
       tabPane.className = 'tab-pane' + (isFirst ? ' active' : '');
       tabPane.setAttribute('data-tab', tabId);
       tabPane.setAttribute('data-container', 'true');
-      
-      if (templateContent && templateContent.length > 0) {
-        templateContent.forEach(function(el) {
-          var clone = el.cloneNode(true);
-          if (!isFirst) {
-            var allElements = [clone].concat(Array.from(clone.querySelectorAll('[id]')));
-            allElements.forEach(function(elem) {
-              if (elem.id) elem.id = elem.id + '-tab-' + index;
-            });
-          }
-          tabPane.appendChild(clone);
-        });
-        
-        if (contentText) {
-          var contentDiv = document.createElement('div');
-          contentDiv.className = 'placeholder-text';
-          contentDiv.textContent = contentText;
-          tabPane.appendChild(contentDiv);
-        }
-      } else {
-        var contentDiv = document.createElement('div');
-        contentDiv.className = 'placeholder-text';
-        contentDiv.textContent = contentText || ('Content for ' + labelText);
-        tabPane.appendChild(contentDiv);
+
+      if (templateContent) {
+          templateContent.forEach(function(el) {
+              var clone = el.cloneNode(true);
+              var allElements = [clone].concat(Array.from(clone.querySelectorAll('[id]')));
+              allElements.forEach(function(elem) { if(elem.id) elem.id = elem.id + '-tab-' + index; });
+              tabPane.appendChild(clone);
+          });
       }
-      
       tabsContent.appendChild(tabPane);
     });
-    
+
     if (typeof initTabsStandalone === 'function') initTabsStandalone();
-    
-    setTimeout(function() {
-      var allChartContainers = element.querySelectorAll('[data-component-id="chart"], [data-component-id="bar-chart"], [data-component-id="pie-chart-json"]');
-      allChartContainers.forEach(function(container) {
-        var componentId = container.getAttribute('data-component-id');
-        if (componentId === 'chart' && typeof window.initChartComponents === 'function') {
-          window.initChartComponents('chart');
-        } else if (componentId === 'bar-chart' && typeof window.initBarChartComponents === 'function') {
-          window.initBarChartComponents('bar-chart');
-        } else if (componentId === 'pie-chart-json' && typeof window.initPieChartComponents === 'function') {
-          window.initPieChartComponents('pie-chart-json');
-        }
-      });
-    }, 200);
   }`,
 
   th: `function(element, data, config) {
-    if (!element || !data || data.length === 0) return;
-    
-    var th = element.tagName === 'TH' ? element : element.closest('th');
-    if (!th) return;
-    
-    var table = th.closest('table');
-    if (!table) return;
-    
-    var thead = table.querySelector('thead');
-    var tbody = table.querySelector('tbody');
-    if (!thead || !tbody) return;
-    
-    var headerRow = th.parentElement;
-    var headerCells = Array.from(headerRow.children);
-    var columnIndex = headerCells.indexOf(th);
-    
-    var columnName = config && config.columnName ? config.columnName : null;
-    
-    if (columnName) {
-      var thContentSpan = th.querySelector('.th-content span');
-      if (thContentSpan) {
-        thContentSpan.textContent = columnName;
-      } else {
-        var sortBtn = th.querySelector('.sort-btn');
-        if (sortBtn) {
-          var updated = false;
-          th.childNodes.forEach(function(node) {
-            if (node.nodeType === 3) { node.textContent = columnName + ' '; updated = true; }
-          });
-          if (!updated) {
-            var textNode = document.createTextNode(columnName + ' ');
-            th.insertBefore(textNode, sortBtn);
+  if (!element || !data || data.length === 0) return;
+
+  var th = element.tagName === 'TH' ? element : element.closest('th');
+  if (!th) return;
+
+  var table = th.closest('table');
+  var tbody = table ? table.querySelector('tbody') : null;
+  if (!table || !tbody) return;
+
+  var headerRow = th.parentElement;
+  var thId = th.id || th.getAttribute('data-original-id') || th.getAttribute('data-cloned-from');
+
+  // Функция для навешивания клика на ячейку (TD)
+  function attachCellAction(td, originalThId, cellValue, colName) {
+    var actions = componentsWithActions[originalThId];
+    if (!actions) return;
+
+    var actionInfo = actions.find(function(a) { return a.wzComp.action === 'OPEN_DASHBOARD'; });
+    if (!actionInfo) return;
+
+    td.style.cursor = 'pointer';
+    // Добавляем эффект при наведении для наглядности
+    td.onmouseenter = function() { this.style.backgroundColor = 'rgba(65, 112, 255, 0.1)'; };
+    td.onmouseleave = function() { this.style.backgroundColor = ''; };
+
+    td.onclick = function(e) {
+      e.stopPropagation();
+      if (window.WZ && typeof window.WZ.sendOpenDashboard === 'function') {
+        var mappingValues = [];
+        var params = actionInfo.wzComp.parameters || [];
+
+        params.forEach(function(param) {
+          var targetCol = param.columnName;
+          // Если параметр экшена совпадает с текущей колонкой — берем значение ячейки
+          // Иначе пытаемся найти в атрибутах (если маппинг сложный)
+          var value = (targetCol === colName || targetCol === config.columnName)
+                      ? cellValue
+                      : td.getAttribute('data-' + targetCol);
+
+          if (value !== undefined && value !== null) {
+            mappingValues.push({
+              dashboardParameterId: param.dashboardParameterId,
+              columnName: targetCol,
+              mappingValueString: String(value)
+            });
           }
-        } else {
-          th.textContent = columnName;
-        }
+        });
+
+        console.log('🚀 Table Cell Click: Opening dashboard', actionInfo.wzComp.targetId, mappingValues);
+        window.WZ.sendOpenDashboard(actionInfo.wzComp.targetId, 'OPEN_DASHBOARD', mappingValues);
       }
-    }
-    
-    var rows = Array.from(tbody.querySelectorAll('tr'));
-    var firstRowCells = rows.length > 0 ? rows[0].querySelectorAll('td') : [];
-    var columnCount = firstRowCells.length;
-    
-    data.forEach(function(row, dataIndex) {
-      var value = '';
-      if (Array.isArray(row)) {
-        var cellData = row[0];
-        if (typeof cellData === 'object' && cellData !== null) {
-          value = cellData.values ? cellData.values[0] : (cellData.value || Object.values(cellData)[0] || '');
-        } else {
-          value = cellData != null ? String(cellData) : '';
-        }
-      } else if (typeof row === 'object' && row !== null) {
-        value = row.values ? row.values[0] : (row.value || Object.values(row)[0] || '');
+    };
+  }
+
+  var originalColumnIndex = Array.from(headerRow.children).indexOf(th);
+  var numColumns = Array.isArray(data[0]) ? data[0].length : 1;
+
+  var existingClones = headerRow.querySelectorAll('[data-cloned-from="' + thId + '"]');
+  existingClones.forEach(function(clone) { clone.remove(); });
+
+  th.style.display = 'none';
+  th.setAttribute('data-is-template', 'true');
+
+  var createdThs = [];
+  for (var colIdx = 0; colIdx < numColumns; colIdx++) {
+    var thClone = th.cloneNode(true);
+    thClone.removeAttribute('id');
+    thClone.setAttribute('data-cloned-from', thId);
+    thClone.style.display = '';
+
+    var colName = config && config.columnName ?
+      (Array.isArray(config.columnName) ? config.columnName[colIdx] : config.columnName) :
+      'Column ' + (colIdx + 1);
+
+    var thContentSpan = thClone.querySelector('.th-content span');
+    if (thContentSpan) thContentSpan.textContent = colName;
+    else thClone.textContent = colName;
+
+    createdThs.push(thClone);
+  }
+
+  var insertReference = th.nextSibling;
+  createdThs.forEach(function(thClone) {
+    if (insertReference) headerRow.insertBefore(thClone, insertReference);
+    else headerRow.appendChild(thClone);
+  });
+
+  var rows = Array.from(tbody.querySelectorAll('tr'));
+  rows.forEach(function(row) {
+    var cells = Array.from(row.querySelectorAll('td'));
+    if (cells[originalColumnIndex]) cells[originalColumnIndex].remove();
+  });
+
+  for (var colIdx = 0; colIdx < numColumns; colIdx++) {
+    var colName = Array.isArray(config.columnName) ? config.columnName[colIdx] : config.columnName;
+    var targetColumnIndex = originalColumnIndex + colIdx;
+
+    for (var rowIdx = 0; rowIdx < rows.length; rowIdx++) {
+      var targetRow = rows[rowIdx];
+      var cellData = data[rowIdx] ? (Array.isArray(data[rowIdx]) ? data[rowIdx][colIdx] : data[rowIdx]) : '-';
+
+      var textVal = '-';
+      if (typeof cellData === 'object' && cellData !== null) {
+          textVal = cellData.values ? cellData.values[0] : (cellData.value || Object.values(cellData)[0] || '-');
       } else {
-        value = row != null ? String(row) : '';
+          textVal = cellData != null ? String(cellData) : '-';
       }
-      
-      if (dataIndex < rows.length) {
-        var targetRow = rows[dataIndex];
-        var cells = targetRow.querySelectorAll('td');
-        if (cells[columnIndex]) cells[columnIndex].textContent = value;
+
+      var newCell = document.createElement('td');
+      newCell.textContent = textVal;
+
+      // СОХРАНЯЕМ ДАННЫЕ В АТРИБУТЫ
+      newCell.setAttribute('data-value', textVal);
+      if (colName) {
+        var safeKey = String(colName).replace(/[^a-zA-Z0-9_-]/g, '');
+        newCell.setAttribute('data-' + safeKey, textVal);
+      }
+
+      // НАВЕШИВАЕМ ЭКШЕН ПЕРЕХОДА (на базе ID заголовка)
+      attachCellAction(newCell, thId, textVal, colName);
+
+      var currentCells = Array.from(targetRow.querySelectorAll('td'));
+      if (currentCells[targetColumnIndex]) {
+        targetRow.insertBefore(newCell, currentCells[targetColumnIndex]);
       } else {
-        var newRow = document.createElement('tr');
-        for (var i = 0; i < columnCount; i++) {
-          var newCell = document.createElement('td');
-          if (i === columnIndex) {
-            newCell.textContent = value;
-          } else {
-            if (rows.length > 0) {
-              var lastRow = rows[rows.length - 1];
-              var lastCells = lastRow.querySelectorAll('td');
-              newCell.textContent = lastCells[i] ? lastCells[i].textContent : '-';
-            } else {
-              newCell.textContent = '-';
-            }
-          }
-          newRow.appendChild(newCell);
-        }
-        tbody.appendChild(newRow);
-        rows.push(newRow);
-      }
-    });
-    
-    if (data.length < rows.length) {
-      for (var i = data.length; i < rows.length; i++) {
-        var cells = rows[i].querySelectorAll('td');
-        if (cells[columnIndex]) cells[columnIndex].textContent = '-';
+        targetRow.appendChild(newCell);
       }
     }
-    
-    if (typeof initTableSortStandalone === 'function') {
-      setTimeout(function() { initTableSortStandalone(); }, 50);
-    }
-  }`,
+  }
+
+  // Стилизация
+  var allThs = headerRow.querySelectorAll('th:not([data-is-template="true"])');
+  allThs.forEach(function(h) { h.style.minWidth = '100px'; h.style.whiteSpace = 'nowrap'; });
+  tbody.querySelectorAll('td').forEach(function(c) { c.style.minWidth = '100px'; c.style.whiteSpace = 'nowrap'; });
+
+  if (typeof initTableSortStandalone === 'function') {
+    setTimeout(function() { initTableSortStandalone(); }, 50);
+  }
+}`,
 
   table: `function(element, data, config) {
     if (!element || !data || data.length === 0) return;
-    
+
     var wrapper = element.classList && element.classList.contains('table-wrapper') ? element : element.querySelector('.table-wrapper');
     if (!wrapper) wrapper = element.closest('.table-wrapper');
     if (!wrapper) return;
-    
+
     var tableHeader = wrapper.querySelector('.table-header');
-    
+
     if (tableHeader && data.length > 0) {
       var firstValue = Array.isArray(data[0]) ? data[0][0] : data[0];
       var headerText = 'Table';
-      
+
       if (typeof firstValue === 'object' && firstValue !== null) {
         headerText = firstValue.values ? firstValue.values[0] : (firstValue.value || firstValue.name || Object.values(firstValue)[0] || 'Table');
       } else {
@@ -847,57 +1050,115 @@ export const HANDLER_TEMPLATES = {
   }`,
 
   chart: `function(element, data, config) {
-    if (!config.axis && !config.layerId) return;
-    
-    if (!element.chartDataStorage) {
-      element.chartDataStorage = { X: null, Y: null, layers: {} };
-    }
-    
-    if (config.layerId) {
-      element.chartDataStorage.layers[config.layerId] = data;
-      renderChartWithLayers(element);
-      return;
-    }
-    
-    if (config.axis) {
-      element.chartDataStorage[config.axis] = data;
-      if (!element.chartDataStorage.X || !element.chartDataStorage.Y) return;
-      renderChartWithLayers(element);
-    }
+     if (!element.chartDataStorage) element.chartDataStorage = { X: [], Y: [], layers: {}, layerNames: {} };
+     var storage = element.chartDataStorage;
+     var mappingIndex = (config && typeof config.mappingIndex !== 'undefined') ? config.mappingIndex : 0;
+
+     if (config && config.axis) {
+         var axis = config.axis;
+         if (!Array.isArray(storage[axis])) storage[axis] = [];
+         storage[axis][mappingIndex] = data;
+     } else if (config && config.layerId) {
+         if (!storage.layers[config.layerId]) storage.layers[config.layerId] = [];
+         storage.layers[config.layerId][mappingIndex] = data;
+     }
+
+     // Сохраняем имя колонки для handler'а points
+     if (config && config.columnName) {
+        if (!element.chartConfig) element.chartConfig = {};
+        element.chartConfig[config.axis || 'Y'] = config.columnName;
+     }
+
+     var hasX = storage.X && storage.X.length > 0;
+     var hasY = storage.Y && storage.Y.length > 0;
+     if (!hasX || !hasY) return;
+
+     if (element.renderChartTimer) clearTimeout(element.renderChartTimer);
+     element.renderChartTimer = setTimeout(function() { renderChartWithLayers(element); }, 50);
   }`,
 
   'chart-axis-x': `function(element, data, config) {
-    var chartHandler = componentHandlers['chart'];
-    if (chartHandler) chartHandler(element, data, { axis: 'X' });
+     var chartHandler = componentHandlers['chart'];
+     if (!chartHandler) return;
+     if (!element.chartDataStorage) element.chartDataStorage = { X: [], Y: [], layers: {}, layerNames: {} };
+
+     var numColumns = (data.length > 0 && Array.isArray(data[0])) ? data[0].length : 1;
+     for (var colIdx = 0; colIdx < numColumns; colIdx++) {
+        var columnData = data.map(function(row) { return Array.isArray(row) ? row[colIdx] : row; });
+        var mappingIndex = element.chartDataStorage.X.length;
+        chartHandler(element, columnData, { axis: 'X', mappingIndex: mappingIndex });
+     }
   }`,
 
   'chart-axis-y': `function(element, data, config) {
-    var chartHandler = componentHandlers['chart'];
-    if (chartHandler) chartHandler(element, data, { axis: 'Y' });
+     var chartHandler = componentHandlers['chart'];
+     if (!chartHandler) return;
+     if (!element.chartDataStorage) element.chartDataStorage = { X: [], Y: [], layers: {}, layerNames: {} };
+
+     var numColumns = (data.length > 0 && Array.isArray(data[0])) ? data[0].length : 1;
+     for (var colIdx = 0; colIdx < numColumns; colIdx++) {
+        var columnData = data.map(function(row) { return Array.isArray(row) ? row[colIdx] : row; });
+        var mappingIndex = element.chartDataStorage.Y.length;
+        var colName = config && config.columnName ? config.columnName : '';
+        if (numColumns > 1 && colName) colName += ' ' + (colIdx + 1);
+        chartHandler(element, columnData, { axis: 'Y', mappingIndex: mappingIndex, columnName: colName });
+     }
   }`,
 
-  'chart-layer': `function(element, data, config) {
-    var chartHandler = componentHandlers['chart'];
-    if (chartHandler) chartHandler(element, data, config);
+  points: `function(element, data, config) {
+    if (!element || !data || data.length === 0) return;
+    var existingPoints = element.querySelectorAll('.chart-point');
+    existingPoints.forEach(function(point) { point.remove(); });
+
+    // Пытаемся получить имя колонки из родительского графика
+    var chartEl = element.closest('[data-component-type="chart"]');
+    var colName = null;
+    if (chartEl && chartEl.chartConfig) colName = chartEl.chartConfig['Y'];
+
+    data.forEach(function(pointData, index) {
+      if (!pointData || pointData.value == null) return;
+      var point = document.createElement('div');
+      point.className = 'chart-point';
+      // ... стили (сокращено) ...
+      point.style.position = 'absolute';
+      point.style.left = (index / data.length * 100) + '%';
+      point.style.bottom = (pointData.value / 100 * 80) + '%';
+      point.style.width = '12px';
+      point.style.height = '12px';
+      point.style.backgroundColor = pointData.color || '#4170FF';
+
+      // [TRANSITION DATA]
+      point.setAttribute('data-value', pointData.value);
+      if (colName) {
+          var safeKey = colName.replace(/[^a-zA-Z0-9_-]/g, '');
+          point.setAttribute('data-' + safeKey, pointData.value);
+          if (point.dataset) point.dataset[safeKey] = pointData.value;
+      }
+
+      point.addEventListener('click', function() {
+        if (window.WZ && window.WZ.emitEvent) window.WZ.emitEvent('POINT_CLICK', { index: index, data: pointData });
+      });
+      element.appendChild(point);
+    });
   }`
 };
 
 export const DEFAULT_HANDLER = `function(element, data, config) {
   if (!element || !data || data.length === 0) return;
-  
+
   if (element.closest('[data-cloned-from]')) {
       console.log('🛑 [Default] Skip: element is inside cloned container');
       return;
   }
 
   var parentContainer = element.closest('[data-component-type="container"]');
-  
+
   if (parentContainer) {
       var containerId = parentContainer.id;
       var elementId = element.id;
-      
+
       console.log('🔍 [Default] Found parent container:', containerId, 'for element:', elementId);
-      
+
       waitForContainer(containerId, function() {
           var componentType = element.getAttribute('data-component-type');
           if (componentType) {
@@ -925,7 +1186,7 @@ export const DEFAULT_HANDLER = `function(element, data, config) {
                   }
               }
           }
-          
+
           processDefaultStandard(element, data);
       });
   } else {
@@ -935,14 +1196,14 @@ export const DEFAULT_HANDLER = `function(element, data, config) {
   function processDefaultStandard(element, data) {
       var container = element.parentElement;
       var isOriginal = !element.hasAttribute('data-cloned');
-      
+
       if (isOriginal && data.length > 1) {
         var existingClones = container.querySelectorAll('[data-cloned="true"]');
         existingClones.forEach(function(clone) { clone.remove(); });
-        
+
         var originalDisplay = window.getComputedStyle(element).display;
         if (originalDisplay === 'none') originalDisplay = 'block';
-        
+
         var clones = [];
         data.forEach(function(row, index) {
           var value = Array.isArray(row) ? row[0] : row;
@@ -950,10 +1211,10 @@ export const DEFAULT_HANDLER = `function(element, data, config) {
           clone.setAttribute('data-cloned', 'true');
           clone.setAttribute('data-row-index', index);
           clone.removeAttribute('id');
-          
+
           copyAllStylesDeep(element, clone);
           clone.style.setProperty('display', originalDisplay, 'important');
-          
+
           if (clone.tagName === 'INPUT' || clone.tagName === 'TEXTAREA') {
             clone.value = value != null ? String(value) : '';
           } else {
@@ -961,7 +1222,7 @@ export const DEFAULT_HANDLER = `function(element, data, config) {
           }
           clones.push(clone);
         });
-        
+
         element.style.display = 'none';
         element.setAttribute('data-template', 'true');
         clones.forEach(function(clone) {
@@ -971,7 +1232,7 @@ export const DEFAULT_HANDLER = `function(element, data, config) {
         element.style.display = '';
         element.removeAttribute('data-template');
         var value = Array.isArray(data[0]) ? data[0][0] : data[0];
-        
+
         if (element.tagName === 'INPUT' || element.tagName === 'TEXTAREA') {
           element.value = value != null ? String(value) : '';
         } else {

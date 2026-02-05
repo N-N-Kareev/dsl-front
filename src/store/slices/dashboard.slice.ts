@@ -9,7 +9,7 @@ import {
   WidgetGeneratorSettings,
 } from "@/src/requests/Dashboard/WidgetGenerator/interfaces";
 
-type WidgetType =
+export type WidgetType =
   | "PIE_CHART"
   | "LINE_CHART"
   | "BAR_CHART"
@@ -83,6 +83,10 @@ export interface WidgetDraftComponent {
   description: string;
   targetId: string;
   action: string;
+  parameters: {
+    dashboardParameterId: string;
+    columnName: string;
+  }[];
 }
 export interface WidgetDraftComponents {
   content: WidgetDraftComponent[];
@@ -372,6 +376,9 @@ export const dashboardSlice = createSlice({
       if (action.payload) {
         state.widgetGenerator = null;
       }
+    },
+    clearWidgetGenerator: (state) => {
+      state.widgetGenerator = null;
     },
   },
 });

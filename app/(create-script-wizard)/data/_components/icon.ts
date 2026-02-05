@@ -30,7 +30,6 @@ export const Icon: ComponentConfig = {
 
         console.log('Resizing subcolumn to:', clampedSize + 'px');
 
-        // Применяем стили к DOM
         el.style.width = clampedSize + 'px';
         el.style.height = clampedSize + 'px';
         el.style.minWidth = clampedSize + 'px';

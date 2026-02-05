@@ -56,16 +56,7 @@ function findOptimalPosition(
   minWidth: number = 400,
   minHeight: number = 400,
 ): { x: number; y: number; w: number; h: number } {
-  console.log("🔍 findOptimalPosition called with:", {
-    widgetsCount: widgets.length,
-    containerWidth,
-    containerHeight,
-    minWidth,
-    minHeight,
-  });
-
   if (widgets.length === 0) {
-    console.log("✅ Empty dashboard - using full size");
     return {
       x: 0,
       y: 0,
@@ -104,8 +95,7 @@ function findOptimalPosition(
   let bestPosition: { x: number; y: number; w: number; h: number } | null =
     null;
 
-  // Стратегия 1: Поиск свободных областей
-  const step = 20; // Уменьшаем шаг для более точного поиска
+  const step = 20;
 
   for (let startY = 0; startY <= containerHeight - minHeight; startY += step) {
     for (let startX = 0; startX <= containerWidth - minWidth; startX += step) {
@@ -113,7 +103,6 @@ function findOptimalPosition(
         continue;
       }
 
-      // Находим максимальную ширину
       let maxWidth = minWidth;
       for (let w = minWidth + step; w <= containerWidth - startX; w += step) {
         if (hasFreeSpace(startX, startY, w, minHeight)) {
@@ -123,7 +112,6 @@ function findOptimalPosition(
         }
       }
 
-      // Находим максимальную высоту
       let maxHeight = minHeight;
       for (let h = minHeight + step; h <= containerHeight - startY; h += step) {
         if (hasFreeSpace(startX, startY, maxWidth, h)) {
@@ -146,16 +134,10 @@ function findOptimalPosition(
     }
   }
 
-  // Если нашли свободное место - возвращаем его
   if (bestPosition && bestArea >= minWidth * minHeight) {
-    console.log("✅ Found free space:", bestPosition, "area:", bestArea);
     return bestPosition;
   }
 
-  // Стратегия 2: Если свободного пространства нет - размещаем в левом верхнем углу
-  console.log(
-    "⚠️ No free space found, placing at top-left corner with overlap",
-  );
   return {
     x: 0,
     y: 0,
@@ -193,7 +175,6 @@ export const Dashboard = ({
   const gridWrapperRef = useRef<HTMLDivElement>(null);
   const wsRef = useRef<WebSocket | null>(null);
 
-  // ✅ Флаги для отслеживания добавления виджета
   const widgetAddedRef = useRef<boolean>(false);
   const addedWidgetIdRef = useRef<string | null>(null);
   const widgetsRef = useRef<DashboardWidget[]>([]);
@@ -211,7 +192,6 @@ export const Dashboard = ({
   const viewMode = searchParams.get("viewMode") === "true";
   const departmentId = searchParams.get("departmentId");
 
-  // ✅ Получаем параметры виджета из URL
   const shouldAddWidget = searchParams.get("addWidget") === "true";
   const widgetTemplateDraftId = searchParams.get("widgetTemplateDraftId");
   const widgetName = searchParams.get("widgetName");
@@ -245,7 +225,6 @@ export const Dashboard = ({
   });
   const [addWidgetActions] = widgetsAPI.useAddWidgetActionsMutation();
 
-  // ✅ Синхронизация ref с widgets
   useEffect(() => {
     widgetsRef.current = widgets;
   }, [widgets]);
@@ -412,16 +391,6 @@ export const Dashboard = ({
 
   useEffect(() => {
     const addWidgetToDashboard = async () => {
-      console.log("🔍 addWidgetToDashboard called", {
-        widgetAddedRef: widgetAddedRef.current,
-        shouldAddWidget,
-        widgetTemplateDraftId,
-        widgetName,
-        tempDashboard: !!tempDashboard,
-        dashboard: !!dashboard,
-      });
-
-      // Проверяем что виджет ещё не был добавлен
       if (widgetAddedRef.current) {
         console.log("⚠️ Widget already added, skipping...");
         return;
@@ -435,19 +404,10 @@ export const Dashboard = ({
         dashboard?.sessionId
       ) {
         try {
-          // Устанавливаем флаг ДО начала добавления
           widgetAddedRef.current = true;
-
-          console.log("🚀 Adding widget to dashboard:", {
-            widgetTemplateDraftId,
-            widgetName,
-            dashboardDraftId: tempDashboard.draftId,
-            currentWidgetsCount: widgetsRef.current.length,
-          });
 
           const currentWidgets = widgetsRef.current;
 
-          // Проверяем что виджет с таким widgetTemplateId ещё не добавлен
           const existingWidget = currentWidgets.find(
             (w) => w.widgetTemplateId === widgetTemplateDraftId,
           );
@@ -480,15 +440,6 @@ export const Dashboard = ({
           const minWidgetWidth = 400;
           const minWidgetHeight = 400;
 
-          console.log("📏 Container dimensions:", {
-            dashboardWidth,
-            dashboardHeight,
-            containerWidth,
-            containerHeight,
-            modalWidth: dashboard.modalWidth,
-            modalHeight: dashboard.modalHeight,
-          });
-
           const optimalPosition = findOptimalPosition(
             currentWidgets,
             containerWidth,
@@ -497,9 +448,6 @@ export const Dashboard = ({
             minWidgetHeight,
           );
 
-          console.log("📐 Optimal position calculated:", optimalPosition);
-
-          // Создаем draft виджета на дашборде
           const content = await createWidgetDraftRequest(
             tempDashboard.draftId,
             widgetTemplateDraftId,
@@ -530,10 +478,8 @@ export const Dashboard = ({
             h: optimalPosition.h,
           };
 
-          // Добавляем виджет на дашборд
           dispatch(dashboardActions.addWidget(widget));
 
-          // Показываем уведомление
           dispatch(
             openSnackBarAction(
               SnackType.success,
@@ -542,7 +488,6 @@ export const Dashboard = ({
             ),
           );
 
-          // Очищаем параметры из URL
           const newParams = new URLSearchParams(searchParams.toString());
           newParams.delete("addWidget");
           newParams.delete("widgetTemplateDraftId");
@@ -553,9 +498,6 @@ export const Dashboard = ({
             { scroll: false },
           );
         } catch (error) {
-          console.error("❌ Failed to add widget to dashboard:", error);
-
-          // Сбрасываем флаг при ошибке
           widgetAddedRef.current = false;
           addedWidgetIdRef.current = null;
 

@@ -4,7 +4,7 @@ export const BarChart: ComponentConfig = {
   id: 'bar-chart',
   type: 'bar-chart',
   label: 'Bar Chart',
-  category: 'Main',
+  category: 'Charts',
   content: {
     tagName: 'div',
     attributes: {

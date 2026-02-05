@@ -12,10 +12,12 @@ export const Dashboard = () => {
   const dashboardId = params?.id;
 
   useEffect(() => {
-    if (dashboardId) {
+    return () => {
       dispatch(dashboardActions.clearWidgets());
-    }
-  }, [dashboardId]);
+      dispatch(dashboardActions.setTempDashboard(null));
+      dispatch(dashboardActions.setDashboard(null));
+    };
+  }, []);
 
   return (
     <div className='flex h-full gap-2'>

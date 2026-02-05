@@ -1,11 +1,10 @@
 import { CrossIcon } from "@/assets/icons";
 import { useAppSelector } from "@/src/hooks/typedAsyncThunk";
-import { deleteDashboardDraftParametersAction } from "@/src/store/actions/deleteDashboardDraftParametersAction";
 import { getDashboardDraftParametersAction } from "@/src/store/actions/getDashboardDraftParametersAction";
 import { store } from "@/src/store/store";
 import { LightBlueIconButton } from "@/src/styles/muiButtonStyles";
 import { TypographyMontserrat500 } from "@/src/styles/muiStyledGlobal";
-import { Button, Popover, TextField } from "@mui/material";
+import { Button, Popover } from "@mui/material";
 import { Stack } from "@mui/system";
 import React, { useEffect, useState } from "react";
 
@@ -125,11 +124,11 @@ const KeyContextModal = ({
             </Button>
             <LightBlueIconButton
               sx={{ width: "30px", height: "30px" }}
-              onClick={() =>
-                store.dispatch(
-                  deleteDashboardDraftParametersAction(item.draftId),
-                )
-              }
+              onClick={() => {
+                onFilterParameterChange("", generateId);
+                setActiveParameterName(undefined);
+                setActiveParameter("");
+              }}
             >
               <CrossIcon color="rgba(255, 255, 255, 1)" />
             </LightBlueIconButton>
