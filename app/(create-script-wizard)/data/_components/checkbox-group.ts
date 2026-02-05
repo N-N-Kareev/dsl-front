@@ -104,7 +104,7 @@ export const CheckboxGroup: ComponentConfig = {
         if (!model || typeof model.getEl !== 'function') return;
         const el = model.getEl();
         
-        // Получаем значения трейтов (логика gap/direction)
+        // 1. Логика направления и отступов (сохраняем старую)
         const direction = model.get('group-direction') || 'row'; 
         const gap = model.get('group-gap') || 10;
 
@@ -112,15 +112,42 @@ export const CheckboxGroup: ComponentConfig = {
             el.style.flexDirection = direction;
             el.style.gap = gap + 'px';
         }
-        
-        // Логика обработки атрибутов данных (data_type, data, table_role)
-        // Так как traits для них нет, мы просто гарантируем, что они есть в модели
-        // (Они уже заданы в content.attributes, но при желании здесь можно добавить динамику)
+
+        // 2. ✅ НОВАЯ ЛОГИКА: Синхронизация массива данных (data)
+        const syncDataArray = () => {
+            const children = model.components();
+            // Собираем массив значений 'text' от всех дочерних чекбоксов
+            const texts = children.map(child => {
+                const attrs = child.getAttributes();
+                // Берем 'text' (который меняет Repeater) или контент лейбла
+                return attrs.text || 'Check-box';
+            });
+
+            const newDataValue = JSON.stringify(texts);
+
+            // Обновляем атрибут только если он реально изменился
+            if (model.getAttributes().data !== newDataValue) {
+                model.addAttributes({ data: newDataValue });
+                // console.log('📊 CheckboxGroup data updated:', newDataValue);
+            }
+        };
+
+        // Запускаем синхронизацию при инициализации
+        syncDataArray();
+
+        // Подписываемся на изменения дочерних элементов
+        // 'child:add' - когда добавили через Repeater
+        // 'child:remove' - когда удалили
+        // 'component:update:attributes' - когда в Repeater поменяли текст у ребенка
+        model.listenTo(model.components(), 'add remove change:attributes', syncDataArray);
     }
 
     if (typeof model !== 'undefined') {
+        // Слушаем настройки группы
         model.on('change:group-direction change:group-gap', () => updateGroup(model));
-        setTimeout(() => updateGroup(model), 0);
+        
+        // Инициализация
+        setTimeout(() => updateGroup(model), 50);
     }
   `,
 
