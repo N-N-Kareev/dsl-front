@@ -9,12 +9,20 @@ export const CheckboxGroup: ComponentConfig = {
   block: true,
   content: {
     tagName: 'div',
-    attributes: { class: 'checkbox-group-container' },
+    attributes: {
+      class: 'checkbox-group-container',
+      data_type: 'Array',
+      data: '["Check-box"]',
+      table_role: 'true'
+    },
     components: [
       {
         type: 'single-checkbox',
-        traits: [{ name: 'label', value: 'Check-box' }]
-      } // Создаем один дефолтный чекбокс
+        traits: [{ name: 'label', value: 'Check-box' }],
+        attributes: {
+          data: 'false'
+        }
+      }
     ]
   },
   icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">

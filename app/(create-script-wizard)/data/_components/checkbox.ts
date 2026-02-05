@@ -11,7 +11,9 @@ export const Checkbox: ComponentConfig = {
       class: 'checkbox-wrapper',
       'data-gap-x': '10',
       'data-gap-y': '10',
-      'data-position': 'right'
+      'data-position': 'right',
+      data_type: 'Boolean',
+      data: 'false'
     },
     components: [
       {
@@ -118,6 +120,8 @@ export const Checkbox: ComponentConfig = {
 
       const container = model.getEl();
       const traits = model.getTraits();
+      // Получаем атрибуты модели, чтобы считать 'data'
+      const attrs = model.getAttributes();
 
       try {
         // === 1. LABEL TEXT ===
@@ -125,38 +129,42 @@ export const Checkbox: ComponentConfig = {
         if (labelEl) {
           const labelText = traits.find(t => t.getName() === 'label')?.getValue() || 'Check-box';
           labelEl.textContent = labelText;
-          // Синхронизация с компонентом
           const labelComp = model.find('.checkbox-label')[0];
           if (labelComp) labelComp.set('content', labelText);
         }
 
-        // === 2. CHECKED STATE ===
+        // === 2. CHECKED STATE from 'data' attribute ===
         const inputEl = container.querySelector('.checkbox-input');
         if (inputEl) {
-          const checkedTrait = traits.find(t => t.getName() === 'checked');
-          const isChecked = checkedTrait?.getValue() === true;
-          inputEl.checked = isChecked;
+          // Читаем значение из атрибута 'data' (true/false string)
+          const dataVal = attrs.data;
+          const isChecked = dataVal === 'true' || dataVal === true;
+          
+          if (inputEl.checked !== isChecked) {
+             inputEl.checked = isChecked;
+          }
 
-          // Синхронизация атрибута для экспорта
+          // Синхронизация для экспорта HTML (чтобы аттрибут checked появился в коде)
           const inputComp = model.find('.checkbox-input')[0];
           if (inputComp) {
             if (isChecked) inputComp.addAttributes({ checked: 'checked' });
             else {
-               const attrs = inputComp.getAttributes();
-               delete attrs.checked;
-               inputComp.setAttributes(attrs);
+               const currentAttrs = inputComp.getAttributes();
+               delete currentAttrs.checked;
+               inputComp.setAttributes(currentAttrs);
             }
           }
           
-          // Обработчик клика (UI -> Trait)
+          // UI -> Model synchronization
           inputEl.onclick = (e) => { e.stopPropagation(); } 
           inputEl.onchange = () => {
-             if(checkedTrait) checkedTrait.setValue(inputEl.checked);
+             // При клике обновляем атрибут data в модели
+             const newVal = inputEl.checked ? 'true' : 'false';
+             model.addAttributes({ data: newVal });
           };
         }
 
         // === 3. GAPS & POSITION ===
-        // Мы обновляем CSS переменные для gap, чтобы они были реактивными
         const gapX = traits.find(t => t.getName() === 'gapX')?.getValue() || 10;
         const gapY = traits.find(t => t.getName() === 'gapY')?.getValue() || 10;
         const pos = traits.find(t => t.getName() === 'label-position')?.getValue() || 'right';
@@ -180,25 +188,34 @@ export const Checkbox: ComponentConfig = {
       updateCheckboxField(model);
     }
     model.on('change:traits', () => updateCheckboxField(model));
+    // Слушаем изменение атрибутов, так как 'data' теперь там
     model.on('change:attributes', () => updateCheckboxField(model));
 
-    // === СКРИПТ ДЛЯ ЭКСПОРТА (Standalone) ===
+    // === STANDALONE SCRIPT (Export) ===
     if (typeof model === 'undefined') {
       function initStandalone() {
         const wrappers = document.querySelectorAll('.checkbox-wrapper');
         wrappers.forEach(el => {
+           // ... logic for gap/pos ...
            const gx = el.getAttribute('data-gap-x');
            const gy = el.getAttribute('data-gap-y');
-           // Восстанавливаем переменные
            if(gx) el.style.setProperty('--gap-x', gx + 'px');
            if(gy) el.style.setProperty('--gap-y', gy + 'px');
-
            const pos = el.getAttribute('data-position');
            if(pos) el.classList.add('pos-' + pos);
 
+           // Logic for 'data' attribute
            const inp = el.querySelector('input');
            if(inp) {
+             const dataVal = el.getAttribute('data');
+             if (dataVal === 'true') {
+                inp.checked = true;
+                inp.setAttribute('checked', 'checked');
+             }
+
              inp.addEventListener('change', () => {
+                const newVal = inp.checked ? 'true' : 'false';
+                el.setAttribute('data', newVal);
                 if(inp.checked) inp.setAttribute('checked', 'checked');
                 else inp.removeAttribute('checked');
              });
