@@ -542,10 +542,8 @@ function initTableAdvanced(model) {
     return;
   }
 
-  // --- Константы ---
   const SORT_ICON = '<svg width="14" height="14" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 2.25H15C15.2 2.25 15.4 2.33 15.5 2.47C15.7 2.61 15.75 2.8 15.75 3V4.2C15.75 4.4 15.67 4.6 15.53 4.72L10.7 9.53C10.6 9.67 10.5 9.86 10.5 10.1V14.8C10.5 14.9 10.47 15 10.42 15.1C10.37 15.2 10.3 15.3 10.2 15.4C10.1 15.45 10 15.5 9.9 15.52C9.8 15.55 9.7 15.54 9.6 15.5L8.1 15.14C7.9 15.1 7.8 15 7.7 14.88C7.6 14.74 7.5 14.6 7.5 14.4V10.1C7.5 9.9 7.4 9.7 7.3 9.5L2.5 4.7C2.3 4.6 2.25 4.4 2.25 4.2V3C2.25 2.8 2.3 2.6 2.5 2.5C2.6 2.3 2.8 2.25 3 2.25Z"/></svg>';
 
-  // --- 1. DOM Логика (Сортировка по клику) ---
   function initSortListeners() {
       const table = wrapper.querySelector('table');
       if (!table) return;
@@ -586,11 +584,9 @@ function initTableAdvanced(model) {
       table._sortListenerAttached = true;
   }
 
-  // --- 2. Model Логика (Обновление структуры и атрибутов) ---
 function updateTableFromTraits() {
       const traits = model.getTraits();
       
-      // -- JSON Data Sync --
       const dataTrait = traits.find(t => t.getName() === 'table-data');
       let data = [];
       try {
@@ -602,14 +598,11 @@ function updateTableFromTraits() {
 
       if (!Array.isArray(data) || data.length === 0) return;
 
-      // === ОБНОВЛЕНИЕ СТРУКТУРНЫХ АТРИБУТОВ ===
-      // Важно: берем текущие атрибуты и подмешиваем новые
       const currentAttributes = model.getAttributes();
       
       const cols = data[0] || [];
       const bodyRows = data.slice(1);
 
-      // Принудительно обновляем через setAttributes для синхронизации с DOM и экспортом
       model.setAttributes({
         ...currentAttributes,
         'table_columns_list': JSON.stringify({
@@ -621,7 +614,6 @@ function updateTableFromTraits() {
         })
       });
 
-      // -- Sync Header Title --
       const headerComp = model.find('.table-header')[0];
       if (headerComp) {
           const headerText = traits.find(t => t.getName() === 'header')?.getValue() || 'Table Title';
@@ -632,9 +624,7 @@ function updateTableFromTraits() {
           else if (!showHeader && style.display !== 'none') headerComp.addStyle({ display: 'none' });
       }
 
-      // -- Навигация по компонентам для отрисовки --
       const components = model.components();
-      // Находим блок контента (обычно второй после заголовка h3)
       const contentDiv = components.filter(c => c.getAttributes().class === 'table-content')[0];
       if (!contentDiv) return;
       
@@ -643,11 +633,9 @@ function updateTableFromTraits() {
       const thead = table.components().at(0);
       const tbody = table.components().at(1);
       
-      // 1. Sync Headers (Thead)
       const headRow = thead.components().at(0) || thead.components().add({ tagName: 'tr' });
       syncRowComponents(headRow, cols, 'th');
 
-      // 2. Sync Body (Tbody)
       const rows = tbody.components();
       while (rows.length > bodyRows.length) {
           rows.remove(rows.at(rows.length - 1));
@@ -658,7 +646,6 @@ function updateTableFromTraits() {
           syncRowComponents(row, rowData, 'td');
       });
       
-      // -- Sticky Header Logic --
       const sticky = traits.find(t => t.getName() === 'stickyHeader')?.getValue();
       headRow.components().forEach(th => {
           if (sticky) th.addClass('sticky-header');
@@ -692,7 +679,6 @@ function updateTableFromTraits() {
       });
   }
 
-  // --- Init ---
   model.on('change:traits', updateTableFromTraits);
   
   setTimeout(() => {
