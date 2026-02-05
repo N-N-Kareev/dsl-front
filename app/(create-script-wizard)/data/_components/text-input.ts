@@ -7,7 +7,12 @@ export const TextInput: ComponentConfig = {
   category: 'Main',
   content: {
     tagName: 'div',
-    attributes: { class: 'text-input-container' },
+    attributes: {
+      class: 'text-input-container',
+      name: 'Text Input',
+      data_type: 'String',
+      data: ''
+    },
     components: [
       {
         tagName: 'input',
@@ -164,34 +169,45 @@ export const TextInput: ComponentConfig = {
         const traits = model.getTraits();
 
         try {
-          // --- 1. ЧИТАЕМ ТРЕЙТЫ (Как в Password) ---
+          // --- 0. СИНХРОНИЗАЦИЯ ATTRIBUTE 'DATA' <-> INPUT VALUE ---
+          // Если мы еще не вешали слушатель, вешаем его на контейнер
+          if (!container._inputListenerAttached) {
+             container.addEventListener('input', function(e) {
+                 const target = e.target;
+                 if (target && (target.classList.contains('text-input') || target.classList.contains('text-input-multiline'))) {
+                     // Записываем введенный текст в атрибут data модели
+                     const currentAttrs = model.get('attributes');
+                     // Обновляем только если изменилось, чтобы не дергать лишний раз
+                     if (currentAttrs.data !== target.value) {
+                         model.set('attributes', { ...currentAttrs, data: target.value });
+                     }
+                 }
+             });
+             container._inputListenerAttached = true;
+          }
+
+          // --- 1. ЧИТАЕМ ТРЕЙТЫ ---
           const placeholder = traits.find(t => t.getName() === 'placeholder')?.getValue() || 'Enter text';
-          
-          // Логика для чекбокса:
-          // Получаем сам объект трейта
           const showIconTrait = traits.find(t => t.getName() === 'showIcon');
-          // Получаем значение.
           const showIconValue = showIconTrait ? showIconTrait.getValue() : true;
-          
-          // Жесткая проверка: скрываем ТОЛЬКО если явно false или 'false'
-          // Во всех остальных случаях (undefined, null, true) - показываем.
           const showIcon = (showIconValue === false || showIconValue === 'false') ? false : true;
 
           // --- 2. ПРИМЕНЯЕМ К DOM ---
-          
-          // Placeholder
           const inputEl = container.querySelector('.text-input, .text-input-multiline');
           if (inputEl) {
             inputEl.placeholder = placeholder;
+            
+            // Инициализация значения из атрибута data (если загрузили сохраненный проект)
+            const savedData = model.getAttributes()['data'];
+            if (savedData && inputEl.value !== savedData) {
+                inputEl.value = savedData;
+            }
           }
 
-          // Toggle Button
           const toggleEl = container.querySelector('.text-input-toggle');
           if (toggleEl) {
-            // ПРЯМОЕ УПРАВЛЕНИЕ СТИЛЕМ
             toggleEl.style.display = showIcon ? 'flex' : 'none';
             
-            // Если скрыто - выходим из блока toggle, но не из функции!
             if (showIcon) {
                  const selectImageTrait = traits.find(t => t.getName() === 'selectImage');
                  const src = selectImageTrait?.getValue();
@@ -204,8 +220,6 @@ export const TextInput: ComponentConfig = {
                  }
             }
 
-            // Обработчик клика
-            // (Важно обновлять его, чтобы он брал свежий inputType)
             if (toggleEl._clickHandler) {
                 toggleEl.removeEventListener('click', toggleEl._clickHandler);
             }
@@ -224,7 +238,6 @@ export const TextInput: ComponentConfig = {
           }
 
           // --- 3. СМЕНА ТЕГА (Input <-> Textarea) ---
-          // Это делаем в конце, чтобы стили выше успели примениться к контейнеру
           const typeTrait = traits.find(t => t.getName() === 'inputType');
           const inputType = typeTrait?.getValue() || 'text';
           
@@ -234,6 +247,9 @@ export const TextInput: ComponentConfig = {
              const targetTagName = inputType === 'textarea' ? 'textarea' : 'input';
              
              if (currentTagName !== targetTagName) {
+                 // Сохраняем текущее значение, чтобы не потерять при смене тега
+                 const currentVal = inputComp.getAttributes().value || model.getAttributes()['data'] || '';
+                 
                  inputComp.replaceWith({
                     tagName: targetTagName,
                     attributes: {
@@ -244,6 +260,8 @@ export const TextInput: ComponentConfig = {
                     },
                     style: inputComp.getStyle()
                  });
+                 // После замены нужно принудительно обновить скрипт, чтобы восстановить value
+                 setTimeout(() => updateTextInput(model), 0);
              } else {
                  const targetClass = inputType === 'textarea' ? 'text-input-multiline' : 'text-input';
                  if (inputComp.getAttributes().class !== targetClass) {
@@ -261,7 +279,6 @@ export const TextInput: ComponentConfig = {
         updateTextInput(model);
       }
 
-      // ВАЖНО: setTimeout нужен, чтобы traits успели обновиться
       model.on('change:traits', function() { setTimeout(function() { updateTextInput(model); }, 0); });
       model.on('change:style', function() { updateTextInput(model); });
       model.on('change:components', function() { updateTextInput(model); });
