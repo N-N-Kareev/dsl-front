@@ -12,6 +12,7 @@ import {
   dashboardActions,
   DashboardWidget,
 } from "@/src/store/slices/dashboard.slice";
+
 type Props = {
   widgets: DashboardWidget[];
   onAllWidgetsLoaded?: () => void;
@@ -47,8 +48,6 @@ export const WidgetGridLayout: React.FC<Props> = ({
   useEffect(() => {
     if (isDraggingRef.current || isResizingRef.current) return;
 
-    if (widgets.length === 1) return;
-
     const isDifferent =
       widgets.length !== localWidgets.length ||
       widgets.some((w) => {
@@ -68,65 +67,52 @@ export const WidgetGridLayout: React.FC<Props> = ({
   }, [widgets, localWidgets, isDraggingRef.current, isResizingRef.current]);
 
   useEffect(() => {
-    if (!containerRef.current || widgets.length !== 1) return;
+    if (!containerRef.current || localWidgets.length !== 1) return;
 
-    const updateSingleWidgetSize = () => {
+    const updateToContainerSize = () => {
       if (!containerRef.current) return;
-
-      const containerW = containerRef.current.offsetWidth;
-      const containerH = containerRef.current.offsetHeight;
-
-      if (containerW === 0 || containerH === 0) return;
+      const { offsetWidth, offsetHeight } = containerRef.current;
 
       setLocalWidgets((prev) => {
-        if (prev.length === 0) return prev;
-        const currentWidget = prev[0];
+        if (prev.length !== 1) return prev;
+        const w = prev[0];
+        if (viewMode) {
+          if (
+            w.x === 0 &&
+            w.y === 0 &&
+            Math.abs(w.w - offsetWidth) < 2 &&
+            Math.abs(w.h - offsetHeight) < 2
+          ) {
+            return prev;
+          }
+          return [{ ...w, x: 0, y: 0, w: offsetWidth, h: offsetHeight }];
+        }
+        const tolerance = 20;
+        const isAtOrigin = w.x === 0 && w.y === 0;
+        const isNearFullWidth =
+          Math.abs(w.w - offsetWidth) < tolerance || w.w > offsetWidth;
+        const isNearFullHeight =
+          Math.abs(w.h - offsetHeight) < tolerance || w.h > offsetHeight;
 
-        if (
-          Math.abs(currentWidget.w - containerW) < 2 &&
-          Math.abs(currentWidget.h - containerH) < 2 &&
-          currentWidget.x === 0 &&
-          currentWidget.y === 0
-        ) {
-          return prev;
+        if (isAtOrigin && isNearFullWidth && isNearFullHeight) {
+          if (w.w === offsetWidth && w.h === offsetHeight) return prev;
+          return [{ ...w, w: offsetWidth, h: offsetHeight }];
         }
 
-        console.log(
-          `[Auto-Resize] Updating widget to: ${containerW}x${containerH}`,
-        );
-
-        const updatedWidget = {
-          ...currentWidget,
-          x: 0,
-          y: 0,
-          w: containerW,
-          h: containerH,
-        };
-
-        if (!isDraggingRef.current && !isResizingRef.current) {
-          setTimeout(() => {
-            dispatch(dashboardActions.updateWidget(updatedWidget));
-          }, 0);
-        }
-
-        return [updatedWidget];
+        return prev;
       });
     };
 
+    updateToContainerSize();
+
     const resizeObserver = new ResizeObserver(() => {
-      window.requestAnimationFrame(() => {
-        updateSingleWidgetSize();
-      });
+      window.requestAnimationFrame(updateToContainerSize);
     });
 
     resizeObserver.observe(containerRef.current);
 
-    updateSingleWidgetSize();
-
-    return () => {
-      resizeObserver.disconnect();
-    };
-  }, [widgets.length, viewMode, dispatch]);
+    return () => resizeObserver.disconnect();
+  }, [viewMode, localWidgets.length]);
 
   useEffect(() => {
     const ids = getCollidingWidgetIds(localWidgets);
@@ -145,9 +131,7 @@ export const WidgetGridLayout: React.FC<Props> = ({
 
   useEffect(() => {
     if (localWidgets.length === 0) return;
-
     const allLoaded = localWidgets.every((widget) => loadingState[widget.id]);
-
     if (allLoaded) {
       onAllWidgetsLoaded?.();
     }
@@ -155,8 +139,8 @@ export const WidgetGridLayout: React.FC<Props> = ({
 
   useEffect(() => {
     const interval = setInterval(() => {
+      if (viewMode) return;
       const ids = getCollidingWidgetIds(localWidgets);
-
       if (ids.size > 0 && !hadCollisionRef.current) {
         hadCollisionRef.current = true;
         store.dispatch(
@@ -167,37 +151,31 @@ export const WidgetGridLayout: React.FC<Props> = ({
           ),
         );
       }
-
       if (ids.size === 0) {
         hadCollisionRef.current = false;
       }
     }, 1000);
-
     return () => clearInterval(interval);
-  }, [localWidgets]);
+  }, [localWidgets, viewMode]);
 
   const getCollidingWidgetIds = (widgets: DashboardWidget[]): Set<string> => {
     const result = new Set<string>();
-
     for (let i = 0; i < widgets.length; i++) {
       for (let j = i + 1; j < widgets.length; j++) {
         const a = widgets[i];
         const b = widgets[j];
-
         const isOverlap = !(
           a.x + a.w <= b.x ||
           a.x >= b.x + b.w ||
           a.y + a.h <= b.y ||
           a.y >= b.y + b.h
         );
-
         if (isOverlap) {
           result.add(a.id);
           result.add(b.id);
         }
       }
     }
-
     return result;
   };
 
@@ -212,10 +190,8 @@ export const WidgetGridLayout: React.FC<Props> = ({
 
   const isWithinBounds = (widget: DashboardWidget): boolean => {
     if (!containerRef.current) return true;
-
     const containerWidth = containerRef.current.offsetWidth;
     const containerHeight = containerRef.current.offsetHeight;
-
     return (
       widget.x >= 0 &&
       widget.y >= 0 &&
@@ -239,17 +215,10 @@ export const WidgetGridLayout: React.FC<Props> = ({
     if (moved.has(widget.id)) return true;
     if (depth > maxDepth) return false;
 
-    const newPos = {
-      ...widget,
-      x: widget.x + dx,
-      y: widget.y + dy,
-    };
+    const newPos = { ...widget, x: widget.x + dx, y: widget.y + dy };
 
     if (!isWithinBounds(newPos)) {
-      console.log(
-        `❌ Widget ${widget.id} would be pushed out of bounds:`,
-        newPos,
-      );
+      console.log(`❌ Widget ${widget.id} would be pushed out of bounds`);
       return false;
     }
 
@@ -264,7 +233,6 @@ export const WidgetGridLayout: React.FC<Props> = ({
     }
 
     collisionChain.add(key);
-
     for (const collided of collisions) {
       const pushed = pushWidget(
         collided,
@@ -276,14 +244,8 @@ export const WidgetGridLayout: React.FC<Props> = ({
         maxDepth,
         collisionChain,
       );
-      if (!pushed) {
-        console.log(
-          `❌ Cannot push widget ${collided.id}, blocking movement of ${widget.id}`,
-        );
-        return false;
-      }
+      if (!pushed) return false;
     }
-
     widgetsMap[widget.id] = newPos;
     moved.add(widget.id);
     return true;
@@ -292,12 +254,10 @@ export const WidgetGridLayout: React.FC<Props> = ({
   const handleDrag = (widget: DashboardWidget, x: number, y: number) => {
     const dx = x - widget.x;
     const dy = y - widget.y;
-
     const widgetsMap: Record<string, DashboardWidget> = {};
     localWidgets.forEach((w) => {
       widgetsMap[w.id] = { ...w };
     });
-
     const moved = new Set<string>();
     const collisionChain = new Set<string>();
     const canMove = pushWidget(
@@ -317,8 +277,6 @@ export const WidgetGridLayout: React.FC<Props> = ({
       );
       lastMovedSet.current = new Set(moved);
       setLocalWidgets(updatedWidgets);
-    } else {
-      console.log(`🚫 Movement blocked for widget ${widget.id}`);
     }
   };
 
@@ -352,28 +310,16 @@ export const WidgetGridLayout: React.FC<Props> = ({
     dispatch(dashboardActions.updateWidget(updatedWidget));
   };
 
-  const isSingleWidgetMode = localWidgets.length === 1;
-
   return (
     <div
       ref={containerRef}
-      style={{
-        position: "relative",
-        width: "100%",
-        height: "100%",
-      }}
+      style={{ position: "relative", width: "100%", height: "100%" }}
     >
       {localWidgets.map((widget, index) => (
         <Rnd
           key={widget.sourceId || index}
-          size={{
-            width: widget.w,
-            height: widget.h,
-          }}
-          position={{
-            x: widget.x,
-            y: widget.y,
-          }}
+          size={{ width: widget.w, height: widget.h }}
+          position={{ x: widget.x, y: widget.y }}
           onDragStart={() => {
             isDraggingRef.current = true;
           }}
@@ -410,9 +356,9 @@ export const WidgetGridLayout: React.FC<Props> = ({
           minWidth={200}
           minHeight={150}
           bounds="parent"
-          disableDragging={viewMode || isSingleWidgetMode}
+          disableDragging={viewMode}
           enableResizing={
-            viewMode || isSingleWidgetMode
+            viewMode
               ? false
               : {
                   top: true,
