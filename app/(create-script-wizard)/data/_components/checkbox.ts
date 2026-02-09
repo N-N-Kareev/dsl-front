@@ -11,7 +11,10 @@ export const Checkbox: ComponentConfig = {
       class: 'checkbox-wrapper',
       'data-gap-x': '10',
       'data-gap-y': '10',
-      'data-position': 'right'
+      'data-position': 'right',
+      data_type: 'Boolean',
+      data: 'false',
+      text: 'Check-box'
     },
     components: [
       {
@@ -40,30 +43,6 @@ export const Checkbox: ComponentConfig = {
   },
   block: true,
   icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8 12L11 15L16 9M4 16.8002V7.2002C4 6.08009 4 5.51962 4.21799 5.0918C4.40973 4.71547 4.71547 4.40973 5.0918 4.21799C5.51962 4 6.08009 4 7.2002 4H16.8002C17.9203 4 18.4796 4 18.9074 4.21799C19.2837 4.40973 19.5905 4.71547 19.7822 5.0918C20 5.5192 20 6.07899 20 7.19691V16.8036C20 17.9215 20 18.4805 19.7822 18.9079C19.5905 19.2842 19.2837 19.5905 18.9074 19.7822C18.48 20 17.921 20 16.8031 20H7.19691C6.07899 20 5.5192 20 5.0918 19.7822C4.71547 19.5905 4.40973 19.2842 4.21799 18.9079C4 18.4801 4 17.9203 4 16.8002Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-  traits: [
-    {
-      id: 'label',
-      name: 'label',
-      label: 'Text',
-      type: 'text',
-      changeProp: true,
-      value: 'Check-box'
-    },
-    {
-      id: 'label-position',
-      name: 'label-position',
-      label: 'Checkbox Position',
-      type: 'select',
-      changeProp: true,
-      value: 'right',
-      options: [
-        { id: 'left', name: 'Left', value: 'left' },
-        { id: 'right', name: 'Right', value: 'right' },
-        { id: 'top', name: 'Top', value: 'top' },
-        { id: 'bottom', name: 'Bottom', value: 'bottom' }
-      ]
-    }
-  ],
   styles: `
     @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap');
 
@@ -75,7 +54,6 @@ export const Checkbox: ComponentConfig = {
   box-sizing: border-box;
   font-family: 'Montserrat', sans-serif;
   
-  /* Переменные для gap (значения прилетают из styleConfig) */
   column-gap: var(--gap-x, 10px);
   row-gap: var(--gap-y, 10px);
   
@@ -88,13 +66,12 @@ export const Checkbox: ComponentConfig = {
 .checkbox-wrapper[data-position="bottom"] { flex-direction: column; align-items: flex-start; }
 
 .checkbox-input {
+  position: relative;
   margin: 0;
   cursor: pointer;
-  /* Привязка размеров чекбокса к переменным */
   width: var(--cb-width, 20px);
   height: var(--cb-height, 20px);
   
-  /* Дополнительные ограничения размеров, если их зададут в styleConfig */
   min-width: var(--cb-min-w, auto);
   min-height: var(--cb-min-h, auto);
   max-width: var(--cb-max-w, none);
@@ -102,6 +79,8 @@ export const Checkbox: ComponentConfig = {
 
   border-radius: var(--cb-radius, 4px);
   accent-color: var(--label-color, #4170FF);
+  z-index: 10;
+  pointer-events: auto !important;
 }
 
 .checkbox-label {
@@ -113,102 +92,100 @@ export const Checkbox: ComponentConfig = {
 
     `,
   script: `
-    function updateCheckboxField(model) {
-      if (!model || !model.getEl()) return;
+function updateCheckboxField(model) {
+  if (!model || !model.getEl()) return;
 
-      const container = model.getEl();
-      const traits = model.getTraits();
+  const container = model.getEl();
+  const traits = model.getTraits();
+  const attrs = model.getAttributes();
 
-      try {
-        // === 1. LABEL TEXT ===
-        const labelEl = container.querySelector('.checkbox-label');
-        if (labelEl) {
-          const labelText = traits.find(t => t.getName() === 'label')?.getValue() || 'Check-box';
-          labelEl.textContent = labelText;
-          // Синхронизация с компонентом
-          const labelComp = model.find('.checkbox-label')[0];
-          if (labelComp) labelComp.set('content', labelText);
-        }
-
-        // === 2. CHECKED STATE ===
-        const inputEl = container.querySelector('.checkbox-input');
-        if (inputEl) {
-          const checkedTrait = traits.find(t => t.getName() === 'checked');
-          const isChecked = checkedTrait?.getValue() === true;
-          inputEl.checked = isChecked;
-
-          // Синхронизация атрибута для экспорта
-          const inputComp = model.find('.checkbox-input')[0];
-          if (inputComp) {
-            if (isChecked) inputComp.addAttributes({ checked: 'checked' });
-            else {
-               const attrs = inputComp.getAttributes();
-               delete attrs.checked;
-               inputComp.setAttributes(attrs);
-            }
-          }
-          
-          // Обработчик клика (UI -> Trait)
-          inputEl.onclick = (e) => { e.stopPropagation(); } 
-          inputEl.onchange = () => {
-             if(checkedTrait) checkedTrait.setValue(inputEl.checked);
-          };
-        }
-
-        // === 3. GAPS & POSITION ===
-        // Мы обновляем CSS переменные для gap, чтобы они были реактивными
-        const gapX = traits.find(t => t.getName() === 'gapX')?.getValue() || 10;
-        const gapY = traits.find(t => t.getName() === 'gapY')?.getValue() || 10;
-        const pos = traits.find(t => t.getName() === 'label-position')?.getValue() || 'right';
-
-        container.style.setProperty('--gap-x', gapX + 'px');
-        container.style.setProperty('--gap-y', gapY + 'px');
-        
-        container.classList.remove('pos-left', 'pos-right', 'pos-top', 'pos-bottom');
-        container.classList.add('pos-' + pos);
-
-        model.addAttributes({
-           'data-gap-x': gapX,
-           'data-gap-y': gapY,
-           'data-position': pos
-        });
-
-      } catch (e) { console.error(e); }
+  try {
+    const labelEl = container.querySelector('.checkbox-label');
+    if (labelEl) {
+      const labelText = attrs.text || 'Check-box';
+      labelEl.textContent = labelText;
+      const labelComp = model.find('.checkbox-label')[0];
+      if (labelComp) labelComp.set('content', labelText);
     }
 
-    if (model && model.getEl()) {
-      updateCheckboxField(model);
-    }
-    model.on('change:traits', () => updateCheckboxField(model));
-    model.on('change:attributes', () => updateCheckboxField(model));
-
-    // === СКРИПТ ДЛЯ ЭКСПОРТА (Standalone) ===
-    if (typeof model === 'undefined') {
-      function initStandalone() {
-        const wrappers = document.querySelectorAll('.checkbox-wrapper');
-        wrappers.forEach(el => {
-           const gx = el.getAttribute('data-gap-x');
-           const gy = el.getAttribute('data-gap-y');
-           // Восстанавливаем переменные
-           if(gx) el.style.setProperty('--gap-x', gx + 'px');
-           if(gy) el.style.setProperty('--gap-y', gy + 'px');
-
-           const pos = el.getAttribute('data-position');
-           if(pos) el.classList.add('pos-' + pos);
-
-           const inp = el.querySelector('input');
-           if(inp) {
-             inp.addEventListener('change', () => {
-                if(inp.checked) inp.setAttribute('checked', 'checked');
-                else inp.removeAttribute('checked');
-             });
-           }
-        });
+    const inputEl = container.querySelector('.checkbox-input');
+    if (inputEl) {
+      const checkedTrait = traits.find(t => t.getName() === 'checked');
+      
+      let isChecked = false;
+      if (checkedTrait) {
+        isChecked = checkedTrait.getValue() === true;
+      } else {
+        isChecked = attrs.data === 'true';
       }
-      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initStandalone);
-      else initStandalone();
+      
+      inputEl.checked = isChecked;
+
+      const inputComp = model.find('.checkbox-input')[0];
+      if (inputComp) {
+        if (isChecked) {
+          inputComp.addAttributes({ checked: 'checked' });
+        } else {
+          const inpAttrs = inputComp.getAttributes();
+          delete inpAttrs.checked;
+          inputComp.setAttributes(inpAttrs);
+        }
+      }
+
+      inputEl.onclick = (e) => { e.stopPropagation(); } 
+      inputEl.onchange = () => {
+         const val = inputEl.checked;
+         if(checkedTrait) checkedTrait.setValue(val);
+         
+         model.addAttributes({ data: val.toString() });
+      };
     }
-  `,
+
+    const gapX = traits.find(t => t.getName() === 'gapX')?.getValue() || 10;
+    const gapY = traits.find(t => t.getName() === 'gapY')?.getValue() || 10;
+    const pos = traits.find(t => t.getName() === 'label-position')?.getValue() || 'right';
+
+    container.style.setProperty('--gap-x', gapX + 'px');
+    container.style.setProperty('--gap-y', gapY + 'px');
+    
+    container.classList.remove('pos-left', 'pos-right', 'pos-top', 'pos-bottom');
+    container.classList.add('pos-' + pos);
+
+    model.addAttributes({
+       'data-gap-x': gapX,
+       'data-gap-y': gapY,
+       'data-position': pos
+    });
+
+  } catch (e) { console.error(e); }
+}
+
+if (model && model.getEl()) {
+  updateCheckboxField(model);
+}
+model.on('change:traits', () => updateCheckboxField(model));
+model.on('change:attributes', () => updateCheckboxField(model));
+
+if (typeof model === 'undefined') {
+  function initStandalone() {
+    document.querySelectorAll('.checkbox-wrapper').forEach(el => {
+       const inp = el.querySelector('input');
+       if(inp) {
+         inp.addEventListener('change', () => {
+            const isChecked = inp.checked;
+            el.setAttribute('data', isChecked.toString());
+            
+            if(isChecked) inp.setAttribute('checked', 'checked');
+            else inp.removeAttribute('checked');
+         });
+       }
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initStandalone);
+  else initStandalone();
+}
+`,
+
   styleConfig: {
     target: '.checkbox-wrapper',
     sectors: [
@@ -387,5 +364,6 @@ export const Checkbox: ComponentConfig = {
         ]
       }
     ]
-  }
+  },
+  traits: []
 };

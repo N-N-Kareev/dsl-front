@@ -7,7 +7,12 @@ export const TextInput: ComponentConfig = {
   category: 'Main',
   content: {
     tagName: 'div',
-    attributes: { class: 'text-input-container' },
+    attributes: {
+      class: 'text-input-container',
+      name: 'Text Input',
+      data_type: 'String',
+      data: ''
+    },
     components: [
       {
         tagName: 'input',
@@ -157,116 +162,146 @@ export const TextInput: ComponentConfig = {
         .text-input-toggle:hover { opacity: 0.8; }
       `,
   script: `
-      function updateTextInput(model) {
-        if (!model || !model.getEl()) return;
+    function updateTextInput(model) {
+      if (!model || !model.getEl()) return;
 
-        const container = model.getEl();
-        const traits = model.getTraits();
+      const container = model.getEl();
+      const traits = model.getTraits();
 
-        try {
-          // --- 1. ЧИТАЕМ ТРЕЙТЫ (Как в Password) ---
-          const placeholder = traits.find(t => t.getName() === 'placeholder')?.getValue() || 'Enter text';
-          
-          // Логика для чекбокса:
-          // Получаем сам объект трейта
-          const showIconTrait = traits.find(t => t.getName() === 'showIcon');
-          // Получаем значение.
-          const showIconValue = showIconTrait ? showIconTrait.getValue() : true;
-          
-          // Жесткая проверка: скрываем ТОЛЬКО если явно false или 'false'
-          // Во всех остальных случаях (undefined, null, true) - показываем.
-          const showIcon = (showIconValue === false || showIconValue === 'false') ? false : true;
-
-          // --- 2. ПРИМЕНЯЕМ К DOM ---
-          
-          // Placeholder
-          const inputEl = container.querySelector('.text-input, .text-input-multiline');
-          if (inputEl) {
-            inputEl.placeholder = placeholder;
-          }
-
-          // Toggle Button
-          const toggleEl = container.querySelector('.text-input-toggle');
-          if (toggleEl) {
-            // ПРЯМОЕ УПРАВЛЕНИЕ СТИЛЕМ
-            toggleEl.style.display = showIcon ? 'flex' : 'none';
-            
-            // Если скрыто - выходим из блока toggle, но не из функции!
-            if (showIcon) {
-                 const selectImageTrait = traits.find(t => t.getName() === 'selectImage');
-                 const src = selectImageTrait?.getValue();
-                 const iconEl = toggleEl.querySelector('.text-input-icon');
-                 
-                 if (iconEl && src && (src.startsWith('data:image') || src.startsWith('http'))) {
-                     if (iconEl.getAttribute('src') !== src) {
-                        iconEl.src = src;
-                     }
-                 }
-            }
-
-            // Обработчик клика
-            // (Важно обновлять его, чтобы он брал свежий inputType)
-            if (toggleEl._clickHandler) {
-                toggleEl.removeEventListener('click', toggleEl._clickHandler);
-            }
-            toggleEl._clickHandler = function(e) {
-                e.preventDefault();
-                e.stopPropagation();
-                
-                const typeTrait = model.getTraits().find(t => t.getName() === 'inputType');
-                if (typeTrait) {
-                    const currentVal = typeTrait.getValue() || 'text';
-                    const nextVal = currentVal === 'text' ? 'textarea' : 'text';
-                    typeTrait.setValue(nextVal);
+      try {
+        // --- 0. СИНХРОНИЗАЦИЯ 'DATA' <-> INPUT VALUE ---
+        if (!container._inputListenerAttached) {
+            container.addEventListener('input', function(e) {
+                const target = e.target;
+                if (target && (target.classList.contains('text-input') || target.classList.contains('text-input-multiline'))) {
+                    const currentAttrs = model.get('attributes');
+                    if (currentAttrs.data !== target.value) {
+                        model.set('attributes', { ...currentAttrs, data: target.value });
+                    }
                 }
-            };
-            toggleEl.addEventListener('click', toggleEl._clickHandler);
-          }
-
-          // --- 3. СМЕНА ТЕГА (Input <-> Textarea) ---
-          // Это делаем в конце, чтобы стили выше успели примениться к контейнеру
-          const typeTrait = traits.find(t => t.getName() === 'inputType');
-          const inputType = typeTrait?.getValue() || 'text';
-          
-          const inputComp = model.find('input.text-input, textarea.text-input-multiline')[0];
-          if (inputComp) {
-             const currentTagName = inputComp.get('tagName').toLowerCase();
-             const targetTagName = inputType === 'textarea' ? 'textarea' : 'input';
-             
-             if (currentTagName !== targetTagName) {
-                 inputComp.replaceWith({
-                    tagName: targetTagName,
-                    attributes: {
-                      id: inputComp.getId(),
-                      class: inputType === 'textarea' ? 'text-input-multiline' : 'text-input',
-                      type: inputType === 'textarea' ? undefined : 'text',
-                      placeholder: placeholder
-                    },
-                    style: inputComp.getStyle()
-                 });
-             } else {
-                 const targetClass = inputType === 'textarea' ? 'text-input-multiline' : 'text-input';
-                 if (inputComp.getAttributes().class !== targetClass) {
-                     inputComp.setClass(targetClass);
-                 }
-             }
-          }
-
-        } catch (e) {
-          console.error('Script Error:', e);
+            });
+            container._inputListenerAttached = true;
         }
+
+        // --- 1. ЧИТАЕМ ТРЕЙТЫ ---
+        const placeholder = traits.find(t => t.getName() === 'placeholder')?.getValue() || 'Enter text';
+        
+        const showIconTrait = traits.find(t => t.getName() === 'showIcon');
+        const showIconValue = showIconTrait ? showIconTrait.getValue() : true;
+        const showIcon = (showIconValue === false || showIconValue === 'false') ? false : true;
+
+        // --- 2. ПОИСК КОМПОНЕНТА INPUT В МОДЕЛИ ---
+        const inputComp = model.find('input.text-input, textarea.text-input-multiline')[0];
+
+        // --- 3. ОБНОВЛЕНИЕ INPUT (DOM + MODEL) ---
+        const inputEl = container.querySelector('.text-input, .text-input-multiline');
+        if (inputEl) {
+          // А. Обновляем визуально (DOM)
+          inputEl.placeholder = placeholder; 
+          
+          const savedData = model.getAttributes()['data'];
+          if (savedData && inputEl.value !== savedData) {
+              inputEl.value = savedData;
+          }
+        }
+
+        // Б. [ВАЖНО] Обновляем Модель (чтобы placeholder сохранялся)
+        if (inputComp) {
+            const currentAttrs = inputComp.getAttributes();
+            if (currentAttrs.placeholder !== placeholder) {
+                inputComp.addAttributes({ placeholder: placeholder });
+            }
+        }
+
+        // --- 4. РАБОТА С ИКОНКОЙ ---
+        const toggleEl = container.querySelector('.text-input-toggle');
+        
+        if (toggleEl) {
+          toggleEl.style.display = showIcon ? 'flex' : 'none';
+          
+          if (showIcon) {
+               const selectImageTrait = traits.find(t => t.getName() === 'selectImage');
+               const defaultIcon = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik04IDNDOCAyLjQ0NzcyIDguNDQ3NzIgMiA5IDIgSDE1QzE1LjU1MjMgMiAxNiAyLjQ0NzcyIDE2IDNDMTYgMy41NTIyOSAxNS41NTIzIDQgMTUgNEgxM1YyMEgxNUMxNS41NTIzIDIwIDE2IDIwLjQ0NzcgMTYgMjFDMTYgMjEuNTUyMyAxNS41NTIzIDIyIDE1IDIySDlDOC40NDc3MiAyMiA4IDIxLjU1MjMgOCAyMUM4IDIwLjQ0NzcgOC40NDc3MiAyMCA5IDIwSDExVjRIOC40NDc3MiA0IDggMy41NTIyOCA4IDNaTTcuNzg4IDZIOC4wNTUyOSAxMCA5IDcuNDQ3NzIgOSAxN0M5IDcuNTUyMjggOC41NTIyOSA4IDggOEg3LjgzQzYuOTU4OTggOC4wMDExIDYuMzY2ODYgOC4wMDEyIDUuOTA5NDUgOC4wMzg3OUM1LjQ2NDAxIDguMDc1NzggNS4yMzY2MyA4LjE0MjggNS4wNzgwNSA4LjIyNTE3QzQuNzEyNzcgOC40MTQ5MiA0LjQxNDkzIDguNzEyNzYgNC4yMjUxNyA5LjA3ODA1QzQuMTQyOCAxMC4yMzY2MyA0LjA3NTc4IDkuNDY0MDEgNC4wMzg3OSA5LjkwOTQ1QzQuMDAxMiAxMC4zNjY5IDQgMTAuOTU5IDQgMTEuODNWMTIuMTdDNC4wMDExIDEzLjA0MSAxMC4wMDExIDEzLjYzMzEgNC4wMzg3OSAxNC4wOTA1QzQuMDc1NzggMTQuNTM2IDQuMTQyOCAxNC43NjM0IDQuMjI1MTcgMTQuOTIxOUM0LjQxNDkzIDE1LjI4NzIgNC43MTI3NyAxNS41ODUxIDUuMDc4MDUgMTUuNzc0OEM1LjIzNjYzIDE1Ljg1NzIgNS40NjQwMiAxNS45MjQyIDUuOTA5NDUgMTUuOTYxMkM2LjM2Njg2IDE1Ljk5OTIgNi45NTg5OCAxNiA3LjgzIDE2SDhDOC41NTIyOSAxNiA5IDE2LjQ0NzcgOSAxN0M5IDE3LjU1MjMgOC41NTIyOSAxOCA4IDE4SDcuNzg3OThDNi45Njk0NiAxOCA2LjI5MzkzIDE4IDUuNzQzOTMgMTcuOTU0M0M1LjE3MjU4IDE3LjkwNjkgNC42NDc3NCAxNy44MDUgNC4xNTYxIDE3LjU0OTdDMi41NTUzIDE3LjE3MDIgMi44Mjk4NSAxNi41NzQ1IDIuNDUwMzUgMTUuODQzOUMyLjE5NDk2IDE1LjM1MjMgMi4wOTMxIDE0LjgyNzQgMi4wNDU2NSAxNC4yNTYxQzEuOTk5OTggMTMuNzA2MSAxLjk5OTk5IDEzLjAzMDUgMiAxMi4yMTJWMTUuNzg4QzEuOTk5OTkgMTAuOTY5NSAxLjk5OTk4IDEwLjI5MzkgMi4wNDU2NSA5Ljc0MzkzQzIuMDkzMSA5LjE3MjU4IDIuMTk0OTYgOC42NDc3NCAyLjQ1MDM1IDguMTU2MUMyLjgyOTg1IDcuNDI1NTMgMy40MjU1MyA2LjgyOTg1IDQuMTU2MSA2LjQ1MDM1QzQuNjQ3NzQgNi4xOTQ5NiA1LjE3MjU4IDYuMDkzMSA1Ljc0MzkzIDYuMDQ1NjVDNi4yOTM5MyA1Ljk5OTk4IDYuOTY5NDcgNS45OTk5OSA3Ljc4OCA2Wk0xOC4wOTA1IDguMDM4NzlDMTcuNjMzMSA4LjAwMTIgMTcuMDQxIDggMTYuMTcgOEgxNkMxNS40NDc3IDggMTUgNy41NTIyOCAxNSA3QzE1IDYuNDQ3NzIgMTUuNDQ3NyA2IDE2IDZIMTYuMjEyQzE3LjAzMDUgNS45OTk5OSAxNy43MDYxIDUuOTk5OTggMTguMjU2MSA2LjA0NTY1QzE4LjgyNzQgNi4wOTMxIDE5LjM1MjMgNi4xOTQ5NiAxOS44NDM5IDYuNDUwMzVDMjAuNTc0NSA2LjgyOTg1IDIxLjE3MDIgNy40MjU1MyAyMS41NDk3IDguMTU2MUMyMS44MDUgOC42NDc3NCAyMS45MDY5IDkuMTcyNTggMjEuOTU0MyA5Ljc0MzkzQzIyIDEwLjI5MzkgMjIgMTAuOTY5NSAyMiAxMS43ODhWMTIuMjEyQzIyIDEzLjAzMDUgMjIgMTMuNzA2MSAyMS45NTQzIDE0LjI1NjFDMjEuOTA2OSAxNC44Mjc0IDIxLjgwNSAxNS4zNTIzIDIxLjU0OTcgMTUuODQzOUMyMS4xNzAyIDE2LjU3NDUgMjAuNTc0NSAxNy4xNzAyIDE5Ljg0MzkgMTcuNTQ5N0MxOS4zNTIzIDE3LjgwNSAxOC44Mjc0IDE3LjkwNjkgMTguMjU2MSAxNy45NTQzQzE3LjcwNjEgMTggMTcuMDMwNSAxOCAxNi4yMTIgMThIMTZDMTUuNDQ3NyAxOCAxNSAxNy41NTIzIDE1IDE3QzE1IDE2LjQ0NzcgMTUuNDQ3NyAxNiAxNiAxNkgxNi4xN0MxNy4wNDEgMTYgMTcuNjMzMSAxNS45OTkyIDE4LjA5MDUgMTUuOTYxMkMxOC41MzYgMTUuOTI0MiAxOC43NjM0IDE1Ljg1NzIgMTguOTIxOSAxNS43NzQ4QzE5LjI4NzIgMTUuNTg1MSAxOS41ODUxIDE1LjI4NzIgMTkuNzc0OCAxNC45MjE5QzE5Ljg1NzIgMTQuNzYzNCAxOS45MjQyIDE0LjUzNiAxOS45NjEyIDE0LjA5MDVDMTkuOTk5MiAxMy42MzMxIDIwIDEzLjA0MSAyMCAxMi4xN1YxMS44M0MyMCAxMC45NTkgMTkuOTk5MiAxMC4zNjY5IDE5Ljk2MTIgOS45MDk0NUMxOS45MjQyIDkuNDY0MDEgMTkuODU3MiA5LjIzNjYzIDE5Ljc3NDggOS4wNzgwNUMxOS41ODUxIDguNzEyNzcgMTkuMjg3MiA4LjQxNDkyIDE4LjkyMTkgOC4yMjUxN0MxOC43NjM0IDguMTQyOCAxOC41MzYgOC4wNzU3OCAxOC4wOTA1IDguMDM4Nzl6IiBmaWxsPSJ3aGl0ZSIvPgo8L3N2Zz4=';
+               
+               let src = selectImageTrait?.getValue();
+               if (!src) src = defaultIcon;
+
+               const iconEl = toggleEl.querySelector('.text-input-icon');
+               if (iconEl && src && (src.startsWith('data:image') || src.startsWith('http'))) {
+                   if (iconEl.getAttribute('src') !== src) {
+                      iconEl.src = src;
+                   }
+               }
+
+               const iconComp = model.find('.text-input-icon')[0];
+               if (iconComp) {
+                   const currentModelSrc = iconComp.getAttributes()['src'];
+                   if (currentModelSrc !== src) {
+                       iconComp.addAttributes({ src: src });
+                   }
+               }
+          }
+
+          if (toggleEl._clickHandler) {
+              toggleEl.removeEventListener('click', toggleEl._clickHandler);
+          }
+          toggleEl._clickHandler = function(e) {
+              e.preventDefault();
+              e.stopPropagation();
+              
+              const typeTrait = model.getTraits().find(t => t.getName() === 'inputType');
+              if (typeTrait) {
+                  const currentVal = typeTrait.getValue() || 'text';
+                  const nextVal = currentVal === 'text' ? 'textarea' : 'text';
+                  typeTrait.setValue(nextVal);
+              }
+          };
+          toggleEl.addEventListener('click', toggleEl._clickHandler);
+        }
+
+        // --- 5. СМЕНА ТЕГА (Input <-> Textarea) ---
+        const typeTrait = traits.find(t => t.getName() === 'inputType');
+        const inputType = typeTrait?.getValue() || 'text';
+        
+        if (inputComp) {
+           const currentTagName = inputComp.get('tagName').toLowerCase();
+           const targetTagName = inputType === 'textarea' ? 'textarea' : 'input';
+           
+           if (currentTagName !== targetTagName) {
+               const currentVal = inputComp.getAttributes().value || model.getAttributes()['data'] || '';
+               
+               inputComp.replaceWith({
+                  tagName: targetTagName,
+                  attributes: {
+                    id: inputComp.getId(),
+                    class: inputType === 'textarea' ? 'text-input-multiline' : 'text-input',
+                    type: inputType === 'textarea' ? undefined : 'text',
+                    placeholder: placeholder // Тут он тоже прокинется при пересоздании
+                  },
+                  style: inputComp.getStyle()
+               });
+               setTimeout(() => updateTextInput(model), 0);
+           } else {
+               const targetClass = inputType === 'textarea' ? 'text-input-multiline' : 'text-input';
+               if (inputComp.getAttributes().class !== targetClass) {
+                   inputComp.setClass(targetClass);
+               }
+           }
+        }
+
+      } catch (e) {
+        console.error('Script Error:', e);
       }
+    }
 
-      if (model && model.getEl()) {
-        updateTextInput(model);
-      }
+    if (model && model.getEl()) {
+      updateTextInput(model);
+    }
 
-      // ВАЖНО: setTimeout нужен, чтобы traits успели обновиться
-      model.on('change:traits', function() { setTimeout(function() { updateTextInput(model); }, 0); });
-      model.on('change:style', function() { updateTextInput(model); });
-      model.on('change:components', function() { updateTextInput(model); });
-    `,
-
+    model.on('change:traits', function() { setTimeout(function() { updateTextInput(model); }, 0); });
+    model.on('change:style', function() { updateTextInput(model); });
+    model.on('change:components', function() { updateTextInput(model); });
+`,
   styleConfig: {
     target: '.text-input-container',
     sectors: [

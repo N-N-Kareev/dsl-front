@@ -1,4 +1,4 @@
-import * as React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useEditorMaybe } from '@grapesjs/react';
 import { Box, Tooltip } from '@mui/material';
 import { Stack } from '@mui/system';
@@ -13,8 +13,25 @@ export default function CustomComponentHeader({
   className
 }: CustomComponentHeaderProps) {
   const editor = useEditorMaybe();
+  const [selectedComponent, setSelectedComponent] = useState<any>(null);
 
-  if (!editor) {
+  useEffect(() => {
+    if (!editor) return;
+
+    const updateSelected = () => {
+      setSelectedComponent(editor.getSelected());
+    };
+
+    editor.on('component:selected', updateSelected);
+
+    updateSelected();
+
+    return () => {
+      editor.off('component:selected', updateSelected);
+    };
+  }, [editor]);
+
+  if (!editor || !selectedComponent) {
     return (
       <Box
         className={cx('flex items-center gap-2 p-4', className)}
@@ -35,88 +52,73 @@ export default function CustomComponentHeader({
         />
         <span className='truncate'>
           <Tooltip
-            title='Editor not loaded'
+            title='No selection'
             placement='top'
           >
-            <span>Editor not loaded</span>
+            <span>No selection</span>
           </Tooltip>
         </span>
       </Box>
     );
   }
 
-  const selectedComponent = editor.getSelected();
   const blocks = editor.Blocks.getAll();
+  const componentType = selectedComponent.get('type');
 
-  let blockLabel = 'No Component Selected';
+  const typeDef = editor.Components.getType(componentType);
+
+  const possibleBlockIds = [
+    selectedComponent.get('blockId'),
+    selectedComponent.getAttributes()['data-block'],
+    componentType
+  ].filter(Boolean);
+
+  let matchedBlock = null;
+  for (const id of possibleBlockIds) {
+    matchedBlock = blocks.find((block: any) => block.getId() === id);
+    if (matchedBlock) break;
+  }
+
   let blockMedia =
-    '<svg viewBox="0 0 24 24"><rect width="24" height="24" fill="gray"/></svg>';
+    '<svg viewBox="0 0 24 24"><path d="M0 0h24v24H0z" fill="none"/></svg>';
 
-  if (selectedComponent) {
-    console.log('Selected Component Properties:', {
-      blockId: selectedComponent.get('blockId'),
-      gjs_type: selectedComponent.get('gjs_type'),
-      type: selectedComponent.get('type'),
-      tagName: selectedComponent.get('tagName'),
-      name: selectedComponent.get('name'),
-      attributes: selectedComponent.getAttributes(),
-      components: selectedComponent
-        .components()
-        .map(
-          (c: { get: (arg0: string) => any }) =>
-            c.get('type') || c.get('tagName')
-        )
-    });
+  if (selectedComponent.get('icon')) {
+    blockMedia = selectedComponent.get('icon');
+  } else if (matchedBlock && matchedBlock.getMedia()) {
+    blockMedia = matchedBlock.getMedia();
+  } else if (
+    typeDef &&
+    typeDef.model &&
+    typeDef.model.prototype.defaults.icon
+  ) {
+    blockMedia = typeDef.model.prototype.defaults.icon;
+  } else if (typeDef && typeDef.icon) {
+    blockMedia = typeDef.icon;
+  }
 
-    console.log(
-      'Available Blocks:',
-      blocks.map(
-        (b: {
-          getId: () => any;
-          getLabel: () => any;
-          getMedia: () => any;
-          get: (arg0: string) => any;
-        }) => ({
-          id: b.getId(),
-          label: b.getLabel(),
-          media: b.getMedia(),
-          icon: b.get('icon')
-        })
-      )
-    );
+  let blockLabel = 'Unknown Component';
 
-    const possibleBlockIds = [
-      selectedComponent.get('blockId'),
-      selectedComponent.get('gjs_type'),
-      selectedComponent.get('type'),
-      selectedComponent.getAttributes()['data-block'],
-      selectedComponent.getAttributes()['data-component-id'],
-      selectedComponent.get('tagName')
-    ].filter(Boolean);
+  const customName = selectedComponent.label;
+  const defaultName = typeDef
+    ? typeDef.model.prototype.defaults.label || typeDef.label
+    : '';
 
-    let matchedBlock = null;
-    for (const id of possibleBlockIds) {
-      matchedBlock = blocks.find(
-        (block: { getId: () => any }) => block.getId() === id
-      );
-      if (matchedBlock) break;
-    }
+  if (
+    customName &&
+    customName !== defaultName &&
+    customName !== componentType
+  ) {
+    blockLabel = customName;
+  } else if (matchedBlock && matchedBlock.getLabel()) {
+    blockLabel = matchedBlock.getLabel();
+  } else if (defaultName) {
+    blockLabel = defaultName;
+  } else {
+    blockLabel = componentType || selectedComponent.get('tagName');
+  }
 
-    if (matchedBlock) {
-      blockLabel = matchedBlock.getLabel() || 'Unnamed Block';
-      blockMedia = matchedBlock.getMedia() || blockMedia;
-      console.log('Matched Block:', {
-        id: matchedBlock.getId(),
-        label: blockLabel,
-        media: blockMedia
-      });
-    } else {
-      blockLabel =
-        selectedComponent.get('name') ||
-        selectedComponent.get('tagName') ||
-        'Unknown Component';
-      console.log('No matching block found, using fallback:', blockLabel);
-    }
+  if (blockLabel) {
+    blockLabel = blockLabel.charAt(0).toUpperCase() + blockLabel.slice(1);
   }
 
   return (
@@ -130,8 +132,20 @@ export default function CustomComponentHeader({
         zIndex: 10
       }}
     >
-      <Stack dangerouslySetInnerHTML={{ __html: blockMedia }} />
-      <span className='truncate'>
+      <Stack
+        sx={{
+          '& svg': {
+            width: '24px',
+            height: '24px',
+            display: 'block'
+          }
+        }}
+        dangerouslySetInnerHTML={{ __html: blockMedia }}
+      />
+      <span
+        className='truncate font-medium'
+        style={{ fontFamily: 'Montserrat, sans-serif' }}
+      >
         <Tooltip
           title={blockLabel}
           placement='top'

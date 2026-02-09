@@ -1,9 +1,10 @@
-import { useState } from 'react'; // [1] Импортируем useState
+import React, { useState, useEffect } from 'react';
 import {
   BlocksProvider,
   SelectorsProvider,
   StylesProvider,
-  TraitsProvider
+  TraitsProvider,
+  useEditorMaybe
 } from '@grapesjs/react';
 import Tab from '@mui/material/Tab';
 import Tabs from '@mui/material/Tabs';
@@ -43,10 +44,32 @@ export default function RightSidebar({
   onTabChange
 }: RightSidebarProps) {
   const theme = useTheme();
+  const editor = useEditorMaybe();
   const isSmallScreen = useMediaQuery(theme.breakpoints.down(1700));
 
-  // [2] Стейт для хранения текущего режима отображения настроек (Basic, Flex, Grid, Position)
   const [viewMode, setViewMode] = useState<string>('Basic');
+
+  useEffect(() => {
+    if (!editor) return;
+
+    const handleComponentChange = () => {
+      setViewMode('Basic');
+      if (activeTab !== 0) {
+        onTabChange(0);
+      }
+    };
+
+    editor.on('component:selected', handleComponentChange);
+    return () => {
+      editor.off('component:selected', handleComponentChange);
+    };
+  }, [editor, activeTab, onTabChange]);
+
+  useEffect(() => {
+    if (activeTab === 0) {
+      setViewMode('Basic');
+    }
+  }, [activeTab]);
 
   return (
     <Box
@@ -54,9 +77,7 @@ export default function RightSidebar({
       sx={{
         overflowY: 'none',
         scrollbarWidth: 'none',
-        '&::-webkit-scrollbar': {
-          display: 'none'
-        },
+        '&::-webkit-scrollbar': { display: 'none' },
         '-ms-overflow-style': 'none',
         background: 'rgba(16, 22, 28, 0.5)',
         height: '100vh',
@@ -79,9 +100,7 @@ export default function RightSidebar({
             justifyContent:
               isSmallScreen && activeTab === 1 ? 'center' : 'flex-start'
           },
-          '.MuiTabs-indicator': {
-            display: 'none'
-          }
+          '.MuiTabs-indicator': { display: 'none' }
         }}
       >
         <Tab
@@ -94,10 +113,10 @@ export default function RightSidebar({
           label={
             <Box
               sx={{
+                transform: 'matrix(-1, 0, 0, 1, 0, 0)',
                 display: 'flex',
-                justifyContent: 'center',
                 alignItems: 'center',
-                transform: 'matrix(-1, 0, 0, 1, 0, 0)'
+                justifyContent: 'center'
               }}
             >
               <svg
@@ -125,15 +144,10 @@ export default function RightSidebar({
           label={
             <Box
               sx={{
-                display: 'flex',
-                justifyContent: 'center',
-                alignItems: 'center',
                 transform: 'matrix(-1, 0, 0, 1, 0, 0)',
-                scrollbarWidth: 'none',
-                '&::-webkit-scrollbar': {
-                  display: 'none'
-                },
-                '-ms-overflow-style': 'none'
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center'
               }}
             >
               <svg
@@ -168,9 +182,7 @@ export default function RightSidebar({
               height: 'calc(100vh - 150px)',
               overflow: 'hidden',
               scrollbarWidth: 'none',
-              '&::-webkit-scrollbar': {
-                display: 'none'
-              },
+              '&::-webkit-scrollbar': { display: 'none' },
               '-ms-overflow-style': 'none'
             }}
           >
@@ -180,9 +192,7 @@ export default function RightSidebar({
                 flex: 1,
                 overflowY: 'auto',
                 scrollbarWidth: 'none',
-                '&::-webkit-scrollbar': {
-                  display: 'none'
-                },
+                '&::-webkit-scrollbar': { display: 'none' },
                 '-ms-overflow-style': 'none'
               }}
             >
@@ -192,16 +202,14 @@ export default function RightSidebar({
                     marginBottom: 0,
                     paddingBottom: 0
                   },
-                  '& > div:last-of-type': {
-                    marginTop: 0,
-                    paddingTop: 0
-                  }
+                  '& > div:last-of-type': { marginTop: 0, paddingTop: 0 }
                 }}
               >
                 <SelectorsProvider>
                   {(props) => (
                     <CustomSelectorManager
                       {...props}
+                      viewMode={viewMode}
                       onViewModeChange={setViewMode}
                     />
                   )}
@@ -228,9 +236,7 @@ export default function RightSidebar({
                   height: 'calc(100vh - 150px)',
                   overflowY: 'auto',
                   scrollbarWidth: 'none',
-                  '&::-webkit-scrollbar': {
-                    display: 'none'
-                  },
+                  '&::-webkit-scrollbar': { display: 'none' },
                   '-ms-overflow-style': 'none',
                   padding: isSmallScreen ? '8px' : '16px'
                 }}

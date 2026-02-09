@@ -11,7 +11,11 @@ export const SingleButtonConfig: ComponentConfig = {
     attributes: {
       class: 'component-button',
       value: 'Enter text',
-      disabled: 'false'
+      disabled: 'false',
+      name: 'Enter text',
+      data: 'Купить',
+      'data-type': 'String',
+      'data-table-role': 'true'
     },
     components: [
       {
@@ -51,40 +55,37 @@ export const SingleButtonConfig: ComponentConfig = {
 
     try {
       // === 1. TEXT UPDATE ===
-      const labelEl = buttonEl.querySelector('.button-label');
-      const textTrait = traits.find(t => t.getName() === 'text');
+      const labelComp = model.find('.button-label')?.[0];
       
-      if (labelEl && textTrait) {
-        const text = textTrait.getValue() || 'Enter text';
+      if (labelComp) {
+        // Проверяем текст в трейтах, если пусто — берем из атрибутов (актуально для первой кнопки)
+        const textTrait = traits.find(t => t.getName() === 'text');
+        const textValue = textTrait ? textTrait.getValue() : null;
+        const attrValue = model.getAttributes().value;
         
-
-        // ✅ ИСПРАВЛЕНО: Синхронизируем GrapesJS компонент БЕЗ пересоздания
-        const labelComp = model.find('.button-label')?.[0];
-        if (labelComp) {
-          // Найдём внутренний text-node
-          const textNode = labelComp.components().models.find(c => c.get('type') === 'text' || c.get('type') === 'textnode');
-          
-          if (textNode) {
-            // Обновляем существующий text node
-            if (textNode.get('content') !== text) {
-              textNode.set('content', text);
-            }
-          } else {
-            // Если text node нет - создаём один раз
-            if (labelComp.components().length === 0) {
-              labelComp.components([{
-                type: 'textnode',
-                content: text
-              }]);
-            }
-          }
+        const text = textValue || attrValue || 'Enter text';
+        
+        // Обновляем визуальное представление в DOM
+        const labelEl = labelComp.getEl();
+        if (labelEl && labelEl.textContent !== text) {
+          labelEl.textContent = text;
         }
 
-        // Обновляем атрибуты для GrapesJS
-        model.setAttributes({ 
-          value: text,
-          'data-text': text
-        });
+        // Обновляем модель компонентов GrapesJS для корректного экспорта HTML
+        const currentContent = labelComp.components().models[0]?.get('content');
+        if (currentContent !== text) {
+           labelComp.components().reset(); 
+           labelComp.append(text);
+        }
+
+        // Синхронизируем атрибуты родительской модели (без повторного триггера, если значение то же)
+        if (model.getAttributes().value !== text) {
+          model.setAttributes({ 
+            ...model.getAttributes(),
+            value: text,
+            'data-text': text
+          });
+        }
       }
 
       // === 2. ICON UPDATE ===
@@ -107,7 +108,7 @@ export const SingleButtonConfig: ComponentConfig = {
             if (iconComp.get('src') !== src) {
               iconComp.set('src', src);
               iconComp.setAttributes({ src });
-              iconComp.view?.render();
+              if (iconComp.view) iconComp.view.render();
             }
           }
         }
@@ -146,28 +147,27 @@ export const SingleButtonConfig: ComponentConfig = {
     // Первоначальная синхронизация
     setTimeout(() => updateButton(model), 0);
     
-    // ✅ ИСПРАВЛЕНО: Debounced обновление
     let updateTimeout;
     const debouncedUpdate = () => {
       clearTimeout(updateTimeout);
       updateTimeout = setTimeout(() => updateButton(model), 10);
     };
 
-    if (typeof model !== 'undefined') {
-      model.on('change:traits', debouncedUpdate);
-      model.on('component:update', debouncedUpdate);
+    // Слушаем изменения трейтов и атрибутов (важно для первой кнопки в репитере)
+    model.on('change:traits', debouncedUpdate);
+    model.on('change:attributes', debouncedUpdate);
+    model.on('component:update', debouncedUpdate);
 
-      // Следим за изменением иконки
-      const iconComp = model.findType('image-icon')?.[0];
-      if (iconComp) {
-        iconComp.on('change:attributes', () => {
-          const iconEl = model.getEl()?.querySelector('.button-icon');
-          const newSrc = iconComp.getAttributes()['src'];
-          if (iconEl && newSrc && iconEl.getAttribute('src') !== newSrc) {
-            iconEl.setAttribute('src', newSrc);
-          }
-        });
-      }
+    // Следим за иконкой
+    const iconComp = model.findType('image-icon')?.[0];
+    if (iconComp) {
+      iconComp.on('change:attributes', () => {
+        const iconEl = model.getEl()?.querySelector('.button-icon');
+        const newSrc = iconComp.getAttributes()['src'];
+        if (iconEl && newSrc && iconEl.getAttribute('src') !== newSrc) {
+          iconEl.setAttribute('src', newSrc);
+        }
+      });
     }
   }
 
@@ -613,32 +613,28 @@ export const SingleButtonConfig: ComponentConfig = {
             name: 'Start Column',
             property: '--grid-column-start',
             type: 'number',
-            default: 'auto',
-            units: ['%', 'px', 'rem', 'vw', 'fr']
+            default: '1'
           },
           {
             id: 'grid-column-end',
             name: 'End Column',
             property: '--grid-column-end',
             type: 'number',
-            default: 'auto',
-            units: ['%', 'px', 'rem', 'vw', 'fr']
+            default: '1'
           },
           {
             id: 'grid-row-start',
             name: 'Start Row',
             property: '--grid-row-start',
             type: 'number',
-            default: 'auto',
-            units: ['%', 'px', 'rem', 'vw', 'fr']
+            default: '1'
           },
           {
             id: 'grid-row-end',
             name: 'End Row',
             property: '--grid-row-end',
             type: 'number',
-            default: 'auto',
-            units: ['%', 'px', 'rem', 'vw', 'fr']
+            default: '1'
           },
           {
             id: 'justify-self',

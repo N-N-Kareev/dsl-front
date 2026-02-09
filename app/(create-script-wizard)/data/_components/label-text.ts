@@ -7,7 +7,11 @@ export const LabelText: ComponentConfig = {
   category: 'Main',
   content: {
     tagName: 'span',
-    attributes: { class: 'label-text' },
+    attributes: {
+      class: 'label-text',
+      data_type: 'String',
+      data: 'Label'
+    },
     content: 'Label',
     editable: true,
     droppable: false,
@@ -37,7 +41,6 @@ export const LabelText: ComponentConfig = {
         font-size: 16px;
         color: #FFFFFF;
         padding: 8px 12px;
-        /* Border управляется через styleConfig, но база нужна */
         border-style: solid;
         border-width: 1px;
         border-color: transparent;
@@ -52,27 +55,52 @@ export const LabelText: ComponentConfig = {
       }
     `,
   script: `
-      // Эта функция будет вызвана GrapesJS
-      // Внутри model - это модель компонента (доступна только в редакторе)
       function initLabelScript(model) {
-        // Проверка: если model undefined, значит мы на фронтенде (export), скрипт не нужен
         if (typeof model === 'undefined' || !model.getTrait) return;
 
-        const updateContent = function() {
-          const traitValue = model.getTrait('text').getValue();
-          // Обновляем МОДЕЛЬ (components), чтобы текст попал в HTML при экспорте
-          // Это ключевая строка:
-          model.components(traitValue || 'Label');
+        const updateFromTrait = function() {
+          const trait = model.getTrait('text');
+          if (!trait) return;
+          const textValue = trait.getValue() || 'Label';
+
+          const comps = model.components();
+          const currentText = (comps.length > 0 && comps.models[0].is('textnode')) 
+              ? comps.models[0].get('content') 
+              : '';
+
+          if (currentText !== textValue) {
+             model.components(textValue);
+          }
+
+          const currentAttrs = model.getAttributes();
+          if (currentAttrs.data !== textValue) {
+              model.setAttributes({ ...currentAttrs, data: textValue });
+          }
         };
 
-        // Слушаем изменение трейта
-        model.on('change:traits:text', updateContent);
+        const updateFromCanvas = function() {
+           const comps = model.components();
+           if (comps.length > 0 && comps.models[0].is('textnode')) {
+               const newText = comps.models[0].get('content');
+               
+               const trait = model.getTrait('text');
+               if (trait && trait.getValue() !== newText) {
+                   trait.setValue(newText);
+               }
+
+               const currentAttrs = model.getAttributes();
+               if (currentAttrs.data !== newText) {
+                   model.setAttributes({ ...currentAttrs, data: newText });
+               }
+           }
+        };
+
+        model.on('change:traits:text', updateFromTrait);
+        model.on('change:components', updateFromCanvas);
         
-        // Запускаем один раз для синхронизации
-        updateContent();
+        updateFromTrait();
       }
 
-      // Запускаем
       if (typeof model !== 'undefined') {
         initLabelScript(model);
       }

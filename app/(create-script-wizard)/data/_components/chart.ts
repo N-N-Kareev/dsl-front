@@ -12,7 +12,8 @@ export const Chart: ComponentConfig = {
       'data-component-id': 'chart',
       'data-chart-type': 'line',
       'data-title': 'My Chart',
-      'data-sub-title': 'Y Axis Label',
+      'data-sub-title': 'Values',
+      'data-info-text': 'Info',
       'data-chart-data': JSON.stringify([
         {
           id: 'layer-1',
@@ -32,6 +33,51 @@ export const Chart: ComponentConfig = {
             { label: 'Nov', value: 5, color: '#4170FF' },
             { label: 'Dec', value: 3, color: '#4170FF' }
           ]
+        }
+      ]),
+      // Новые атрибуты
+      x_axis: JSON.stringify({
+        name: 'Values',
+        data_type: 'Integer/Date',
+        data: [
+          'Jan',
+          'Feb',
+          'Mar',
+          'Apr',
+          'May',
+          'Jun',
+          'Jul',
+          'Aug',
+          'Sep',
+          'Oct',
+          'Nov',
+          'Dec'
+        ]
+      }),
+      y_axis: JSON.stringify({
+        name: 'My Chart',
+        data_type: 'Integer/Float',
+        data: [5, 7, 9, 12, 20, 26, 25.5, 23, 15, 8, 5, 3]
+      }),
+      points: JSON.stringify([
+        {
+          name: 'Layer 1',
+          data_type: 'Array',
+          data: [
+            ['Jan', 5],
+            ['Feb', 7],
+            ['Mar', 9],
+            ['Apr', 12],
+            ['May', 20],
+            ['Jun', 26],
+            ['Jul', 25.5],
+            ['Aug', 23],
+            ['Sep', 15],
+            ['Oct', 8],
+            ['Nov', 5],
+            ['Dec', 3]
+          ],
+          table_role: false
         }
       ])
     },
@@ -243,11 +289,54 @@ function initChartEditor(model) {
     if (!chartData.length) chartData = getDefaultChartData();
   } catch (e) { chartData = getDefaultChartData(); }
 
-  container.setAttribute('data-chart-type', chartType);
-  container.setAttribute('data-title', title);
-  container.setAttribute('data-sub-title', subTitle);
-  container.setAttribute('data-info-text', infoText); 
-  container.setAttribute('data-chart-data', JSON.stringify(chartData));
+  // --- СИНХРОНИЗАЦИЯ АТРИБУТОВ (x_axis, y_axis, points) ---
+  if (chartData.length > 0) {
+    const firstLayer = chartData[0];
+    const labels = firstLayer.points.map(p => p.label);
+    const values = firstLayer.points.map(p => p.value);
+
+    // 1. Формируем x_axis
+    const xAxisObj = {
+      name: subTitle || 'Values',
+      data_type: 'Integer/Date',
+      data: labels
+    };
+
+    // 2. Формируем y_axis
+    const yAxisObj = {
+      name: title || 'My Chart',
+      data_type: 'Integer/Float',
+      data: values
+    };
+
+    // 3. Формируем points
+    const pointsObj = chartData.map(layer => ({
+      name: layer.name,
+      data_type: 'Array',
+      data: layer.points.map(p => [p.label, p.value]),
+      table_role: false
+    }));
+
+    // Обновляем модель
+    const currentAttrs = model.get('attributes');
+    model.set('attributes', {
+      ...currentAttrs,
+      'x_axis': JSON.stringify(xAxisObj),
+      'y_axis': JSON.stringify(yAxisObj),
+      'points': JSON.stringify(pointsObj),
+      'data-chart-type': chartType,
+      'data-title': title,
+      'data-sub-title': subTitle,
+      'data-info-text': infoText, 
+      'data-chart-data': JSON.stringify(chartData)
+    });
+  } else {
+      container.setAttribute('data-chart-type', chartType);
+      container.setAttribute('data-title', title);
+      container.setAttribute('data-sub-title', subTitle);
+      container.setAttribute('data-info-text', infoText); 
+      container.setAttribute('data-chart-data', JSON.stringify(chartData));
+  }
   
   loadLibraries().then(() => {
     renderChart(canvas, chartData, chartType, title, subTitle, infoText, container);
@@ -264,7 +353,6 @@ function renderChart(canvas, chartData, chartType, title, subTitle, infoText, co
   
   const isTableChart = chartType === 'main-text';
 
-  // --- Стили контейнера ---
   if (isTableChart) {
       container.style.backgroundColor = 'transparent';
       container.style.border = 'none';
@@ -288,9 +376,6 @@ function renderChart(canvas, chartData, chartType, title, subTitle, infoText, co
   const infoWeight = style.getPropertyValue('--chart-info-weight').trim() || '700';
 
   const labels = validLayers[0].points.map(p => p.label);
-
-  // Все чарты в этом компоненте по умолчанию Line (включая bar-val и main-text)
-  // bar-val мы НЕ переключаем в 'bar', чтобы он остался Line-чартом с заливкой.
   let jsChartType = 'line'; 
 
   let totalSum = 0;
@@ -310,11 +395,9 @@ function renderChart(canvas, chartData, chartType, title, subTitle, infoText, co
     if (chartType === 'line') {
         fill = false; backgroundColor = 'transparent'; tension = 0.4;
     } 
-    // bar-val (Chart for Main Text): Line с заливкой, низкой кривизной и без точек
     else if (chartType === 'bar-val') {
         fill = true; borderWidth = 0; pointRadius = 0; backgroundColor = layer.color + '80'; tension = 0.1; 
     }
-    // bar-bg и main-text (Chart for Table): Line с заливкой (Smooth Area)
     else if (chartType === 'bar-bg' || chartType === 'main-text') {
         fill = true; borderWidth = 0; pointRadius = 0; backgroundColor = layer.color + '40'; tension = 0.4;
     }
@@ -340,17 +423,13 @@ function renderChart(canvas, chartData, chartType, title, subTitle, infoText, co
     };
   });
 
-  // main-text (Chart for Table) и bar-bg без осей
   const showScales = chartType !== 'bar-bg' && chartType !== 'main-text';
-  // Скрываем легенду
   const showLegend = chartType !== 'table' && chartType !== 'main-text' && chartType !== 'bar-bg' && chartType !== 'bar-val';
 
   const totalLabelPlugin = {
     id: 'totalLabel',
     beforeDraw: (chart) => {
-       // Рисуем текст по центру только для Chart for Main Text (bar-val)
        if (chartType !== 'bar-val') return; 
-       
        const { ctx, width, height } = chart;
        ctx.save();
        const xPos = width / 2; const yPos = height / 2; 
@@ -370,7 +449,6 @@ function renderChart(canvas, chartData, chartType, title, subTitle, infoText, co
       layout: isTableChart ? { padding: 0 } : {},
       interaction: { mode: 'nearest', axis: 'xy', intersect: true },
       onHover: (event, activeElements, chart) => {
-         // Эффект наведения только для обычного Line
          if (chartType !== 'line') return; 
          if (activeElements && activeElements.length > 0) {
             const activeDatasetIndex = activeElements[0].datasetIndex;
@@ -451,7 +529,9 @@ function initChartRuntime(container) {
   loadLibraries().then(() => { renderChart(canvas, chartData, chartType, title, subTitle, infoText, container); }).catch(err => {});
 }
 
+// --- COMMANDS SECTION ---
 if (typeof editor !== 'undefined') {
+    // 1. ADD LAYER
     editor.Commands.add('chart:add-layer', { run: (editor, sender, options = {}) => { 
         const component = options.component || editor.getSelected(); 
         if (!component) return; 
@@ -473,6 +553,68 @@ if (typeof editor !== 'undefined') {
         
         chartData.push({ id: crypto.randomUUID(), name: newLayerName, color: newLayerColor, points: newPoints }); 
         chartDataTrait.setValue(JSON.stringify(chartData)); 
+        initChartEditor(component); 
+    }});
+
+    // 2. REMOVE LAYER
+    editor.Commands.add('chart:remove-layer', { run: (editor, sender, options = {}) => {
+        const component = options.component || editor.getSelected();
+        if (!component) return;
+        const chartDataTrait = component.getTrait('chart-data');
+        let chartData = JSON.parse(chartDataTrait.getValue() || '[]');
+        
+        if (chartData.length > 1) {
+            chartData.pop(); 
+            chartDataTrait.setValue(JSON.stringify(chartData));
+            initChartEditor(component); 
+        } else {
+            console.warn('Cannot remove the last layer');
+        }
+    }});
+
+    // 3. ADD POINT (Ключевая команда для обновления x_axis и y_axis)
+    editor.Commands.add('chart:add-point', { run: (editor, sender, options = {}) => {
+        const component = options.component || editor.getSelected();
+        if (!component) return;
+        const chartDataTrait = component.getTrait('chart-data');
+        let chartData = JSON.parse(chartDataTrait.getValue() || '[]');
+        if (!chartData.length) return;
+
+        const currentPointsCount = chartData[0].points.length;
+        const newLabel = 'P' + (currentPointsCount + 1);
+
+        chartData.forEach(layer => {
+            const lastVal = layer.points.length > 0 ? layer.points[layer.points.length - 1].value : 10;
+            const randomDelta = Math.floor(Math.random() * 10) - 5;
+            let newVal = lastVal + randomDelta;
+            if (newVal < 0) newVal = 0;
+
+            layer.points.push({
+                label: newLabel,
+                value: newVal,
+                color: layer.color
+            });
+        });
+
+        chartDataTrait.setValue(JSON.stringify(chartData));
+        initChartEditor(component); 
+    }});
+
+    // 4. REMOVE POINT
+    editor.Commands.add('chart:remove-point', { run: (editor, sender, options = {}) => {
+        const component = options.component || editor.getSelected();
+        if (!component) return;
+        const chartDataTrait = component.getTrait('chart-data');
+        let chartData = JSON.parse(chartDataTrait.getValue() || '[]');
+        if (!chartData.length) return;
+
+        if (chartData[0].points.length <= 1) return;
+
+        chartData.forEach(layer => {
+            layer.points.pop();
+        });
+
+        chartDataTrait.setValue(JSON.stringify(chartData));
         initChartEditor(component); 
     }});
 }

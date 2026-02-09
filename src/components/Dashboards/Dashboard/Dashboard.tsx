@@ -548,10 +548,13 @@ export const Dashboard = ({
 
   const updateGridSize = useCallback(() => {
     if (gridWrapperRef.current) {
-      setGridWidth(gridWrapperRef.current.clientWidth);
-      setGridHeight(gridWrapperRef.current.clientHeight);
+      const w = gridWrapperRef.current.clientWidth;
+      const h = gridWrapperRef.current.clientHeight;
+
+      setGridWidth(w);
+      setGridHeight(h);
     }
-  }, []);
+  }, [dashboardWidth, dashboardHeight, viewMode]);
 
   useEffect(() => {
     updateGridSize();
@@ -603,7 +606,7 @@ export const Dashboard = ({
               dashboardId: res.draftId,
               // @ts-ignore
               sessionId: dashboard.sessionId,
-            })
+            } as any) // Добавлено as any для фикса ошибки
               .unwrap()
               .then(({ content }) => {
                 const widgets: DashboardWidget[] = content.map((widget) => ({
@@ -702,7 +705,7 @@ export const Dashboard = ({
   return (
     <div className="relative h-full bg-opacity-50">
       <div
-        className="absolute left-0 top-0 w-full h-full bg-black"
+        className="absolute left-0 top-0 w-full h-full bg-black overflow-hidden"
         ref={gridWrapperRef}
         onClick={onExtendedToolbar}
         style={{

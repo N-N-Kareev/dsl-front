@@ -1,5 +1,4 @@
-import React from 'react';
-import { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { SelectorsResultProps } from '@grapesjs/react';
 import { mdiClose } from '@mdi/js';
 import Icon from '@mdi/react';
@@ -24,8 +23,11 @@ const TypographyMontserrat500 = ({ children, ...props }: TypographyProps) => (
   </Typography>
 );
 
-interface CustomSelectorManagerProps
-  extends Omit<SelectorsResultProps, 'Container'> {
+interface CustomSelectorManagerProps extends Omit<
+  SelectorsResultProps,
+  'Container'
+> {
+  viewMode?: string; // 1. Добавляем проп
   onViewModeChange?: (mode: string) => void;
 }
 
@@ -37,12 +39,21 @@ export default function CustomSelectorManager({
   setState,
   addSelector,
   removeSelector,
+  viewMode, // 2. Принимаем проп
   onViewModeChange
 }: CustomSelectorManagerProps) {
   const [editingSelector, setEditingSelector] = useState(null);
   const [editValue, setEditValue] = useState('');
 
-  const [localViewMode, setLocalViewMode] = useState('');
+  // Инициализируем локальный стейт значением из пропса (если есть) или пустой строкой
+  const [localViewMode, setLocalViewMode] = useState(viewMode || '');
+
+  // 3. Синхронизируем локальный стейт с внешним пропом viewMode при его изменении
+  useEffect(() => {
+    if (viewMode !== undefined) {
+      setLocalViewMode(viewMode);
+    }
+  }, [viewMode]);
 
   const addNewSelector = () => {
     const next = selectors.length + 1;
@@ -78,18 +89,31 @@ export default function CustomSelectorManager({
 
   const targetStr = targets.join(', ');
 
+  // 4. Логика определения currentLabel для селектора
   let currentLabel = 'Basic';
 
-  if (localViewMode && localViewMode !== '') {
-    const modeOpt = SELECT_OPTIONS.find((opt) => opt.value === localViewMode);
-    if (modeOpt) currentLabel = modeOpt.label;
+  // Приоритет:
+  // 1. localViewMode (если это UI режим типа Basic, Flex, Grid)
+  // 2. selectedState (если это GrapesJS State типа Hover, Click)
+
+  // Проверяем, является ли текущий режим одним из UI-режимов
+  const uiModeOption = SELECT_OPTIONS.find(
+    (opt) => opt.value === localViewMode
+  );
+
+  if (uiModeOption) {
+    currentLabel = uiModeOption.label;
   } else if (selectedState) {
+    // Если UI режим не выбран (или сброшен), показываем состояние GrapesJS
     const gjsState = states.find((s) => s.id === selectedState);
     if (gjsState) {
       currentLabel = gjsState.getName();
     } else {
       currentLabel = selectedState;
     }
+  } else if (localViewMode) {
+    // Фолбек для кастомных строк, если они есть
+    currentLabel = localViewMode;
   }
 
   return (
@@ -107,21 +131,28 @@ export default function CustomSelectorManager({
           <CustomSelect
             maxWidth='202px'
             options={SELECT_OPTIONS}
+            // 5. Передаем вычисленный label и актуальное значение value
             activeOption={{
               value: localViewMode || selectedState || '',
               label: currentLabel
             }}
             onChange={(option) => {
               const val = option.value;
-
-              const isUiMode = ['Flex', 'Grid', 'Position'].includes(val);
+              const isUiMode = ['Basic', 'Flex', 'Grid', 'Position'].includes(
+                val
+              );
 
               if (isUiMode) {
                 setLocalViewMode(val);
                 if (onViewModeChange) onViewModeChange(val);
+                // Если переключаемся на UI режим, сбрасываем состояние GrapesJS (например Hover)
+                if (selectedState) setState('');
               } else {
+                // Если выбрали State (Hover, Click), сбрасываем UI режим в Basic (визуально) или пустую строку
+                // Но сохраняем Basic для отображения контента
                 setLocalViewMode('');
                 setState(val);
+                // Обычно при переключении на Hover мы хотим видеть базовые стили + изменения
                 if (onViewModeChange) onViewModeChange('Basic');
               }
             }}

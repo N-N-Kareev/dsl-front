@@ -407,10 +407,10 @@ export const Row: ComponentConfig = {
     --flex-shrink: 1;
     --flex-basis: auto;
     --align-self: stretch;
-    --grid-column-start: auto;
-    --grid-column-end: auto;
-    --grid-row-start: auto;
-    --grid-row-end: auto;
+    --grid-column-start: 1;
+    --grid-column-end: 1;
+    --grid-row-start: 1;
+    --grid-row-end: 1;
     --justify-self: start;
     --text-align: left;
     --position: relative; 
@@ -903,32 +903,28 @@ export const Row: ComponentConfig = {
             name: 'Start Column',
             property: '--grid-column-start',
             type: 'number',
-            default: 'auto',
-            units: ['%', 'px', 'rem', 'vw', 'fr']
+            default: '1'
           },
           {
             id: 'grid-column-end',
             name: 'End Column',
             property: '--grid-column-end',
             type: 'number',
-            default: 'auto',
-            units: ['%', 'px', 'rem', 'vw', 'fr']
+            default: '1'
           },
           {
             id: 'grid-row-start',
             name: 'Start Row',
             property: '--grid-row-start',
             type: 'number',
-            default: 'auto',
-            units: ['%', 'px', 'rem', 'vw', 'fr']
+            default: '1'
           },
           {
             id: 'grid-row-end',
             name: 'End Row',
             property: '--grid-row-end',
             type: 'number',
-            default: 'auto',
-            units: ['%', 'px', 'rem', 'vw', 'fr']
+            default: '1'
           },
           {
             id: 'justify-self',

@@ -317,6 +317,7 @@ export default function EditorContent() {
           height: '100vh',
           overflow: 'hidden'
         }}
+        className='bg-[rgba(16, 22, 28, 0.5)]'
       >
         <GjsEditor
           className='gjs-custom-editor'
@@ -332,7 +333,7 @@ export default function EditorContent() {
             isSaving={editorState.isSaving}
             widgetName={editorState.name}
             widgetDescription={editorState.description}
-            className='min-h-[48px]'
+            className='min-h-[48px] bg-[rgba(16, 22, 28, 0.5)]'
           />
           <div
             className={`flex flex-grow ${MAIN_BORDER_COLOR} overflow-hidden`}
@@ -345,7 +346,7 @@ export default function EditorContent() {
               <Canvas className='flex-grow gjs-custom-editor-canvas h-full w-full' />
             </div>
             <RightSidebar
-              className={`gjs-column-r w-[300px] border-l ${MAIN_BORDER_COLOR}`}
+              className={`gjs-column-r w-[300px] border-l ${MAIN_BORDER_COLOR} bg-[rgba(16, 22, 28, 0.5)]`}
               activeTab={editorState.selectedTab}
               onTabChange={editorState.setSelectedTab}
             />

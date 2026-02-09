@@ -16,14 +16,22 @@ export const Button: ComponentConfig = {
     components: [
       {
         type: 'custom-button-item',
+        // Настройки для первой кнопки
         traits: [
           {
             name: 'text',
-            value: 'Enter Text'
+            value: 'Enter text' // ✅ Вернул Enter text
+          },
+          {
+            name: 'data',
+            value: 'Купить'
           }
         ],
         attributes: {
-          value: 'Button 1'
+          name: 'Enter text', // ✅ Вернул Enter text
+          data: 'Купить',
+          'data-type': 'String',
+          'data-table-role': 'true'
         }
       }
     ]
@@ -264,74 +272,6 @@ export const Button: ComponentConfig = {
       ]
     }
   ],
-  //   script: `
-  //   function updateGroup(model) {
-  //     if (!model || typeof model.getEl !== 'function') return;
-
-  //     const el = model.getEl();
-  //     if (!el) return;
-
-  //     const alignTrait = model.getTrait('group-align');
-  //     if (!alignTrait) return;
-
-  //     const alignValue = alignTrait.getValue() || 'flex-start';
-  //     const currentDisplay = model.getStyle('display') || 'flex';
-
-  //     console.log('🎯 Display:', currentDisplay, 'Align:', alignValue);
-
-  //     // Сбрасываем все возможные свойства выравнивания
-  //     el.style.justifyContent = '';
-  //     el.style.justifyItems = '';
-  //     el.style.textAlign = '';
-
-  //     // Применяем правильное свойство в зависимости от display
-  //     switch (currentDisplay) {
-  //       case 'flex':
-  //         el.style.justifyContent = alignValue;
-  //         model.addStyle({ 'justify-content': alignValue });
-  //         break;
-
-  //       case 'grid':
-  //         // Для grid используем justify-items
-  //         const gridAlign = alignValue === 'flex-start' ? 'start'
-  //                         : alignValue === 'flex-end' ? 'end'
-  //                         : alignValue; // center остается center
-  //         el.style.justifyItems = gridAlign;
-  //         model.addStyle({ 'justify-items': gridAlign });
-  //         break;
-
-  //       case 'block':
-  //       case 'inline-block':
-  //         // Для block используем text-align
-  //         const textAlign = alignValue === 'flex-start' ? 'left'
-  //       : alignValue === 'flex-end' ? 'right'
-  //       : 'center';
-  //         el.style.textAlign = textAlign;
-  //         model.addStyle({ 'text-align': textAlign });
-  //         break;
-  //     }
-
-  //     model.addAttributes({
-  //       'data-align': alignValue,
-  //       'data-display': currentDisplay
-  //     });
-
-  //     console.log('✅ Applied alignment for', currentDisplay);
-  //   }
-
-  //   if (typeof model !== 'undefined') {
-  //     model.on('change:traits', () => {
-  //       setTimeout(() => updateGroup(model), 0);
-  //     });
-
-  //     model.on('change:style', () => {
-  //       console.log('🔄 Style changed');
-  //       setTimeout(() => updateGroup(model), 0);
-  //     });
-
-  //     setTimeout(() => updateGroup(model), 100);
-  //   }
-  // `,
   icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
     <path fill-rule="evenodd" clip-rule="evenodd" d="M0 5.33334C0 2.38781 2.38781 0 5.33334 0C8.27885 0 10.6667 2.38781 10.6667 5.33334C10.6667 8.27885 8.27885 10.6667 5.33334 10.6667C2.38781 10.6667 0 8.27885 0 5.33334ZM5.33334 9.33334C3.1242 9.33334 1.33334 7.54248 1.33334 5.33334C1.33334 3.1242 3.1242 1.33334 5.33334 1.33334C7.54248 1.33334 9.33334 3.1242 9.33334 5.33334C9.33334 7.54248 7.54248 9.33334 5.33334 9.33334ZM0 24V13.3334H10.6667V24H0ZM1.33334 22.6666V14.6666H9.33334V22.6666H1.33334ZM24 10.6667L18 0L12 10.6667H24ZM21.7203 9.33334L18 2.71964L14.2797 9.33334H21.7203ZM17.3334 24V19.3334H12.6666V18H17.3334V13.3334H18.6666V18H23.3334V19.3334H18.6666V24H17.3334Z" fill="white"/>
     </svg>`,

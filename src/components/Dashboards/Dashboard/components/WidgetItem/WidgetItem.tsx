@@ -83,7 +83,19 @@ const generatePreviewUrl = (
       <meta charset="UTF-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1.0" />
       <style>
-        body { margin: 0; padding: 20px; font-family: sans-serif; }
+        html, body { 
+          margin: 0; 
+          padding: 0; 
+          width: 100%; 
+          height: 100%; 
+          overflow: hidden; /* Или auto, если нужен скролл внутри виджета */
+          font-family: sans-serif; 
+          box-sizing: border-box;
+        }
+        /* Дополнительный сброс для всех элементов */
+        *, *::before, *::after {
+          box-sizing: inherit;
+        }
         ${css}
       </style>
       ${wzJs}
@@ -147,7 +159,6 @@ const WidgetItem: React.FC<WidgetItemProps> = ({
     loadWidgetFiles();
   }, [widget.widgetTemplateId, widget.htmlRootUrl]);
 
-  // Load file content
   useEffect(() => {
     if (!widgetFiles.length) return;
     widgetFiles.forEach((file) => {
@@ -172,7 +183,6 @@ const WidgetItem: React.FC<WidgetItemProps> = ({
     });
   }, [widgetFiles]);
 
-  // Navigation listener
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
       if (
@@ -226,7 +236,6 @@ const WidgetItem: React.FC<WidgetItemProps> = ({
     [jsMap, activeJsId],
   );
 
-  // Generate preview
   useEffect(() => {
     if (!htmlCombined || !apiKey) return;
     const url = generatePreviewUrl(

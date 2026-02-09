@@ -56,13 +56,11 @@ export default function CustomTraitManager({
   const removeLayerTrait = traits.find((t) => t.getName() === 'remove-layer');
 
   const selectOptions = chartData.map((l, idx) => ({
-    value: String(idx), // CustomSelect обычно ожидает value как string
+    value: String(idx),
     label: l.name || `Layer ${idx + 1}`,
-    // Можно добавить исходный индекс, если нужно
     originalIndex: idx
   }));
 
-  // 2. Определение текущего выбранного элемента
   const activeOption = selectOptions[selectedLayerIndex] || null;
   const parseUnitValue = (value: string) => {
     if (!value || typeof value !== 'string')
@@ -455,7 +453,6 @@ export default function CustomTraitManager({
 
   useEffect(() => {
     traits.forEach((trait) => {
-      // --- ОБРАБОТКА TABLE DATA ---
       if (trait.getType() === 'json' && trait.getName() === 'table-data') {
         const defaultTableData = [
           ['Language', 'Country', 'Jan', 'Feb', 'Mar'],
@@ -719,8 +716,8 @@ export default function CustomTraitManager({
                   const name = trait.getName();
                   const label = trait.getLabel();
                   const value = trait.getValue();
-                  const hasUnits = !!trait.attributes.units;
-                  const units = trait.attributes.units || [
+                  const hasUnits = !!trait.attributes.unit;
+                  const units = trait.attributes.unit || [
                     'px',
                     '%',
                     'vw',
@@ -3459,52 +3456,16 @@ export default function CustomTraitManager({
                     >
                       Choice Layer
                     </Typography>
-                    {/* <Select
-                      value={selectedLayerIndex}
-                      onChange={(e) => setSelectedLayerIndex(e.target.value)}
-                      sx={{
-                        height: '34px',
-                        color: '#fff',
-                        backgroundColor: 'rgba(255, 255, 255, 0.1)',
-                        borderRadius: '6px',
-                        '& .MuiSelect-icon': { color: '#fff' },
-                        '& .MuiOutlinedInput-notchedOutline': {
-                          border: 'none'
-                        },
-                        '&:hover .MuiOutlinedInput-notchedOutline': {
-                          border: 'none'
-                        },
-                        '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-                          border: 'none'
-                        }
-                      }}
-                    >
-                      {chartData.map((layer, index) => (
-                        <MenuItem
-                          key={`layer-select-${layer.id}`}
-                          value={index}
-                          sx={{ fontFamily: 'Montserrat', fontSize: '14px' }}
-                        >
-                          {layer.name || `Layer ${index + 1}`}
-                        </MenuItem>
-                      ))}
-                    </Select> */}
                     <CustomSelect
-                      // Передаем подготовленные опции
                       options={selectOptions}
-                      // Передаем текущий выбранный объект
                       activeOption={activeOption}
-                      // Обработчик изменений
                       onChange={(option) => {
-                        // Преобразуем строковое value обратно в число для вашего стейта
                         setSelectedLayerIndex(Number(option.value));
                       }}
-                      // Настройки внешнего вида под ваш дизайн
                       placeholder='Choice Layer'
-                      size='sm' // Или "md", если нужна высота 44px (в MUI было 34px, значит "sm" ближе)
-                      color='secondary' // Полупрозрачный фон (как было rgba(255, 255, 255, 0.1))
-                      className='w-full' // width: 100%
-                      // Если нужно отключить
+                      size='sm'
+                      color='secondary'
+                      className='w-full'
                       disabled={chartData.length === 0}
                       maxWidth={''}
                     />

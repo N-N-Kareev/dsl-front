@@ -22,8 +22,6 @@ import { Menu } from "@mui/material";
 import { useParams, useSearchParams } from "next/navigation";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useCounter } from "usehooks-ts";
-// import ManualBlockCanvas from "../ManualBlockCanvas/ManualBlockCanvas";
-// import WidgetTemplateGrid from "../WidgetTemplateGrid/WidgetTemplateGrid";
 import { WidgetGridLayout } from "../WidgetGridLayout/WidgetGridLayout";
 
 function generateUniqueName(
@@ -109,18 +107,6 @@ const Grid: React.FC<ICanvasGridProps> = ({
 
   const [getWidgetDraft] = dashboardsAPI.useGetWidgetDraftMutation();
 
-  // const dashboardDraftId = localStorage.getItem("dashboardDraftId") || "";
-  // console.warn(
-  //   "В localStorage хранится устаревший dashboardDraftId:",
-  //   dashboardDraftId,
-  // );
-  // const [coordsMenu, setCoordsMenu] = useState<{ x: number; y: number } | null>(
-  //   null,
-  // );
-  // const [coordsDrop, setCoordsDrop] = useState<{ x: number; y: number } | null>(
-  //   null,
-  // );
-  // const [showGrid, setShowGrid] = useState(true);
   const [coordsHover, setCoordsHover] = useState<any>(null);
   const { count, increment } = useCounter(0);
   const cellSize = 1;
@@ -133,9 +119,19 @@ const Grid: React.FC<ICanvasGridProps> = ({
   useEffect(() => {
     if (gridRef.current) {
       const rect = gridRef.current.getBoundingClientRect();
+      console.log("📐 [MEMOGRID] Size Verification:", {
+        propsWidth: width,
+        propsHeight: height,
+        actualRectWidth: rect.width,
+        actualRectHeight: rect.height,
+        match:
+          Math.abs(width - rect.width) < 1 && Math.abs(height - rect.height) < 1
+            ? "✅ OK"
+            : "⚠️ DIFF",
+      });
       setDashboardRect(rect);
     }
-  }, [setDashboardRect]);
+  }, [width, height, setDashboardRect]);
 
   const { toolbar } = useAppSelector((state) => state.common);
 
@@ -167,7 +163,7 @@ const Grid: React.FC<ICanvasGridProps> = ({
     ignoreId?: string,
   ) => {
     return widgets.some((widget) => {
-      if (widget.id === ignoreId) return false; // игнорируем перемещаемый виджет
+      if (widget.id === ignoreId) return false;
 
       const horizontalOverlap = x < widget.x + widget.w && x + w > widget.x;
       const verticalOverlap = y < widget.y + widget.h && y + h > widget.y;
@@ -181,37 +177,59 @@ const Grid: React.FC<ICanvasGridProps> = ({
 
     const rect = e.currentTarget.getBoundingClientRect();
     if (draggingWidgetTemplate) {
-      const x = Math.floor(
+      const calculatedX = Math.floor(
         (e.clientX - rect.left) / cellSize -
           draggingWidgetTemplate?.preferredHeight / 2,
       );
-      const y = Math.floor(
+      const calculatedY = Math.floor(
         (e.clientY - rect.top) / cellSize -
           draggingWidgetTemplate?.preferredWidth / 2,
       );
-      // setCoordsDrop({ x, y });
+
       try {
         const content = await createWidgetDraftRequest(
           tempDashboard?.draftId,
           draggingWidgetRef?.current.widgetTemplateId,
           draggingWidgetRef?.current.name,
-          x,
-          y,
+          calculatedX,
+          calculatedY,
           draggingWidgetTemplate?.preferredWidth || 2,
           draggingWidgetTemplate?.preferredHeight || 2,
           draggingWidgetRef?.current.cssClass,
           draggingWidgetRef?.current.data,
         );
-        if (isOccupied(x, y, content.width, content.height, activeEl?.id)) {
-          store.dispatch(
-            openSnackBarAction(
-              SnackType.error,
-              "Unable to overlay widget.",
-              true,
-            ),
-          );
-          return;
+
+        let finalX = calculatedX;
+        let finalY = calculatedY;
+        let finalW = content.width;
+        let finalH = content.height;
+
+        if (widgets.length === 0) {
+          finalX = 0;
+          finalY = 0;
+          finalW = rect.width;
+          finalH = rect.height;
+        } else {
+          if (
+            isOccupied(
+              calculatedX,
+              calculatedY,
+              content.width,
+              content.height,
+              activeEl?.id,
+            )
+          ) {
+            store.dispatch(
+              openSnackBarAction(
+                SnackType.error,
+                "Unable to overlay widget.",
+                true,
+              ),
+            );
+            return;
+          }
         }
+
         const widget = {
           id: crypto.randomUUID(),
           type: draggingWidgetTemplate.type,
@@ -221,13 +239,16 @@ const Grid: React.FC<ICanvasGridProps> = ({
           widgetTemplateId: content.widgetTemplateId,
           sourceId: content.draftId,
           htmlRootUrl: content.htmlRootUrl,
-          x,
-          y,
-          w: content.width,
-          h: content.height,
+          x: finalX,
+          y: finalY,
+          w: finalW,
+          h: finalH,
         };
 
-        if (isOccupied(x, y, content.width, content.height, activeEl?.id)) {
+        if (
+          widgets.length > 0 &&
+          isOccupied(finalX, finalY, finalW, finalH, activeEl?.id)
+        ) {
           store.dispatch(
             openSnackBarAction(
               SnackType.error,
@@ -329,16 +350,12 @@ const Grid: React.FC<ICanvasGridProps> = ({
 
   const onSetStorage = useCallback(() => {
     if (!draggingStorageRef.current) {
-      console.log("No draggingStorageRef.current, skipping setCurrentStorage");
       return;
     }
     dispatch(dashboardActions.setCurrentStorage(draggingStorageRef.current));
-    // Даем Redux время обработать setCurrentStorage
     setTimeout(() => {
       dispatch(dashboardActions.setView("EDIT_WIDGET_DATA"));
       dispatch(dashboardActions.setDraggingStorage(null));
-      // setCoordsDrop(null);
-      console.log("Switched to EDIT_WIDGET_DATA and cleared draggingStorage");
     }, 0);
   }, [dispatch]);
 
@@ -362,7 +379,6 @@ const Grid: React.FC<ICanvasGridProps> = ({
   };
 
   const onRemoveWidget = () => {
-    console.log("onRemoveWidget called with activeEl:", menuTargetEl);
     if (menuTargetEl) {
       dispatch(dashboardActions.removeWidget(menuTargetEl.id));
       setActiveEl(null);
@@ -374,13 +390,11 @@ const Grid: React.FC<ICanvasGridProps> = ({
 
   const onOpenTransitionToPageOrModal = async () => {
     try {
-      // if (!menuTargetEl.sourceId) {
       const { content } = await getWidgetDraft({
         dashboardId: String(tempDashboard?.draftId),
-        //@ts-ignore
-        // sessionId: tempDashboard.sessionId,
+        // @ts-ignore
         sessionId: dashboard?.sessionId,
-      }).unwrap();
+      } as any).unwrap();
 
       const widgets: DashboardWidget[] = content.map((widget) => ({
         id: widget.sourceId,
@@ -417,21 +431,6 @@ const Grid: React.FC<ICanvasGridProps> = ({
       dispatch(appActions.openTransition(true));
       dispatch(appActions.openTransitionToPageOrModal(true));
       dispatch(dashboardActions.addWidgets(widgets));
-      // } else {
-      //   dispatch(
-      //     appActions.openToolbarSettings({
-      //       widgetTemplateId: menuTargetEl.widgetTemplateId,
-      //       widgetId: menuTargetEl.sourceId,
-      //     }),
-      //   );
-      //   dispatch(
-      //     appActions.setToolbarOrder({
-      //       type: "list",
-      //     }),
-      //   );
-      //   dispatch(appActions.openTransition(true));
-      //   dispatch(appActions.openTransitionToPageOrModal(true));
-      // }
     } catch (error) {
       console.log(error);
     }
@@ -440,14 +439,11 @@ const Grid: React.FC<ICanvasGridProps> = ({
   const onOpenMappingMode = async () => {
     try {
       if (!menuTargetEl.sourceId) {
-        console.log("click3");
-
         const { content } = await getWidgetDraft({
           dashboardId: String(tempDashboard?.draftId),
-          //@ts-ignore
-          // sessionId: tempDashboard.sessionId,
+          // @ts-ignore
           sessionId: dashboard?.sessionId,
-        }).unwrap();
+        } as any).unwrap();
 
         const widgets: DashboardWidget[] = content.map((widget) => ({
           id: widget.sourceId,
@@ -528,37 +524,14 @@ const Grid: React.FC<ICanvasGridProps> = ({
 
   return (
     <>
-      {/* {toolbar.isOpen ? (
-        <button
-          onClick={() => setShowGrid((prev) => !prev)}
-          style={{
-            position: "absolute",
-            top: 10,
-            right: 10,
-            zIndex: 20,
-            padding: "6px 12px",
-            backgroundColor: "#20232a",
-            color: "#fff",
-            border: "1px solid #fff",
-            borderRadius: "6px",
-            cursor: "pointer",
-          }}
-        >
-          {showGrid ? "Show Grid" : "Hide Grid"}
-        </button>
-      ) : null} */}
-
-      {/* {showGrid ? ( */}
       <div
-        // onClick={() => setCoordsMenu(null)}
-        // onMouseUp={handleMouseUpWidgetMove}
         ref={gridRef}
         onDragOver={(e) => e.preventDefault()}
         onDrop={handleDrop}
         style={{
           position: "relative",
-          width,
-          height,
+          width: "100%",
+          height: "100%",
           backgroundSize: `${cellSize}px ${cellSize}px`,
         }}
       >
@@ -639,9 +612,6 @@ const Grid: React.FC<ICanvasGridProps> = ({
           />
         )}
       </div>
-      {/* ) : (
-        <ManualBlockCanvas />
-       )} */}
     </>
   );
 };

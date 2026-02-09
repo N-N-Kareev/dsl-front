@@ -7,7 +7,24 @@ export const Table: ComponentConfig = {
   category: 'Main',
   content: {
     tagName: 'div',
-    attributes: { class: 'table-wrapper' },
+    attributes: {
+      class: 'table-wrapper',
+      table_columns_list: JSON.stringify({
+        data: ['Language', 'Country', 'Jan', 'Feb', 'Mar'],
+        table_role: true
+      }),
+      table_rows: JSON.stringify({
+        data: [
+          ['English', 'Ireland', '$362.392', '$362.392', '$362.392'],
+          ['English', 'Ireland', '$362.392', '$362.392', '$362.392'],
+          ['English', 'Ireland', '$362.392', '$362.392', '$362.392'],
+          ['English', 'Ireland', '$362.392', '$362.392', '$362.392'],
+          ['English', 'Ireland', '$362.392', '$362.392', '$362.392'],
+          ['English', 'Ireland', '$362.392', '$362.392', '$362.392'],
+          ['English', 'Ireland', '$362.392', '$362.392', '$362.392']
+        ]
+      })
+    },
     components: [
       {
         tagName: 'h3',
@@ -525,19 +542,12 @@ function initTableAdvanced(model) {
     return;
   }
 
-  // --- Константы ---
-  // SVG в одну строку, чтобы не ломать парсер
   const SORT_ICON = '<svg width="14" height="14" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 2.25H15C15.2 2.25 15.4 2.33 15.5 2.47C15.7 2.61 15.75 2.8 15.75 3V4.2C15.75 4.4 15.67 4.6 15.53 4.72L10.7 9.53C10.6 9.67 10.5 9.86 10.5 10.1V14.8C10.5 14.9 10.47 15 10.42 15.1C10.37 15.2 10.3 15.3 10.2 15.4C10.1 15.45 10 15.5 9.9 15.52C9.8 15.55 9.7 15.54 9.6 15.5L8.1 15.14C7.9 15.1 7.8 15 7.7 14.88C7.6 14.74 7.5 14.6 7.5 14.4V10.1C7.5 9.9 7.4 9.7 7.3 9.5L2.5 4.7C2.3 4.6 2.25 4.4 2.25 4.2V3C2.25 2.8 2.3 2.6 2.5 2.5C2.6 2.3 2.8 2.25 3 2.25Z"/></svg>';
 
-  // --- 1. DOM Логика (Сортировка по клику) ---
-  // Работает с реальным DOM элементом
   function initSortListeners() {
       const table = wrapper.querySelector('table');
       if (!table) return;
-
-      // Используем делегирование событий на таблицу, чтобы не вешать лишние листенеры
-      // и чтобы работало после добавления новых строк
-      if (table._sortListenerAttached) return; // Защита от дублей
+      if (table._sortListenerAttached) return;
       
       table.addEventListener('click', function(e) {
           const btn = e.target.closest('.sort-btn');
@@ -551,28 +561,19 @@ function initTableAdvanced(model) {
           const thIndex = Array.from(tr.children).indexOf(th);
           const tbody = table.querySelector('tbody');
           
-          // UI Updates
           const allBtns = table.querySelectorAll('.sort-btn');
-          allBtns.forEach(b => {
-             if(b !== btn) {
-                 b.classList.remove('active', 'desc');
-             }
-          });
+          allBtns.forEach(b => { if(b !== btn) b.classList.remove('active', 'desc'); });
 
           const isAsc = !btn.classList.contains('active') || btn.classList.contains('desc');
           btn.classList.add('active');
           if (isAsc) btn.classList.remove('desc'); else btn.classList.add('desc');
 
-          // Sorting Logic
           const rows = Array.from(tbody.querySelectorAll('tr'));
-          
           const compare = (rowA, rowB) => {
              const cellA = rowA.children[thIndex]?.textContent.trim() || '';
              const cellB = rowB.children[thIndex]?.textContent.trim() || '';
-             
              const numA = parseFloat(cellA.replace(/[^0-9.-]+/g,""));
              const numB = parseFloat(cellB.replace(/[^0-9.-]+/g,""));
-             
              if (!isNaN(numA) && !isNaN(numB)) return isAsc ? numA - numB : numB - numA;
              return isAsc ? cellA.localeCompare(cellB) : cellB.localeCompare(cellA);
           };
@@ -580,139 +581,109 @@ function initTableAdvanced(model) {
           rows.sort(compare);
           rows.forEach(row => tbody.appendChild(row));
       });
-      
       table._sortListenerAttached = true;
   }
 
-  // --- 2. Model Логика (Обновление структуры из JSON) ---
-  function updateTableFromTraits() {
+function updateTableFromTraits() {
       const traits = model.getTraits();
       
-      // -- Header Title Logic --
-      const headerComp = model.find('.table-header')[0]; // Используем .find() так как это быстрее для ID/Class
+      const dataTrait = traits.find(t => t.getName() === 'table-data');
+      let data = [];
+      try {
+         data = JSON.parse(dataTrait.getValue());
+      } catch(e) { 
+        console.error("Invalid JSON in table-data", e);
+        return; 
+      }
+
+      if (!Array.isArray(data) || data.length === 0) return;
+
+      const currentAttributes = model.getAttributes();
+      
+      const cols = data[0] || [];
+      const bodyRows = data.slice(1);
+
+      model.setAttributes({
+        ...currentAttributes,
+        'table_columns_list': JSON.stringify({
+          "data": cols,
+          "table_role": true
+        }),
+        'table_rows': JSON.stringify({
+          "data": bodyRows
+        })
+      });
+
+      const headerComp = model.find('.table-header')[0];
       if (headerComp) {
-          const headerText = traits.find(t => t.getName() === 'header')?.getValue() || 'Table';
+          const headerText = traits.find(t => t.getName() === 'header')?.getValue() || 'Table Title';
           const showHeader = traits.find(t => t.getName() === 'showHeader')?.getValue();
-          
           if (headerComp.get('content') !== headerText) headerComp.set('content', headerText);
-          
-          // Управление стилем display
           const style = headerComp.getStyle();
           if (showHeader && style.display === 'none') headerComp.addStyle({ display: 'block' });
           else if (!showHeader && style.display !== 'none') headerComp.addStyle({ display: 'none' });
       }
 
-      // -- JSON Data Sync --
-      const dataTrait = traits.find(t => t.getName() === 'table-data');
-      let data = [];
-      try {
-         data = JSON.parse(dataTrait.getValue());
-      } catch(e) { return; }
-
-      if (!Array.isArray(data) || data.length === 0) return;
-
-      // Навигация по компонентам (безопаснее чем DOM)
-      // Структура: Wrapper -> [Header, ContentDiv] -> [Table] -> [Thead, Tbody]
-      const contentDiv = model.components().at(1); 
+      const components = model.components();
+      const contentDiv = components.filter(c => c.getAttributes().class === 'table-content')[0];
       if (!contentDiv) return;
       
       const table = contentDiv.components().at(0);
       if (!table) return;
-
       const thead = table.components().at(0);
       const tbody = table.components().at(1);
       
-      // 1. Sync Headers
       const headRow = thead.components().at(0) || thead.components().add({ tagName: 'tr' });
-      syncRowComponents(headRow, data[0], 'th');
+      syncRowComponents(headRow, cols, 'th');
 
-      // 2. Sync Body
-      const bodyData = data.slice(1);
       const rows = tbody.components();
-      
-      // Удаляем лишние строки
-      while (rows.length > bodyData.length) {
+      while (rows.length > bodyRows.length) {
           rows.remove(rows.at(rows.length - 1));
       }
-
-      // Обновляем/Создаем строки
-      bodyData.forEach((rowData, index) => {
+      bodyRows.forEach((rowData, index) => {
           let row = rows.at(index);
-          if (!row) {
-             row = rows.add({ tagName: 'tr' });
-          }
+          if (!row) row = rows.add({ tagName: 'tr' });
           syncRowComponents(row, rowData, 'td');
       });
       
-      // -- Sticky Header Logic --
       const sticky = traits.find(t => t.getName() === 'stickyHeader')?.getValue();
-      // Проходимся по всем TH в модели
-      const allThs = headRow.components();
-      allThs.forEach(th => {
+      headRow.components().forEach(th => {
           if (sticky) th.addClass('sticky-header');
           else th.removeClass('sticky-header');
       });
   }
 
-  // Функция синхронизации ячеек внутри строки (Model API)
   function syncRowComponents(rowModel, rowData, type) {
       const cells = rowModel.components();
-      
-      // Удаляем лишние ячейки
       while (cells.length > rowData.length) {
           cells.remove(cells.at(cells.length - 1));
       }
-
       rowData.forEach((text, index) => {
           let cell = cells.at(index);
           const safeText = text || "";
-          
           if (type === 'th') {
-              // HTML для заголовка с кнопкой
               const htmlContent = '<div class="th-content"><span>' + safeText + '</span><button class="sort-btn" type="button">' + SORT_ICON + '</button></div>';
-              
               if (!cell) {
-                  // Создаем новую
-                  cell = cells.add({ 
-                      tagName: 'th', 
-                      content: htmlContent,
-                      droppable: true,
-                      selectable: true
-                  });
+                  cell = cells.add({ tagName: 'th', content: htmlContent, droppable: true, selectable: true });
               } else {
-                  // Обновляем только если текст реально поменялся (простая проверка)
                   const currContent = cell.get('content') || "";
-                  if (!currContent.includes(safeText)) {
-                      cell.set('content', htmlContent);
-                  }
+                  if (!currContent.includes(safeText)) cell.set('content', htmlContent);
               }
           } else {
-              // Обычная ячейка
               if (!cell) {
-                  cell = cells.add({ 
-                      tagName: 'td', 
-                      content: safeText,
-                      droppable: true,
-                      selectable: true
-                  });
+                  cell = cells.add({ tagName: 'td', content: safeText, droppable: true, selectable: true });
               } else {
-                  // Не перезаписываем, если пользователь редактирует (contenteditable)
-                  // Но если данные пришли из JSON, мы должны обновить
-                  if (cell.get('content') !== safeText) {
-                      cell.set('content', safeText);
-                  }
+                  if (cell.get('content') !== safeText) cell.set('content', safeText);
               }
           }
       });
   }
 
-  // --- Init ---
   model.on('change:traits', updateTableFromTraits);
   
-  // Initial setup
   setTimeout(() => {
-     updateTableFromTraits(); // Синхронизируем данные при старте
-     initSortListeners();     // Вешаем слушатели кликов
+     updateTableFromTraits();
+     initSortListeners();
   }, 100);
 }
 

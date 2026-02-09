@@ -1,20 +1,13 @@
-// FlexStyleField.tsx
 import React from 'react';
 import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import { Property, PropertyRadio, PropertyComposite } from 'grapesjs';
 
-import {
-  FlexOrderTypeIcons,
-  FlexGrowShrinkIcons,
-  AlignSelfIcons
-} from './icons/FlexIcons';
+import { FlexOrderTypeIcons, FlexGrowShrinkIcons } from './icons/FlexIcons';
 
-// Импортируем иконки, которые используются в GridStyleField
-// Убедитесь, что пути импорта совпадают с вашей структурой проекта
 import {
   AlignItemsIcons,
-  JustifyContentIcons, // Если нужно для justify-content (обычно в flex это есть)
+  JustifyContentIcons,
   JustifyItemsIcons
 } from './icons/GridIcons';
 
@@ -26,7 +19,6 @@ interface FlexStyleFieldProps {
   value: string;
 }
 
-// Общие стили для ToggleButton, чтобы не дублировать
 const toggleBtnSx = {
   flex: 1,
   border: 'none',
@@ -57,14 +49,14 @@ export const FlexStyleField: React.FC<FlexStyleFieldProps> = ({
 }) => {
   const propId = prop.getId();
 
-  // Обработка свойств с радио-кнопками (иконками)
+  // 1. Обработка радио-свойств (Иконки выбора)
   if (
     propId === 'flex-order-type' ||
     propId === 'align-self' ||
     propId === 'align-items' ||
     propId === 'justify-items' ||
     propId === 'justify-self' ||
-    propId === 'justify-content' // Часто используется во Flexbox
+    propId === 'justify-content'
   ) {
     const radioProp = prop as PropertyRadio;
 
@@ -72,23 +64,19 @@ export const FlexStyleField: React.FC<FlexStyleFieldProps> = ({
       <ToggleButtonGroup
         value={value}
         exclusive
-        onChange={(e, newVal) => newVal && onChange(newVal)}
+        onChange={(e, newVal) => newVal !== null && onChange(newVal)}
         sx={groupSx}
       >
         {radioProp.getOptions().map((option) => {
           const optId = radioProp.getOptionId(option);
           let icon = null;
 
-          // --- Flex Specific ---
           if (propId === 'flex-order-type') {
             if (optId === '0' || optId === 'type1')
               icon = FlexOrderTypeIcons.type1;
             if (optId === '1' || optId === 'type2')
               icon = FlexOrderTypeIcons.type2;
-          }
-
-          // --- Alignment Props (Shared with Grid) ---
-          else if (propId === 'align-self') {
+          } else if (propId === 'align-self' || propId === 'align-items') {
             if (optId === 'flex-start' || optId === 'start')
               icon = AlignItemsIcons.start;
             if (optId === 'flex-end' || optId === 'end')
@@ -96,40 +84,14 @@ export const FlexStyleField: React.FC<FlexStyleFieldProps> = ({
             if (optId === 'center') icon = AlignItemsIcons.center;
             if (optId === 'stretch') icon = AlignItemsIcons.stretch;
             if (optId === 'baseline') icon = AlignItemsIcons.baseline;
-          }
-
-          // Align Items
-          else if (propId === 'align-items') {
-            if (optId === 'flex-start' || optId === 'start')
-              icon = AlignItemsIcons.start;
-            if (optId === 'flex-end' || optId === 'end')
-              icon = AlignItemsIcons.end;
-            if (optId === 'center') icon = AlignItemsIcons.center;
-            if (optId === 'stretch') icon = AlignItemsIcons.stretch;
-            if (optId === 'baseline') icon = AlignItemsIcons.baseline;
-          }
-
-          // Justify Items
-          else if (propId === 'justify-items') {
+          } else if (propId === 'justify-items' || propId === 'justify-self') {
             if (optId === 'start') icon = JustifyItemsIcons.start;
             if (optId === 'end') icon = JustifyItemsIcons.end;
             if (optId === 'center') icon = JustifyItemsIcons.center;
             if (optId === 'stretch') icon = JustifyItemsIcons.stretch;
             if (optId === 'normal' || optId === 'auto')
               icon = JustifyItemsIcons.normal;
-          }
-
-          // Justify Self
-          else if (propId === 'justify-self') {
-            if (optId === 'start') icon = JustifyItemsIcons.start;
-            if (optId === 'end') icon = JustifyItemsIcons.end;
-            if (optId === 'center') icon = JustifyItemsIcons.center;
-            if (optId === 'stretch') icon = JustifyItemsIcons.stretch;
-            if (optId === 'auto') icon = JustifyItemsIcons.normal;
-          }
-
-          // Justify Content (на всякий случай, если он управляется здесь)
-          else if (propId === 'justify-content') {
+          } else if (propId === 'justify-content') {
             if (optId === 'flex-start' || optId === 'start')
               icon = JustifyContentIcons.start;
             if (optId === 'flex-end' || optId === 'end')
@@ -157,7 +119,7 @@ export const FlexStyleField: React.FC<FlexStyleFieldProps> = ({
     );
   }
 
-  // Обработка группы Flex Grow/Shrink/Basis
+  // 2. Обработка композитных свойств (Flex Grow/Shrink/Basis)
   if (propId === 'flex-grow-shrink-group') {
     const compositeProp = prop as PropertyComposite;
     const subProps = compositeProp.getProperties();
@@ -199,16 +161,7 @@ export const FlexStyleField: React.FC<FlexStyleFieldProps> = ({
                 value='check'
                 selected={isSelected}
                 onClick={handleIconClick}
-                sx={{
-                  ...toggleBtnSx,
-                  '&.Mui-selected': {
-                    backgroundColor: 'rgba(65, 112, 255, 1) !important',
-                    color: 'white',
-                    '&:hover': {
-                      backgroundColor: 'rgba(65, 112, 255, 0.8)'
-                    }
-                  }
-                }}
+                sx={toggleBtnSx}
               >
                 {icon}
               </ToggleButton>
@@ -222,13 +175,8 @@ export const FlexStyleField: React.FC<FlexStyleFieldProps> = ({
               className='flex-1 flex flex-col gap-2'
             >
               <span
-                style={{
-                  fontFamily: 'Montserrat, sans-serif',
-                  fontSize: '14px',
-                  fontWeight: 500,
-                  color: '#FFFFFF',
-                  textAlign: 'left'
-                }}
+                className='font-medium text-[14px] text-white text-left'
+                style={{ fontFamily: 'Montserrat, sans-serif' }}
               >
                 {subProp.getLabel()}
               </span>
@@ -248,5 +196,17 @@ export const FlexStyleField: React.FC<FlexStyleFieldProps> = ({
     );
   }
 
-  return null;
+  return (
+    <div className='w-full'>
+      <StylePropertyField
+        prop={prop}
+        style={{
+          marginBottom: 0,
+          padding: 0,
+          width: '100%',
+          border: 'none'
+        }}
+      />
+    </div>
+  );
 };
