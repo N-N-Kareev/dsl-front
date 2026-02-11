@@ -174,6 +174,7 @@ export const Dashboard = ({
 
   const gridWrapperRef = useRef<HTMLDivElement>(null);
   const wsRef = useRef<WebSocket | null>(null);
+  const reconnectTimeoutRef = useRef<number | null>(null);
 
   const widgetAddedRef = useRef<boolean>(false);
   const addedWidgetIdRef = useRef<string | null>(null);
@@ -390,9 +391,12 @@ export const Dashboard = ({
   );
 
   useEffect(() => {
+    let isCancelled = false;
+
     const addWidgetToDashboard = async () => {
+      if (isCancelled) return;
+
       if (widgetAddedRef.current) {
-        console.log("⚠️ Widget already added, skipping...");
         return;
       }
 
@@ -416,19 +420,17 @@ export const Dashboard = ({
             existingWidget &&
             addedWidgetIdRef.current === widgetTemplateDraftId
           ) {
-            console.log(
-              "⚠️ Widget with this templateId already exists, skipping...",
-            );
-
             const newParams = new URLSearchParams(searchParams.toString());
             newParams.delete("addWidget");
             newParams.delete("widgetTemplateDraftId");
             newParams.delete("widgetName");
 
-            router.replace(
-              `${window.location.pathname}?${newParams.toString()}`,
-              { scroll: false },
-            );
+            if (!isCancelled) {
+              router.replace(
+                `${window.location.pathname}?${newParams.toString()}`,
+                { scroll: false },
+              );
+            }
             return;
           }
 
@@ -459,6 +461,8 @@ export const Dashboard = ({
             "",
             "",
           );
+
+          if (isCancelled) return;
 
           const widget: DashboardWidget = {
             id: crypto.randomUUID(),
@@ -498,6 +502,8 @@ export const Dashboard = ({
             { scroll: false },
           );
         } catch (error) {
+          if (isCancelled) return;
+
           widgetAddedRef.current = false;
           addedWidgetIdRef.current = null;
 
@@ -513,6 +519,10 @@ export const Dashboard = ({
     };
 
     addWidgetToDashboard();
+
+    return () => {
+      isCancelled = true;
+    };
   }, [
     shouldAddWidget,
     widgetTemplateDraftId,
@@ -534,34 +544,53 @@ export const Dashboard = ({
   }, [dashboardId]);
 
   useEffect(() => {
+    let isCancelled = false;
+
     const fetchApiKeyAsync = async () => {
-      const fetchedApiKey = await fetchApiKey();
-      setApiKey(fetchedApiKey);
+      try {
+        const fetchedApiKey = await fetchApiKey();
+        if (!isCancelled) {
+          setApiKey(fetchedApiKey);
+        }
+      } catch (e) {
+        if (!isCancelled) {
+          console.error("Failed to fetch apiKey", e);
+        }
+      }
     };
 
     fetchApiKeyAsync();
+
+    return () => {
+      isCancelled = true;
+    };
   }, []);
 
   useEffect(() => {
-    setTimeout(() => setIsLoaded(true), 10);
+    const timeoutId = window.setTimeout(() => setIsLoaded(true), 10);
+    return () => {
+      window.clearTimeout(timeoutId);
+    };
   }, []);
 
   const updateGridSize = useCallback(() => {
     if (gridWrapperRef.current) {
       const w = gridWrapperRef.current.clientWidth;
       const h = gridWrapperRef.current.clientHeight;
-
       setGridWidth(w);
       setGridHeight(h);
     }
-  }, [dashboardWidth, dashboardHeight, viewMode]);
+  }, []);
 
   useEffect(() => {
     updateGridSize();
   }, [updateGridSize, viewMode, isSidebarFullOpened]);
 
   useEffect(() => {
-    setTimeout(updateGridSize, 180);
+    const timeoutId = window.setTimeout(updateGridSize, 180);
+    return () => {
+      window.clearTimeout(timeoutId);
+    };
   }, [toolbar.settings, toolbar.order, toolbar.extended, updateGridSize]);
 
   const fetchWidgets = useCallback(
@@ -606,7 +635,7 @@ export const Dashboard = ({
               dashboardId: res.draftId,
               // @ts-ignore
               sessionId: dashboard.sessionId,
-            } as any) // Добавлено as any для фикса ошибки
+            } as any)
               .unwrap()
               .then(({ content }) => {
                 const widgets: DashboardWidget[] = content.map((widget) => ({
@@ -629,10 +658,29 @@ export const Dashboard = ({
           });
       }
     }
-  }, [dashboardId, dashboard, tempDashboard, viewDashboardId]);
+  }, [
+    dashboardId,
+    dashboard,
+    tempDashboard,
+    viewDashboardId,
+    createDraftFromDashboard,
+    dispatch,
+    getWidgetDraft,
+  ]);
 
   useEffect(() => {
-    function connectWebSocket() {
+    let isUnmounted = false;
+
+    const clearReconnectTimeout = () => {
+      if (reconnectTimeoutRef.current !== null) {
+        window.clearTimeout(reconnectTimeoutRef.current);
+        reconnectTimeoutRef.current = null;
+      }
+    };
+
+    const connectWebSocket = () => {
+      if (isUnmounted) return;
+
       if (wsRef.current) {
         wsRef.current.close();
       }
@@ -674,15 +722,22 @@ export const Dashboard = ({
         };
 
         ws.onclose = () => {
+          if (isUnmounted) return;
           console.log("Socket closed. Reconnecting in 3 sec");
-          setTimeout(connectWebSocket, 3000);
+          clearReconnectTimeout();
+          reconnectTimeoutRef.current = window.setTimeout(
+            connectWebSocket,
+            3000,
+          );
         };
       }
-    }
+    };
 
     connectWebSocket();
 
     return () => {
+      isUnmounted = true;
+      clearReconnectTimeout();
       if (wsRef.current) {
         wsRef.current.close();
         wsRef.current = null;
