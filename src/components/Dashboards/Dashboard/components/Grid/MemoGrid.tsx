@@ -1,4 +1,10 @@
 "use client";
+
+import { Menu } from "@mui/material";
+import { useParams, useSearchParams } from "next/navigation";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { useCounter } from "usehooks-ts";
+
 import ComponentsModal from "@/src/components/AllModals/ComponentsModal/ComponentsModal";
 import RectLoading from "@/src/components/Dashboards/Dashboard/components/Rect/RectLoading";
 import { useAppDispatch, useAppSelector } from "@/src/hooks/typedAsyncThunk";
@@ -18,10 +24,6 @@ import {
 import { store } from "@/src/store/store";
 import { OptionsMenuItem } from "@/src/styles/muiEditorStyles";
 import { TypographyMontserrat500 } from "@/src/styles/muiStyledGlobal";
-import { Menu } from "@mui/material";
-import { useParams, useSearchParams } from "next/navigation";
-import React, { useCallback, useEffect, useRef, useState } from "react";
-import { useCounter } from "usehooks-ts";
 import { WidgetGridLayout } from "../WidgetGridLayout/WidgetGridLayout";
 
 function generateUniqueName(

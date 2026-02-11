@@ -1,10 +1,9 @@
 import debounce from "lodash/debounce";
 import { useSearchParams } from "next/navigation";
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState, memo } from "react";
 import { Rnd } from "react-rnd";
 
 import WidgetItem from "../WidgetItem/WidgetItem";
-import { store } from "@/src/store/store";
 import { openSnackBarAction } from "@/src/store/actions/openSnackBar";
 import { SnackType } from "@/src/store/counter/snackBarSlice";
 import { useAppDispatch } from "@/src/hooks/typedAsyncThunk";
@@ -18,32 +17,62 @@ type Props = {
   onAllWidgetsLoaded?: () => void;
 };
 
-export const WidgetGridLayout: React.FC<Props> = ({
+const getCollidingWidgetIds = (widgets: DashboardWidget[]): Set<string> => {
+  const result = new Set<string>();
+  for (let i = 0; i < widgets.length; i++) {
+    for (let j = i + 1; j < widgets.length; j++) {
+      const a = widgets[i];
+      const b = widgets[j];
+      const isOverlap = !(
+        a.x + a.w <= b.x ||
+        a.x >= b.x + b.w ||
+        a.y + a.h <= b.y ||
+        a.y >= b.y + b.h
+      );
+      if (isOverlap) {
+        result.add(a.id);
+        result.add(b.id);
+      }
+    }
+  }
+  return result;
+};
+
+const isColliding = (a: DashboardWidget, b: DashboardWidget) => {
+  return !(
+    a.x + a.w <= b.x ||
+    a.x >= b.x + b.w ||
+    a.y + a.h <= b.y ||
+    a.y >= b.y + b.h
+  );
+};
+
+const WidgetGridLayoutComponent: React.FC<Props> = ({
   widgets,
   onAllWidgetsLoaded,
 }) => {
   const dispatch = useAppDispatch();
-  const [localWidgets, setLocalWidgets] = useState<DashboardWidget[]>([]);
-  const lastMovedSet = useRef<Set<string>>(new Set());
   const searchParams = useSearchParams();
   const viewMode = searchParams.get("viewMode") === "true";
+
+  const [localWidgets, setLocalWidgets] = useState<DashboardWidget[]>([]);
   const [loadingState, setLoadingState] = useState<Record<string, boolean>>({});
   const [collidingIds, setCollidingIds] = useState<Set<string>>(new Set());
+
   const hadCollisionRef = useRef(false);
   const isDraggingRef = useRef(false);
   const isResizingRef = useRef(false);
+  const lastMovedSet = useRef<Set<string>>(new Set());
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (localWidgets.length === 0 && widgets.length > 0) {
-      setLocalWidgets(widgets.map((w) => ({ ...w })));
-      const initialLoadingState: Record<string, boolean> = {};
-      widgets.forEach((w) => {
-        initialLoadingState[w.id] = false;
-      });
-      setLoadingState(initialLoadingState);
-    }
-  }, [widgets, localWidgets.length]);
+    setLocalWidgets(widgets.map((w) => ({ ...w })));
+    const initialLoadingState: Record<string, boolean> = {};
+    widgets.forEach((w) => {
+      initialLoadingState[w.id] = false;
+    });
+    setLoadingState(initialLoadingState);
+  }, [widgets]);
 
   useEffect(() => {
     if (isDraggingRef.current || isResizingRef.current) return;
@@ -64,10 +93,10 @@ export const WidgetGridLayout: React.FC<Props> = ({
     if (isDifferent) {
       setLocalWidgets(widgets.map((w) => ({ ...w })));
     }
-  }, [widgets, localWidgets, isDraggingRef.current, isResizingRef.current]);
+  }, [widgets, localWidgets]);
 
   useEffect(() => {
-    if (!containerRef.current || localWidgets.length !== 1) return;
+    if (!containerRef.current) return;
 
     const updateToContainerSize = () => {
       if (!containerRef.current) return;
@@ -76,6 +105,7 @@ export const WidgetGridLayout: React.FC<Props> = ({
       setLocalWidgets((prev) => {
         if (prev.length !== 1) return prev;
         const w = prev[0];
+
         if (viewMode) {
           if (
             w.x === 0 &&
@@ -87,6 +117,7 @@ export const WidgetGridLayout: React.FC<Props> = ({
           }
           return [{ ...w, x: 0, y: 0, w: offsetWidth, h: offsetHeight }];
         }
+
         const tolerance = 20;
         const isAtOrigin = w.x === 0 && w.y === 0;
         const isNearFullWidth =
@@ -112,11 +143,10 @@ export const WidgetGridLayout: React.FC<Props> = ({
     resizeObserver.observe(containerRef.current);
 
     return () => resizeObserver.disconnect();
-  }, [viewMode, localWidgets.length]);
+  }, [viewMode]);
 
   useEffect(() => {
-    const ids = getCollidingWidgetIds(localWidgets);
-    setCollidingIds(ids);
+    setCollidingIds(getCollidingWidgetIds(localWidgets));
   }, [localWidgets]);
 
   const handleWidgetLoad = useCallback((widgetId: string) => {
@@ -138,12 +168,12 @@ export const WidgetGridLayout: React.FC<Props> = ({
   }, [localWidgets, loadingState, onAllWidgetsLoaded]);
 
   useEffect(() => {
-    const interval = setInterval(() => {
+    const intervalId = window.setInterval(() => {
       if (viewMode) return;
       const ids = getCollidingWidgetIds(localWidgets);
       if (ids.size > 0 && !hadCollisionRef.current) {
         hadCollisionRef.current = true;
-        store.dispatch(
+        dispatch(
           openSnackBarAction(
             SnackType.error,
             "Widget layout conflict detected.",
@@ -155,38 +185,11 @@ export const WidgetGridLayout: React.FC<Props> = ({
         hadCollisionRef.current = false;
       }
     }, 1000);
-    return () => clearInterval(interval);
-  }, [localWidgets, viewMode]);
 
-  const getCollidingWidgetIds = (widgets: DashboardWidget[]): Set<string> => {
-    const result = new Set<string>();
-    for (let i = 0; i < widgets.length; i++) {
-      for (let j = i + 1; j < widgets.length; j++) {
-        const a = widgets[i];
-        const b = widgets[j];
-        const isOverlap = !(
-          a.x + a.w <= b.x ||
-          a.x >= b.x + b.w ||
-          a.y + a.h <= b.y ||
-          a.y >= b.y + b.h
-        );
-        if (isOverlap) {
-          result.add(a.id);
-          result.add(b.id);
-        }
-      }
-    }
-    return result;
-  };
-
-  const isColliding = (a: DashboardWidget, b: DashboardWidget) => {
-    return !(
-      a.x + a.w <= b.x ||
-      a.x >= b.x + b.w ||
-      a.y + a.h <= b.y ||
-      a.y >= b.y + b.h
-    );
-  };
+    return () => {
+      window.clearInterval(intervalId);
+    };
+  }, [localWidgets, viewMode, dispatch]);
 
   const isWithinBounds = (widget: DashboardWidget): boolean => {
     if (!containerRef.current) return true;
@@ -251,34 +254,37 @@ export const WidgetGridLayout: React.FC<Props> = ({
     return true;
   };
 
-  const handleDrag = (widget: DashboardWidget, x: number, y: number) => {
-    const dx = x - widget.x;
-    const dy = y - widget.y;
-    const widgetsMap: Record<string, DashboardWidget> = {};
-    localWidgets.forEach((w) => {
-      widgetsMap[w.id] = { ...w };
-    });
-    const moved = new Set<string>();
-    const collisionChain = new Set<string>();
-    const canMove = pushWidget(
-      widget,
-      dx,
-      dy,
-      widgetsMap,
-      moved,
-      0,
-      10,
-      collisionChain,
-    );
-
-    if (canMove) {
-      const updatedWidgets = localWidgets.map((w) =>
-        moved.has(w.id) ? widgetsMap[w.id] : w,
+  const handleDrag = useCallback(
+    (widget: DashboardWidget, x: number, y: number) => {
+      const dx = x - widget.x;
+      const dy = y - widget.y;
+      const widgetsMap: Record<string, DashboardWidget> = {};
+      localWidgets.forEach((w) => {
+        widgetsMap[w.id] = { ...w };
+      });
+      const moved = new Set<string>();
+      const collisionChain = new Set<string>();
+      const canMove = pushWidget(
+        widget,
+        dx,
+        dy,
+        widgetsMap,
+        moved,
+        0,
+        10,
+        collisionChain,
       );
-      lastMovedSet.current = new Set(moved);
-      setLocalWidgets(updatedWidgets);
-    }
-  };
+
+      if (canMove) {
+        const updatedWidgets = localWidgets.map((w) =>
+          moved.has(w.id) ? widgetsMap[w.id] : w,
+        );
+        lastMovedSet.current = new Set(moved);
+        setLocalWidgets(updatedWidgets);
+      }
+    },
+    [localWidgets],
+  );
 
   const debouncedDispatchUpdates = useCallback(
     debounce((updates: DashboardWidget[]) => {
@@ -289,26 +295,24 @@ export const WidgetGridLayout: React.FC<Props> = ({
     [dispatch],
   );
 
-  const handleDragStop = () => {
+  const handleDragStop = useCallback(() => {
     const moved = lastMovedSet.current;
+    if (!moved.size) return;
     const updates = localWidgets.filter((w) => moved.has(w.id));
     debouncedDispatchUpdates(updates);
     lastMovedSet.current.clear();
-  };
+  }, [localWidgets, debouncedDispatchUpdates]);
 
-  const handleResizeStop = (
-    widget: DashboardWidget,
-    w: number,
-    h: number,
-    x: number,
-    y: number,
-  ) => {
-    const updatedWidget = { ...widget, w, h, x, y };
-    setLocalWidgets((prev) =>
-      prev.map((w) => (w.id === widget.id ? updatedWidget : w)),
-    );
-    dispatch(dashboardActions.updateWidget(updatedWidget));
-  };
+  const handleResizeStop = useCallback(
+    (widget: DashboardWidget, w: number, h: number, x: number, y: number) => {
+      const updatedWidget = { ...widget, w, h, x, y };
+      setLocalWidgets((prev) =>
+        prev.map((w) => (w.id === widget.id ? updatedWidget : w)),
+      );
+      dispatch(dashboardActions.updateWidget(updatedWidget));
+    },
+    [dispatch],
+  );
 
   return (
     <div
@@ -317,7 +321,7 @@ export const WidgetGridLayout: React.FC<Props> = ({
     >
       {localWidgets.map((widget, index) => (
         <Rnd
-          key={widget.sourceId || index}
+          key={widget.sourceId || widget.id || index}
           size={{ width: widget.w, height: widget.h }}
           position={{ x: widget.x, y: widget.y }}
           onDragStart={() => {
@@ -334,8 +338,8 @@ export const WidgetGridLayout: React.FC<Props> = ({
           onResize={(e, direction, ref, delta, position) => {
             const newWidget = {
               ...widget,
-              w: parseInt(ref.style.width),
-              h: parseInt(ref.style.height),
+              w: parseInt(ref.style.width, 10),
+              h: parseInt(ref.style.height, 10),
               x: position.x,
               y: position.y,
             };
@@ -347,8 +351,8 @@ export const WidgetGridLayout: React.FC<Props> = ({
             isResizingRef.current = false;
             handleResizeStop(
               widget,
-              parseInt(ref.style.width),
-              parseInt(ref.style.height),
+              parseInt(ref.style.width, 10),
+              parseInt(ref.style.height, 10),
               position.x,
               position.y,
             );
@@ -382,3 +386,7 @@ export const WidgetGridLayout: React.FC<Props> = ({
     </div>
   );
 };
+
+WidgetGridLayoutComponent.displayName = "WidgetGridLayout";
+
+export const WidgetGridLayout = memo(WidgetGridLayoutComponent);
