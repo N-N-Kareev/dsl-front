@@ -22,6 +22,23 @@ export interface WidgetDraft {
   y: number;
 }
 
+export interface DashboardDraftWidget {
+  draftId: string;
+  dashboardDraftId: string;
+  widgetTemplateId: string;
+  name: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  htmlRootUrl: string;
+  sourceId?: string;
+}
+
+export interface DashboardDraftWidgetRequest {
+  content: DashboardDraftWidget[];
+}
+
 interface GetAllResponseBody {
   content: IDashboard[];
   totalElements: number;
@@ -246,6 +263,15 @@ export const dashboardsAPI = baseAPI.injectEndpoints({
         url: `/widget_drafts/${widgetDraftId}/components/${componentId}`,
         method: "PATCH",
         body,
+      }),
+    }),
+    getDashboardDraftWidgets: builder.query<
+      DashboardDraftWidgetRequest,
+      { dashboardDraftId: string }
+    >({
+      query: ({ dashboardDraftId }) => ({
+        url: `/dashboard_drafts/${dashboardDraftId}/widgets`,
+        method: "GET",
       }),
     }),
   }),
