@@ -57,12 +57,20 @@ export const DataBindingSection: React.FC<Props> = ({
   const htmlAttributes: OptionType[] = React.useMemo(() => {
     if (!componentsResponse?.content) return [];
 
+    console.log(
+      "Components response for widgetDraftId",
+      widgetDraftId,
+      componentsResponse,
+    );
+
     return componentsResponse.content.reduce<OptionType[]>((acc, component) => {
       if (!component.data) return acc;
 
       try {
         const parsedData = JSON.parse(component.data);
+        console.log("Parsed component data", parsedData);
         const attributes = parsedData?.attributes;
+        console.log("Component attributes", attributes);
 
         if (!attributes?.id || !attributes?.type) return acc;
 
