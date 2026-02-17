@@ -25,7 +25,7 @@ export const ELEMENT_DEFAULTS = {
     height: 3,
   },
   NUMBER: {
-    metadata: { step: 1, min: 0, max: 100 },
+    metadata: { step: 1, min: 0, max: 100, placeholder: 99 },
     value: { value: 0 },
     width: 6,
     height: 1,

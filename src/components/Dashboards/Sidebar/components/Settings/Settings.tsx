@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { MenuOpenIcon } from "@/assets/icons";
 import CloseIcon from "@mui/icons-material/Close";
 import { useDispatch } from "react-redux";
@@ -18,6 +18,7 @@ import { widgetsAPI } from "@/src/store/api/widgetsAPI";
 import { Button } from "@/src/components/UI/Button/Button";
 import classNames from "classnames";
 import { IStorage } from "@/src/models/IStorage";
+import { ConnectScriptEditor } from "../../../ConnectScriptEditor/ConnectScriptEditor";
 
 export const Settings: React.FC = () => {
   const dispatch = useDispatch();
@@ -129,11 +130,26 @@ export const Settings: React.FC = () => {
         style={{ backgroundColor: "rgb(35, 40, 49)" }}
       >
         {isElementOpen ? (
-          <ScriptList
-            componentId={componentId}
-            widgetDraftId={settings.widgetId}
-            onClose={() => setElementOpen(false)}
-          />
+          // <ScriptList
+          //  componentId={componentId}
+          //  widgetDraftId={settings.widgetId}
+          //  onClose={() => setElementOpen(false)}
+          // />
+          <div
+            style={{
+              width: 400,
+              maxWidth: 400,
+              minWidth: 400,
+              height: "100%",
+              overflow: "hidden",
+            }}
+          >
+            <ConnectScriptEditor
+              onClose={() => setElementOpen(false)}
+              componentId={componentId}
+              widgetDraftId={settings.widgetId}
+            />
+          </div>
         ) : (
           <>
             <div className="flex gap-2 mb-6 items-center">

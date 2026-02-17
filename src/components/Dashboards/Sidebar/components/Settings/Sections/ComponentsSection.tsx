@@ -65,7 +65,7 @@ export const ComponentsSection: React.FC<{
     setName(activeComponent.name ?? "");
     setData(activeComponent.data ?? "");
     setSelector(activeComponent.selector ?? "");
-    setComponentId(activeComponent.targetId ?? null);
+    setComponentId(activeComponent.componentId ?? null);
   }, [activeComponent, setComponentId]);
 
   const onOptionChange = (option?: OptionType) => {
