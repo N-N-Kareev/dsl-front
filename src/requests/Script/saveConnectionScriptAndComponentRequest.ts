@@ -128,7 +128,11 @@ export const saveConnectionScriptAndComponentRequest = async ({
     );
   } catch (e) {
     store.dispatch(
-      openSnackBarAction(SnackType.error, "Oops, something went wrong!", true),
+      openSnackBarAction(
+        SnackType.error,
+        "Script connection failed. Please check configuration and try again.",
+        true,
+      ),
     );
     console.error(e);
   }

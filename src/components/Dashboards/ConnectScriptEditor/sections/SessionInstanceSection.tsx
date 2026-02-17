@@ -29,14 +29,16 @@ export const SessionInstanceSection: React.FC<Props> = ({
   const toggleExpand = (id: string) => {
     setExpandedInstance(expandedInstance === id ? null : id);
     if (expandedInstance !== id) {
-      // Сохраняем выбранный инстанс сразу
       updateConfig({ scriptInstanceId: id });
     }
   };
 
+  const canProceed =
+    Object.keys(config.inputBindings).length > 0 ||
+    Object.keys(config.outputBindings).length > 0;
+
   return (
     <Stack spacing={2}>
-      Session Instance Section
       {scriptInstances?.content?.map((inst) => (
         <Stack key={inst.id}>
           <div
@@ -70,18 +72,23 @@ export const SessionInstanceSection: React.FC<Props> = ({
               widgetDraftId={widgetDraftId}
               config={config}
               updateConfig={updateConfig}
-              //onNext={onNext}
-              //onBack={onBack}
             />
           )}
         </Stack>
       ))}
       <Stack direction="row" spacing={2} mt={2}>
-        <Button style={{ flex: 1 }} onClick={onBack}>
+        <Button
+          style={{ flex: 1, backgroundColor: "#727170" }}
+          onClick={onBack}
+        >
           Back
         </Button>
         {onNext && (
-          <Button style={{ flex: 1 }} onClick={onNext}>
+          <Button
+            style={{ flex: 1, backgroundColor: "#3d3ab8" }}
+            onClick={onNext}
+            disabled={!canProceed}
+          >
             Next
           </Button>
         )}

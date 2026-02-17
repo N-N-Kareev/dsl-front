@@ -19,13 +19,14 @@ interface Props {
   config: ConnectScriptConfig;
   updateConfig: (patch: Partial<ConnectScriptConfig>) => void;
   onNext: () => void;
+  // onBack: () => void;
 }
 
 export const ScriptList: React.FC<Props> = ({
   mode,
-  config,
   updateConfig,
   onNext,
+  // onBack,
 }) => {
   const scripts: ScriptsData = useSelector((state: State) => state.scripts);
   const [expandedScript, setExpandedScript] = useState<string | null>(null);
@@ -48,12 +49,12 @@ export const ScriptList: React.FC<Props> = ({
   const onSelectScript = (scriptId: string) => {
     updateConfig({ scriptId, scriptInstanceId: null });
     store.dispatch(getIOScriptAction(scriptId));
-    if (mode === "SESSION") onNext();
+
+    onNext();
   };
 
   return (
     <Stack mt={2} spacing={1}>
-      {/* >>>>>>>scriptList section */}
       {scripts.content.map((script, index) => {
         const isExpanded = expandedScript === script.id;
         if (script.instances.length === 0) return null;
@@ -65,7 +66,14 @@ export const ScriptList: React.FC<Props> = ({
               alignItems="center"
             >
               <TypographyMontserrat400
-                sx={{ color: "#3D3AB8", cursor: "pointer" }}
+                sx={{
+                  color: "#3D3AB8",
+                  cursor: "pointer",
+                  whiteSpace: "nowrap",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                  maxWidth: "170px",
+                }}
                 onClick={() => onSelectScript(script.id)}
               >
                 {script.name}

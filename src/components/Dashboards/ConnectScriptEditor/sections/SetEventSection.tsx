@@ -95,13 +95,7 @@ export const SetEventSection: React.FC<SetEventProps> = ({
     label: widget.name,
   }));
 
-  // const getWidgetTemplateId = (widgetId: string) => {
-  //   const widget = widgets.find((w) => w.id === widgetId);
-  //   return widget ? widget.widgetTemplateId : undefined;
-  // };s
-
   const onConnect = async () => {
-    // const widgetTemplateId = getWidgetTemplateId(widgetDraftId);
     if (selectedTrigger && selectedWidget && selectedComponent && componentId) {
       await saveConnectionScriptAndComponentRequest({
         widgetDraftId,
@@ -110,13 +104,6 @@ export const SetEventSection: React.FC<SetEventProps> = ({
       });
     }
   };
-
-  // useEffect(() => {
-  //   updateConfig({
-  //     initiatorWidgetDraftId: widgetDraftId,
-  //     initiatorComponentId: componentId,
-  //   });
-  // }, [widgetDraftId, componentId]);
 
   const setWidget = (widgetDraftId: string) => {
     updateConfig({
@@ -132,17 +119,22 @@ export const SetEventSection: React.FC<SetEventProps> = ({
     updateConfig({ initiatorAction: trigger });
   };
 
+  const isValid =
+    config.scriptId &&
+    config.initiatorAction &&
+    config.initiatorWidgetDraftId &&
+    config.initiatorComponentId &&
+    ((config.actionScope === "SESSION" && config.scriptInstanceId) ||
+      config.actionScope === "GLOBAL");
+
   return (
     <Stack
       sx={{
-        // position: "absolute",
         top: 0,
         left: 0,
         width: "100%",
         height: "100%",
-        backgroundColor: "#252a33",
         color: "#ffffff",
-        padding: 3,
         zIndex: 20,
         display: "flex",
         flexDirection: "column",
@@ -221,16 +213,22 @@ export const SetEventSection: React.FC<SetEventProps> = ({
             }}
             onClick={() => {
               onBack();
+              updateConfig({
+                initiatorAction: null,
+                initiatorWidgetDraftId: null,
+                initiatorComponentId: null,
+              });
             }}
           >
             <TypographyMontserrat400>Back</TypographyMontserrat400>
           </Button>
           <Button
             style={{
-              backgroundColor: "#3D8BFF",
+              backgroundColor: "#3d3ab8",
               width: "48%",
             }}
             onClick={() => onConnect()}
+            disabled={!isValid}
           >
             <TypographyMontserrat400>Save</TypographyMontserrat400>
           </Button>

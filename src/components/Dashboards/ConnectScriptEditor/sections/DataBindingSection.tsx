@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Stack, IconButton, Typography, Collapse, Switch } from "@mui/material";
+import { Button } from "@/src/components/UI/Button/Button";
 import { Select } from "@/src/components/UI/Select/Select";
 import { ConnectScriptConfig } from "../models/types";
 import AddIcon from "@mui/icons-material/Add";
@@ -8,6 +9,7 @@ import { ShevronDownIcon } from "@/assets/icons";
 import { dashboardsAPI } from "@/src/store/api/dashboardsAPI";
 import { useSelector } from "react-redux";
 import { State } from "@/src/store/initialState";
+import { TypographyMontserrat400 } from "@/src/styles/muiStyledGlobal";
 
 interface Binding {
   componentParam: string;
@@ -26,15 +28,15 @@ interface Props {
   config: ConnectScriptConfig;
   updateConfig: (patch: Partial<ConnectScriptConfig>) => void;
   onNext?: () => void;
-  //onBack?: () => void;
+  onBack?: () => void;
 }
 
 export const DataBindingSection: React.FC<Props> = ({
   widgetDraftId,
   config,
   updateConfig,
+  onBack,
   onNext,
-  // onBack,
 }) => {
   const [componentParam, setComponentParam] = useState<OptionType | undefined>(
     undefined,
@@ -139,6 +141,10 @@ export const DataBindingSection: React.FC<Props> = ({
     })),
   ];
 
+  const canProceed =
+    Object.keys(config.inputBindings).length > 0 ||
+    Object.keys(config.outputBindings).length > 0;
+
   return (
     <Stack spacing={2} sx={{ position: "relative", marginLeft: 1 }}>
       <Stack
@@ -203,6 +209,36 @@ export const DataBindingSection: React.FC<Props> = ({
           />
         ))}
       </Stack>
+
+      {config.actionScope === "GLOBAL" && onBack && onNext && (
+        <Stack
+          sx={{
+            paddingTop: 2,
+            flexDirection: "column",
+            // justifyContent: "flex-end",
+            justifyContent: "space-around",
+            marginTop: "10vh",
+          }}
+        >
+          <Stack direction="row" spacing={2} mt={2}>
+            <Button
+              style={{ flex: 1, backgroundColor: "#727170" }}
+              onClick={onBack}
+            >
+              Back
+            </Button>
+            {onNext && (
+              <Button
+                disabled={!canProceed}
+                style={{ flex: 1 }}
+                onClick={onNext}
+              >
+                Next
+              </Button>
+            )}
+          </Stack>
+        </Stack>
+      )}
     </Stack>
   );
 };

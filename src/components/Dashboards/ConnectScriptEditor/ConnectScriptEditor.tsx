@@ -18,6 +18,7 @@ type Step =
   | "SESSION"
   | "SESSION_INSTANCE"
   | "SESSION_BINDING"
+  | "SESSION_EVENT"
   | "GLOBAL"
   | "GLOBAL_BINDING"
   | "GLOBAL_EVENT";
@@ -33,7 +34,6 @@ export const ConnectScriptEditor: React.FC<{
   useEffect(() => {
     if (!config.scriptId) return console.log("No script selected");
     store.dispatch(getScriptInstanceAction(config?.scriptId));
-    // store.dispatch(getIOScriptAction(config.scriptId));
   }, [config.scriptId]);
 
   const onScopeSelected = (scope: ActionScope) => {
@@ -74,68 +74,78 @@ export const ConnectScriptEditor: React.FC<{
           <CloseIcon height={8} width={8} />
         </IconButton>
       </Stack>
-
+      {/* Выбор режима привязки */}
       {step === "SCOPE" && <ActionScopeSection onSelect={onScopeSelected} />}
 
+      {/* Выбор скрипта для сессии */}
       {step === "SESSION" && !config.scriptId && (
         <ScriptList
           mode="SESSION"
           config={config}
           updateConfig={updateConfig}
           onNext={() => setStep("SESSION_INSTANCE")}
+          // onBack={() => setStep("SCOPE")}
         />
       )}
 
+      {/* выбор инстанса и привязка к виджету */}
       {step === "SESSION_INSTANCE" && (
         <SessionInstanceSection
           widgetDraftId={widgetDraftId}
           config={config}
           updateConfig={updateConfig}
-          onNext={() => setStep("GLOBAL_EVENT")}
+          onNext={() => setStep("SESSION_EVENT")}
           onBack={() => {
             setStep("SESSION");
-            updateConfig({ scriptId: null });
+            updateConfig({
+              scriptId: null,
+              scriptInstanceId: null,
+              inputBindings: {},
+              outputBindings: {},
+            });
           }}
         />
       )}
 
-      {step === "GLOBAL" && !config.scriptId && (
+      {step === "SESSION_EVENT" && (
+        <SetEventSection
+          widgetDraftId={widgetDraftId}
+          componentId={componentId}
+          config={config}
+          updateConfig={updateConfig}
+          onBack={() => setStep("SESSION_INSTANCE")}
+        />
+      )}
+
+      {step === "GLOBAL" && (
         <ScriptList
           mode="GLOBAL"
           config={config}
           updateConfig={updateConfig}
-          onNext={() => setStep("GLOBAL_BINDING")}
+          onNext={() => {
+            setStep("GLOBAL_BINDING");
+            console.log("setStep GLOBAL_BINDING");
+          }}
+          // onBack={() => setStep("SCOPE")}
         />
       )}
-
-      {/* {step === "SESSION_BINDING" && (
-        <DataBindingSection
-          widgetDraftId={widgetDraftId}
-          config={config}
-          updateConfig={updateConfig}
-          // onBack={() => setStep("SESSION_INSTANCE")}
-          // onNext={() => console.log("Submit DTO:", config)}
-        />
-      )} */}
 
       {step === "GLOBAL_BINDING" && (
         <DataBindingSection
           widgetDraftId={widgetDraftId}
           config={config}
           updateConfig={updateConfig}
-          // onBack={() => setStep("GLOBAL")}
-          // onNext={() => console.log("Submit DTO:", config)}
+          onNext={() => setStep("GLOBAL_EVENT")}
+          onBack={() => {
+            setStep("GLOBAL");
+            updateConfig({
+              inputBindings: {},
+              outputBindings: {},
+              scriptId: null,
+            });
+          }}
         />
       )}
-
-      {/* {step === "GLOBAL_BINDING" && config.scriptId && !config.scriptInstanceId && (
-        <DataBindingSection
-          widgetDraftId={widgetDraftId}
-          config={config}
-          updateConfig={updateConfig}
-          onNext={() => setStep("GLOBAL_EVENT")} // после DataBinding идём к Event
-        />
-      )} */}
 
       {step === "GLOBAL_EVENT" && (
         <SetEventSection
@@ -143,11 +153,7 @@ export const ConnectScriptEditor: React.FC<{
           componentId={componentId}
           config={config}
           updateConfig={updateConfig}
-          onBack={() => {
-            config.scriptInstanceId
-              ? setStep("SESSION_INSTANCE")
-              : setStep("GLOBAL_BINDING");
-          }}
+          onBack={() => setStep("GLOBAL_BINDING")}
         />
       )}
 

@@ -35,7 +35,7 @@ export interface MetadataMap {
   };
   CHECKBOX: { text: string; color: string };
   REDACTOR: {};
-  NUMBER: { step: number; min: number; max: number };
+  NUMBER: { step: number; min: number; max: number; placeholder: number };
   CIRCLE_IMAGE: {};
   TEXT: { color: string };
   PHONE: {};
