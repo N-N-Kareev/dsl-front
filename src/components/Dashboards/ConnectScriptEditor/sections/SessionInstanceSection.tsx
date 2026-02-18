@@ -38,51 +38,74 @@ export const SessionInstanceSection: React.FC<Props> = ({
     Object.keys(config.outputBindings).length > 0;
 
   return (
-    <Stack spacing={2}>
-      {scriptInstances?.content?.map((inst) => (
-        <Stack key={inst.id}>
-          <div
-            style={{
-              cursor: "pointer",
-              marginBottom: "12px",
-              color: "#fff",
-              justifyContent: "space-between",
-              display: "flex",
-            }}
-            onClick={() => toggleExpand(inst.id)}
-          >
-            <Typography
-              sx={{
+    <Stack
+      sx={{
+        height: 800,
+        display: "flex",
+        flexDirection: "column",
+      }}
+    >
+      <Stack
+        spacing={2}
+        sx={{
+          flex: 1,
+          overflowY: "auto",
+          minHeight: 0,
+          scrollbarWidth: "none",
+        }}
+      >
+        {scriptInstances?.content?.map((inst) => (
+          <Stack key={inst.id}>
+            <div
+              style={{
+                cursor: "pointer",
+                marginBottom: "12px",
                 color: "#fff",
-                maxWidth: "100%",
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-                whiteSpace: "nowrap",
+                justifyContent: "space-between",
+                display: "flex",
               }}
+              onClick={() => toggleExpand(inst.id)}
             >
-              {inst.id} - {inst.executionType}{" "}
-            </Typography>
-            <Typography sx={{ color: "#ffffffff" }}>
-              <ShevronDownIcon stroke="white" color="white" />
-            </Typography>
-          </div>
+              <Typography
+                sx={{
+                  color: "#fff",
+                  maxWidth: "100%",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                {inst.id} - {inst.executionType}
+              </Typography>
+              <Typography sx={{ color: "#ffffffff" }}>
+                <ShevronDownIcon stroke="white" color="white" />
+              </Typography>
+            </div>
 
-          {expandedInstance === inst.id && (
-            <DataBindingSection
-              widgetDraftId={widgetDraftId}
-              config={config}
-              updateConfig={updateConfig}
-            />
-          )}
-        </Stack>
-      ))}
-      <Stack direction="row" spacing={2} mt={2}>
+            {expandedInstance === inst.id && (
+              <DataBindingSection
+                widgetDraftId={widgetDraftId}
+                config={config}
+                updateConfig={updateConfig}
+              />
+            )}
+          </Stack>
+        ))}
+      </Stack>
+
+      {/* Статичные кнопки */}
+      <Stack
+        direction="row"
+        spacing={2}
+        sx={{ pt: 8, justifyContent: "flex-end" }}
+      >
         <Button
           style={{ flex: 1, backgroundColor: "#727170" }}
           onClick={onBack}
         >
           Back
         </Button>
+
         {onNext && (
           <Button
             style={{ flex: 1, backgroundColor: "#3d3ab8" }}
