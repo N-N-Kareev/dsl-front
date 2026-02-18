@@ -133,7 +133,6 @@ export const SetEventSection: React.FC<SetEventProps> = ({
         top: 0,
         left: 0,
         width: "100%",
-        height: "100%",
         color: "#ffffff",
         zIndex: 20,
         display: "flex",
@@ -175,6 +174,8 @@ export const SetEventSection: React.FC<SetEventProps> = ({
           onChange={(option) => {
             setSelectedWidget(option);
             setWidget(option?.value ?? "");
+            setSelectedComponent(undefined);
+            updateConfig({ initiatorComponentId: null });
           }}
           placeholder="Select Widget Name..."
         />
@@ -204,12 +205,13 @@ export const SetEventSection: React.FC<SetEventProps> = ({
       >
         <Stack
           direction="row"
-          sx={{ paddingTop: 2, justifyContent: "space-around" }}
+          spacing={2}
+          sx={{ pt: 8, justifyContent: "flex-end" }}
         >
           <Button
             style={{
               backgroundColor: "#6C757D",
-              width: "48%",
+              // width: "48%",
             }}
             onClick={() => {
               onBack();

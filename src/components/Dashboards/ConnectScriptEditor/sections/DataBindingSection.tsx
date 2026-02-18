@@ -57,20 +57,13 @@ export const DataBindingSection: React.FC<Props> = ({
   const htmlAttributes: OptionType[] = React.useMemo(() => {
     if (!componentsResponse?.content) return [];
 
-    console.log(
-      "Components response for widgetDraftId",
-      widgetDraftId,
-      componentsResponse,
-    );
-
     return componentsResponse.content.reduce<OptionType[]>((acc, component) => {
       if (!component.data) return acc;
 
       try {
         const parsedData = JSON.parse(component.data);
-        console.log("Parsed component data", parsedData);
+
         const attributes = parsedData?.attributes;
-        console.log("Component attributes", attributes);
 
         if (!attributes?.id || !attributes?.type) return acc;
 
@@ -191,9 +184,10 @@ export const DataBindingSection: React.FC<Props> = ({
             <Typography>Input/Output</Typography>
 
             <Switch
-              onChange={() =>
-                setIoType(ioType === "INPUT" ? "OUTPUT" : "INPUT")
-              }
+              onChange={() => {
+                setSelectedIo(undefined);
+                setIoType(ioType === "INPUT" ? "OUTPUT" : "INPUT");
+              }}
             />
           </Stack>
 
@@ -228,7 +222,12 @@ export const DataBindingSection: React.FC<Props> = ({
             marginTop: "10vh",
           }}
         >
-          <Stack direction="row" spacing={2} mt={2}>
+          <Stack
+            direction="row"
+            spacing={2}
+            pt={8}
+            sx={{ justifyContent: "flex-end" }}
+          >
             <Button
               style={{ flex: 1, backgroundColor: "#727170" }}
               onClick={onBack}

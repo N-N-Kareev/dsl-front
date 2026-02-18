@@ -76,7 +76,6 @@ export const ConnectScriptEditor: React.FC<{
       </Stack>
       {/* Выбор режима привязки */}
       {step === "SCOPE" && <ActionScopeSection onSelect={onScopeSelected} />}
-
       {/* Выбор скрипта для сессии */}
       {step === "SESSION" && !config.scriptId && (
         <ScriptList
@@ -84,10 +83,9 @@ export const ConnectScriptEditor: React.FC<{
           config={config}
           updateConfig={updateConfig}
           onNext={() => setStep("SESSION_INSTANCE")}
-          // onBack={() => setStep("SCOPE")}
+          onBack={() => setStep("SCOPE")}
         />
       )}
-
       {/* выбор инстанса и привязка к виджету */}
       {step === "SESSION_INSTANCE" && (
         <SessionInstanceSection
@@ -106,7 +104,6 @@ export const ConnectScriptEditor: React.FC<{
           }}
         />
       )}
-
       {step === "SESSION_EVENT" && (
         <SetEventSection
           widgetDraftId={widgetDraftId}
@@ -116,7 +113,6 @@ export const ConnectScriptEditor: React.FC<{
           onBack={() => setStep("SESSION_INSTANCE")}
         />
       )}
-
       {step === "GLOBAL" && (
         <ScriptList
           mode="GLOBAL"
@@ -126,10 +122,9 @@ export const ConnectScriptEditor: React.FC<{
             setStep("GLOBAL_BINDING");
             console.log("setStep GLOBAL_BINDING");
           }}
-          // onBack={() => setStep("SCOPE")}
+          onBack={() => setStep("SCOPE")}
         />
       )}
-
       {step === "GLOBAL_BINDING" && (
         <DataBindingSection
           widgetDraftId={widgetDraftId}
@@ -146,7 +141,6 @@ export const ConnectScriptEditor: React.FC<{
           }}
         />
       )}
-
       {step === "GLOBAL_EVENT" && (
         <SetEventSection
           widgetDraftId={widgetDraftId}
@@ -156,8 +150,8 @@ export const ConnectScriptEditor: React.FC<{
           onBack={() => setStep("GLOBAL_BINDING")}
         />
       )}
-
-      <pre
+      {/* инфо для дебага */}
+      {/* <pre
         style={{
           color: "rgba(35, 79, 136, 1)",
           background: "#111",
@@ -171,9 +165,9 @@ export const ConnectScriptEditor: React.FC<{
         }}
       >
         {step}
-      </pre>
-
-      <pre
+      </pre> */}
+      {/* инфо для дебага */}
+      {/* <pre
         style={{
           color: "#0f0",
           background: "#111",
@@ -187,7 +181,7 @@ export const ConnectScriptEditor: React.FC<{
         }}
       >
         {JSON.stringify(config, null, 2)}
-      </pre>
+      </pre> */}
     </div>
   );
 };

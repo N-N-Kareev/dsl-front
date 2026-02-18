@@ -19,14 +19,14 @@ interface Props {
   config: ConnectScriptConfig;
   updateConfig: (patch: Partial<ConnectScriptConfig>) => void;
   onNext: () => void;
-  // onBack: () => void;
+  onBack: () => void;
 }
 
 export const ScriptList: React.FC<Props> = ({
   mode,
   updateConfig,
   onNext,
-  // onBack,
+  onBack,
 }) => {
   const scripts: ScriptsData = useSelector((state: State) => state.scripts);
   const [expandedScript, setExpandedScript] = useState<string | null>(null);
@@ -54,7 +54,13 @@ export const ScriptList: React.FC<Props> = ({
   };
 
   return (
-    <Stack mt={2} spacing={1}>
+    <Stack
+      mt={2}
+      spacing={1}
+      sx={{
+        overflowY: "auto",
+      }}
+    >
       {scripts.content.map((script, index) => {
         const isExpanded = expandedScript === script.id;
         if (script.instances.length === 0) return null;
@@ -108,6 +114,11 @@ export const ScriptList: React.FC<Props> = ({
           </Stack>
         );
       })}
+      <Stack direction="row" sx={{ justifyContent: "flex-end", pt: 8 }}>
+        <Button style={{ backgroundColor: "#727170" }} onClick={onBack}>
+          Back
+        </Button>
+      </Stack>
     </Stack>
   );
 };
