@@ -1,15 +1,14 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { dashboardActions } from '@/src/store/slices/dashboard.slice';
 import { useDispatch } from 'react-redux';
 import { DashboardView } from '@/src/components/Dashboards/DashboardView/DashboardView';
-import { useParams } from 'next/navigation';
 
 export const Dashboard = () => {
   const dispatch = useDispatch();
-  const params = useParams<{ id: string }>();
-  const dashboardId = params?.id;
+  const [dashboardWidth, setDashboardWidth] = useState<number>(0);
+  const [dashboardHeight, setDashboardHeight] = useState<number>(0);
 
   useEffect(() => {
     return () => {
@@ -23,7 +22,12 @@ export const Dashboard = () => {
     <div className='flex h-full gap-2'>
       <div className='flex flex-col w-full shrink'>
         <div className='grow h-full'>
-          <DashboardView />
+          <DashboardView
+            dashboardWidth={dashboardWidth}
+            dashboardHeight={dashboardHeight}
+            setDashboardWidth={setDashboardWidth}
+            setDashboardHeight={setDashboardHeight}
+          />
         </div>
       </div>
     </div>

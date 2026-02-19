@@ -307,21 +307,63 @@ export const Dashboard = ({
     [addWidgetActions, activeEl, dispatch, seeShowPopup, toggleWidget],
   );
 
-  const switchDashboard = useCallback(
-    async (data: {
-      type: "OPEN_DASHBOARD";
-      target: "DASHBOARD";
-      data: {
-        dashboardId: string;
-        mappingValues: {
-          columnName: string;
-          dashboardParameterId: string;
-          mappingValueString: string;
-        }[];
-      };
-      sourceWidgetId: string;
-    }) => {
-      if (data.data.mappingValues && data.data.dashboardId) {
+  // const switchDashboard = useCallback(
+  //   async (data: {
+  //     type: "OPEN_DASHBOARD";
+  //     target: "DASHBOARD";
+  //     data: {
+  //       dashboardId: string;
+  //       mappingValues: {
+  //         columnName: string;
+  //         dashboardParameterId: string;
+  //         mappingValueString: string;
+  //       }[];
+  //     };
+  //     sourceWidgetId: string;
+  //   }) => {
+  //     if (data.data.mappingValues && data.data.dashboardId) {
+  //       const anotherDashboardParameters = await getDashboardParameters(
+  //         data.data.dashboardId,
+  //       );
+  //       const transformParameters = data.data.mappingValues.map(
+  //         (mappingValue) => {
+  //           const foundParameter = anotherDashboardParameters.content.find(
+  //             (parameter: { id: string; name: string }) =>
+  //               parameter.id === mappingValue.dashboardParameterId,
+  //           );
+  //           return new URLSearchParams({
+  //             [foundParameter.name]: JSON.stringify({
+  //               columnName: mappingValue.columnName,
+  //               mappingValueString: mappingValue.mappingValueString,
+  //             }),
+  //           });
+  //         },
+  //       );
+  //       if (transformParameters) {
+  //         const fullUrl = `/dashboard_view/${data.data.dashboardId}?departmentId=${departmentId}&${transformParameters}`;
+  //         dispatch(dashboardActions.clearWidgets());
+  //         router.push(sanitizePath(fullUrl));
+  //       }
+  //     }
+  //   },
+  //   [departmentId, dispatch, router],
+  // );
+
+  const switchDashboard = async (data: {
+    type: "OPEN_DASHBOARD";
+    target: "DASHBOARD";
+    data: {
+      dashboardId: string;
+      mappingValues: {
+        columnName: string;
+        dashboardParameterId: string;
+        mappingValueString: string;
+      }[];
+    };
+    sourceWidgetId: string;
+  }) => {
+    if (data.data.mappingValues) {
+      if (data.data.dashboardId) {
         const anotherDashboardParameters = await getDashboardParameters(
           data.data.dashboardId,
         );
@@ -345,25 +387,65 @@ export const Dashboard = ({
           router.push(sanitizePath(fullUrl));
         }
       }
-    },
-    [departmentId, dispatch, router],
-  );
+    }
+  };
 
-  const showPopupDashboard = useCallback(
-    async (data: {
-      type: "POPUP_DASHBOARD";
-      target: "DASHBOARD";
-      data: {
-        dashboardId: string;
-        mappingValues: {
-          columnName: string;
-          dashboardParameterId: string;
-          mappingValueString: string;
-        }[];
-      };
-      sourceWidgetId: string;
-    }) => {
-      if (data.data.mappingValues && data.data.dashboardId) {
+  // const showPopupDashboard = useCallback(
+  //   async (data: {
+  //     type: "POPUP_DASHBOARD";
+  //     target: "DASHBOARD";
+  //     data: {
+  //       dashboardId: string;
+  //       mappingValues: {
+  //         columnName: string;
+  //         dashboardParameterId: string;
+  //         mappingValueString: string;
+  //       }[];
+  //     };
+  //     sourceWidgetId: string;
+  //   }) => {
+  //     if (data.data.mappingValues && data.data.dashboardId) {
+  //       const anotherDashboardParameters = await getDashboardParameters(
+  //         data.data.dashboardId,
+  //       );
+  //       const transformParameters = data.data.mappingValues.map(
+  //         (mappingValue) => {
+  //           const foundParameter = anotherDashboardParameters.content.find(
+  //             (parameter: { id: string; name: string }) =>
+  //               parameter.id === mappingValue.dashboardParameterId,
+  //           );
+  //           return new URLSearchParams({
+  //             [foundParameter.name]: JSON.stringify({
+  //               columnName: mappingValue.columnName,
+  //               mappingValueString: mappingValue.mappingValueString,
+  //             }),
+  //           });
+  //         },
+  //       );
+  //       if (transformParameters) {
+  //         setTargetDashboardId(data.data.dashboardId);
+  //         setTargetDashboardParameters(transformParameters);
+  //       }
+  //     }
+  //   },
+  //   [],
+  // );
+
+  const showPopupDashboard = async (data: {
+    type: "POPUP_DASHBOARD";
+    target: "DASHBOARD";
+    data: {
+      dashboardId: string;
+      mappingValues: {
+        columnName: string;
+        dashboardParameterId: string;
+        mappingValueString: string;
+      }[];
+    };
+    sourceWidgetId: string;
+  }) => {
+    if (data.data.mappingValues) {
+      if (data.data.dashboardId) {
         const anotherDashboardParameters = await getDashboardParameters(
           data.data.dashboardId,
         );
@@ -386,9 +468,8 @@ export const Dashboard = ({
           setTargetDashboardParameters(transformParameters);
         }
       }
-    },
-    [],
-  );
+    }
+  };
 
   useEffect(() => {
     let isCancelled = false;

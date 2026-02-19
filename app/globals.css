@@ -162,6 +162,10 @@ body {
   box-shadow: inset 0 0 0 1px #fa000e !important;
 }
 
+.custom-scroll {
+  overflow-y: auto;
+}
+
 .custom-scroll::-webkit-scrollbar {
   width: 4px;
 }
@@ -171,14 +175,6 @@ body {
 }
 
 .custom-scroll::-webkit-scrollbar-thumb {
-  width: 4px;
-  height: 80px;
   background: rgba(255, 255, 255, 1);
   border-radius: 100px;
-  opacity: 1;
-}
-
-.custom-scroll {
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 1) transparent;
 }
