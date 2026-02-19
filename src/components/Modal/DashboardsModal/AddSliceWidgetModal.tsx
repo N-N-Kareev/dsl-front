@@ -80,8 +80,8 @@ export const AddSliceWidgetModal = ({
 
   return (
     <div
-      className="relative z-10 bg-custom-linear-gradient mx-auto p-6 rounded-xl border border-dsl-gray-800 max-w-lg w-full"
-      style={{ width: "602px", maxHeight: "90vh", overflowY: "auto" }}
+      className="relative z-10 bg-custom-linear-gradient mx-auto p-6 rounded-xl border border-dsl-gray-800 max-w-lg w-full custom-scroll"
+      style={{ width: "602px", maxHeight: "70vh", overflowY: "auto" }}
     >
       <div className="flex justify-between items-center mb-6">
         <div className="font-medium">List of Slice Widgets</div>
