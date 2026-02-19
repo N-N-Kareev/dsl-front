@@ -9,7 +9,6 @@ import { ShevronDownIcon } from "@/assets/icons";
 import { dashboardsAPI } from "@/src/store/api/dashboardsAPI";
 import { useSelector } from "react-redux";
 import { State } from "@/src/store/initialState";
-import { TypographyMontserrat400 } from "@/src/styles/muiStyledGlobal";
 
 interface Binding {
   componentParam: string;
@@ -59,17 +58,16 @@ export const DataBindingSection: React.FC<Props> = ({
 
     return componentsResponse.content.reduce<OptionType[]>((acc, component) => {
       if (!component.data) return acc;
-
       try {
         const parsedData = JSON.parse(component.data);
 
         const attributes = parsedData?.attributes;
 
-        if (!attributes?.id || !attributes?.type) return acc;
+        if (!attributes?.id) return acc;
 
         acc.push({
           value: attributes.id,
-          label: attributes.type,
+          label: attributes.type || attributes["data-component-type"],
         });
       } catch (e) {
         console.error("Failed to parse component data", component, e);
@@ -269,6 +267,7 @@ const AccordionBinding: React.FC<{
           backgroundColor: "#313131ff",
           borderRadius: 1.5,
           marginBottom: 1,
+          width: "85%",
         }}
       >
         <Stack
@@ -279,7 +278,8 @@ const AccordionBinding: React.FC<{
           //alignItems="center"
         >
           <Typography sx={{ color: "#fff" }}>
-            {binding.type} - {binding.scriptIoId} → {binding.componentParam}
+            {binding.type} - {binding.scriptIoId.slice(0, 8) + "..."} →{" "}
+            {binding.componentParam}
           </Typography>
           <Stack direction="row" spacing={1} alignItems="center">
             <Typography sx={{ color: "#ffffffff" }}>
@@ -291,7 +291,7 @@ const AccordionBinding: React.FC<{
         <Collapse in={open}>
           <Stack sx={{ padding: 1, color: "#ccc" }}>
             <div>Component Parameter: {binding.componentParam}</div>
-            <div>Script IO: {binding.scriptIoId}</div>
+            <div>Script IO: {binding.scriptIoId.slice(0, 8) + "..."}</div>
             <div>Type: {binding.type}</div>
           </Stack>
         </Collapse>
