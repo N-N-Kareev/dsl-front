@@ -11,14 +11,14 @@ export const ActionScopeSection: React.FC<Props> = ({ onSelect }) => {
       <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
         <button
           className="px-4 py-2 rounded bg-blue-600 text-white"
-          onClick={() => onSelect("SESSION")}
+          onClick={() => onSelect("GLOBAL")}
         >
           Session Connect
         </button>
 
         <button
           className="px-4 py-2 rounded bg-blue-600 text-white"
-          onClick={() => onSelect("GLOBAL")}
+          onClick={() => onSelect("SESSION")}
         >
           Interface Connect
         </button>

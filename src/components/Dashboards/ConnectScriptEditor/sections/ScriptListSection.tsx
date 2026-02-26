@@ -90,7 +90,7 @@ export const ScriptList: React.FC<Props> = ({
                   style={{ flex: 1 }}
                   onClick={() => onSelectScript(script.id)}
                 >
-                  {mode === "SESSION" ? "Choose instance" : "Connect"}
+                  {mode === "SESSION" ? "Connect" : "Choose instance"}
                 </Button>
 
                 <IconButton

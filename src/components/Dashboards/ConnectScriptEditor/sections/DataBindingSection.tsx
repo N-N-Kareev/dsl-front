@@ -53,6 +53,7 @@ export const DataBindingSection: React.FC<Props> = ({
       { skip: !widgetDraftId },
     );
 
+  console.log(componentsResponse);
   const htmlAttributes: OptionType[] = React.useMemo(() => {
     if (!componentsResponse?.content) return [];
 
@@ -80,29 +81,30 @@ export const DataBindingSection: React.FC<Props> = ({
   const ioOptions: OptionType[] =
     ioScript?.io?.map((io) => ({
       value: io.id,
-      label: io.label,
+      label: io.label?.trim() ? io.label : io.id.slice(0, 8) + "...",
       type: io.type,
     })) ?? [];
 
   const handleAddBinding = () => {
-    if (!componentParam || !selectedIo) {
-      alert("Select component parameter and script IO!");
+    if (!selectedIo) {
+      alert("Select script IO!");
       return;
     }
 
-    // Обновляем DTO напрямую
+    const componentValue = componentParam?.value ?? "";
+
     if (ioType === "INPUT") {
       updateConfig({
         inputBindings: {
           ...config.inputBindings,
-          [selectedIo.value]: componentParam.value,
+          [selectedIo.value]: componentValue,
         },
       });
     } else {
       updateConfig({
         outputBindings: {
           ...config.outputBindings,
-          [selectedIo.value]: componentParam.value,
+          [selectedIo.value]: componentValue,
         },
       });
     }
@@ -210,7 +212,7 @@ export const DataBindingSection: React.FC<Props> = ({
         ))}
       </Stack>
 
-      {config.actionScope === "GLOBAL" && onBack && onNext && (
+      {config.actionScope === "SESSION" && onBack && onNext && (
         <Stack
           sx={{
             paddingTop: 2,
