@@ -148,7 +148,7 @@ export const ConnectScriptEditor: React.FC<{
         />
       )}
       {/* инфо для дебага */}
-      <pre
+      {/* <pre
         style={{
           color: "rgba(35, 79, 136, 1)",
           background: "#111",
@@ -162,7 +162,7 @@ export const ConnectScriptEditor: React.FC<{
         }}
       >
         {step}
-      </pre>
+      </pre> */}
       {/* инфо для дебага */}
       <pre
         style={{
@@ -175,6 +175,7 @@ export const ConnectScriptEditor: React.FC<{
           whiteSpace: "pre-wrap",
           wordBreak: "break-all",
           fontSize: 12,
+          borderRadius: 6,
         }}
       >
         {JSON.stringify(config, null, 2)}
