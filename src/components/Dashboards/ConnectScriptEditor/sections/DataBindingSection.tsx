@@ -92,6 +92,7 @@ export const DataBindingSection: React.FC<Props> = ({
     }
 
     const componentValue = componentParam?.value ?? "";
+    console.log("component value:", componentValue);
 
     if (ioType === "INPUT") {
       updateConfig({

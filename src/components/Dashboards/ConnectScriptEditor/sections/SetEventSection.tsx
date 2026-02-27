@@ -124,8 +124,8 @@ export const SetEventSection: React.FC<SetEventProps> = ({
     config.initiatorAction &&
     config.initiatorWidgetDraftId &&
     config.initiatorComponentId &&
-    ((config.actionScope === "SESSION" && config.scriptInstanceId) ||
-      config.actionScope === "GLOBAL");
+    ((config.actionScope === "GLOBAL" && config.scriptInstanceId) ||
+      config.actionScope === "SESSION");
 
   return (
     <Stack
