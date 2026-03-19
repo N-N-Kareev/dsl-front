@@ -362,7 +362,6 @@ const executeScript = (model: any, script: any, context = model.view.el) => {
 export function registerComponents(editor: Editor) {
   const registeredTypes = new Set();
 
-  // ✅ ДОБАВЬТЕ ПРОВЕРКУ КАСТОМНОГО TRAIT ТИПА
   const traitManager = editor.TraitManager;
   const hasSelectIcon = traitManager.getType('select-icon');
 
@@ -490,18 +489,14 @@ export function registerComponents(editor: Editor) {
       console.warn('⚠️ [Chart] Failed to parse data-chart-data:', e);
     }
   };
-
-  // ✅ КРИТИЧНО: Генерация data-component-type при добавлении компонента
   editor.on('component:add', (model) => {
     const componentType = model.get('type');
     const attributes = model.getAttributes();
 
-    // ✅ ОБНОВЛЕНО: Для chart создаём дочерние компоненты для осей и слоёв
     if (componentType === 'chart') {
       const chartId = model.getId();
       const existingComponents = model.components();
 
-      // Проверяем что X и Y компоненты ещё не созданы
       const hasXComponent = existingComponents.find(
         (c: any) => c.get('type') === 'chart-axis-x'
       );
@@ -551,10 +546,8 @@ export function registerComponents(editor: Editor) {
         console.log('✅ [Chart] Created Y axis component for:', chartId);
       }
 
-      // ✅ НОВОЕ: Создаём компоненты для слоёв
       createChartLayerComponents(model, chartId);
 
-      // Добавляем data-component-type для самого chart
       if (!attributes['data-component-type']) {
         model.addAttributes({
           'data-component-type': 'chart'
@@ -574,9 +567,7 @@ export function registerComponents(editor: Editor) {
           hoverable: false
         });
       }
-    }
-    // Проверяем что это компонент для WZ маппинга
-    else if (mappableTypes.includes(componentType)) {
+    } else if (mappableTypes.includes(componentType)) {
       if (!attributes['data-component-type']) {
         model.addAttributes({
           'data-component-type': componentType
@@ -586,13 +577,11 @@ export function registerComponents(editor: Editor) {
       }
     }
 
-    // Стандартная проверка ID
     if (!attributes.id) {
       model.addAttributes({ id: model.getId() });
     }
   });
 
-  // ✅ НОВОЕ: Отслеживаем изменения в data-chart-data для обновления слоёв
   editor.on('component:update', (model) => {
     const componentType = model.get('type');
 
@@ -607,7 +596,6 @@ export function registerComponents(editor: Editor) {
         const chartData = JSON.parse(chartDataAttr);
         const existingComponents = model.components();
 
-        // Получаем существующие layer компоненты
         const existingLayers = existingComponents.filter(
           (c: any) => c.get('type') === 'chart-layer'
         );
@@ -616,7 +604,6 @@ export function registerComponents(editor: Editor) {
           (c: any) => c.getAttributes()['data-layer-id']
         );
 
-        // Добавляем новые слои
         if (Array.isArray(chartData)) {
           chartData.forEach((layer: any, index: number) => {
             const layerId = layer.id || `layer-${index + 1}`;
@@ -647,7 +634,6 @@ export function registerComponents(editor: Editor) {
             }
           });
 
-          // Удаляем слои которых больше нет в data-chart-data
           const currentLayerIds = chartData.map(
             (l: any, idx: number) => l.id || `layer-${idx + 1}`
           );
@@ -701,7 +687,6 @@ export function registerComponents(editor: Editor) {
     });
   });
 
-  // ✅ НОВОЕ: Регистрируем типы для chart-axis-x, chart-axis-y, chart-layer
   editor.Components.addType('chart-axis-x', {
     isComponent: (el) =>
       el.tagName === 'DIV' && el.classList.contains('chart-axis-x-virtual'),
@@ -810,7 +795,6 @@ export function registerComponents(editor: Editor) {
     }
   });
 
-  // 1. Обработчик выбора компонента - обновляет список страниц в трейте
   editor.on('component:selected', (model) => {
     if (model.get('type') !== 'mui-link') return;
 
@@ -831,7 +815,6 @@ export function registerComponents(editor: Editor) {
     trait.set('options', options);
   });
 
-  // 2. Обработчик изменения page-link - генерирует правильный URL
   editor.on('component:update:page-link', (model) => {
     if (model.get('type') !== 'mui-link') return;
 
@@ -877,7 +860,6 @@ export function registerComponents(editor: Editor) {
     }
   });
 
-  // 3. КРИТИЧНО: Обработчик переключения страниц в GrapesJS
   editor.on('page:select', (newPage, prevPage) => {
     const allPages = editor.Pages.getAll();
 
@@ -936,7 +918,6 @@ export function registerComponents(editor: Editor) {
     }
   });
 
-  // 4. Обработчик добавления новой страницы
   editor.on('page:add', (page) => {
     setTimeout(() => {
       const allPages = editor.Pages.getAll();
@@ -965,7 +946,6 @@ export function registerComponents(editor: Editor) {
     }, 100);
   });
 
-  // 5. Обработчик удаления страницы
   editor.on('page:remove', (page) => {
     const removedPageId = page.getId();
     const allPages = editor.Pages.getAll();
@@ -1005,7 +985,6 @@ export function registerComponents(editor: Editor) {
       return;
     }
 
-    // ✅ ИСПРАВЛЕНО: Глубокое копирование traits
     let traits = config.traits ? JSON.parse(JSON.stringify(config.traits)) : [];
 
     editor.Components.addType(config.type, {

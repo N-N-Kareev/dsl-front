@@ -130,6 +130,12 @@ export const useComponentManagement = (props: UseComponentManagementProps) => {
           .replace(/-/g, '_')
           .replace(/\b\w/g, (l) => l.toUpperCase());
 
+        const attrs = element.get('attributes') || {};
+
+        const htmlElementAttributes: string[] = Object.entries(attrs).map(
+          ([key, value]) => `${key}=${String(value)}`
+        );
+
         const componentData: any = {
           name: uniqueName,
           description: `Auto-generated ${elementType} component (ID: ${elementId})`,
@@ -148,7 +154,8 @@ export const useComponentManagement = (props: UseComponentManagementProps) => {
             },
             null,
             2
-          )
+          ),
+          htmlElementAttributes
         };
 
         const success = await createComponentDraft(
@@ -167,7 +174,6 @@ export const useComponentManagement = (props: UseComponentManagementProps) => {
             )
           );
 
-          // ЗАМЕНЕНО: вместо editor.Modal.open используем тост
           showToast(
             `Component "${uniqueName}" was successfully created`,
             'success'
@@ -188,7 +194,6 @@ export const useComponentManagement = (props: UseComponentManagementProps) => {
           return;
         }
 
-        // ЗАМЕНЕНО: вместо editor.Modal.open используем тост ошибки
         showToast(
           `Failed to create component: ${error.message || 'Unknown error'}`,
           'error'

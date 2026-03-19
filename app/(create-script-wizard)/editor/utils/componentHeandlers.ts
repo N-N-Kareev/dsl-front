@@ -475,19 +475,19 @@ export const HANDLER_TEMPLATES = {
           var itemParent = item.parentElement;
           item.style.display = 'none';
           item.setAttribute('data-is-template', 'true');
-          
+
           Array.from(itemParent.querySelectorAll('[data-cloned="true"]')).forEach(function(c) { c.remove(); });
 
           // Создаем кнопки для каждой колонки внутри репитера
           for (var cIdx = 0; cIdx < numColumns; cIdx++) {
             var val = Array.isArray(data[index]) ? data[index][cIdx] : data[index];
             var textVal = val != null ? String(val) : '';
-            
+
             var btnClone = item.cloneNode(true);
             btnClone.removeAttribute('id');
             btnClone.setAttribute('data-cloned', 'true');
             btnClone.style.display = '';
-            
+
             var label = btnClone.querySelector('.button-label');
             if (label) label.textContent = textVal;
 
@@ -496,7 +496,7 @@ export const HANDLER_TEMPLATES = {
               var colName = Array.isArray(config.columnName) ? config.columnName[cIdx] : config.columnName;
               btnClone.dataset[colName] = textVal;
             }
-            
+
             itemParent.appendChild(btnClone);
             attachDashboardAction(btnClone, elementId);
           }
@@ -518,7 +518,7 @@ export const HANDLER_TEMPLATES = {
     Array.from(mainWrapper.querySelectorAll('.button-column-group, .component-button[data-cloned="true"]'))
          .forEach(function(el) { el.remove(); });
 
-    var templateButton = isGroupContainer 
+    var templateButton = isGroupContainer
       ? (element.querySelector('.component-button:not([data-cloned="true"])') || element.querySelector('.component-button[data-is-template="true"]'))
       : element;
 
@@ -537,12 +537,12 @@ export const HANDLER_TEMPLATES = {
       var groupDiv = document.createElement('div');
       groupDiv.className = 'button-column-group';
       groupDiv.setAttribute('data-column-name', colName);
-      
+
       // Стилизация группы (чтобы кнопки внутри колонки шли друг за другом)
       groupDiv.style.display = 'flex';
       groupDiv.style.flexDirection = 'column';
       groupDiv.style.gap = '8px';
-      groupDiv.style.flex = '1'; 
+      groupDiv.style.flex = '1';
 
       data.forEach(function(row, rowIndex) {
         var val = Array.isArray(row) ? row[colIdx] : row;
@@ -565,7 +565,7 @@ export const HANDLER_TEMPLATES = {
 
         buttonClone.style.display = '';
         copyAllStylesDeep(templateButton, buttonClone);
-        
+
         groupDiv.appendChild(buttonClone);
         attachDashboardAction(buttonClone, elementId);
       });
@@ -597,13 +597,13 @@ export const HANDLER_TEMPLATES = {
     if (!actions) return;
 
     // Ищем экшен конкретно для компонента checkbox-label
-    var actionInfo = actions.find(function(a) { 
-      return a.componentType === 'checkbox-label' && a.wzComp.action === 'OPEN_DASHBOARD'; 
+    var actionInfo = actions.find(function(a) {
+      return a.componentType === 'checkbox-label' && a.wzComp.action === 'OPEN_DASHBOARD';
     });
 
     if (actionInfo && window.WZ && typeof window.WZ.sendOpenDashboard === 'function') {
       labelEl.style.cursor = 'pointer';
-      
+
       labelEl.onclick = function(e) {
         e.stopPropagation();
         var mappingValues = [];
@@ -641,8 +641,8 @@ export const HANDLER_TEMPLATES = {
 
   // --- МУЛЬТИМАППИНГ: Создание колонок ---
   for (var colIdx = 0; colIdx < numColumns; colIdx++) {
-    var colName = (config && config.columnName && Array.isArray(config.columnName)) 
-                  ? config.columnName[colIdx] 
+    var colName = (config && config.columnName && Array.isArray(config.columnName))
+                  ? config.columnName[colIdx]
                   : (config && config.columnName ? config.columnName : 'Column ' + (colIdx + 1));
 
     // Создаем контейнер для текущей колонки данных
@@ -692,11 +692,11 @@ export const HANDLER_TEMPLATES = {
         var uniqueId = 'chk-' + colIdx + '-' + rowIndex + '-' + Math.floor(Math.random() * 1000);
         inputEl.id = uniqueId;
         inputEl.setAttribute('data-value', textVal);
-        
+
         if (labelEl) {
           labelEl.textContent = textVal;
           labelEl.setAttribute('for', uniqueId);
-          
+
           // ВАЖНО: Привязываем экшен перехода на Label
           attachLabelAction(labelEl, container.id, textVal, colName);
         }

@@ -1698,11 +1698,7 @@ export function collectCanvasComponents(
         componentId
       );
     }
-  }
-  // ========================================
-  // ОСТАЛЬНЫЕ КОМПОНЕНТЫ
-  // ========================================
-  else {
+  } else {
     const isMappable =
       mappableTypes.includes(componentType) || tagName === 'th';
 
@@ -1750,12 +1746,8 @@ export function collectCanvasComponents(
     }
   }
 
-  // ========================================
-  // РЕКУРСИЯ
-  // ========================================
   comp.get('components')?.forEach((child: Component) => {
     const childType = child.get('type');
-    // Пропускаем уже обработанные дочерние спец-компоненты
     if (
       childType !== 'chart-axis-x' &&
       childType !== 'chart-axis-y' &&

@@ -304,7 +304,7 @@ export const useCodeExport = () => {
   return {
     collectCSSVariables,
     generateCSSVariablesBlock,
-    collectCanvasComponents, // ✅ Экспортируем импортированную функцию
+    collectCanvasComponents,
     formatCode
   };
 };

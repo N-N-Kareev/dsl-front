@@ -125,7 +125,6 @@ export const useCodeGeneration = () => {
             clearStyles: false
           }) || '';
 
-        // Use the shared processing logic for the current editor view
         const wrapper = editor.getWrapper();
 
         if (!wrapper) {
@@ -156,7 +155,6 @@ export const useCodeGeneration = () => {
           '📊 [EditorContent] Components JSON:',
           JSON.stringify(allCanvasComponents, null, 2)
         );
-        // Передаём canvasComponents в generateWidgetJS
         const js = generateWidgetJS(canvasComponents);
 
         console.log('✅ [CodeGen] Generated code:', {
