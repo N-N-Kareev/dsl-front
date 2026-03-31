@@ -1709,6 +1709,198 @@ window.addEventListener("DOMContentLoaded", () => {
     }
   });
 });
+
+WZ.bindComponents(function (components) {
+  console.log("Components & generators connected", components);
+  components.map((component) => {
+    console.log("components map");
+
+    WZ.getMappingData(component.name, function (data) {
+      console.log("data", data);
+
+      if (data?.[0]?.content) {
+        const values = data[0].content.map((row) => extractValue(row[0]));
+        render(values);
+      }
+    });
+
+    WZ.getMappingData(component.name, function (mappings) {
+      console.log("mappings", mappings);
+
+      mappings.map((mapping) => {
+        WZ.getWidgetMappingConfElement(mapping.mappingId, function (params) {
+          console.log("params", params);
+
+          try {
+            const textInputElement =
+              params?.sections?.[0]?.tabs?.[0]?.elements?.find(
+                (elem) => elem.name === "Text Input",
+              );
+
+            if (!textInputElement) {
+              console.warn('Элемент "Text Input" не найден');
+              return;
+            }
+
+            const color = textInputElement?.value?.value;
+
+            if (!color) {
+              console.warn("value.value не найдено в элементе");
+              return;
+            }
+
+            document.querySelectorAll("h1").forEach((el) => {
+              el.style.color = color;
+            });
+
+            console.log("Установлен цвет для h1:", color);
+          } catch (e) {
+            console.error("Ошибка обработки UI конфигурации:", e);
+          }
+        });
+      });
+    });
+  });
+});
+
+WZ.getWidgetUiConfElement(function (widgetUiConfElement) {
+  console.log("UI config:", widgetUiConfElement);
+
+  try {
+    const textInputElement =
+      widgetUiConfElement?.sections?.[0]?.tabs?.[0]?.elements?.find(
+        (el) => el.name === "Text Input",
+      );
+
+    if (!textInputElement) {
+      console.warn("Text Input not found");
+      return;
+    }
+
+    const bgValue = textInputElement.value?.value;
+
+    if (!bgValue) {
+      console.warn("No value in Text Input");
+      return;
+    }
+
+    document.body.style.background = bgValue;
+    console.log("Background applied:", bgValue);
+  } catch (e) {
+    console.error("UI parse error:", e);
+  }
+});
+
+WZ.getWidget(function (widget) {
+  console.log("Widget", widget);
+
+  if (!Array.isArray(widget?.mappings)) {
+    console.warn("widget.mappings is not array");
+    return;
+  }
+
+  widget.mappings.map((mapping) => {
+    console.log("mapping", mapping);
+
+    if (mapping.componentName) {
+      WZ.getMappingData(mapping.componentName, function (data) {
+        console.log("data", data);
+
+        if (data?.[0]?.content) {
+          const values = data[0].content.map((row) => extractValue(row[0]));
+          render(values);
+        }
+      });
+    }
+
+    WZ.getWidgetMappingConfElement(mapping.id, function (params) {
+      console.log("params", params);
+
+      try {
+        const textInputElement =
+          params?.sections?.[0]?.tabs?.[0]?.elements?.find(
+            (elem) => elem.name === "Text Input",
+          );
+
+        if (!textInputElement) {
+          console.warn('Элемент "Text Input" не найден');
+          return;
+        }
+
+        const color = textInputElement?.value?.value;
+
+        if (!color) {
+          console.warn("value.value не найдено в элементе");
+          return;
+        }
+
+        document.querySelectorAll("h1").forEach((el) => {
+          el.style.color = color;
+        });
+
+        console.log("Установлен цвет для h1:", color);
+      } catch (e) {
+        console.error("Ошибка обработки UI конфигурации:", e);
+      }
+    });
+  });
+});
+
+WZ.addEventListener("ALL", (event) => {
+  console.log("event", event);
+
+  if (event.type === "FILTER_MAPPING_DATA") {
+    WZ.bindComponents(function (components) {
+      components.map((component) => {
+        WZ.getMappingDataByFilter(
+          component.name,
+          { filters: event.filters },
+          function (data) {
+            if (data?.[0]?.content) {
+              const values = data[0].content.map((row) => extractValue(row[0]));
+              render(values);
+            }
+          },
+        );
+      });
+    });
+  }
+
+  if (event.type === "CONF_ELEMENT_UPDATE_UI") {
+    console.log("CONF_ELEMENT_UPDATE_UI", event.data);
+    const textInputElement =
+      event.data?.sections?.[0]?.tabs?.[0]?.elements?.find(
+        (elem) => elem.name === "Text Input",
+      );
+    const bgValue = textInputElement.value?.value;
+    document.body.style.background = bgValue;
+  }
+  if (event.type === "CONF_ELEMENT_UPDATE_FILTER") {
+    console.log("CONF_ELEMENT_UPDATE_FILTER", event.data);
+    const textInputElement =
+      event.data?.sections?.[0]?.tabs?.[0]?.elements?.find(
+        (elem) => elem.name === "Text Input",
+      );
+    const bgValue = textInputElement.value?.value;
+    document.body.style.background = bgValue;
+  }
+  if (event.type === "CONF_ELEMENT_UPDATE_MAPPING") {
+    console.log("CONF_ELEMENT_UPDATE_MAPPING", event.data);
+
+    const textInputElement =
+      event.data?.sections?.[0]?.tabs?.[0]?.elements?.find(
+        (elem) => elem.name === "Text Input",
+      );
+
+    const color = textInputElement?.value?.value;
+
+    if (!color) return;
+
+    document.querySelectorAll("h1").forEach((el) => {
+      el.style.color = color;
+    });
+  }
+});
 `.trim();
 }
 
