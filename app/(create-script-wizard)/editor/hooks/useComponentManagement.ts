@@ -16,9 +16,7 @@ interface UseComponentManagementProps {
   }>;
 }
 
-// Хелпер для создания всплывающего уведомления (Toast)
 const showToast = (message: string, type: 'success' | 'error' = 'success') => {
-  // 1. Ищем или создаем контейнер для тостов
   let toastContainer = document.getElementById('gjs-custom-toast-container');
   if (!toastContainer) {
     toastContainer = document.createElement('div');
@@ -31,15 +29,14 @@ const showToast = (message: string, type: 'success' | 'error' = 'success') => {
       flexDirection: 'column',
       gap: '12px',
       zIndex: '10000',
-      pointerEvents: 'none' // Пропускаем клики сквозь контейнер
+      pointerEvents: 'none'
     });
     document.body.appendChild(toastContainer);
   }
 
-  // 2. Создаем сам элемент уведомления
   const toast = document.createElement('div');
   Object.assign(toast.style, {
-    backgroundColor: type === 'success' ? '#10161C' : '#d32f2f', // Темный фон для успеха (как в вашей теме) или красный для ошибки
+    backgroundColor: type === 'success' ? '#10161C' : '#d32f2f',
     color: '#fff',
     padding: '16px 24px',
     borderRadius: '8px',
@@ -49,7 +46,7 @@ const showToast = (message: string, type: 'success' | 'error' = 'success') => {
     fontSize: '14px',
     fontWeight: '500',
     opacity: '0',
-    transform: 'translateX(100%)', // Выезжает справа
+    transform: 'translateX(100%)',
     transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
     pointerEvents: 'auto',
     minWidth: '300px',
@@ -58,35 +55,30 @@ const showToast = (message: string, type: 'success' | 'error' = 'success') => {
     justifyContent: 'space-between'
   });
 
-  // Добавляем текст и иконку (опционально)
   toast.innerHTML = `
     <span>${message}</span>
   `;
 
   toastContainer.appendChild(toast);
 
-  // 3. Анимация появления
   requestAnimationFrame(() => {
     toast.style.opacity = '1';
     toast.style.transform = 'translateX(0)';
   });
 
-  // 4. Удаление через 3 секунды
   setTimeout(() => {
     toast.style.opacity = '0';
-    toast.style.transform = 'translateY(20px)'; // Уходит чуть вниз при исчезновении
+    toast.style.transform = 'translateY(20px)';
 
-    // Удаляем из DOM после завершения анимации
     setTimeout(() => {
       if (toast.parentNode) {
         toast.remove();
       }
-      // Если тостов больше нет, можно удалить контейнер (по желанию)
       if (toastContainer && toastContainer.childNodes.length === 0) {
         toastContainer.remove();
       }
     }, 300);
-  }, 3000);
+  }, 2000);
 };
 
 export const useComponentManagement = (props: UseComponentManagementProps) => {
@@ -295,7 +287,6 @@ export const useComponentManagement = (props: UseComponentManagementProps) => {
       editor.on('component:clone', eventHandlers.componentClone);
       editor.on('block:drag:stop', eventHandlers.blockDragStop);
       editor.on('component:update:type', eventHandlers.componentUpdateType);
-
       editor.on('component:add', (parentComponent: Component) => {
         setTimeout(async () => {
           await createComponentsRecursively(parentComponent, editor);

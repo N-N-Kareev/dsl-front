@@ -1366,7 +1366,6 @@ function waitForWZComponents(callback, attempts = 0) {
       return;
     }
     
-    // ✅ КОМПОНЕНТЫ НАКОНЕЦ ЗАГРУЗИЛСЯ — выполняем mapping
     console.log('✅ Начинаем обработку', wzComponents.length, 'компонентов');
     processComponentsAndBind(wzComponents);
     callback?.(wzComponents);
@@ -1374,7 +1373,6 @@ function waitForWZComponents(callback, attempts = 0) {
 }
 
 function processComponentsAndBind(wzComponents) {
-  // 1️⃣ СОЗДАЁМ МАППИНГ (ваш существующий forEach)
   wzComponents.forEach(function(wzComp, index) {
     var wzName = wzComp.name || wzComp.Name;
     var wzSelector = wzComp.selector;
@@ -1461,7 +1459,6 @@ function processComponentsAndBind(wzComponents) {
   console.log('📋 === Components with actions ===', componentsWithActions);
   console.log('🗺️  === Final wzComponentMap ===', wzComponentMap);
 
-  // 2️⃣ ЗАПУСКАЕМ BINDING ПОСЛЕ МАППИНГА (с небольшой задержкой для DOM)
   setTimeout(() => {
     console.log('🔗 Запускаем WZ.bindComponents...');
     WZ.bindComponents(function(components) {
@@ -1509,7 +1506,6 @@ function processComponentsAndBind(wzComponents) {
     });
   }, 150);
 
-  // 3️⃣ Глобальный обработчик событий
   WZ.addEventListener('*', function(event) {
     try {
       var eventData = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
@@ -1545,7 +1541,6 @@ function processComponentsAndBind(wzComponents) {
   });
 }
 
-// ✅ СТАРТ: ждём компоненты
 waitForWZComponents(function(wzComponents) {
   console.log('🎉 Инициализация виджета завершена успешно!');
 });

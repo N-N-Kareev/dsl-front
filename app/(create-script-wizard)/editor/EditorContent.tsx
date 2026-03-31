@@ -94,11 +94,6 @@ export default function EditorContent() {
       collectCanvasComponents(component, allCanvasComponents);
     });
 
-    console.log(
-      '🎨 [EditorContent] Collected canvas components:',
-      allCanvasComponents
-    );
-
     const cleanedComponents = cleanComponentAttributes(allCanvasComponents);
     const templateJs = generateWidgetJS(cleanedComponents);
 
@@ -191,12 +186,6 @@ export default function EditorContent() {
       };
     });
 
-    console.log('✅ [EditorContent] Generated code:', {
-      pagesCount: pagesData.length,
-      componentsCount: allCanvasComponents.length,
-      jsLength: finalJs.length
-    });
-
     return {
       html: editor.getHtml(),
       css: globalCss,
@@ -230,12 +219,10 @@ export default function EditorContent() {
 
   const handleSaveAndNavigateToDashboard = async (dashboardId: string) => {
     try {
-      // ✅ Формируем URL дашборда
       const dashboardUrl = sanitizePath(
         `/dashboards/${dashboardId}?departmentId=${editorState.departmentId}`
       );
 
-      // ✅ Сохраняем виджет с кастомным redirect (чтобы не было автоматического редиректа)
       const widgetData =
         await widgetSave.handleCreateWidgetTemplate(dashboardUrl);
 
@@ -245,7 +232,6 @@ export default function EditorContent() {
 
       console.log('✅ Widget saved, navigating to dashboard:', widgetData);
 
-      // ✅ Добавляем параметры виджета в URL и переходим
       const finalUrl = sanitizePath(
         `/dashboards/${dashboardId}?departmentId=${editorState.departmentId}&addWidget=true&widgetTemplateDraftId=${widgetData.widgetTemplateId}&widgetName=${encodeURIComponent(widgetData.name)}`
       );

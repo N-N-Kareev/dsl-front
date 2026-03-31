@@ -209,7 +209,6 @@ if (document.readyState === 'loading') {
             const html = editor.getHtml();
             const css = editor.getCss();
 
-            // Добавляем скрипт для вкладок в превью
             const tabsScript = getTabsScript();
 
             const safeHtml = `
@@ -291,7 +290,6 @@ if (document.readyState === 'loading') {
             collectScriptsAndTraits(comp, result);
           });
 
-          // Добавляем скрипт для вкладок в основной JS
           const tabsScript = getTabsScript();
 
           const js = `
@@ -563,7 +561,7 @@ window.addEventListener("DOMContentLoaded", function() {
       };
 
       editor.on('component:selected', addSpacingSpotToSelected);
-      editor.on('component:styleUpdate', addSpacingSpotToSelected); // Чтобы обновлять при смене padding/margin
+      editor.on('component:styleUpdate', addSpacingSpotToSelected);
       editor.on('component:resize', addSpacingSpotToSelected);
       editor.on('canvas:spot:add', (spot) => {
         // Хак: если мы добавили свой спот, нам нужно вручную создать DOM-структуру отступов,

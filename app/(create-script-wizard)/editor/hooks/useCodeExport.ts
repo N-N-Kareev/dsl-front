@@ -162,66 +162,6 @@ export const useCodeExport = () => {
     }
   }, []);
 
-  // const formatJS = useCallback((js: string): string => {
-  //   if (!js || js.trim() === '') return js;
-
-  //   try {
-  //     // ✅ КРИТИЧНО: Защищаем JSON строки от форматирования
-  //     const jsonPlaceholders: Map<string, string> = new Map();
-  //     let placeholderIndex = 0;
-
-  //     // Сохраняем все строки с JSON (внутри двойных кавычек)
-  //     let protected = js.replace(/"([^"\\]|\\.)*"/g, (match) => {
-  //       // Если строка содержит JSON (начинается с [ или {)
-  //       const content = match.slice(1, -1); // Убираем кавычки
-  //       if (content.startsWith('[') || content.startsWith('{')) {
-  //         const placeholder = `__JSON_PLACEHOLDER_${placeholderIndex}__`;
-  //         jsonPlaceholders.set(placeholder, match);
-  //         placeholderIndex++;
-  //         return placeholder;
-  //       }
-  //       return match;
-  //     });
-
-  //     // Форматируем код БЕЗ JSON строк
-  //     const formatted = protected
-  //       .replace(/{/g, ' {\n')
-  //       .replace(/}/g, '\n}\n')
-  //       .replace(/;/g, ';\n')
-  //       .replace(/\n\s*\n/g, '\n')
-  //       .split('\n')
-  //       .map((line) => {
-  //         const trimmed = line.trim();
-  //         if (trimmed === '') return '';
-
-  //         let indent = 0;
-  //         if (trimmed.startsWith('}') || trimmed.startsWith(')')) {
-  //           indent = -1;
-  //         }
-
-  //         const currentIndent = Math.max(
-  //           0,
-  //           (line.match(/^(\s*)/)?.[0].length || 0) / 2 + indent
-  //         );
-  //         return '  '.repeat(currentIndent) + trimmed;
-  //       })
-  //       .filter((line) => line !== '')
-  //       .join('\n')
-  //       .trim();
-
-  //     // ✅ Восстанавливаем JSON строки
-  //     let result = formatted;
-  //     jsonPlaceholders.forEach((original, placeholder) => {
-  //       result = result.replace(placeholder, original);
-  //     });
-
-  //     return result;
-  //   } catch (error) {
-  //     console.warn('Failed to format JS, returning original:', error);
-  //     return js;
-  //   }
-  // }, []);
-
   const formatJS = useCallback((js: string): string => {
     if (!js || js.trim() === '') return js;
 
@@ -229,7 +169,6 @@ export const useCodeExport = () => {
       const stringPlaceholders: Map<string, string> = new Map();
       let placeholderIndex = 0;
 
-      // ✅ Сохраняем все строковые литералы
       const protectedJs = js.replace(
         /"([^"\\]|\\.)*"|'([^'\\]|\\.)*'/g,
         (match) => {
@@ -240,18 +179,16 @@ export const useCodeExport = () => {
         }
       );
 
-      // ✅ УЛУЧШЕНО: Более аккуратное форматирование
       const formatted = protectedJs
-        .replace(/\s*{\s*/g, ' {\n') // { с пробелом
-        .replace(/\s*}\s*/g, '\n}\n') // }
-        .replace(/;(?!\s*$)/g, ';\n') // ; но не в конце строки
-        .replace(/\n{2,}/g, '\n') // Убираем двойные переносы
+        .replace(/\s*{\s*/g, ' {\n')
+        .replace(/\s*}\s*/g, '\n}\n')
+        .replace(/;(?!\s*$)/g, ';\n')
+        .replace(/\n{2,}/g, '\n')
         .split('\n')
         .map((line) => {
           const trimmed = line.trim();
           if (trimmed === '') return '';
 
-          // Подсчёт отступов
           let depth = 0;
           for (let i = 0; i < line.length; i++) {
             if (line[i] === '{') depth++;
@@ -265,7 +202,6 @@ export const useCodeExport = () => {
         .join('\n')
         .trim();
 
-      // Восстанавливаем строки
       let result = formatted;
       stringPlaceholders.forEach((original, placeholder) => {
         result = result.replace(new RegExp(placeholder, 'g'), original);

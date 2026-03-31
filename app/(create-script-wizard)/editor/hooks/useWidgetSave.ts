@@ -115,7 +115,7 @@ export const useWidgetSave = (props: UseWidgetSaveProps) => {
       setIsSaving(true);
 
       try {
-        const { html, css, js, pages, currentPageId } = getEditorCode();
+        const { html, css, js, pages } = getEditorCode();
 
         if ((!pages || pages.length === 0) && (!html || html.length < 10)) {
           throw new Error('No content to save');
@@ -284,7 +284,6 @@ export const useWidgetSave = (props: UseWidgetSaveProps) => {
 
         showToast(`Widget template successfully saved!`, 'success');
 
-        // ✅ КРИТИЧНО: Возвращаем данные о виджете БЕЗ редиректа
         const widgetData = {
           widgetTemplateDraftId,
           widgetTemplateId:
@@ -293,7 +292,6 @@ export const useWidgetSave = (props: UseWidgetSaveProps) => {
           description: (description || '').trim()
         };
 
-        // ✅ КРИТИЧНО: Редирект ТОЛЬКО если redirectTo НЕ передан
         if (!redirectTo) {
           setTimeout(() => {
             const finalRedirect = sanitizePath(

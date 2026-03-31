@@ -61,13 +61,6 @@ export const useCodeGeneration = () => {
     []
   );
 
-  /**
-   * Processes a single page's content.
-   * - Collects CSS variables used in this page.
-   * - Collects canvas components for JS generation.
-   * - Checks for charts.
-   * - Normalizes HTML (adds chart attributes, etc.).
-   */
   const processPageContent = useCallback(
     (
       editor: Editor,
@@ -75,12 +68,10 @@ export const useCodeGeneration = () => {
       rawHtml: string,
       name: string
     ) => {
-      // 1. Collect CSS Variables specific to this page component tree
       const cssVariables = new Set<string>();
       collectCSSVariables(rootComponent, cssVariables);
       const variablesBlock = generateCSSVariablesBlock(cssVariables, editor);
 
-      // 2. Collect Canvas Components (for JS mapping)
       const canvasComponents: CanvasComponent[] = [];
       collectCanvasComponents(rootComponent, canvasComponents);
 
@@ -89,16 +80,14 @@ export const useCodeGeneration = () => {
         canvasComponents
       );
 
-      // 3. Check for Chart components
       const { hasAny } = hasChartComponents(canvasComponents);
 
-      // 4. Normalize HTML (Inject chart attributes, etc.)
       const finalHtml = normalizeHTMLWithCharts(rawHtml, name, hasAny);
 
       return {
         html: finalHtml,
         cssVariables: variablesBlock,
-        canvasComponents // Возвращаем компоненты для JS генерации
+        canvasComponents
       };
     },
     [collectCSSVariables, generateCSSVariablesBlock]
@@ -112,7 +101,6 @@ export const useCodeGeneration = () => {
       }
 
       try {
-        // Run any preparation commands
         if (editor.runCommand) {
           editor.runCommand('save-chart-attributes');
         }
@@ -281,80 +269,6 @@ export const useCodeGeneration = () => {
     }
   }, []);
 
-  // const formatJS = useCallback((js: string): string => {
-  //   if (!js || js.trim() === '') return js;
-
-  //   try {
-  //     // ✅ КРИТИЧНО: Защищаем JSON строки от форматирования
-  //     const jsonPlaceholders: Map<string, string> = new Map();
-  //     let placeholderIndex = 0;
-
-  //     // Сохраняем все строки с JSON (внутри двойных и одинарных кавычек)
-  //     const protectedJs = js.replace(
-  //       /"([^"\\]|\\.)*"|'([^'\\]|\\.)*'/g,
-  //       (match) => {
-  //         // Проверяем содержимое строки (убираем кавычки)
-  //         const content = match.slice(1, -1);
-
-  //         // Если строка содержит JSON (начинается с [ или { или содержит много {})
-  //         if (
-  //           content.startsWith('[') ||
-  //           content.startsWith('{') ||
-  //           (content.includes('{') && content.includes('}'))
-  //         ) {
-  //           const placeholder = `__JSON_PLACEHOLDER_${placeholderIndex}__`;
-  //           jsonPlaceholders.set(placeholder, match);
-  //           placeholderIndex++;
-  //           return placeholder;
-  //         }
-  //         return match;
-  //       }
-  //     );
-
-  //     // Форматируем код БЕЗ JSON строк
-  //     const formatted = protectedJs
-  //       .replace(/{/g, ' {\n')
-  //       .replace(/}/g, '\n}\n')
-  //       .replace(/;/g, ';\n')
-  //       .replace(/\n\s*\n/g, '\n')
-  //       .split('\n')
-  //       .map((line) => {
-  //         const trimmed = line.trim();
-  //         if (trimmed === '') return '';
-
-  //         let indent = 0;
-  //         if (trimmed.startsWith('}') || trimmed.startsWith(')')) {
-  //           indent = -1;
-  //         }
-
-  //         const currentIndent = Math.max(
-  //           0,
-  //           (line.match(/^(\s*)/)?.[0].length || 0) / 2 + indent
-  //         );
-  //         return '  '.repeat(currentIndent) + trimmed;
-  //       })
-  //       .filter((line) => line !== '')
-  //       .join('\n')
-  //       .trim();
-
-  //     // ✅ КРИТИЧНО: Восстанавливаем JSON строки на их места
-  //     let result = formatted;
-  //     jsonPlaceholders.forEach((original, placeholder) => {
-  //       result = result.replace(placeholder, original);
-  //     });
-
-  //     console.log(
-  //       '🔧 [formatJS] Protected JSON strings:',
-  //       jsonPlaceholders.size
-  //     );
-
-  //     return result;
-  //   } catch (error) {
-  //     console.warn('Failed to format JS, returning original:', error);
-  //     return js;
-  //   }
-  // }, []);
-
   const formatJS = useCallback((js: string): string => {
     if (!js || js.trim() === '') return js;
 
@@ -362,7 +276,6 @@ export const useCodeGeneration = () => {
       const stringPlaceholders: Map<string, string> = new Map();
       let placeholderIndex = 0;
 
-      // ✅ КРИТИЧНО: Сохраняем ВСЕ строковые литералы (не только JSON)
       const protectedJs = js.replace(
         /"([^"\\]|\\.)*"|'([^'\\]|\\.)*'/g,
         (match) => {
@@ -373,11 +286,10 @@ export const useCodeGeneration = () => {
         }
       );
 
-      // Форматируем код БЕЗ строковых литералов
       const formatted = protectedJs
         .replace(/{/g, ' {\n')
         .replace(/}/g, '\n}\n')
-        .replace(/;/g, ';\n') // ← Теперь безопасно!
+        .replace(/;/g, ';\n')
         .replace(/\n\s*\n/g, '\n')
         .split('\n')
         .map((line) => {
@@ -399,7 +311,6 @@ export const useCodeGeneration = () => {
         .join('\n')
         .trim();
 
-      // ✅ Восстанавливаем ВСЕ строковые литералы
       let result = formatted;
       stringPlaceholders.forEach((original, placeholder) => {
         result = result.replace(new RegExp(placeholder, 'g'), original);

@@ -1,15 +1,6 @@
 import { createTheme } from '@mui/material/styles';
 import { EditorConfig } from 'grapesjs';
 
-const PROJECT_ID = 'my-website-project-';
-// const hasSavedData = () => {
-//   if (typeof window === 'undefined') return false; // Server-side check
-
-//   // Check if GrapesJS has saved the components JSON
-//   const savedData = localStorage.getItem(`${PROJECT_ID}components`);
-//   return !!savedData && savedData !== '[]' && savedData !== '{}';
-// };
-
 export const MAIN_BORDER_COLOR = 'border-gray-700';
 
 export const theme = createTheme({
@@ -31,29 +22,9 @@ export const customTemplates: any[] = [
       }
       `
   }
-  // {
-  //   name: 'About Page',
-  //   component: `
-  //     <div class="container mx-auto p-4">
-  //     </div>
-  //   `,
-  //   styles: `
-  //     body {
-  //       /* Используем Flow-root или Block, чтобы избежать проблем с dnd на пустой холст */
-  //       display: block;
-  //       width: 100%;
-  //       min-height: 100vh;
-  //       margin: 0;
-  //       background-color: #3D3AB81A;
-  //       border: 1px solid #3D3AB899;
-  //     }
-  //     `
-  // }
 ];
 
 export const bodyStyleSectors = [
-  // --- 1. Layout Mode (Настройки РОДИТЕЛЯ) ---
-  // Эти настройки управляют тем, как body располагает СВОИХ детей.
   {
     id: 'layout-mode',
     name: 'Layout Mode',
@@ -153,7 +124,6 @@ export const bodyStyleSectors = [
       }
     ]
   },
-
   {
     id: 'flex-children',
     name: 'Flex-Children',
@@ -262,32 +232,32 @@ export const bodyStyleSectors = [
         property: 'grid-column-start',
         type: 'number',
         default: 'auto'
-      }, // ПЕРЕМЕННАЯ
+      },
       {
         id: 'grid-column-end',
         name: 'End Column',
         property: 'grid-column-end',
         type: 'number',
         default: 'auto'
-      }, // ПЕРЕМЕННАЯ
+      },
       {
         id: 'grid-row-start',
         name: 'Start Row',
         property: 'grid-row-start',
         type: 'number',
         default: 'auto'
-      }, // ПЕРЕМЕННАЯ
+      },
       {
         id: 'grid-row-end',
         name: 'End Row',
         property: 'grid-row-end',
         type: 'number',
         default: 'auto'
-      }, // ПЕРЕМЕННАЯ
+      },
       {
         id: 'justify-self',
         name: 'Justify-Self',
-        property: 'justify-self', // ПЕРЕМЕННАЯ
+        property: 'justify-self',
         type: 'radio',
         default: 'start',
         options: [
@@ -366,7 +336,7 @@ export const bodyStyleSectors = [
       {
         id: 'align-items',
         name: 'Align',
-        property: 'text-align', // ПЕРЕМЕННАЯ
+        property: 'text-align',
         type: 'radio',
         default: 'center',
         full: true,
@@ -394,7 +364,7 @@ export const bodyStyleSectors = [
       {
         id: 'position',
         name: 'Position',
-        property: 'position', // ПЕРЕМЕННАЯ
+        property: 'position',
         type: 'select',
         default: 'relative',
         full: true,
@@ -438,7 +408,7 @@ export const bodyStyleSectors = [
         type: 'number',
         units: ['px', '%'],
         default: 'auto'
-      }, // ПЕРЕМЕННАЯ
+      },
       {
         id: 'right',
         name: 'Right',
@@ -446,7 +416,7 @@ export const bodyStyleSectors = [
         type: 'number',
         units: ['px', '%'],
         default: 'auto'
-      }, // ПЕРЕМЕННАЯ
+      },
       {
         id: 'left',
         name: 'Left',
@@ -454,7 +424,7 @@ export const bodyStyleSectors = [
         type: 'number',
         units: ['px', '%'],
         default: 'auto'
-      }, // ПЕРЕМЕННАЯ
+      },
       {
         id: 'bottom',
         name: 'Bottom',
@@ -462,7 +432,7 @@ export const bodyStyleSectors = [
         type: 'number',
         units: ['px', '%'],
         default: 'auto'
-      } // ПЕРЕМЕННАЯ
+      }
     ]
   }
 ];
@@ -483,11 +453,7 @@ export const gjsOptions: EditorConfig = {
   plugins: [
     'gjs-plugin-resizable',
     'grapesjs-tabs',
-    // --- ПЛАГИН ДЛЯ НАСТРОЙКИ BODY И ЗАГРУЗКИ ШАБЛОНОВ ---
     (editor) => {
-      console.log('🔄 Loading custom templates explicitly...');
-
-      // БЕЗУСЛОВНАЯ ЗАГРУЗКА: Всегда грузим только customTemplates
       editor.loadProjectData({
         assets: [],
         pages: customTemplates.map((template) => ({
@@ -497,10 +463,7 @@ export const gjsOptions: EditorConfig = {
         }))
       });
 
-      // Удалены слушатели 'storage:store', так как мы не сохраняем данные
-
       editor.on('load', () => {
-        // Добавляем стили для UI выделения
         editor.addStyle(`
           .gjs-selected-parent {
             outline: 2px solid #fa000e !important;
@@ -511,10 +474,7 @@ export const gjsOptions: EditorConfig = {
 
         const wrapper = editor.getWrapper();
         if (wrapper) {
-          // 1. Принудительно разрешаем стилизовать Body (Wrapper)
           wrapper.set('stylable', true);
-
-          // 2. Задаем дефолтные стили, если их вдруг нет
           const currentStyle = wrapper.getStyle();
           if (!currentStyle.display) {
             wrapper.addStyle({
@@ -713,7 +673,6 @@ export const specialTypes = [
   'th',
   'thead',
   'tbody',
-  // 'icon'
   'checkbox-label',
   'chart-axis-x',
   'chart-axis-y',
