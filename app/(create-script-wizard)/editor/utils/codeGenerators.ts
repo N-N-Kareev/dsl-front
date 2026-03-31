@@ -1551,6 +1551,164 @@ window.uiRenderComponent = function(config, values) {
     var data = values.map(function(v) { return [v]; });
     updateComponent(config, data);
 };
+
+window.addEventListener("DOMContentLoaded", () => {
+  const titleEl = document.querySelector("h1");
+  if (!titleEl) {
+    console.warn("[h1] Тег <h1> не найден");
+    return;
+  }
+
+  let activeComponent = null;
+  const h1Data = [];
+  let total = 0;
+  let currentFilter = null;
+
+  function getRandomColor() {
+    const letters = "0123456789ABCDEF";
+    let color = "#";
+    for (let i = 0; i < 6; i++) {
+      color += letters[Math.floor(Math.random() * 16)];
+    }
+    return color;
+  }
+
+  function passesFilter(value, filter) {
+    if (!filter || filter.length === 0) return true;
+
+    return filter.every((f) => {
+      if (f.columnName && Array.isArray(f.values)) {
+        if (f.values.length === 0) return true;
+        return f.values.includes(value);
+      }
+      return true;
+    });
+  }
+
+  function renderH1() {
+    titleEl.innerHTML = h1Data
+      .map((v, idx) => {
+        const style =
+          idx === h1Data.length - 1
+            ? \`color: \${getRandomColor()}; font-weight: bold;\`
+            : "";
+        return \`<div style="\${style}">\${v}</div>\`;
+      })
+      .reverse()
+      .join("");
+  }
+
+  function fetchInitialData(componentName, options) {
+    if (!componentName) return;
+
+    currentFilter = options?.filters || null;
+
+    if (options) {
+      WZ.getMappingData(
+        componentName,
+        (meta) => {
+          if (!meta || !meta[0]) return;
+
+          total = meta[0].totalElements || 0;
+          if (!total) return;
+
+          WZ.getMappingDataByFilter(
+            componentName,
+            options,
+            (data) => {
+              if (!data || !data[0] || !data[0].content) return;
+
+              h1Data.length = 0;
+              data[0].content.forEach((row) => {
+                h1Data.push(row[0]);
+              });
+
+              renderH1();
+            },
+            0,
+            total,
+          );
+        },
+        0,
+        1,
+      );
+    } else {
+      WZ.getMappingData(
+        componentName,
+        (meta) => {
+          if (!meta || !meta[0]) return;
+
+          total = meta[0].totalElements || 0;
+          if (!total) return;
+
+          WZ.getMappingData(
+            componentName,
+            (data) => {
+              if (!data || !data[0] || !data[0].content) return;
+
+              h1Data.length = 0;
+              data[0].content.forEach((row) => h1Data.push(row[0]));
+              renderH1();
+            },
+            0,
+            total,
+          );
+        },
+        0,
+        1,
+      );
+    }
+  }
+
+  WZ.getComponents((components) => {
+    const componentsMap = new Map();
+    components.forEach((c) => componentsMap.set(c.id, c));
+
+    WZ.getWidgetMappings((result) => {
+      result.mappings.forEach((mapping) => {
+        const component = componentsMap.get(mapping.componentId);
+        if (!component || !mapping.storageId) return;
+
+        if (!activeComponent) activeComponent = component;
+
+        fetchInitialData(component.name);
+
+        WZ.addStorageEventListener(mapping.storageId, (event) => {
+          console.log("addStorageEventListener", event);
+          if (event.eventType === "INSERT_DATA") {
+            const parsed = JSON.parse(event.content);
+            const lastValue = parsed[0][parsed[0].length - 1];
+            if (!currentFilter || passesFilter(lastValue, currentFilter)) {
+              h1Data.push(lastValue);
+              renderH1();
+            }
+          }
+        });
+      });
+    });
+  });
+
+  let componentsArray;
+
+  WZ.bindComponents(
+    (components) => {
+      console.log("bindComponents", components);
+      componentsArray = components;
+    },
+    componentsArray,
+    () => {
+      console.log("Reloading page to bind components");
+    },
+  );
+
+  WZ.addEventListener("*", (event) => {
+    console.log("[WZ Event] event.type:", event.type, "event:", event);
+    if (event.type === "FILTER_MAPPING_DATA") {
+      currentFilter = event.filters;
+      fetchInitialData(activeComponent?.name, { filters: event.filters });
+    }
+  });
+});
 `.trim();
 }
 
