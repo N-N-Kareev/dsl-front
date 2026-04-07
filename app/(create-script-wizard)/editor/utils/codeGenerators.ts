@@ -1343,7 +1343,7 @@ var wzComponentMap = {};
 
 function waitForWZComponents(callback, attempts = 0) {
   console.log('🔄 Попытка загрузки WZ компонентов:', attempts + 1);
-  
+
   if (typeof window.WZ === 'undefined' || typeof window.WZ.getComponents !== 'function') {
     if (attempts < 15) {
       setTimeout(() => waitForWZComponents(callback, attempts + 1), 300);
@@ -1352,10 +1352,10 @@ function waitForWZComponents(callback, attempts = 0) {
     console.error('❌ WZ API не инициализирован после 15 попыток');
     return;
   }
-  
+
   WZ.getComponents(function(wzComponents) {
     console.log('📦 WZ.getComponents вернул:', wzComponents ? wzComponents.length : 'undefined');
-    
+
     if (!wzComponents || wzComponents.length === 0) {
       if (attempts < 15) {
         console.log('⏳ Компоненты ещё не готовы, повторяем...');
@@ -1365,7 +1365,7 @@ function waitForWZComponents(callback, attempts = 0) {
       console.warn('⚠️  WZ.getComponents вернул пустой результат после всех попыток');
       return;
     }
-    
+
     console.log('✅ Начинаем обработку', wzComponents.length, 'компонентов');
     processComponentsAndBind(wzComponents);
     callback?.(wzComponents);
@@ -1397,7 +1397,7 @@ function processComponentsAndBind(wzComponents) {
       var componentType = element.getAttribute('data-component-type');
       console.log('Component type from DOM:', componentType);
 
-      if (wzComp.action && (componentType === 'custom-button' || componentType === 'label-text' || 
+      if (wzComp.action && (componentType === 'custom-button' || componentType === 'label-text' ||
           componentType === 'th' || componentType === 'checkbox-label' || element.classList.contains('component-button'))) {
         var wzDomId = wzSelector.replace('#', '');
         if (!componentsWithActions[wzDomId]) {
@@ -1463,7 +1463,7 @@ function processComponentsAndBind(wzComponents) {
     console.log('🔗 Запускаем WZ.bindComponents...');
     WZ.bindComponents(function(components) {
       console.log('✅ WZ.bindComponents callback:', components);
-      
+
       if (!components || components.length === 0) {
         console.warn('⚠️  bindComponents вернул пустой список');
         return;
@@ -1508,35 +1508,66 @@ function processComponentsAndBind(wzComponents) {
 
   WZ.addEventListener('*', function(event) {
     try {
-      var eventData = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
-      if (eventData.type === "FILTER_MAPPING_DATA") {
-        var allComponents = Object.keys(wzComponentMap);
-        var containers = allComponents.filter(function(name) { return wzComponentMap[name].type === 'container'; });
-        var others = allComponents.filter(function(name) { return wzComponentMap[name].type !== 'container'; });
+      console.log('[WZ raw event]', event);
+
+      var payload = event?.data;
+
+      if (typeof payload === 'string') {
+        try {
+          payload = JSON.parse(payload);
+        } catch (e) {
+          payload = {};
+        }
+      }
+
+      var eventData = Object.assign({}, payload || {}, event || {});
+      eventData.type = (event && event.type) || (payload && payload.type);
+
+      console.log('[WZ normalized eventData]', eventData);
+
+      if (!eventData.type) return;
+
+      if (eventData.type === 'FILTER_MAPPING_DATA') {
+        var allComponents = Object.keys(wzComponentMap || {});
+        var containers = allComponents.filter(function(name) {
+          return wzComponentMap[name] && wzComponentMap[name].type === 'container';
+        });
+        var others = allComponents.filter(function(name) {
+          return wzComponentMap[name] && wzComponentMap[name].type !== 'container';
+        });
         var delay = 0;
+
         containers.forEach(function(name) {
           setTimeout(function() { fetchAndProcess(name, eventData.filters || []); }, delay);
           delay += 100;
         });
+
         setTimeout(function() {
           others.forEach(function(name) { fetchAndProcess(name, eventData.filters || []); });
         }, delay + 200);
       }
-      if (eventData.type === "REFRESH_DATA") {
-        var allComponents = Object.keys(wzComponentMap);
-        var containers = allComponents.filter(function(name) { return wzComponentMap[name].type === 'container'; });
-        var others = allComponents.filter(function(name) { return wzComponentMap[name].type !== 'container'; });
+
+      if (eventData.type === 'REFRESH_DATA') {
+        var allComponents = Object.keys(wzComponentMap || {});
+        var containers = allComponents.filter(function(name) {
+          return wzComponentMap[name] && wzComponentMap[name].type === 'container';
+        });
+        var others = allComponents.filter(function(name) {
+          return wzComponentMap[name] && wzComponentMap[name].type !== 'container';
+        });
         var delay = 0;
+
         containers.forEach(function(name) {
           setTimeout(function() { fetchAndProcess(name); }, delay);
           delay += 100;
         });
+
         setTimeout(function() {
           others.forEach(function(name) { fetchAndProcess(name); });
         }, delay + 200);
       }
     } catch (e) {
-      console.error('Event listener error:', e);
+      console.error('Event listener error:', e, event);
     }
   });
 }
