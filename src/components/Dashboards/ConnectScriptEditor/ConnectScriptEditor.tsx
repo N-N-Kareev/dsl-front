@@ -82,7 +82,7 @@ export const ConnectScriptEditor: React.FC<{
           mode="SESSION"
           config={config}
           updateConfig={updateConfig}
-          onNext={() => setStep("SESSION_INSTANCE")}
+          onNext={() => setStep("GLOBAL_BINDING")}
           onBack={() => setStep("SCOPE")}
         />
       )}
@@ -94,7 +94,7 @@ export const ConnectScriptEditor: React.FC<{
           updateConfig={updateConfig}
           onNext={() => setStep("SESSION_EVENT")}
           onBack={() => {
-            setStep("SESSION");
+            setStep("GLOBAL");
             updateConfig({
               scriptId: null,
               scriptInstanceId: null,
@@ -118,10 +118,7 @@ export const ConnectScriptEditor: React.FC<{
           mode="GLOBAL"
           config={config}
           updateConfig={updateConfig}
-          onNext={() => {
-            setStep("GLOBAL_BINDING");
-            console.log("setStep GLOBAL_BINDING");
-          }}
+          onNext={() => setStep("SESSION_INSTANCE")}
           onBack={() => setStep("SCOPE")}
         />
       )}
@@ -132,7 +129,7 @@ export const ConnectScriptEditor: React.FC<{
           updateConfig={updateConfig}
           onNext={() => setStep("GLOBAL_EVENT")}
           onBack={() => {
-            setStep("GLOBAL");
+            setStep("SESSION");
             updateConfig({
               inputBindings: {},
               outputBindings: {},
@@ -167,7 +164,7 @@ export const ConnectScriptEditor: React.FC<{
         {step}
       </pre> */}
       {/* инфо для дебага */}
-      {/* <pre
+      <pre
         style={{
           color: "#0f0",
           background: "#111",
@@ -178,10 +175,11 @@ export const ConnectScriptEditor: React.FC<{
           whiteSpace: "pre-wrap",
           wordBreak: "break-all",
           fontSize: 12,
+          borderRadius: 6,
         }}
       >
         {JSON.stringify(config, null, 2)}
-      </pre> */}
+      </pre>
     </div>
   );
 };
