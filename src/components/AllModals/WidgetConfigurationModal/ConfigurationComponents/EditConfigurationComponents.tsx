@@ -1,35 +1,38 @@
 "use client";
 
+import { useEffect, useMemo, useState } from "react";
+import { SubmitHandler, useFieldArray, useForm } from "react-hook-form";
+import { useSelector } from "react-redux";
+import { Modal } from "@mui/material";
+import { Box, Stack } from "@mui/system";
+
 import { ArrowUpIcon } from "@/public/icons/ArrowUp.icon";
 import { CrossIcon } from "@/public/icons/Cross.icon";
+import { StyledBackdrop } from "@/public/style";
+
+import { ErrorTypography } from "@/src/components/common/CustomInput/ErrorTypography";
+import { createComponentDraft } from "@/src/requests/Components/createComponentDraft";
+import { deleteComponentDraft } from "@/src/requests/Components/deleteComponent";
+import { updateComponentDraft } from "@/src/requests/Components/updateCurrentComponent";
+import { getCurrentComponent } from "@/src/store/actions/Component/getCurrentComponent";
+import { getComponents } from "@/src/store/actions/Component/getComponents";
+import {
+  action,
+  Component,
+  eventType,
+} from "@/src/store/counter/componentSlice";
+import { State } from "@/src/store/initialState";
+import { store } from "@/src/store/store";
 import { MediumMUIButton, SimpleMUIButton } from "@/src/styles/muiButtonStyles";
 import { TextFieldConfCustom } from "@/src/styles/muiEditorStyles";
 import {
   IconButtonWithoutBackground,
   TypographyMontserrat500,
 } from "@/src/styles/muiStyledGlobal";
-import { Modal } from "@mui/material";
-import { Box, Stack } from "@mui/system";
-import { useEffect, useState } from "react";
+
 import { RemoveModal } from "../../RemoveModal/RemoveModal";
-import { StyledBackdrop } from "@/public/style";
-import { createComponentDraft } from "@/src/requests/Components/createComponentDraft";
-import { useSelector } from "react-redux";
-import { State } from "@/src/store/initialState";
-import { getCurrentComponent } from "@/src/store/actions/Component/getCurrentComponent";
-import { store } from "@/src/store/store";
-import { updateComponentDraft } from "@/src/requests/Components/updateCurrentComponent";
-import { getComponents } from "@/src/store/actions/Component/getComponents";
-import { deleteComponentDraft } from "@/src/requests/Components/deleteComponent";
-import { SubmitHandler, useFieldArray, useForm } from "react-hook-form";
 import { CustomSelect } from "./CustomSelect";
-import {
-  action,
-  Component,
-  eventType,
-} from "@/src/store/counter/componentSlice";
 import { PopoverComponentButton } from "./PopoverButton";
-import { ErrorTypography } from "@/src/components/common/CustomInput/ErrorTypography";
 
 interface EditConfigurationComponentsProps {
   draftId: string;
@@ -38,88 +41,160 @@ interface EditConfigurationComponentsProps {
   widgetTemplateDraftId: string;
 }
 
+interface HtmlElementAttributeField {
+  value: string;
+}
+
+interface ComponentFormValues extends Component {
+  draftId?: string;
+  sourceId?: string;
+  htmlElementAttributes: string[];
+  htmlElementAttributesForm: HtmlElementAttributeField[];
+}
+
+const getDefaultValues = (): ComponentFormValues => ({
+  name: "",
+  description: "",
+  selector: "",
+  handler: "",
+  cssClass: "",
+  data: "",
+  generators: [],
+  draftId: "",
+  sourceId: "",
+  htmlElementAttributes: [],
+  htmlElementAttributesForm: [],
+});
+
 export const EditConfigurationComponents = (
   props: EditConfigurationComponentsProps,
 ) => {
   const { draftId, handleCloseModal, openModal, widgetTemplateDraftId } = props;
 
   const [removeModal, setRemoveModal] = useState(false);
-  const [firstOpenTextarea, setFirstOpenTextArea] = useState<boolean>(true);
-  const [secondOpenTextarea, setSecondOpenTextArea] = useState<boolean>(true);
+  const [firstOpenTextarea, setFirstOpenTextArea] = useState(true);
+  const [secondOpenTextarea, setSecondOpenTextArea] = useState(true);
 
-  const component = useSelector((state: State) => state.component);
+  const component = useSelector(
+    (state: State) => state.component,
+  ) as Partial<ComponentFormValues>;
+
+  const defaultValues = useMemo(() => getDefaultValues(), []);
 
   const {
     control,
     register,
     handleSubmit,
     reset,
-    formState: { errors },
-  } = useForm<Component>({
-    defaultValues: {
-      name: component.name ? component.name : component.name,
-      description: component.description ? component.description : "",
-      selector: component.selector ? component.selector : "",
-      handler: component.handler ? component.handler : "",
-      cssClass: component.cssClass ? component.cssClass : "",
-      data: component.data ? component.data : "",
-      generators: component.generators
-        ? component.generators
-        : [
-            // {
-            //   eventType: eventType.CLICK,
-            //   action: action.SERVER_EVENT,
-            //   selector: "",
-            // },
-          ],
-    },
+    formState: { errors, isSubmitting },
+  } = useForm<ComponentFormValues>({
+    defaultValues,
   });
-
-  useEffect(() => {
-    reset(component);
-  }, [component]);
-
-  useEffect(() => {
-    if (draftId) {
-      store.dispatch(getCurrentComponent(draftId));
-      reset(component);
-    }
-  }, [draftId]);
-
-  const handleSave = async (data: Component) => {
-    if (draftId) {
-      const ok = await updateComponentDraft(draftId, data);
-      if (ok) {
-        store.dispatch(getCurrentComponent(draftId));
-        store.dispatch(getComponents(widgetTemplateDraftId));
-        handleCloseModal();
-        return;
-      }
-    }
-
-    const ok = await createComponentDraft(widgetTemplateDraftId, data);
-    if (ok) {
-      store.dispatch(getComponents(widgetTemplateDraftId));
-      handleCloseModal();
-    }
-  };
-  const handleDelete = async () => {
-    if (draftId) {
-      await deleteComponentDraft(draftId);
-      store.dispatch(getComponents(widgetTemplateDraftId));
-      handleCloseModal();
-    }
-  };
 
   const { fields, append, remove } = useFieldArray({
     control,
     name: "generators",
   });
-  const onSubmit: SubmitHandler<Component> = async (data) => {
-    console.log("data", data);
 
+  const {
+    fields: htmlAttributeFields,
+    append: appendHtmlAttribute,
+    remove: removeHtmlAttribute,
+  } = useFieldArray({
+    control,
+    name: "htmlElementAttributesForm",
+  });
+
+  useEffect(() => {
+    if (draftId) {
+      store.dispatch(getCurrentComponent(draftId));
+      return;
+    }
+
+    reset(defaultValues);
+  }, [draftId, reset, defaultValues]);
+
+  useEffect(() => {
+    if (!draftId) return;
+
+    const normalizedComponent: ComponentFormValues = {
+      name: component?.name ?? "",
+      description: component?.description ?? "",
+      selector: component?.selector ?? "",
+      handler: component?.handler ?? "",
+      cssClass: component?.cssClass ?? "",
+      data: component?.data ?? "",
+      generators: component?.generators ?? [],
+      draftId: component?.draftId ?? "",
+      sourceId: component?.sourceId ?? "",
+      htmlElementAttributes: component?.htmlElementAttributes ?? [],
+      htmlElementAttributesForm: (component?.htmlElementAttributes ?? []).map(
+        (item) => ({
+          value: item,
+        }),
+      ),
+    };
+
+    console.log("component from redux:", component);
+    console.log("normalized component for form:", normalizedComponent);
+
+    reset(normalizedComponent);
+  }, [component, draftId, reset]);
+
+  const handleSave = async (data: ComponentFormValues) => {
+    const payload = {
+      ...data,
+      generators: data.generators ?? [],
+      htmlElementAttributes: (data.htmlElementAttributesForm ?? [])
+        .map((item) => item.value.trim())
+        .filter(Boolean),
+    };
+
+    delete payload.htmlElementAttributesForm;
+
+    console.log("submitted form data:", data);
+    console.log("payload to api:", payload);
+
+    if (draftId) {
+      const ok = await updateComponentDraft(
+        draftId,
+        payload as ComponentFormValues,
+      );
+
+      if (ok) {
+        await Promise.all([
+          store.dispatch(getCurrentComponent(draftId)),
+          store.dispatch(getComponents(widgetTemplateDraftId)),
+        ]);
+        handleCloseModal();
+      }
+
+      return;
+    }
+
+    const ok = await createComponentDraft(
+      widgetTemplateDraftId,
+      payload as ComponentFormValues,
+    );
+
+    if (ok) {
+      await store.dispatch(getComponents(widgetTemplateDraftId));
+      handleCloseModal();
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!draftId) return;
+
+    await deleteComponentDraft(draftId);
+    await store.dispatch(getComponents(widgetTemplateDraftId));
+    handleCloseModal();
+  };
+
+  const onSubmit: SubmitHandler<ComponentFormValues> = async (data) => {
     await handleSave(data);
   };
+
   return (
     <Modal
       open={openModal}
@@ -127,15 +202,14 @@ export const EditConfigurationComponents = (
       BackdropComponent={StyledBackdrop}
     >
       <Stack
-        alignItems={"center"}
-        gap={"24px"}
+        alignItems="center"
+        gap="24px"
         sx={{
-          position: "absolute" as "absolute",
+          position: "absolute",
           top: "50%",
           left: "50%",
           transform: "translate(-50%, -50%)",
           width: "760px",
-
           padding: "24px",
           border: "1px solid rgba(255, 255, 255, 0.15)",
           background: "linear-gradient(72deg, #0A0F18 0%, #373B44 100%)",
@@ -143,38 +217,59 @@ export const EditConfigurationComponents = (
         }}
       >
         <Stack
-          justifyContent={"space-between"}
+          justifyContent="space-between"
           sx={{ height: "100%", pt: "10px", width: "100%" }}
         >
-          <Stack gap={"24px"}>
+          <Stack gap="24px">
             <form onSubmit={handleSubmit(onSubmit)}>
+              <input type="hidden" {...register("draftId")} />
+              <input type="hidden" {...register("sourceId")} />
+
               <Stack
-                direction={"row"}
-                justifyContent={"space-between"}
+                direction="row"
+                justifyContent="space-between"
                 marginBottom="10px"
               >
-                <TypographyMontserrat500 fontSize={"16px"}>
-                  {component.name}
+                <TypographyMontserrat500 fontSize="16px">
+                  {draftId
+                    ? component?.name || "Edit component"
+                    : "New component"}
                 </TypographyMontserrat500>
-                <Stack direction={"row"} gap={"14px"}>
-                  <SimpleMUIButton
-                    sx={{ height: "44px" }}
-                    onClick={() => setRemoveModal(true)}
+
+                <Stack direction="row" gap="14px">
+                  {!!draftId && (
+                    <SimpleMUIButton
+                      sx={{ height: "44px" }}
+                      onClick={() => setRemoveModal(true)}
+                      type="button"
+                    >
+                      <TypographyMontserrat500 fontSize="16px">
+                        Remove
+                      </TypographyMontserrat500>
+                    </SimpleMUIButton>
+                  )}
+
+                  <MediumMUIButton
+                    sx={{ borderRadius: "6px" }}
+                    type="submit"
+                    disabled={isSubmitting}
                   >
-                    <TypographyMontserrat500 fontSize={"16px"}>
-                      Remove
-                    </TypographyMontserrat500>
-                  </SimpleMUIButton>
-                  <MediumMUIButton sx={{ borderRadius: "6px" }} type="submit">
-                    <TypographyMontserrat500 fontSize={"16px"}>
+                    <TypographyMontserrat500 fontSize="16px">
                       Save
                     </TypographyMontserrat500>
                   </MediumMUIButton>
-                  <SimpleMUIButton isicon verysmall onClick={handleCloseModal}>
+
+                  <SimpleMUIButton
+                    isicon
+                    verysmall
+                    onClick={handleCloseModal}
+                    type="button"
+                  >
                     <CrossIcon />
                   </SimpleMUIButton>
                 </Stack>
               </Stack>
+
               <Stack
                 sx={{
                   overflow: "auto",
@@ -195,12 +290,13 @@ export const EditConfigurationComponents = (
               >
                 <Stack sx={{ gap: "24px" }}>
                   <Stack
-                    flexDirection={"column"}
+                    flexDirection="column"
                     sx={{ gap: "6px", position: "relative" }}
                   >
-                    <TypographyMontserrat500 fontSize={"14px"}>
-                      {"Name"}
+                    <TypographyMontserrat500 fontSize="14px">
+                      Name
                     </TypographyMontserrat500>
+
                     <TextFieldConfCustom
                       placeholder="Enter name"
                       InputLabelProps={{
@@ -208,7 +304,7 @@ export const EditConfigurationComponents = (
                         style: { height: "34px" },
                       }}
                       sx={
-                        errors.name?.type
+                        errors.name
                           ? {
                               "& fieldset": {
                                 borderColor: "#BB382F !important",
@@ -220,7 +316,7 @@ export const EditConfigurationComponents = (
                                 borderColor: "#BB382F !important",
                               },
                             }
-                          : null
+                          : undefined
                       }
                       variant="outlined"
                       inputProps={{
@@ -228,16 +324,19 @@ export const EditConfigurationComponents = (
                       }}
                       {...register("name", { required: true })}
                     />
-                    {errors.name?.type && (
+
+                    {errors.name && (
                       <ErrorTypography>
-                        {"Data entered incorrectly"}
+                        Data entered incorrectly
                       </ErrorTypography>
                     )}
                   </Stack>
+
                   <Stack sx={{ gap: "14px" }}>
-                    <TypographyMontserrat500 fontSize={"14px"}>
-                      {"JS - Client - Data"}
+                    <TypographyMontserrat500 fontSize="14px">
+                      JS - Client - Data
                     </TypographyMontserrat500>
+
                     <Box
                       sx={{
                         width: "calc(100% - 28px)",
@@ -246,26 +345,27 @@ export const EditConfigurationComponents = (
                         backgroundColor: "#FFFFFF26",
                       }}
                     >
-                      <Stack flexDirection={"column"} sx={{ gap: "14px" }}>
-                        <Stack flexDirection={"column"} sx={{ gap: "6px" }}>
+                      <Stack flexDirection="column" sx={{ gap: "14px" }}>
+                        <Stack flexDirection="column" sx={{ gap: "6px" }}>
                           <Stack
-                            flexDirection={"row"}
-                            sx={{
-                              justifyContent: "space-between",
-                            }}
+                            flexDirection="row"
+                            sx={{ justifyContent: "space-between" }}
                           >
-                            <TypographyMontserrat500 fontSize={"14px"}>
-                              {"Data"}
+                            <TypographyMontserrat500 fontSize="14px">
+                              Data
                             </TypographyMontserrat500>
+
                             <IconButtonWithoutBackground
                               disableTouchRipple
-                              onClick={() => {
-                                setFirstOpenTextArea(!firstOpenTextarea);
-                              }}
+                              onClick={() =>
+                                setFirstOpenTextArea((prev) => !prev)
+                              }
+                              type="button"
                             >
                               <ArrowUpIcon rotate={!firstOpenTextarea} />
                             </IconButtonWithoutBackground>
                           </Stack>
+
                           {firstOpenTextarea && (
                             <TextFieldConfCustom
                               placeholder="Enter data"
@@ -287,10 +387,12 @@ export const EditConfigurationComponents = (
                             />
                           )}
                         </Stack>
-                        <Stack flexDirection={"column"} sx={{ gap: "6px" }}>
-                          <TypographyMontserrat500 fontSize={"14px"}>
-                            {"Handler"}
+
+                        <Stack flexDirection="column" sx={{ gap: "6px" }}>
+                          <TypographyMontserrat500 fontSize="14px">
+                            Handler
                           </TypographyMontserrat500>
+
                           <TextFieldConfCustom
                             placeholder="Enter handler"
                             InputLabelProps={{
@@ -308,25 +410,24 @@ export const EditConfigurationComponents = (
                     </Box>
                   </Stack>
 
-                  <Stack flexDirection={"column"} sx={{ gap: "6px" }}>
+                  <Stack flexDirection="column" sx={{ gap: "6px" }}>
                     <Stack
-                      flexDirection={"row"}
-                      sx={{
-                        justifyContent: "space-between",
-                      }}
+                      flexDirection="row"
+                      sx={{ justifyContent: "space-between" }}
                     >
-                      <TypographyMontserrat500 fontSize={"14px"}>
-                        {"Description"}
+                      <TypographyMontserrat500 fontSize="14px">
+                        Description
                       </TypographyMontserrat500>
+
                       <IconButtonWithoutBackground
-                        disableTouchRipple={true}
-                        onClick={() => {
-                          setSecondOpenTextArea(!secondOpenTextarea);
-                        }}
+                        disableTouchRipple
+                        onClick={() => setSecondOpenTextArea((prev) => !prev)}
+                        type="button"
                       >
                         <ArrowUpIcon rotate={!secondOpenTextarea} />
                       </IconButtonWithoutBackground>
                     </Stack>
+
                     {secondOpenTextarea && (
                       <TextFieldConfCustom
                         placeholder="Enter description"
@@ -360,11 +461,12 @@ export const EditConfigurationComponents = (
                     marginTop: "14px",
                   }}
                 >
-                  <Stack flexDirection={"column"} sx={{ gap: "14px" }}>
-                    <Stack flexDirection={"column"} sx={{ gap: "6px" }}>
-                      <TypographyMontserrat500 fontSize={"14px"}>
-                        {"Selector == Component"}
+                  <Stack flexDirection="column" sx={{ gap: "14px" }}>
+                    <Stack flexDirection="column" sx={{ gap: "6px" }}>
+                      <TypographyMontserrat500 fontSize="14px">
+                        Selector == Component
                       </TypographyMontserrat500>
+
                       <TextFieldConfCustom
                         placeholder="Enter selector"
                         InputLabelProps={{
@@ -378,12 +480,14 @@ export const EditConfigurationComponents = (
                         {...register("selector")}
                       />
                     </Stack>
-                    <Stack flexDirection={"column"} sx={{ gap: "6px" }}>
-                      <TypographyMontserrat500 fontSize={"14px"}>
-                        {"CSS_Class"}
+
+                    <Stack flexDirection="column" sx={{ gap: "6px" }}>
+                      <TypographyMontserrat500 fontSize="14px">
+                        CSS_Class
                       </TypographyMontserrat500>
+
                       <TextFieldConfCustom
-                        placeholder="Text"
+                        placeholder="Enter css class"
                         InputLabelProps={{
                           shrink: false,
                           style: { height: "34px" },
@@ -395,6 +499,94 @@ export const EditConfigurationComponents = (
                         {...register("cssClass")}
                       />
                     </Stack>
+
+                    <Stack flexDirection="column" sx={{ gap: "6px" }}>
+                      <TypographyMontserrat500 fontSize="14px">
+                        Source ID
+                      </TypographyMontserrat500>
+
+                      <TextFieldConfCustom
+                        placeholder="Enter sourceId"
+                        InputLabelProps={{
+                          shrink: false,
+                          style: { height: "34px" },
+                        }}
+                        variant="outlined"
+                        inputProps={{
+                          style: { height: "34px", padding: "0 14px" },
+                        }}
+                        {...register("sourceId")}
+                      />
+                    </Stack>
+
+                    <Stack flexDirection="column" sx={{ gap: "10px" }}>
+                      <Stack
+                        direction="row"
+                        justifyContent="space-between"
+                        alignItems="center"
+                      >
+                        <TypographyMontserrat500 fontSize="14px">
+                          HTML Element Attributes
+                        </TypographyMontserrat500>
+
+                        <SimpleMUIButton
+                          type="button"
+                          onClick={() => appendHtmlAttribute({ value: "" })}
+                          sx={{ height: "36px" }}
+                        >
+                          <TypographyMontserrat500 fontSize="14px">
+                            Add attribute
+                          </TypographyMontserrat500>
+                        </SimpleMUIButton>
+                      </Stack>
+
+                      {htmlAttributeFields.length > 0 ? (
+                        htmlAttributeFields.map((field, index) => (
+                          <Stack
+                            key={field.id}
+                            direction="row"
+                            gap="10px"
+                            alignItems="center"
+                          >
+                            <TextFieldConfCustom
+                              placeholder="Например: data_type=String"
+                              InputLabelProps={{
+                                shrink: false,
+                                style: { height: "34px" },
+                              }}
+                              variant="outlined"
+                              inputProps={{
+                                style: { height: "34px", padding: "0 14px" },
+                              }}
+                              sx={{ width: "100%" }}
+                              {...register(
+                                `htmlElementAttributesForm.${index}.value` as const,
+                              )}
+                            />
+
+                            <SimpleMUIButton
+                              type="button"
+                              isicon
+                              verysmall
+                              onClick={() => removeHtmlAttribute(index)}
+                            >
+                              <CrossIcon />
+                            </SimpleMUIButton>
+                          </Stack>
+                        ))
+                      ) : (
+                        <SimpleMUIButton
+                          type="button"
+                          onClick={() => appendHtmlAttribute({ value: "" })}
+                          sx={{ width: "fit-content" }}
+                        >
+                          <TypographyMontserrat500 fontSize="14px">
+                            Add first attribute
+                          </TypographyMontserrat500>
+                        </SimpleMUIButton>
+                      )}
+                    </Stack>
+
                     {fields.length ? (
                       fields.map((field, index) => (
                         <Box
@@ -409,7 +601,7 @@ export const EditConfigurationComponents = (
                           }}
                         >
                           <Stack
-                            flexDirection={"row"}
+                            flexDirection="row"
                             sx={{
                               justifyContent: "space-between",
                               marginBottom: "10px",
@@ -419,6 +611,7 @@ export const EditConfigurationComponents = (
                             <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
                               events
                             </TypographyMontserrat500>
+
                             <PopoverComponentButton
                               append={append}
                               remove={remove}
@@ -426,48 +619,47 @@ export const EditConfigurationComponents = (
                             />
                           </Stack>
 
-                          <Stack flexDirection={"column"} sx={{ gap: "6px" }}>
-                            <TypographyMontserrat500 fontSize={"14px"}>
-                              {"event_type"}
+                          <Stack flexDirection="column" sx={{ gap: "6px" }}>
+                            <TypographyMontserrat500 fontSize="14px">
+                              event_type
                             </TypographyMontserrat500>
 
                             <CustomSelect
                               selected={
-                                component.generators?.length
-                                  ? component.generators[index]?.eventType
-                                  : "CLICK"
+                                component?.generators?.[index]?.eventType ??
+                                eventType.CLICK
                               }
-                              menuItem={["CLICK"]}
-                              key={field.id}
+                              menuItem={[eventType.CLICK]}
                               {...register(`generators.${index}.eventType`)}
                             />
                           </Stack>
 
                           <Stack
-                            flexDirection={"column"}
+                            flexDirection="column"
                             sx={{ gap: "6px", marginTop: "6px" }}
                           >
-                            <TypographyMontserrat500 fontSize={"14px"}>
-                              {"action"}
+                            <TypographyMontserrat500 fontSize="14px">
+                              action
                             </TypographyMontserrat500>
+
                             <CustomSelect
                               selected={
-                                component.generators?.length
-                                  ? component.generators[index]?.action
-                                  : "SERVER_EVENT"
+                                component?.generators?.[index]?.action ??
+                                action.SERVER_EVENT
                               }
-                              menuItem={["SERVER_EVENT"]}
-                              key={field.id}
+                              menuItem={[action.SERVER_EVENT]}
                               {...register(`generators.${index}.action`)}
                             />
                           </Stack>
+
                           <Stack
-                            flexDirection={"column"}
+                            flexDirection="column"
                             sx={{ gap: "6px", marginTop: "6px" }}
                           >
-                            <TypographyMontserrat500 fontSize={"14px"}>
-                              {"selector"}
+                            <TypographyMontserrat500 fontSize="14px">
+                              selector
                             </TypographyMontserrat500>
+
                             <TextFieldConfCustom
                               placeholder="Enter selector"
                               InputLabelProps={{
