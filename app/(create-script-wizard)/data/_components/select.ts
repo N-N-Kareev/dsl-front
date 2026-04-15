@@ -4,7 +4,7 @@ export const Select: ComponentConfig = {
   id: 'custom-select',
   type: 'custom-select',
   label: 'Select',
-  category: 'Components',
+  category: 'Script Wizard',
   content: {
     tagName: 'select',
     attributes: {

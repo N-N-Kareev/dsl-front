@@ -4,7 +4,7 @@ export const Link: ComponentConfig = {
   id: 'custom-link',
   type: 'mui-link',
   label: 'Link',
-  category: 'Main',
+  category: 'Script Wizard',
   content: {
     tagName: 'a',
     attributes: {
@@ -13,7 +13,6 @@ export const Link: ComponentConfig = {
       'data-component-id': 'custom-link',
       target: '_self'
     },
-    // 1. Explicitly define the text node structure so GrapesJS knows where to save text
     components: [{ type: 'textnode', content: 'Link' }],
     droppable: false,
     editable: true,
@@ -131,14 +130,14 @@ function updateLink(model) {
     // 3. TEXT LOGIC (CRITICAL FIX)
     // We only force-update text if we are INSIDE the GrapesJS editor.
     // If we are in the saved widget (EditWidget/Preview), we trust the saved HTML.
-    
+
     const parentWin = window.parent;
     const editor = parentWin ? parentWin.editor : null;
 
     if (editor && editor.Pages) {
         // We are inside the editor -> Calculate text dynamically
         let newText = 'Link';
-        
+
         if (pageId) {
             const page = editor.Pages.get(pageId);
             if (page) {
@@ -156,19 +155,19 @@ function updateLink(model) {
         if (link.textContent !== newText) {
             link.textContent = newText;
         }
-        
+
         // IMPORTANT: Sync with GrapesJS Model so it saves to HTML!
-        // We cannot call model.components() from here directly because 'model' here 
+        // We cannot call model.components() from here directly because 'model' here
         // is often just a backbone wrapper or pure JS object depending on context.
         // However, changing DOM textContent usually isn't enough for GrapesJS save.
         // The saving logic relies on what's in the Model.
-        
-        // This specific part must be handled by an event listener in the editor configuration 
-        // (outside this script) for 100% reliability. 
-        // BUT, for script-based updates, we rely on the editor picking up DOM changes 
+
+        // This specific part must be handled by an event listener in the editor configuration
+        // (outside this script) for 100% reliability.
+        // BUT, for script-based updates, we rely on the editor picking up DOM changes
         // or the initial state being correct.
-    } 
-    // ELSE: We are in Preview/EditWidget. Do NOT touch textContent. 
+    }
+    // ELSE: We are in Preview/EditWidget. Do NOT touch textContent.
     // Let the HTML that was saved render itself.
 
     // 4. Styles
@@ -187,7 +186,7 @@ function updateLink(model) {
           editor.Pages.select(pageId);
       }
     };
-    
+
     link.addEventListener('click', link._handleClick);
 
   } catch (error) {

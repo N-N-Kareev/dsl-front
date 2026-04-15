@@ -4,7 +4,7 @@ export const ChoiceChips: ComponentConfig = {
   id: 'choice-chips',
   type: 'custom-choice-chips',
   label: 'Choice Chips',
-  category: 'Components',
+  category: 'Script Wizard',
   content: {
     tagName: 'div',
     components: [
@@ -307,7 +307,7 @@ export const ChoiceChips: ComponentConfig = {
         console.error('No container element');
         return;
       }
-      
+
       // Get options from traits
       const traits = model.getTraits();
       const optionsTrait = traits.find(t => t.getName() === 'options');
@@ -319,14 +319,14 @@ export const ChoiceChips: ComponentConfig = {
         console.error('Invalid JSON in options trait:', e);
         return;
       }
-      
+
       // Get current chips
       const chips = container.querySelectorAll('.choice-chip');
       const currentOptions = Array.from(chips).map(chip => ({
         value: chip.getAttribute('data-choice-id'),
         label: chip.textContent
       }));
-      
+
       // Update chips if options changed
       if (JSON.stringify(options) !== JSON.stringify(currentOptions)) {
         console.log('Options changed, updating chips');
@@ -342,7 +342,7 @@ export const ChoiceChips: ComponentConfig = {
           container.appendChild(chip);
         });
       }
-      
+
       // Apply styles to chips
       const chipsUpdated = container.querySelectorAll('.choice-chip');
       const defaultStyles = {
@@ -369,14 +369,14 @@ export const ChoiceChips: ComponentConfig = {
         'border-color': '#1B54FE',
         'text-color': '#1B54FE'
       };
-      
+
       chipsUpdated.forEach(chip => {
         const styles = model.getStyle() || {};
         // Apply common styles
         Object.entries(defaultStyles).forEach(([prop, fallback]) => {
           chip.style.setProperty(prop === 'text-color' ? 'color' : prop, styles[prop] || fallback);
         });
-        
+
         // Apply state-specific styles
         if (chip.classList.contains('active')) {
           chip.style.setProperty('background-color', styles['active-background-color'] || defaultActiveStyles['active-background-color']);
@@ -391,17 +391,17 @@ export const ChoiceChips: ComponentConfig = {
           chip.style.setProperty('border-style', styles['border-style'] || defaultInactiveStyles['border-style']);
           chip.style.setProperty('color', styles['text-color'] || defaultInactiveStyles['text-color']);
         }
-        
+
         // Remove existing click handlers to prevent duplicates
         if (chip._clickHandler) {
           chip.removeEventListener('click', chip._clickHandler);
         }
-        
+
         // Add click handler for active state
         chip._clickHandler = () => {
           // Toggle active class
           chip.classList.toggle('active');
-          
+
           // Apply styles based on active state
           chipsUpdated.forEach(c => {
             if (c.classList.contains('active')) {
@@ -421,7 +421,7 @@ export const ChoiceChips: ComponentConfig = {
         };
         chip.addEventListener('click', chip._clickHandler);
       });
-      
+
       // Ensure container styles
       container.style.setProperty('display', 'flex');
       container.style.setProperty('flex-direction', 'column');
@@ -433,13 +433,13 @@ export const ChoiceChips: ComponentConfig = {
       container.style.setProperty('overflow', 'visible');
       container.style.setProperty('background-color', 'transparent');
     }
-    
+
     // Initialize component
     if (model && model.getEl()) {
       console.log('Initializing choice-chips');
       updateChoiceChips(model);
     }
-    
+
     // Listen for changes
     model.on('change change:style', () => {
       console.log('Model or style changed');

@@ -4,7 +4,7 @@ export const Radio: ComponentConfig = {
   id: 'single-radio',
   type: 'single-radio',
   label: 'Radio',
-  category: 'Form',
+  category: 'Script Wizard',
   content: {
     tagName: 'div',
     attributes: { class: 'radio-wrapper label-position-right' },
@@ -215,7 +215,7 @@ function updateRadioField(model) {
       const labelPosition = traits.find(t => t.getName() === 'label-position')?.getValue() || 'right';
       const axis = traits.find(t => t.getName() === 'axis')?.getValue() || 'x';
       const radioPosition = traits.find(t => t.getName() === 'radio-position')?.getValue() || 'start';
-      
+
       // Восстанавливаем состояние checked из модели
       const checkedFromModel = model.get('checked') || false;
       inputEl.checked = checkedFromModel;

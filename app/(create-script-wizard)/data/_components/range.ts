@@ -4,7 +4,7 @@ export const Range: ComponentConfig = {
   id: 'range',
   type: 'range',
   label: 'Range',
-  category: 'Form',
+  category: 'Script Wizard',
   content: {
     tagName: 'div',
     attributes: { class: 'range-wrapper' },
@@ -292,7 +292,7 @@ export const Range: ComponentConfig = {
         const type = traits.find(t => t.getName() === 'type')?.getValue() || 'basic';
         const color = traits.find(t => t.getName() === 'color')?.getValue() || "#FFFFFF1A";
         wrapper.style.setProperty('--thumb-color', color);
-        inputEl.style.background = color 
+        inputEl.style.background = color
         // wrapper.style.setProperty('--track-color', color); // Устанавливаем цвет трека
         // Update type and related elements
         wrapper.classList.remove('basic', 'filled-text');

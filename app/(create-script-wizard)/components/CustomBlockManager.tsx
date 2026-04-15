@@ -4,6 +4,8 @@ import { Box, Stack, useMediaQuery, useTheme } from '@mui/system';
 import { MAIN_BG_COLOR, MAIN_TXT_COLOR, cx } from './common';
 import { CustomBlockManagerProps } from './types';
 
+const DISPLAY_CATEGORIES = ['Main', 'Script Wizard'];
+
 export default function CustomBlockManager({
   mapCategoryBlocks,
   dragStart,
@@ -12,15 +14,13 @@ export default function CustomBlockManager({
   const theme = useTheme();
   const isSmallScreen = useMediaQuery(theme.breakpoints.down(1700));
 
-  const mainCategory = Array.from(mapCategoryBlocks).find(
-    ([category]) => category === 'Main'
+  const categorySections = Array.from(mapCategoryBlocks).filter(([category]) =>
+    DISPLAY_CATEGORIES.includes(category)
   );
 
-  if (!mainCategory) {
+  if (!categorySections.length) {
     return null;
   }
-
-  const [, blocks] = mainCategory;
 
   return (
     <Box
@@ -35,50 +35,71 @@ export default function CustomBlockManager({
         '-ms-overflow-style': 'none'
       }}
     >
-      {!isSmallScreen && (
-        <Stack className={cx('py-2 px-4', MAIN_BG_COLOR, MAIN_TXT_COLOR)}>
-          Main
-        </Stack>
-      )}
-
-      <Stack className={cx('flex-col gap-1 p-1')}>
-        {blocks.map((block) => (
+      <Stack className={cx('flex-col gap-3 p-1')}>
+        {categorySections.map(([category, blocks]) => (
           <Stack
-            flexDirection={'row'}
-            key={block.getId()}
-            draggable
-            className={cx(
-              'flex items-center rounded cursor-pointer transition-colors bg-[#10161C80] box-border',
-              isSmallScreen
-                ? 'justify-center p-2 w-12 h-12 min-h-12'
-                : 'px-5 h-10 w-full'
-            )}
-            onDragStart={(ev) => dragStart(block, ev.nativeEvent)}
-            onDragEnd={() => dragStop(false)}
-            title={isSmallScreen ? block.getLabel() : ''}
+            key={category}
+            className={cx('flex-col gap-1')}
           >
             <Stack
               className={cx(
-                'flex items-center justify-center flex-shrink-0 overflow-hidden rounded',
-                isSmallScreen ? 'h-8 w-8' : 'h-8 w-8'
+                'sticky top-0 z-10 py-2 px-4 text-sm font-semibold',
+                MAIN_BG_COLOR,
+                MAIN_TXT_COLOR
               )}
-              dangerouslySetInnerHTML={
-                block.getMedia()
-                  ? { __html: block.getMedia()! }
-                  : {
-                      __html:
-                        '<svg viewBox="0 0 24 24"><rect width="24" height="24" fill="gray"/></svg>'
+              sx={{
+                borderBottom: '1px solid rgba(255,255,255,0.08)',
+                backdropFilter: 'blur(6px)'
+              }}
+            >
+              {category}
+            </Stack>
+
+            <Stack className={cx('flex-col gap-1 px-1')}>
+              {blocks.map((block) => (
+                <Stack
+                  flexDirection='row'
+                  key={block.getId()}
+                  draggable
+                  className={cx(
+                    'flex items-center rounded cursor-pointer transition-colors bg-[#10161C80] box-border',
+                    isSmallScreen
+                      ? 'justify-center p-2 w-12 h-12 min-h-12'
+                      : 'px-5 h-10 w-full'
+                  )}
+                  onDragStart={(ev) => dragStart(block, ev.nativeEvent)}
+                  onDragEnd={() => dragStop(false)}
+                  title={isSmallScreen ? block.getLabel() : ''}
+                >
+                  <Stack
+                    className={cx(
+                      'flex items-center justify-center flex-shrink-0 overflow-hidden rounded',
+                      'h-8 w-8'
+                    )}
+                    dangerouslySetInnerHTML={
+                      block.getMedia()
+                        ? { __html: block.getMedia()! }
+                        : {
+                            __html:
+                              '<svg viewBox="0 0 24 24"><rect width="24" height="24" fill="gray"/></svg>'
+                          }
                     }
-              }
-            />
-            {!isSmallScreen && (
-              <Stack
-                className={cx('text-sm ml-2 w-full truncate', MAIN_TXT_COLOR)}
-                title={block.getLabel()}
-              >
-                {block.getLabel()}
-              </Stack>
-            )}
+                  />
+
+                  {!isSmallScreen && (
+                    <Stack
+                      className={cx(
+                        'text-sm ml-2 w-full truncate',
+                        MAIN_TXT_COLOR
+                      )}
+                      title={block.getLabel()}
+                    >
+                      {block.getLabel()}
+                    </Stack>
+                  )}
+                </Stack>
+              ))}
+            </Stack>
           </Stack>
         ))}
       </Stack>

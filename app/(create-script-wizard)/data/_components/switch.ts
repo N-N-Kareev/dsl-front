@@ -4,7 +4,7 @@ export const Switch: ComponentConfig = {
   id: 'switch',
   type: 'switch',
   label: 'Switch',
-  category: 'Form',
+  category: 'Script Wizard',
   content: {
     tagName: 'div',
     attributes: { class: 'switch-wrapper' },
