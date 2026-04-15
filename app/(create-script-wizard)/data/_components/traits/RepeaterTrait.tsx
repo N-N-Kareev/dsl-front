@@ -22,6 +22,9 @@ export const RepeaterTrait = ({ trait }) => {
   const [newItemIcon, setNewItemIcon] = useState('');
   const [isIconPickerOpen, setIsIconPickerOpen] = useState(false);
   const [activePickerId, setActivePickerId] = useState<string | null>(null);
+  const isButtonGroup =
+    selectedComponent?.get('type') === 'custom-button' ||
+    selectedComponent?.getId() === 'button-group';
 
   const childType = trait.get('itemId') || 'text';
   const labelTraitName = trait.get('itemLabel') || 'text';
@@ -375,15 +378,31 @@ export const RepeaterTrait = ({ trait }) => {
                 height: '34px',
                 color: '#fff',
                 backgroundColor: 'rgba(255, 255, 255, 0.1)',
-                borderRadius: '6px',
-                border: 'none'
+                borderRadius: '6px'
+              },
+              '& .MuiOutlinedInput-root': {
+                '& fieldset': {
+                  borderColor: 'transparent'
+                },
+                '&:hover fieldset': {
+                  borderColor: '#4170FF'
+                },
+                '&.Mui-focused fieldset': {
+                  borderColor: '#4170FF',
+                  borderWidth: '1px'
+                }
+              },
+              '& .MuiInputBase-input:focus': {
+                outline: 'none'
               }
             }}
           />
-          <IconSelectButton
-            iconValue={newItemIcon}
-            onClick={() => openIconPicker('new')}
-          />
+          {isButtonGroup && (
+            <IconSelectButton
+              iconValue={newItemIcon}
+              onClick={() => openIconPicker('new')}
+            />
+          )}
           <IconButton
             onClick={handleAdd}
             sx={{
@@ -431,15 +450,31 @@ export const RepeaterTrait = ({ trait }) => {
                     height: '34px',
                     color: '#fff',
                     backgroundColor: 'rgba(255, 255, 255, 0.1)',
-                    borderRadius: '6px',
-                    border: 'none'
+                    borderRadius: '6px'
+                  },
+                  '& .MuiOutlinedInput-root': {
+                    '& fieldset': {
+                      borderColor: 'transparent'
+                    },
+                    '&:hover fieldset': {
+                      borderColor: '#4170FF'
+                    },
+                    '&.Mui-focused fieldset': {
+                      borderColor: '#4170FF',
+                      borderWidth: '1px'
+                    }
+                  },
+                  '& .MuiInputBase-input:focus': {
+                    outline: 'none'
                   }
                 }}
               />
-              <IconSelectButton
-                iconValue={item.icon}
-                onClick={() => openIconPicker(item.id)}
-              />
+              {isButtonGroup && (
+                <IconSelectButton
+                  iconValue={item.icon}
+                  onClick={() => openIconPicker(item.id)}
+                />
+              )}
               <IconButton
                 onClick={() => handleRemove(item.id)}
                 disabled={items.length <= 1}
