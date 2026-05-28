@@ -411,12 +411,16 @@ export const HANDLER_TEMPLATES = {
     }
   }`,
 
-  'custom-button': `function(element, data, config) {
+  'custom-button-item': `function(element, data, config) {
   if (!element || !data || data.length === 0) return;
   if (element.closest('[data-cloned-from]')) return;
 
   var parentContainer = element.closest('[data-component-type="container"]');
   var numColumns = Array.isArray(data[0]) ? data[0].length : 1;
+
+  function getSafeKey(key) {
+    return String(key || '').replace(/[^a-zA-Z0-9_-]/g, '');
+  }
 
   function attachDashboardAction(btn, originalId) {
     var newBtn = btn.cloneNode(true);
@@ -424,10 +428,13 @@ export const HANDLER_TEMPLATES = {
 
     newBtn.addEventListener('click', function(e) {
       e.stopPropagation();
+
       var actions = componentsWithActions[originalId];
       if (!actions) return;
 
-      var actionInfo = actions.find(function(a) { return a.wzComp.action === 'OPEN_DASHBOARD'; });
+      var actionInfo = actions.find(function(a) {
+        return a.wzComp.action === 'OPEN_DASHBOARD';
+      });
 
       if (actionInfo && window.WZ && typeof window.WZ.sendOpenDashboard === 'function') {
         var mappingValues = [];
@@ -435,7 +442,8 @@ export const HANDLER_TEMPLATES = {
 
         params.forEach(function(param) {
           var colName = param.columnName;
-          var value = newBtn.dataset[colName] || newBtn.getAttribute('data-value');
+          var safeKey = getSafeKey(colName);
+          var value = newBtn.dataset[safeKey] || newBtn.getAttribute('data-value');
 
           if (value !== undefined && value !== null) {
             mappingValues.push({
@@ -453,6 +461,7 @@ export const HANDLER_TEMPLATES = {
         );
       }
     });
+
     return newBtn;
   }
 
@@ -461,24 +470,28 @@ export const HANDLER_TEMPLATES = {
     var elementId = element.id;
 
     waitForContainer(containerId, function() {
-      var componentType = element.getAttribute('data-component-type') || 'custom-button';
-      var repeaterItems = document.querySelectorAll('[data-cloned-from="' + (parentContainer.getAttribute('data-template-id') || containerId) + '"] [data-component-type="' + componentType + '"][data-original-id="' + elementId + '"]');
+      var componentType = element.getAttribute('data-component-type') || 'custom-button-item';
+      var repeaterItems = document.querySelectorAll(
+        '[data-cloned-from="' + (parentContainer.getAttribute('data-template-id') || containerId) + '"] ' +
+        '[data-component-type="' + componentType + '"][data-original-id="' + elementId + '"]'
+      );
 
       if (repeaterItems.length > 0) {
         repeaterItems.forEach(function(item) {
           var container = item.closest('[data-row-index]');
           if (!container) return;
-          var index = parseInt(container.getAttribute('data-row-index'));
+
+          var index = parseInt(container.getAttribute('data-row-index'), 10);
           if (data[index] === undefined) return;
 
-          // Очищаем старое содержимое ячейки (кроме шаблона)
           var itemParent = item.parentElement;
           item.style.display = 'none';
           item.setAttribute('data-is-template', 'true');
 
-          Array.from(itemParent.querySelectorAll('[data-cloned="true"]')).forEach(function(c) { c.remove(); });
+          Array.from(itemParent.querySelectorAll('.component-button[data-cloned="true"]')).forEach(function(c) {
+            c.remove();
+          });
 
-          // Создаем кнопки для каждой колонки внутри репитера
           for (var cIdx = 0; cIdx < numColumns; cIdx++) {
             var val = Array.isArray(data[index]) ? data[index][cIdx] : data[index];
             var textVal = val != null ? String(val) : '';
@@ -486,15 +499,20 @@ export const HANDLER_TEMPLATES = {
             var btnClone = item.cloneNode(true);
             btnClone.removeAttribute('id');
             btnClone.setAttribute('data-cloned', 'true');
+            btnClone.setAttribute('data-original-id', elementId);
             btnClone.style.display = '';
 
             var label = btnClone.querySelector('.button-label');
             if (label) label.textContent = textVal;
 
             btnClone.setAttribute('data-value', textVal);
+
             if (config && config.columnName) {
-              var colName = Array.isArray(config.columnName) ? config.columnName[cIdx] : config.columnName;
-              btnClone.dataset[colName] = textVal;
+              var rawColName = Array.isArray(config.columnName)
+                ? config.columnName[cIdx]
+                : config.columnName;
+              var safeKey = getSafeKey(rawColName);
+              if (safeKey) btnClone.dataset[safeKey] = textVal;
             }
 
             itemParent.appendChild(btnClone);
@@ -503,6 +521,7 @@ export const HANDLER_TEMPLATES = {
         });
         return;
       }
+
       processButtonStandard(element, data, config);
     });
   } else {
@@ -511,34 +530,25 @@ export const HANDLER_TEMPLATES = {
 
   function processButtonStandard(element, data, config) {
     var elementId = element.id;
-    var isGroupContainer = element.classList.contains('button-group-container');
-    var mainWrapper = isGroupContainer ? element : element.parentElement;
+    var mainWrapper = element.parentElement;
+    var templateButton = element;
 
-    // Удаляем старые группы и клоны
+    if (!mainWrapper || !templateButton) return;
+
     Array.from(mainWrapper.querySelectorAll('.button-column-group, .component-button[data-cloned="true"]'))
-         .forEach(function(el) { el.remove(); });
-
-    var templateButton = isGroupContainer
-      ? (element.querySelector('.component-button:not([data-cloned="true"])') || element.querySelector('.component-button[data-is-template="true"]'))
-      : element;
-
-    if (!templateButton) return;
+      .forEach(function(el) { el.remove(); });
 
     templateButton.style.display = 'none';
     templateButton.setAttribute('data-is-template', 'true');
 
-    // Создаем группы для каждой колонки
     for (var colIdx = 0; colIdx < numColumns; colIdx++) {
-      var colName = config && config.columnName ?
-        (Array.isArray(config.columnName) ? config.columnName[colIdx] : config.columnName) :
-        'Column ' + (colIdx + 1);
+      var colName = config && config.columnName
+        ? (Array.isArray(config.columnName) ? config.columnName[colIdx] : config.columnName)
+        : 'Column ' + (colIdx + 1);
 
-      // Создаем элемент группы
       var groupDiv = document.createElement('div');
       groupDiv.className = 'button-column-group';
       groupDiv.setAttribute('data-column-name', colName);
-
-      // Стилизация группы (чтобы кнопки внутри колонки шли друг за другом)
       groupDiv.style.display = 'flex';
       groupDiv.style.flexDirection = 'column';
       groupDiv.style.gap = '8px';
@@ -551,6 +561,7 @@ export const HANDLER_TEMPLATES = {
         var buttonClone = templateButton.cloneNode(true);
         buttonClone.removeAttribute('id');
         buttonClone.setAttribute('data-cloned', 'true');
+        buttonClone.setAttribute('data-original-id', elementId);
         buttonClone.setAttribute('data-row-index', rowIndex);
         buttonClone.setAttribute('data-column-index', colIdx);
 
@@ -558,9 +569,10 @@ export const HANDLER_TEMPLATES = {
         if (label) label.textContent = textVal;
 
         buttonClone.setAttribute('data-value', textVal);
+
         if (colName) {
-            var safeKey = String(colName).replace(/[^a-zA-Z0-9_-]/g, '');
-            buttonClone.dataset[safeKey] = textVal;
+          var safeKey = getSafeKey(colName);
+          if (safeKey) buttonClone.dataset[safeKey] = textVal;
         }
 
         buttonClone.style.display = '';

@@ -20,7 +20,7 @@ export const Button: ComponentConfig = {
         traits: [
           {
             name: 'text',
-            value: 'Enter text' // ✅ Вернул Enter text
+            value: 'Enter text'
           },
           {
             name: 'data',
@@ -28,7 +28,7 @@ export const Button: ComponentConfig = {
           }
         ],
         attributes: {
-          name: 'Enter text', // ✅ Вернул Enter text
+          name: 'Enter text',
           data: 'Купить',
           'data-type': 'String',
           'data-table-role': 'true'

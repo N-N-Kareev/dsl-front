@@ -70,6 +70,7 @@ export const DataBindingSection: React.FC<Props> = ({
           value: attributes.id,
           label: attributes.type || attributes["data-component-type"],
         });
+        console.log("___________-acc______", acc);
       } catch (e) {
         console.error("Failed to parse component data", component, e);
       }

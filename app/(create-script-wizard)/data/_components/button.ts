@@ -15,7 +15,9 @@ export const SingleButtonConfig: ComponentConfig = {
       name: 'Enter text',
       data: 'Купить',
       'data-type': 'String',
-      'data-table-role': 'true'
+      'data-table-role': 'true',
+      'data-component-type': 'custom-button-item',
+      'data-gjs-type': 'custom-button-item'
     },
     components: [
       {
@@ -47,7 +49,7 @@ export const SingleButtonConfig: ComponentConfig = {
   script: `
   function updateButton(model) {
     if (!model || typeof model.getEl !== 'function') return;
-    
+
     const buttonEl = model.getEl();
     if (!buttonEl) return;
 
@@ -56,15 +58,15 @@ export const SingleButtonConfig: ComponentConfig = {
     try {
       // === 1. TEXT UPDATE ===
       const labelComp = model.find('.button-label')?.[0];
-      
+
       if (labelComp) {
         // Проверяем текст в трейтах, если пусто — берем из атрибутов (актуально для первой кнопки)
         const textTrait = traits.find(t => t.getName() === 'text');
         const textValue = textTrait ? textTrait.getValue() : null;
         const attrValue = model.getAttributes().value;
-        
+
         const text = textValue || attrValue || 'Enter text';
-        
+
         // Обновляем визуальное представление в DOM
         const labelEl = labelComp.getEl();
         if (labelEl && labelEl.textContent !== text) {
@@ -74,13 +76,13 @@ export const SingleButtonConfig: ComponentConfig = {
         // Обновляем модель компонентов GrapesJS для корректного экспорта HTML
         const currentContent = labelComp.components().models[0]?.get('content');
         if (currentContent !== text) {
-           labelComp.components().reset(); 
+           labelComp.components().reset();
            labelComp.append(text);
         }
 
         // Синхронизируем атрибуты родительской модели (без повторного триггера, если значение то же)
         if (model.getAttributes().value !== text) {
-          model.setAttributes({ 
+          model.setAttributes({
             ...model.getAttributes(),
             value: text,
             'data-text': text
@@ -91,11 +93,11 @@ export const SingleButtonConfig: ComponentConfig = {
       // === 2. ICON UPDATE ===
       const iconEl = buttonEl.querySelector('.button-icon');
       const iconTrait = traits.find(t => t.getName() === 'selectIcon');
-      
+
       if (iconEl && iconTrait) {
         let src = iconTrait.getValue();
         const defaultIcon = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTgiIGhlaWdodD0iMTgiIHZpZXdCb3g9IjAgMCAxOCAxOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTkgMEM0LjAyOTQ3IDAgMCA0LjAyOTQ3IDAgOUMwIDEzLjk3MDggNC4wMjk0NyAxOCA5IDE4QzEzLjk3MDggMTggMTggMTMuOTcwOCAxOCA5QzE4IDQuMDI5NDcgMTMuOTcwOCAwIDkgMFpNOSAxNi44OTI3QzQuNjU3NzggMTYuODkyNyAxLjEyNSAxMy4zNDIyIDEuMTI1IDguOTk5OTZDMS4xMjUgNC42NTc3NSA0LjY1Nzc4IDEuMTI0OTYgOSAxLjEyNDk2QzEzLjM0MjIgMS4xMjQ5NiAxNi44NzUgNC42NTc3NiAxNi44NzUgOC45OTk5NkMxNi44NzUgMTMuMzQyMiAxMy4zNDIyIDE2Ljg5MjcgOSAxNi44OTI3Wk0xMi41OTE4IDUuNzA2ODRMNy4zMTEzNiAxMS4wMjA1TDQuOTMzMzkgOC42NDI1M0M0LjcxMzczIDguNDIyODggNC4zNTc2NyA4LjQyMjg4IDQuMTM3NzMgOC42NDI1M0MzLjkxODA4IDguODYyMTkgMy45MTgwOCA5LjIxODI1IDQuMTM3NzMgOS40Mzc5MUw2LjkyMTgzIDEyLjIyMjNDNy4xNDE0OCAxMi40NDE3IDcuNDk3NTQgMTIuNDQxNyA3LjcxNzQ4IDEyLjIyMjNDNy43NDI3OSAxMi4xOTcgNy43NjQ0NyAxIiBmaWxsPSJ3aGl0ZSIvPgo8L3N2Zz4K';
-        
+
         if (!src) src = defaultIcon;
 
         if (src.startsWith('data:image') || src.startsWith('http')) {
@@ -143,10 +145,10 @@ export const SingleButtonConfig: ComponentConfig = {
 
   function init() {
     if (typeof model === 'undefined' || !model) return;
-    
+
     // Первоначальная синхронизация
     setTimeout(() => updateButton(model), 0);
-    
+
     let updateTimeout;
     const debouncedUpdate = () => {
       clearTimeout(updateTimeout);
@@ -178,7 +180,7 @@ export const SingleButtonConfig: ComponentConfig = {
 
       .component-button {
         /* --- CSS VARIABLES --- */
-        
+
         /* Basic Styles */
         --bg: #4170FF;
         --bc: #2563eb;
@@ -247,7 +249,7 @@ export const SingleButtonConfig: ComponentConfig = {
         min-width: var(--min-width);
         min-height: var(--min-height);
         padding: 8px 16px;
-        
+
         /* Layout */
         display: flex;
         align-items: center;
@@ -259,19 +261,19 @@ export const SingleButtonConfig: ComponentConfig = {
         background-color: var(--bg);
         color: var(--color);
         font-size: var(--fs);
-        
+
         border-style: solid;
         border-top-width: var(--bw, 0px);
         border-right-width: var(--bw, 0px);
         border-bottom-width: var(--bw, 0px);
         border-left-width: var(--bw, 0px);
-        
+
         border-top-color: var(--bc, #3182ce);
         border-right-color: var(--bc, #3182ce);
         border-bottom-color: var(--bc, #3182ce);
         border-left-color: var(--bc, #3182ce);
         border-radius: 6px;
-        
+
         cursor: pointer;
         box-sizing: border-box;
         font-family: 'Montserrat', sans-serif;

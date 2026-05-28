@@ -12,7 +12,6 @@ export const customTemplates: any[] = [
     name: 'Index',
     styles: `
       body {
-        /* Используем Flow-root или Block, чтобы избежать проблем с dnd на пустой холст */
         display: block;
         width: 100%;
         min-height: 100vh;
@@ -642,7 +641,7 @@ export const gjsOptions: EditorConfig = {
 
 export const specialTypes = [
   'container',
-  'button',
+  "custom-button-item",
   'input',
   'form',
   'select',
@@ -657,7 +656,7 @@ export const specialTypes = [
   'accordion',
   'tabs',
   'navbar',
-  'custom-button',
+  // 'custom-button',
   'image-icon',
   'label-text',
   'column',
